@@ -1,0 +1,89 @@
+# Booster Lab: history and owner decisions
+
+What was built and why, newest first. **Before reopening anything, read the owner's decisions.** How things work now is in `DEV-GUIDE.md`.
+
+## Owner decisions (don't undo these without asking)
+
+| Date | Decision |
+|---|---|
+| 2026-12-03 | **Gloamreach has 150 cards** (like a real set), and its Secret rate is **4%** (the rare slot is R58/Epic24/Ultra14/Secret4). |
+| 2026-12-03 | **Tier 4 is "Epic", not "Holo":** "a foil Holo" read confusingly. The owner picked Epic over Super Rare and Rare+. |
+| 2026-12-03 | **Touch swipe-to-flip: yes.** It only starts on face-down cards, so the page still scrolls. |
+| 2026-12-03 | **Open 10 finale:** "add some excitement, show the top 3, keep it clean without changing too much". Built as the podium. |
+| 2026-12-03 | **Instant mode stays.** It now waits for images instead of showing blank cards. Normal and Fast never had the problem. |
+| 2026-12-03 | **The Open 10 layout stays as it is:** one row per pack, full width. The owner turned down a 2-line layout ("Keep it as is"). |
+| 2026-12-03 | **No Reveal all button:** flipping by hand is more fun. **Open another** is the gold button. `revealAll` stays as a test helper only. |
+| 2026-12-03 | **Idle float severely lowered** (it hid the hover tilt), and it fades out on hover. |
+| 2026-12-03 | **Rip sound approved by ear** with the current `RIP` values, after one round of feedback ("a little too loud, and consistent"). |
+| 2026-12-02 | **Real card backs are allowed,** loaded at runtime only (the Magic back comes from Scryfall). |
+| v1 | **Nothing removed from the opening experience,** ever ("I don't want anything removed from it"). |
+
+**Ask before building** (declined or deferred):
+- Drag-to-tear.
+- A price sticker on the pack, and a session spend counter.
+- A real recorded rip sound. The owner would supply a CC0 clip; it would be trimmed to ~20–40 KB mono, embedded as base64 with ±5% pitch, keeping synthesis as the fallback, with the source and license noted.
+- Swipe in Open 10.
+- The P1 to P3 items in `DEV-GUIDE.md` section 9.
+
+---
+
+## Changes after v2 (all 2026-12-03)
+
+- **Distinct Gloamreach rarities:** the owner said the cards looked "samey". Each tier now has its own frame (muted Common, silver Uncommon, blue-steel Rare, violet woven Epic, gold Ultra, rainbow full-art Secret), and the Epic, Ultra and Secret labels are bold capitals. Also fixed: the card's table shadow was darkening the rarity label under every card.
+- **Gloamreach 78 → 150 cards:** 12 new cards per element. The old cards keep their keys (`o1`–`o78`, so collections are safe), and the new cards are `o79`–`o150`. Printed numbers re-sort the set by element and rarity (`/138`, Secrets 139–150). The mocked test checks the counts, unique keys and the old key → card mapping.
+- **Holo → Epic:** `TIERS[4]`, the Fun facts wording, and a saved best pull shown with the card's current rarity. The mocked test checks that no "Holo" is left in Stats.
+- **Stress-test pass** (the owner asked for "an intense debugging session"). New `tests/test_stress.py` has 25 hostile scenarios. Fixed:
+  1. **Switching game mid-tear crashed the reveal.** The tear's timer showed a pack that no longer existed.
+  2. **Open 10 pressed during a single-pack tear** was overwritten by that tear's reveal.
+  3. **A double-click on Open 10** (or Open 10 more) skipped the tear scene.
+  4. **A tab switch mid-flip, or mid podium turn,** threw the card's sparks into the top-left corner.
+  5. **A broken save could stop the real-card games from loading.** For example, `prefs.set: null` did it. Saves are now validated on load.
+  6. **Sparks ran faster on 120/144 Hz screens.** Particles now move by elapsed time.
+  7. **The phone Stats tab scrolled 18 px sideways** because of the odds table.
+  - **Tests:** also fixed a Python escape warning in `test_mocked.py`, which can now be imported (`test_stress.py` reuses its mocks).
+- **Touch swipe-to-flip:**
+  - **How it works:** `bindSwipe` accepts a primary touch that lands on `.slot[data-state=down]`, which has `touch-action:none`. The click after a touch swipe is swallowed for 400 ms, and the tip says "swipe" on touch screens.
+  - **Tests:** done with real touch events sent through CDP.
+- **Open 10 podium finale:**
+  - **What it shows:** the top 3 distinct cards, laid out #2 · best · #3. The best gets a "Best pull" tag and a halo.
+  - **The sequence:** #3 turns at 450 ms and #2 at 900 ms. At 1450 ms the best starts a charge (650 ms if it's Rare or better), then turns.
+  - **It replaced** the single best card.
+- **Instant waits for images:**
+  - `finishBulk` waits for `bulkImgs` (download + `decode()`, up to 10 s) with a counter in the bar.
+  - Open 10 now prefetches all of its images.
+- **QOL:**
+  - Face-down cards tilt on hover.
+  - A lighter theme with stronger card shadows and a contact shadow.
+  - A Fun facts panel and an Owned column in Stats, with new tracking in `record()`.
+- **Open 10 rows zoomed in:**
+  - A grid with one column per card, and the rows break out to `min(100vw - 40px, 1600px)`.
+  - Cards are ~116 px at 1280 px wide and ~152 px at 1920 px.
+- **Reveal all removed;** Open another made gold.
+- **Idle float:** cut from ±1.5° / 7 px / 3.2 s to ±0.4° / 3 px / 4.6 s, scaled by `--fa` so it fades on hover.
+- **Open 10 tears all ten packs at once** (`rip10`), then fades into the reveal. Only 3 of the 10 packs make a sound.
+
+## v2 (planned 2026-12-02 from the owner's feedback, completed 2026-12-03)
+
+The owner's requests after playing v1:
+1. The hover jiggle looked strange.
+2. The packs were too plain; each game should have its own realistic look.
+3. The tear sounded "gamey".
+4. Hold and drag should flip cards.
+5. Open 10 was too fast.
+6. Show the money you'd have spent.
+
+| Step | What was built |
+|---|---|
+| 0. Defaults | **Default sets:** `autoPick` with `GAMES[g].prefer/check/ok`. Magic skips Universes Beyond, detected from `promo_types`; an earlier idea, the `triangle` security stamp, was wrong. Yu-Gi-Oh! needs a Common. **Saved data:** `prefs.set[g].pick` (`auto`/`hand`), with a one-time migration. `DV` went to `v4`, and `pruneOld` was added. |
+| 1. Hover jiggle | **Cause:** v1 changed `animation-duration` on hover, which made the pack jump. **Fix:** the float layer never changes, and the hover tilt sits on `.ptilt`, eased by `bindPackTilt` (lerp k = 0.16 per 60 fps frame; ignores touch). The tear pauses the float instead of removing it. |
+| 2. Money | **Storage:** spend in cents, recorded when a pack opens. **Editing:** per-game prices plus an optional per-set price, with Reset to defaults. **Old data:** the v1 backfill. **Price sources** (checked 2026-12-02): Pokémon $4.49 (36-pack display $161.64), Magic $5.49 (Play Booster MSRP; Universes Beyond can be $6.99), Yu-Gi-Oh! $4.49 (core booster MSRP), Gloamreach $3.99 (made up). |
+| 3. Slower Open 10 | **The sequence:** an async pack-by-pack sequence cancelled through `st.packId`, with speeds in `O10`. Normal is 120 ms per card and 350 ms between packs, with pauses of 200/400/700 ms; a full run is ~18–20 s. **Controls:** a sticky bar with a live tally, plus Skip and Space. **No spoilers:** the hero card and summary appear only at the end. **Audio:** throttled (`S.tick`, `S.chimeQ`). |
+| 4. Drag to flip | **Tracking:** `bindSwipe` (no pointer capture), a document-level `pointermove`, and an rAF `swipeStep` that samples every 16 px; a drag starts after 6 px. **Flips:** direction classes `.fl/.fu/.fd`, swipe suspense of Ultra 450 and Secret 700 ms, and a sparkle trail. Touch was added later (see above). |
+| 5. Realistic packs | **The wrapper:** one foil wrapper for all games, with `packCut` clip-paths, a crinkle canvas, wrinkles and seals. **Faces and art:** a face per game, and 4 pack arts per set. **Tear and data:** a staged tear (`TEAR`: pinch 0, rip 120, peek 570, drop 720, deal 1020 ms). `DV` went to `v5` with a new `art` field. **Design rule:** evoke each game through palette, materials and layout only, and never draw real logos, wordmarks, mascots or symbols. |
+| 6. Rip sound | **The sound:** Web Audio synthesis (`RIP` + `S`) with crackle grains, a stick-slip rip through a brightening band-pass, a snap, a thump with flutter, a peek rub, and a small reverb. **Levels:** matched offline against v1. **Tuning:** after the first listen, `ripVary` .75, `ripFloor` .08 and `ripGain` 1.1. To retune, build a throwaway page with sliders from the `RIP`/`S` block rather than guessing. |
+
+## v1 (before 2026-12-02)
+
+- **The app:** a single-file simulator with four games, the tear animation, flips with suspense, holo, particles, sound, Binder, Stats, Saved data and resets.
+- **Pokémon data:** switched to the GitHub data files after `api.pokemontcg.io` turned out to reject `file://` pages.
+- **Set filters:** Yu-Gi-Oh! future sets are filtered by `tcg_date`. Magic `booster: false` sets fall back to one print per name.

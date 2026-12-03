@@ -1,0 +1,397 @@
+# Booster Lab: developer guide
+
+The reference for how the app works. The rules are in `CLAUDE.md`, the past changes and the owner's decisions are in `HISTORY.md`, and Claude's working method is in `CLAUDE-WORKFLOW.md`.
+**Keep sections 1 (Status) and 9 (Backlog) current after every change.**
+
+---
+
+## 1. Status
+
+- **The app:** `booster-pack-simulator.html`, one self-contained file (~1,360 lines of vanilla HTML/CSS/JS, no build). The owner opens it by double-clicking, so it runs from `file://`.
+- **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Gloamreach**, an original 150-card set drawn in code (25 per element: 8 Common, 6 Uncommon, 4 Rare, 2 Epic, 3 Ultra, 2 Secret; numbered /138 with the Secrets as 139–150).
+- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Nothing is in progress.
+- **Last live checks** (Chrome on Windows 11, from `file://`):
+  - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
+  - **Pack art, 2026-12-03:** all three real games load their pack art, with no console errors.
+  - Changes since then were checked with the mocked test only.
+- **Not checked yet:**
+  - Microsoft Edge.
+  - Firefox (it may block IndexedDB on `file://`; the code degrades gracefully).
+  - A real iPhone. The owner has opened the file in the iOS Claude app's preview: Gloamreach works there, but the real-card games can't load (the preview blocks network requests).
+
+---
+
+## 2. Files and testing
+
+| File | What it is |
+|---|---|
+| `booster-pack-simulator.html` | The whole app. |
+| `CLAUDE.md` | Rules. Claude Code loads it every session; the name can't change. |
+| `DEV-GUIDE.md` | This guide. |
+| `HISTORY.md` | What was built when, the owner's decisions, and the ideas that were declined. |
+| `CLAUDE-WORKFLOW.md` | Claude's own notes: how to edit, test and report on this project quickly. |
+| `tests/test_mocked.py` | The main test, with no real network. It serves fake data for every source plus generated PNGs, and runs a 10,000-pack odds simulation per game. It clicks through every flow at desktop (1280 and 1920) and phone (390×844, touch) sizes. Screenshots go to `tests/shots/NN_*.png`. |
+| `tests/test_stress.py` | Hostile-input scenarios on the same mocks, each in a fresh browser: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error fails a scenario. Run it after changes to flows or timers. |
+| `tests/test_live.py` | Checks the real sources. Per game it opens the default set and one pack, flips all the cards, zooms and opens the Binder. It reports the rarity → tier mapping, images (`blob:` vs `https:`), API calls with their CORS headers, cache hits and console errors. It writes `tests/shots/live_*.png` and `live_report.json`. |
+
+**Setup:**
+- Python 3.13 with `pip install playwright`.
+- The tests use the installed Chrome (`channel="chrome"`), so `playwright install` is only needed on a PC without Chrome. Set `CHROME_PATH` to use a specific browser.
+- Use `py` if `python` isn't found.
+
+```bash
+py tests/test_mocked.py                    # after every change (a few minutes)
+py tests/test_stress.py                    # after changes to flows or timers (~5 min); add words to run only matching scenarios
+py tests/test_live.py                      # sparingly: ~2-4 API calls + ~15-25 images per game
+py tests/test_live.py --games ygo          # one game: pkmn, mtg or ygo
+py tests/test_live.py --profile <dir>      # persistent profile: a second run should make 0 API calls
+py tests/test_live.py --dump <dir>         # also save raw API JSON (outside this folder; don't redistribute)
+py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
+```
+
+**Expected mocked result:**
+- The run exits with 0.
+- The console errors are exactly 2× `ERR_FAILED` (Google Fonts, blocked on purpose) and 1× `503` (a deliberate one-time Scryfall error the app must retry by itself).
+- Afterwards, look at the screenshots.
+- Playwright's mocked "no CORS" responses don't really block a fetch, so only the live test tells the truth about CORS.
+
+---
+
+## 3. Features (all must stay)
+
+**Pack screen**
+- **The pack:**
+  - **Floating pack:** a tiny, slow idle float (±0.4°, 3 px, 4.6 s) that fades to nothing on hover.
+  - **Hover:** the pack **lifts and tilts toward the cursor**, with a glare, eased every frame so rapid hovering can't make it jump.
+- **Foil wrapper:**
+  - Real-pack proportions, crimped seals, pillow shading, seeded wrinkles, a crinkle texture, and a tear notch with perforation.
+  - Card-count badge, small print, a highlight that follows the cursor, and a contact shadow.
+- **A different face per game:**
+  - **Pokémon:** a glossy burst, a featured card's art and the set logo.
+  - **Magic:** a full art crop, a bronze frame, and a gold-foil set symbol in a medallion.
+  - **Yu-Gi-Oh!:** YGOPRODeck's photo of the real pack front, or framed card art if there's no photo.
+  - **Gloamreach:** matte charcoal and teal, with a foil sigil and stars.
+- **Pack art:** 4 pack arts per set rotate with each opening. If an image fails, the wrapper and set name stay.
+- **Rarity notice:** shown when ≥10% of a set's cards have no rarity data.
+
+**Opening and flipping**
+- **Opening:**
+  - **Staged tear:** pinch, then a jagged rip runs left to right as the strip curls off. The card tops peek out, the body drops, and a white flash plays.
+  - **Deal:** the cards **deal in face down** with a stagger.
+- **Gloamreach card frames climb with rarity:**
+  - **Common:** matte and muted, with a thin line.
+  - **Uncommon:** full color with a silver frame and name bar.
+  - **Rare:** a blue-steel double frame with a sheen.
+  - **Epic:** violet rings on a woven foil, with a glowing name.
+  - **Ultra:** a thick gold frame with a gold name bar.
+  - **Secret:** full art with a rainbow frame and a rainbow tint.
+  - The footer rarity symbol takes the rarity color. Under revealed cards, the Epic, Ultra and Secret labels are bold, glowing capitals.
+- **Card backs:**
+  - Magic shows the real back, loaded from Scryfall.
+  - Pokémon and Yu-Gi-Oh! have original CSS backs in their colors.
+  - Gloamreach uses the default back.
+- **Flipping:**
+  - **Click or tap to flip** (3D).
+  - Rarer cards get a **suspense pause** first: the card shakes and its back glows (Epic 350 ms, Ultra 800 ms, Secret 1300 ms).
+- **Hold and drag to flip** (mouse, pen or finger):
+  - Every face-down card under the pointer flips, **turning in the drag direction**, with a sparkle trail. Quick sweeps don't skip cards, and releasing never opens zoom.
+  - **On touch,** a swipe only starts from a face-down card, so the page still scrolls from face-up cards and the gaps.
+  - A tip line says "hold and drag" (mouse) or "swipe" (touch).
+- **Rarity effects:**
+  - **Rarity glow** on Rare and above; Secret gets an animated rainbow.
+  - A **particle burst** on Rare and above. A Secret adds **screen shake** and a bass boom.
+- **Holo foil and tilt:**
+  - A rainbow sheen follows the pointer on foil-slot cards and every Epic-or-better card.
+  - **3D tilt** on hover for revealed cards and for face-down backs, with a table shadow that spreads as the card lifts.
+  - A slow idle shimmer on touch devices.
+- **Sound:** all generated with Web Audio, nothing embedded.
+  - The randomized **pack tear** follows the animation: crackle, rip, snap, thump and flutter, then a rub as the cards peek out, with a small room reverb.
+  - Also a paper slide, a card-snap flip, a rising charge, rarity chimes and a boom.
+  - **Mute button**, remembered.
+- **Pack order:** sorted common → best, with foils last within a tier.
+- **Pack summary:** new-card count, best pull, and thumbnails with **NEW badges**.
+- **Reveal buttons:** **Open another** (gold) and **Open 10**. There is deliberately no Reveal all button (see `HISTORY.md`).
+- **Zoom:** any revealed card, thumbnail, binder card or best pull opens a large view with tilt, holo, rarity, set, number and owned count. Double-faced Magic cards get a **Flip card** button.
+
+**Open 10**
+1. **All ten packs float in and tear at once,** each with its own art and tear line. A click skips the scene; Instant and reduced motion skip it too.
+2. **The reveal goes pack by pack** in nearly full-width rows of big cards. Each row has "Pack N" and its summary, and phones get two lines per pack.
+   - Cards flip left to right. Hits pause with a glow, then a small burst and chime.
+   - Each finished row says "N new · best: X".
+3. **The sticky bar** shows progress and a live rarity tally. It also has a **speed control** (Normal ≈ 18 s / Fast / Instant, remembered) and **Skip** (also Space).
+4. **Instant, Skip and Space wait for every image** to download and decode first ("Getting your cards ready… n of N images", up to 10 s).
+5. **No spoilers:**
+   - Face-down cards have no tooltip and no zoom.
+   - The summary and chips appear only at the end.
+6. **Top-3 podium finale:**
+   - The three best distinct cards, with the best in the middle: bigger, with a "Best pull" tag and a pulsing glow. Each card shows its rarity and name.
+   - The podium starts face-down and turns #3, then #2, then the best one after a charge, with burst, chime, and shake + boom for a Secret.
+   - It's already face-up when you return to the tab, after a hidden-window finish, and with reduced motion.
+7. Leaving the tab or hiding the window mid-reveal finishes the reveal.
+
+**Collection and stats**
+- **Binder** per set:
+  - Owned cards with ×count, and missing cards as dark placeholders.
+  - A completion bar, filters (All, Owned, Missing) and sorting (number, rarity).
+- **Stats:**
+  - Packs, cards, unique cards owned and % of the set complete.
+  - **Fun facts:** luck vs average, best pack ever, % new, foils, duplicates, most-pulled card, longest Secret drought, what's still missing by rarity, packs today, days opening, and streak.
+  - **Best pull ever** (zoomable).
+  - A per-set table of **expected vs actual pulls per pack**, with how many of each rarity you own.
+- **Money spent (for fun):**
+  - What the packs would have cost: the total, per game (when 2+ games have been played), this set, per Ultra-or-better, per Secret, and the current drought since the last Secret.
+  - **Edit prices** per game (plus an optional price for the current set) with **Reset to defaults**. New prices only affect later packs.
+  - Default prices: Pokémon $4.49, Magic $5.49, Yu-Gi-Oh! $4.49, Gloamreach $3.99.
+- **Saved data:** saved sets and their size, saved images and a storage estimate, plus **Clear saved images** and **Clear saved set data**. The collection stays.
+- **Resets:** **Reset this set** and **Reset everything**, each with an in-page confirm dialog.
+
+**Other**
+- **Choosing a set:**
+  - Game chips, and a **set picker** with search, newest first.
+  - Remembers the last game and the last set per game.
+  - The first-run default per game is a normal set (section 5). A set picked by hand is never replaced.
+- **Loading:**
+  - Progress ("Loading X… 250 / 412 cards"), a slow-load hint after 5 s, and automatic retries.
+  - An error screen with Retry, Pick another set, and Play Gloamreach (offline).
+- **Layout:** 5 cards per row (6 for 12-card packs), 3 on phones. Honors `prefers-reduced-motion`.
+
+---
+
+## 4. Code map (`booster-pack-simulator.html`)
+
+The script is one `{ … }` block. Function declarations hoist inside it, and startup runs at the bottom. Much of it is minified onto single lines. **Find code by searching for the names below** (`grep -n`); line numbers drift with every change.
+
+| Area | Key names |
+|---|---|
+| CSS (top of file) | **Theme and pack:** theme vars (`--bg --panel --line --dim`, `--t1..--t6` rarity colors, `--g1/--g2` per game), pack wrapper (`.packbox .pack .ptilt .pbase .ptop .prip .pf`). **Cards:** `.slot .tilt .inner .back .front`, per-game backs (`body[data-game=…] .back`, `body.realback`). **Open 10 and the rest:** Open 10 (`.r10grid .bulkbar .brows .brow .minis .mini .podium .pc`), binder, stats, modals. **At the end:** the media queries and the reduced-motion list. |
+| HTML shell | Header (tabs, mute), `#games`, `#setbtn`, `#stage`, footer, modals `#zoom` `#picker` `#confirm`, `<canvas id="fx">` |
+| Utilities | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate` |
+| Storage | `LS` (prefix `bps.`), `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk)`, `getCache`/`putCache`, `pruneOld` |
+| Image cache | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
+| Sound | `RIP` (rip settings, 21 keys) · `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` |
+| Particles | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
+| Rarity | `TIERS`, `tierPkmn`, `tierMtg`, `tierYgo` |
+| Odds | **`TPL`**, `packSize`, `byTier`, `slotDist`, `roll`, `buildPack`, `expected` |
+| Gloamreach | `ELEM`, `ODATA`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, `face(card, size)` |
+| Card sources | `getJSON` (timeout + retries), **`DV`**, `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
+| State | `st`, `renderControls`, `BACKS`/`applyBack`, `updateMute`, `showLoading`, `showError`, `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
+| Single pack | `renderStage`, `rarityNotice`, `record` (stats + spend per pack), `TEAR` + `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
+| Open 10 | `O10` (speeds; Instant = no entry), `open10`, `R10` + `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
+| Pack wrapper | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt` |
+| Binder, stats | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages` |
+| Modals | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
+| Events | `ACT` (the `data-act` → handler map), one delegated click handler (it zooms anything with `data-k`), `keydown` |
+| Test hook | `window.__bps = {buildPack, expected, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
+
+**Open 10 state** (all on `st`):
+- `mode` is `'bulk'` during Open 10, and `bulk` holds the 10 packs.
+- `packId` is the run token: every async step checks it.
+- `rip10` holds the run's id while the tear scene plays.
+- `bulkDone` means finished.
+- `bulkWait` and `bulkReady` track the wait for images.
+- `podAnim` is the id whose podium `renderBulk` should draw face-down.
+- `busy` holds the single pack's id while it tears; `rip10At` is when the tear scene started.
+
+**Data shapes**
+- **Normalized card:** `{k, id, name, num, rarity, tier, img, imgL}`.
+  - Optional fields: `art` (pack fronts), `imgB, imgBL` (Magic back face), `ub: 1` (Universes Beyond) and `nr: 1` (no rarity in the source).
+  - Gloamreach cards add `{type, el, flavor, pw, gd, cost, numL}` and are drawn by `oFace`.
+- **Card key `k`:**
+  - Pokémon: the card id (`me6-1`).
+  - Magic: the Scryfall id.
+  - Yu-Gi-Oh!: `${id}_${set_code}_${set_rarity_code || set_rarity}`.
+  - Gloamreach: `o<id>`. Ids 1–78 are the original cards (fixed forever), and 79–150 were added on 2026-12-03. The printed number is separate (`num`, `numL`).
+  - **Never change how keys are built**: it orphans owned cards.
+- **Pack entry:** `{c, t, foil, i, isNew, up}`.
+- **Set key:** `setKey = game + ':' + setId`. YGO's set id is the set name.
+
+**Adding a game:**
+1. Add a `GAMES` entry (`short`, `g` colors, `sets()`, `cards()` returning normalized cards).
+2. Add a tier function and a `TPL` entry.
+3. Add CSS for `body[data-game=…]` and its back.
+4. Add mocks and assertions in `test_mocked.py`.
+
+---
+
+## 5. Data sources and limits
+
+| Game | Set list | Cards | Images |
+|---|---|---|---|
+| Pokémon | `raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master/sets/en.json`; newest first, `total ≥ 60`, no "promo" | `…/cards/en/<setId>.json` | `images.small/.large`, logo `images.logo`; hosts `images.scrydex.com` and `images.pokemontcg.io` (CORS ✅) |
+| Magic | `api.scryfall.com/sets`: not digital; expansion/core/masters/draft_innovation; `card_count ≥ 80`; released | `/cards/search?q=e:<code>&unique=prints&order=set`, following `next_page` 550 ms apart. Basic lands are dropped. Keeps `booster: true` cards, or one print per name if fewer than 40 have it. | `image_uris.normal/.large` (double-faced cards: `card_faces[0/1]`), `art_crop`, `icon_svg_uri`, back from `backs.scryfall.io` (CORS ✅) |
+| Yu-Gi-Oh! | `db.ygoprodeck.com/api/v7/cardsets.php`: `num_of_cards ≥ 50`, `tcg_date` not in the future, tins/decks/promos excluded, newest first | `cardinfo.php?cardset=<name>`; each matching `card_sets` entry is a print; placeholder "New" prints are dropped | `card_images[0].image_url`, `image_url_cropped`, pack photo `set_image`. **No CORS**, so they load as plain `<img>` (cached by the browser for 31 days) |
+
+**Limits (from `CLAUDE.md`, with the detail):**
+- **YGOPRODeck:** above 20 requests/second you get a **1-hour IP ban**. They ask clients to store data locally and not hotlink images repeatedly.
+- **Scryfall:** at most 2 searches/second, other calls under 10/second. Send `Accept: application/json`. Don't repackage their data.
+- **Pokémon:**
+  - Never call `api.pokemontcg.io` from `file://` (section 10). It's only a fallback over http(s).
+  - Never loop over sets or pages without delays.
+- **Images:** all go through `IMG`'s queue.
+
+**Default set** (first run of a game, `autoPick`):
+- Newest first. Sets passing `GAMES[g].prefer` are tried first, at most 3 tries; otherwise the first candidate is used.
+- **Pokémon:** the newest set.
+- **Magic:** prefers expansions and skips Universes Beyond.
+  - UB is detected by `promo_types` containing `"universesbeyond"`.
+  - `check` rejects a UB set from its first search page, so a skip costs 1 request plus a 550 ms wait.
+- **Yu-Gi-Oh!:** `prefer` skips premium lines by name. `ok` needs at least one Common, so a premium set the name filter misses is rejected after loading.
+- Sets that were loaded and rejected stay saved, so picking one later is instant.
+
+**Image cache:**
+- `IMG.src(url)` checks IndexedDB first. Otherwise it fetches with CORS, stores the Blob, and returns a `blob:` URL.
+- A failed fetch adds the host to `IMG.noCors` for the session (a 404 doesn't).
+- `images.ygoprodeck.com` is listed as no-CORS up front.
+
+---
+
+## 6. Rarity tiers
+
+Six tiers drive the odds, colors, glow, suspense, particles and sound. The tier names (`TIERS`) label chips, tallies and Stats for every game, and they are the Gloamreach card rarities. Real cards show their own printed rarity.
+
+| Tier | Name | Pokémon (`tierPkmn`) | Magic | Yu-Gi-Oh! (`tierYgo`) |
+|---|---|---|---|---|
+| 1 | Common | Common, Promo, missing | common | Common, Short Print, Super Short Print |
+| 2 | Uncommon | Uncommon | uncommon | (none) |
+| 3 | Rare | Rare | rare | Rare (incl. Duel Terminal/Normal Parallel) |
+| 4 | Epic (was "Holo" until 2026-12-03) | Rare Holo, Double Rare | (none) | Super, Shatterfoil, Starfoil, Mosaic |
+| 5 | Ultra | Ultra, Illustration Rare, EX/GX/V/VMAX/VSTAR, ACE SPEC, Radiant, Amazing, Trainer Gallery, … | mythic | Ultra, Gold, Premium Gold, Ultra Parallel |
+| 6 | Secret | Secret, Hyper, Rainbow, Special Illustration, Shiny Ultra, Gold, Shining, … | special, bonus | Secret, Ultimate, Ghost, Starlight, Collector's, Quarter Century, Platinum, Prismatic, Grand Master |
+
+- When a slot asks for a tier the set lacks, its weights are renormalized over the tiers that exist; if none exist, it uses the nearest tier.
+- New rarity strings appear with new sets: run the live test and check its rarity → tier list.
+
+---
+
+## 7. Pack templates (`TPL`)
+
+Invented, approximate odds (official rates mostly aren't published).
+
+| Game | Size | Slots |
+|---|---|---|
+| Pokémon | 10 | 4×C · 3×U · foil (C50/U35/R15) · foil "reverse or hit" (C40/U30/R14/Ultra11/Secret5) · rare (R66/Epic22/Ultra9/Secret3) |
+| Magic | 12 | 6×C · 3×U · wildcard (C40/U35/R20/Mythic4/Special1) · foil (C60/U25/R11/M3/S1) · rare (R86/Mythic13/Special1) |
+| Yu-Gi-Oh! | 9 | 7×C · 1×Rare · foil (Super70/Ultra20/Secret10) |
+| Gloamreach | 10 | 5×C · 3×U · foil (U40/R40/Epic20) · rare (R58/Epic24/Ultra14/Secret4) |
+
+The mocked test prints expected vs simulated pulls per pack for all four. They should match to about ±0.01.
+
+---
+
+## 8. Storage
+
+- **localStorage** (prefix `bps.`):
+  - `col`: `{setKey: {cardKey: count}}`.
+  - `stats`: `{packs, cards, best, cents, dry: {packs, cents, unk?}, days: {YYYY-MM-DD: packs}, longest, bestPack: {score, tiers, set, sk, date}, sets: {setKey: {packs, cards, tiers, name, game, cents, trk, trkCards, newC, foils}}}`.
+    - `trk*`, `newC`, `foils`, `days`, `longest` and `bestPack` started on 2026-12-03, so older packs aren't in them. Fun facts says "since stats update" when that matters.
+  - `prefs`: `{muted, game, o10?, set: {game: setMeta + pick}, prices?, setPrice?}`.
+  - `sets.<game>.<DV>`: the set list, refreshed after 3 days.
+  - `set.<game>.<id>.<DV>`: normalized cards, an LRU of 17 via `cidx`.
+- **Spend:**
+  - Stored in whole **cents**. `record()` adds it when a pack opens, at that moment's price (`setPrice` › `prices` › `PRICE`).
+  - `dry` restarts on any pack with a Secret.
+  - Stats saved before v2 were backfilled once as packs × default price.
+- **`prefs.set[g].pick`:** `'auto'` (chosen by `autoPick`) or `'hand'` (chosen in the picker).
+- **`DV`** (now `v5`): bump it whenever card normalization changes, so saved set data reloads. At startup `pruneOld` deletes set data from other versions. Collections are unaffected.
+- **IndexedDB** `bps-img`, store `i`: url → Blob (cleared from Stats → Saved data).
+- **Resets** clear the collection and stats, not saved data.
+- A `file://` page has its own storage origin: serving the app from localhost would start a fresh collection.
+
+---
+
+## 9. Backlog
+
+**Ask the owner before building any of these:**
+- **Declined or deferred ideas:**
+  - Drag across the top seal to tear.
+  - A price sticker on the pack, and a "this session" spend counter.
+  - A real recorded rip sound (embedded as base64; see `HISTORY.md`).
+  - Swipe-to-flip in Open 10.
+- **P1 (optional):**
+  - Pokémon era templates (older sets had different pack structures).
+  - A premium Yu-Gi-Oh! template for sets with no Commons or Rares.
+- **P2 (polish and accessibility):**
+  - A focus trap in modals, with focus returning to the card when zoom closes.
+  - An `aria-live` announcement of each pull, and arrow-key navigation between cards.
+  - Very long set names on the pack and in the set button.
+- **P3 (extras):**
+  - Several pack types per set, and a play-money budget.
+  - A rare "god pack", a pull history log, and a mixed "chaos" pack across games.
+  - Export/import of the collection as JSON.
+
+**Owner checks by hand:** how the hover feels, the Open 10 pacing and podium, and touch swipe on a real iPhone.
+
+---
+
+## 10. Gotchas
+
+**Data sources**
+- **`api.pokemontcg.io` rejects `Origin: null`.** Every request from a `file://` page gets an error page without a CORS header, which the browser reports as "Failed to fetch". That's why Pokémon data comes from GitHub.
+- **Universes Beyond sets look like normal expansions** in Scryfall's `/sets`. Only the cards tell (`promo_types: ["universesbeyond"]`). `security_stamp` doesn't help: it's `oval` on regular sets too.
+- **Scryfall `booster` can be `false` on every card** of a new set, hence the one-print-per-name fallback. Some sets flag basic lands `booster: true`, so those are filtered by `type_line`.
+- **YGOPRODeck quirks:**
+  - Future sets appear in `cardsets.php`.
+  - Placeholder `set_rarity: "New"` prints sit next to the real ones.
+  - `card_sets` doesn't link to an artwork, so `card_images[0]` is used.
+  - Their card back image is blurry (not used).
+- **Image hosts change:** new Pokémon sets moved to `images.scrydex.com`. If images stop loading, check the host's CORS with the live test.
+
+**Pack**
+- **Never change a running CSS animation's duration on hover:** the browser remaps the elapsed time and the element jumps (v1's pack jiggle). Put hover effects on a separate layer.
+- **Idle float:**
+  - The `wob` keyframes multiply by `--fa` (`1 - --lift`), so the float shrinks to 0 while hovering.
+  - The animation itself (name, 4.6 s, running) never changes.
+  - The test asserts both.
+- **Pack layers:**
+  - **The nesting:** `.packbox` (hover vars `--rx --ry --lift --lx --ly`) › `.pack` (the float, `#pack`, the click target) › `.ptilt` › `.pbase` + `.ptop` + `.prip`.
+  - **`.pack` has no var defaults of its own:** the tilt test reads the inherited `--ry`.
+  - **No seam:** `.pbody` and `.ptop` each hold a full copy of the face, clipped below and above one shared jagged line.
+  - **The tear:** it animates `.ptop`, `.prip`, `.pcard` and `.pbase`, so it stacks with the tilt.
+- **Pack faces:**
+  - Sized in `cqw`.
+  - The Magic set symbol is a CSS `mask` from `IMG.src(icon_svg_uri)`.
+  - The YGO printed front drops `printed` on error. Its listener goes on before `hydrate`'s.
+  - Pokémon art is the card image cropped to the artwork (`object-position 50% 18%`, `scale(1.3)`); go lower and the attack text shows.
+
+**Cards and flipping**
+- **Card shadows:** faces use `box-shadow` only. A `filter` on `.tilt` or `.inner` flattens the 3D and breaks the flip. The table shadow is `.slot::before`, set `12px` up from the slot's bottom so it sits under the card, not under the rarity label. The label (`.tag`) is `position:relative`, so it paints above the shadow (it used to be darkened by it).
+- **Flip directions:**
+  - `rotateY(-180deg)` (left) needs nothing on `.front`.
+  - Vertical flips pre-turn `.front` with `rotateX(180deg)` so the face ends upright.
+- **Drag-to-flip:**
+  - **No pointer capture:** it would stop hit-testing the other cards. The code uses `document.elementFromPoint` instead (`#fx` and `.newb` are `pointer-events: none`).
+  - **Suppressing the click after a drag:** it's swallowed in the capture phase. The flag clears after 0 ms for a mouse and 400 ms for touch, since a touch's click can arrive late.
+- **Touch swipe:** only face-down cards have `touch-action:none`. Putting it on the whole grid would block scrolling over the cards.
+
+**Timers and re-renders** (the stress test covers these)
+- **Every delayed step must check that its run is still current.** That means `st.packId` (or `st.rip10`, `st.token`), plus the mode and tab where it matters. Anything that replaces the view bumps `st.packId` and clears `st.busy`: `selectSet`, `open10`, `another` and Reset everything. The single-pack tear stores its id in `st.busy` and only shows the reveal if that pack is still current.
+- **Elements can leave the page mid-animation** (a tab switch re-renders). Re-find elements when a timer fires instead of holding on to them. `FX.burst` ignores 0,0 (where a detached element measures), and `flipSlot` returns after marking the card face-up.
+- **Saved data is validated on load** (`isObj`/`obj`): a stats, collection, prefs or cache index of the wrong shape falls back to defaults.
+- **Particles move by elapsed time** (`dt` in `FX.tick`), so they look the same on 60, 120 and 144 Hz screens.
+- **`skiprip` ignores clicks in the first 400 ms** of the tear scene, so the second click of a double-click on Open 10 doesn't skip it.
+
+**Open 10**
+- **Face-down minis and podium cards carry `data-kq`, not `data-k` or `title`.** The global click handler zooms anything with `data-k`; `data-kq` is copied to `data-k` when the card turns.
+- **`renderBulk(true)` marks the reveal finished** (that's how a return to the tab shows the completed view). So `open10` switches the tab itself instead of calling `setTab`.
+- **Tear scene:**
+  - Every `renderBulk` clears `st.rip10`, and `endRip10` only moves on if the id, mode, tab and `packId` still match.
+  - The scene's packs have no `#pack` id (the tests and `bindPackTilt` expect exactly one).
+- **Waiting for images:**
+  - While `st.bulkWait` holds the id, `runBulk` stops and a second Skip is ignored.
+  - Image downloads keep `IMG`'s pacing, which is why a set's first Instant takes a few seconds. Don't loosen it without checking each host's limits.
+- **Podium:**
+  - `finishBulk` sets `st.podAnim` before `renderBulk(true)`. Any other render draws the podium face-up.
+  - The best card keeps the `.bestcard` class, and the tests count it.
+- **Full-width rows:** `.bulkbar` and `.brows` use `100vw`, which includes the scrollbar, so the 40 px margin is what stops sideways scrolling on Windows. Keep the margin and the test's `scrollWidth` checks.
+
+**Sound**
+- **Levels:**
+  - The tear sums several layers. Raise one `RIP` gain and the peak climbs fast, so keep a full tear's peak under ~0.5 (the test fails at 0.9).
+  - Grains and the rip are rendered into buffers in JS, not built from hundreds of nodes.
+  - `S.bus` rebuilds its reverb when the `AudioContext` changes.
+
+**Code style**
+- **Gloamreach frames:** per-tier rules on `.oc.ot1` to `.oc.ot6`, with the frame drawn by `.oc::before` (box-shadow rings; Secret uses a masked conic gradient). Everything is sized in `cqw`, so frames scale from thumbnails up to zoom.
+- **CSS containers:** `container-type` sits on the face wrappers (`.front, .tf, .bface, .bf, .zface`), not on `.oc`, or Gloamreach text shrinks.
+- **12-card packs** use `.grid.six`.
+- **No `//` comments** in the minified JS: a `//` swallows the rest of its line. Use `/* */`.
