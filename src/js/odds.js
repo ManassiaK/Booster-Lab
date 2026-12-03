@@ -1,16 +1,19 @@
 /* ---------- rarity tiers ---------- */
-const TIERS=[null,'Common','Uncommon','Rare','Epic','Ultra','Secret'];   /* tier 4 was 'Holo' until 2026-12-03 (owner: "a foil Holo" read confusingly) */
+const TIERS=[null,'Common','Uncommon','Rare','Epic','Ultra','Secret'];
+/* Rarity names the tier functions don't recognize (a new set's "Mega Shiny Rare"...) get a fallback tier and are counted
+   here, per game: UNK.pkmn['mega shiny rare'] = cards. The live test reports them, so a new name gets mapped on purpose. */
+const UNK={},unk=(g,r)=>{const m=UNK[g]||(UNK[g]={});m[r]=(m[r]||0)+1};   /* tier 4 was 'Holo' until 2026-12-03 (owner: "a foil Holo" read confusingly) */
 function tierPkmn(r){r=(r||'').toLowerCase();if(!r||r==='promo')return 1;
   if(/secret|hyper|rainbow|special illustration|shiny ultra|gold|holo star|shining/.test(r))return 6;
   if(r.includes('uncommon'))return 2;if(r.includes('common'))return 1;
   if(/ultra|illustration|\bex\b|\bgx\b|\bv\b|vmax|vstar|lv\.x|legend|prime|break|amazing|radiant|\bace\b|prism|shiny|gallery|classic/.test(r))return 5;
   if(r.includes('double')||r.includes('holo'))return 4;
-  return 3}
-function tierMtg(r){return {common:1,uncommon:2,rare:3,mythic:5,special:6,bonus:6}[r]||1}
+  if(r!=='rare')unk('pkmn',r);return 3}
+function tierMtg(r){const t={common:1,uncommon:2,rare:3,mythic:5,special:6,bonus:6}[r];if(!t)unk('mtg',String(r));return t||1}
 function tierYgo(r){r=(r||'').toLowerCase();if(/short print/.test(r))return 1;
   if(/starlight|ghost|quarter century|secret|collector|ultimate|platinum|prismatic|grand master/.test(r))return 6;
   if(/ultra|gold/.test(r))return 5;if(/super|shatterfoil|starfoil|mosaic/.test(r))return 4;
-  if(/rare/.test(r))return 3;return 1}
+  if(/rare/.test(r)){if(r!=='rare')unk('ygo',r);return 3}if(r&&r!=='common')unk('ygo',r);return 1}
 
 /* ---------- pack templates (approximate odds; edit freely) ---------- */
 const TPL={

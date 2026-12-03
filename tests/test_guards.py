@@ -9,6 +9,7 @@
 5. api.pokemontcg.io is only a fallback behind the file:// check (it rejects every file:// request).
 6. window.__bps (the test hook), TPL (the odds) and DV (the card-data version) still exist.
 7. The built file stays under the size budget.
+8. Every color-mix() has a plain-color fallback before it, for older browsers.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -76,6 +77,14 @@ def main():
     alljs = '\n'.join(js.values())
     for needle, why in [('window.__bps', 'the test hook'), ('const TPL', 'the odds table'), ("const DV='", 'the card-data version')]:
         if needle not in alljs: fail(f'{needle} is missing ({why})')
+
+    # 8. older browsers (Safari < 16.2): every color-mix() declaration follows a plain fallback of the same property
+    for name, text in css.items():
+        for m in re.finditer(r'([;{]\s*)([a-z-]+):[^;{}]*color-mix\(', text):
+            prop, before = m.group(2), text[:m.start() + 1]
+            prev = re.search(r'([a-z-]+):((?:[^;{}()]|\([^()]*(?:\([^()]*\)[^()]*)*\))*);\s*$', before)
+            if not (prev and prev.group(1) == prop and 'color-mix(' not in prev.group(2)):
+                fail(f'src/css/{name}: "{prop}" uses color-mix() without a plain {prop} fallback before it (older browsers would show nothing)')
 
     # 7. size budget
     kb = HTML.stat().st_size / 1024

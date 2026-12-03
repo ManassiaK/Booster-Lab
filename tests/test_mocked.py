@@ -72,6 +72,11 @@ async def s_odds(b):
           const Y=['Common','Short Print','Super Short Print','Rare','Super Rare','Ultra Rare','Secret Rare','Ultimate Rare','Ghost Rare','Starlight Rare','Quarter Century Secret Rare','Gold Rare','Platinum Secret Rare',"Collector's Rare",'Grand Master Rare'];
           return {P:Object.fromEntries(P.map(r=>[r,tierPkmn(r)])),Y:Object.fromEntries(Y.map(r=>[r,tierYgo(r)])),M:['common','uncommon','rare','mythic','special','bonus'].map(tierMtg)} }''')
         print('TIERS', json.dumps(tiers))
+        # every name above is known; an invented one gets a fallback tier and is counted for the live report
+        unk = await p.evaluate('''(() => { const B = window.__bps, before = JSON.stringify(B.UNK);
+          return {before, t: [B.tierPkmn('Mega Sparkle Rare'), B.tierMtg('timeshifted'), B.tierYgo('Plasma Rare')], after: B.UNK} })()''')
+        print('unknown rarities:', unk)
+        check(unk == {'before': '{}', 't': [3, 1, 3], 'after': {'pkmn': {'mega sparkle rare': 1}, 'mtg': {'timeshifted': 1}, 'ygo': {'plasma rare': 1}}}, unk)
         g = await p.evaluate('''(C => ({n: C.length, keys: new Set(C.map(c => c.k)).size, nums: new Set(C.map(c => c.num)).size, tiers: [1,2,3,4,5,6].map(t => C.filter(c => c.tier === t).length),
           o1: C.find(c => c.k === 'o1').name, o72: C.find(c => c.k === 'o72').name, o73: C.find(c => c.k === 'o73').name, o78: C.find(c => c.k === 'o78').name, last: C.find(c => c.num === '150').numL,
           epic: C.find(c => c.tier === 4).rarity}))(window.__bps.OSET.cards)''')
@@ -510,6 +515,7 @@ async def s_legacy_saves(b):
         m = await p.evaluate(LS('stats'))
         print('v1 stats backfill:', m['cents'], {k: v['cents'] for k, v in m['sets'].items()}, m['dry'])
         assert m['cents'] == 5 * 449 + 2 * 549 and m['sets']['ygo:Old Pack']['cents'] == 2245 and m['dry'] == {'packs': 0, 'cents': 0, 'unk': 1}, m
+        assert await p.evaluate('localStorage.getItem("bps.schema")') == '2', 'the save is marked with the current schema after migrating'
         await game(p, 'mtg')
         r = await p.evaluate('({name:window.__bps.st.set.name,pick:JSON.parse(localStorage.getItem("bps.prefs")).set.mtg.pick})')
         print('legacy mtg pref (not newest) ->', r)
@@ -521,6 +527,63 @@ async def s_legacy_saves(b):
         print('hand-picked UB set ->', r)
         assert r == {'name': 'Crossover Test', 'n': 60, 'ub': 60}, r
         await x.shot('16b_handpicked_ub')
+        return x.errors
+
+
+async def s_backup(b):
+    """Save a backup file, reset everything, restore it (Stats shows a note); bad and newer files are refused;
+    Stats suggests a backup after 100 packs."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await reveal_all(p)
+        await p.click('[data-tab=stats]'); await p.wait_for_selector('#bkinfo')
+        assert 'No backup yet' in await p.inner_text('#bkinfo')
+        async with p.expect_download() as dl:
+            await p.click('[data-act=export]')
+        d = await dl.value; path = await d.path(); name = d.suggested_filename
+        data = json.loads(open(path, encoding='utf-8').read())
+        print('backup file:', name, {k: (v if not isinstance(v, dict) else len(v)) for k, v in data.items()})
+        assert name.startswith('booster-lab-backup-') and name.endswith('.json'), name
+        assert data['app'] == 'Booster Lab' and data['kind'] == 'backup' and data['schema'] == 2 and data['stats']['packs'] == 1 and data['col'], data.keys()
+        assert 'Last backup' in await p.inner_text('#bkinfo') and 'Saved booster-lab-backup' in await p.inner_text('#bkmsg')
+        await x.shot('22_backup', el='#stage')
+        # reset everything, then restore from the file
+        await p.click('[data-act=resetall]'); await p.click('#confirm [data-r="1"]'); await p.wait_for_timeout(200)
+        assert (await p.evaluate(LS('stats')))['packs'] == 0
+        async def restore(file_path, confirm=True):
+            async with p.expect_file_chooser() as fc:
+                await p.click('[data-act=import]')
+            await (await fc.value).set_files(file_path)
+            if confirm:
+                await p.wait_for_selector('#confirm:not([hidden])'); txt = await p.inner_text('#confirm')
+                async with p.expect_navigation():
+                    await p.click('#confirm [data-r="1"]')
+                return txt
+        txt = await restore(path); print('restore dialog:', txt.replace('\n', ' | '))
+        assert '1 packs opened' in txt and 'different cards' in txt, txt
+        await p.wait_for_selector('#bkmsg', timeout=15000)
+        r = await p.evaluate('({tab: window.__bps.st.tab, msg: document.querySelector("#bkmsg").textContent, packs: JSON.parse(localStorage.getItem("bps.stats")).packs, col: Object.keys(JSON.parse(localStorage.getItem("bps.col"))).length, schema: localStorage.getItem("bps.schema")})')
+        print('after restore:', r)
+        assert r == {'tab': 'stats', 'msg': 'Backup restored.', 'packs': 1, 'col': 1, 'schema': '2'}, r
+        # files that aren't backups, or come from a newer version, are refused with a message
+        import os, tempfile
+        tmp = tempfile.mkdtemp()
+        for fname, body, want in [('junk.json', '{not json', "couldn't be read"), ('other.json', '{"hello": 1}', "isn't a Booster Lab backup"),
+                                  ('newer.json', json.dumps(dict(data, schema=99)), 'newer version')]:
+            fp = os.path.join(tmp, fname); open(fp, 'w', encoding='utf-8').write(body)
+            await restore(fp, confirm=False); await p.wait_for_timeout(200)
+            m = await p.inner_text('#bkmsg'); assert want in m, (fname, m)
+            assert await p.locator('#confirm').is_hidden()
+        # a v1 backup (before spend tracking) is upgraded on restore, like an old save
+        old = dict(data, schema=1, stats={'packs': 5, 'cards': 50, 'best': None, 'sets': {'orig:gloam': {'packs': 5, 'cards': 50, 'tiers': {'1': 50}, 'name': 'Gloamreach', 'game': 'orig'}}})
+        fp = os.path.join(tmp, 'old.json'); open(fp, 'w', encoding='utf-8').write(json.dumps(old))
+        await restore(fp); await p.wait_for_selector('#bkmsg', timeout=15000)
+        s = await p.evaluate(LS('stats')); assert s['cents'] == 5 * 399 and s['packs'] == 5, s
+        # 100+ packs since the last backup: Stats suggests one
+        await p.evaluate('(() => { const s = JSON.parse(localStorage.getItem("bps.stats")); s.packs = 140; localStorage.setItem("bps.stats", JSON.stringify(s)); })()')
+        await p.reload(); await p.wait_for_selector('#pack'); await p.click('[data-tab=stats]'); await p.wait_for_selector('#bkinfo')
+        info = await p.inner_text('#bkinfo'); print('backup hint:', info[:90])
+        assert 'Back up your collection?' in info and await p.locator('#bkinfo.bkdue').count() == 1, info
         return x.errors
 
 

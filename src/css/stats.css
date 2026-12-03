@@ -34,6 +34,8 @@ table.odds{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
 .legend span.e::before{opacity:.35}
 .danger{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
 .danger.soft{margin-top:10px;padding-top:0;border-top:0}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.bkdue{color:var(--t5)}.bkdue b{color:#ffe08a}
 .notice{max-width:440px;margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,200,61,.1);border:1px solid rgba(255,200,61,.35);color:#ffe2a0;font-size:13px;text-align:center}
 .zbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .zface{transition:transform .2s ease-in}.zcard.zturn .zface{transform:rotateY(90deg)}

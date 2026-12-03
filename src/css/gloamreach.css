@@ -14,7 +14,7 @@
    Common matte and muted · Uncommon silver line · Rare blue-steel double line with a sheen · Epic violet rings on a woven
    foil · Ultra thick gold with a gold name bar · Secret full art with a rainbow frame. The footer symbol takes the rarity color. */
 .osym{color:var(--t1);letter-spacing:.3cqw}
-.oc.ot1{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 42%,#4a4f5a),color-mix(in srgb,var(--b) 55%,#16181d))}
+.oc.ot1{background:linear-gradient(160deg,#4a4f5a,var(--b));background:linear-gradient(160deg,color-mix(in srgb,var(--a) 42%,#4a4f5a),color-mix(in srgb,var(--b) 55%,#16181d))}
 .oc.ot1::before{border:.5cqw solid rgba(255,255,255,.16)}
 .oc.ot1 .oart{filter:saturate(.6) brightness(.9);border-color:rgba(0,0,0,.55)}
 .oc.ot1 .oh{background:rgba(0,0,0,.5)}
@@ -23,7 +23,7 @@
 .oc.ot3{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.14) 50%,transparent 62%),linear-gradient(160deg,var(--a),var(--b))}
 .oc.ot3::before{border:1cqw solid #9fd6ff;box-shadow:0 0 0 1cqw #1d4f86,0 0 0 1.4cqw #6fb8ff,inset 0 0 0 .5cqw rgba(255,255,255,.35)}
 .oc.ot3 .oh{background:linear-gradient(90deg,rgba(20,60,110,.85),rgba(0,0,0,.45))}.oc.ot3 .oart{border-color:#9fd6ff;box-shadow:0 0 2.5cqw rgba(110,190,255,.55)}.oc.ot3 .osym{color:var(--t3)}
-.oc.ot4{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1.4cqw,transparent 1.4cqw 2.8cqw),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1.4cqw,transparent 1.4cqw 2.8cqw),linear-gradient(160deg,color-mix(in srgb,var(--a) 70%,#c9a6ff),color-mix(in srgb,var(--b) 65%,#3b1470))}
+.oc.ot4{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1.4cqw,transparent 1.4cqw 2.8cqw),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1.4cqw,transparent 1.4cqw 2.8cqw),linear-gradient(160deg,var(--a),var(--b));background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1.4cqw,transparent 1.4cqw 2.8cqw),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1.4cqw,transparent 1.4cqw 2.8cqw),linear-gradient(160deg,color-mix(in srgb,var(--a) 70%,#c9a6ff),color-mix(in srgb,var(--b) 65%,#3b1470))}
 .oc.ot4::before{border:0;box-shadow:0 0 0 .5cqw #efe2ff,0 0 0 1.2cqw #6b33c4,0 0 0 1.6cqw #d6b8ff,inset 0 0 4cqw rgba(190,140,255,.55)}
 .oc.ot4 .oh{background:linear-gradient(90deg,#4a1d8f,#8a5ad6 50%,#4a1d8f)}.oc.ot4 .oh b{color:#f3e9ff;text-shadow:0 0 2cqw rgba(214,184,255,.9)}
 .oc.ot4 .oart{border-color:#d6b8ff;box-shadow:0 0 3.5cqw rgba(190,140,255,.75)}.oc.ot4 .osym{color:var(--t4)}

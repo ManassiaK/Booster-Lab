@@ -6,6 +6,7 @@ What was built and why, newest first. **Before reopening anything, read the owne
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Phase D approved** ("Start phase d"), including **backup files** (export/import, formerly a P3 item). The backup hint shows on Stats only. |
 | 2026-12-03 | **One session for everything:** the owner keeps all work in this one session. Don't suggest new chats or sessions per feature. |
 | 2026-12-03 | **Code split approved:** the source lives in `src/` and `py build.py` stitches it into the same single HTML file. It's a development-only build step; the owner still double-clicks one file. Phases A–C of `PLAN-faster-development.md` were approved together. |
 | 2026-12-03 | **Gloamreach has 150 cards** (like a real set), and its Secret rate is **4%** (the rare slot is R58/Epic24/Ultra14/Secret4). |
@@ -25,12 +26,18 @@ What was built and why, newest first. **Before reopening anything, read the owne
 - A price sticker on the pack, and a session spend counter.
 - A real recorded rip sound. The owner would supply a CC0 clip; it would be trimmed to ~20–40 KB mono, embedded as base64 with ±5% pitch, keeping synthesis as the fallback, with the source and license noted.
 - Swipe in Open 10.
-- The P1 to P3 items in `DEV-GUIDE.md` section 9.
+- The P1 to P3 items in `DEV-GUIDE.md` section 9 (export/import is now built).
 
 ---
 
 ## Changes after v2 (all 2026-12-03)
 
+- **Future-proofing (PLAN phase D):**
+  - **Backup:** Stats can save the collection, stats and settings to a file and restore them. After 100 packs without a backup, Stats suggests one.
+  - **Versioned saved data:** a `bps.schema` number and one `cleanData()` that validates and runs the numbered migration steps. The v1 spend backfill moved into it. Restored backups go through the same path.
+  - **Unknown rarity names** are counted (`UNK`) and listed by the live test. All card-source addresses now live in one table (`API`).
+  - **Older browsers:** every `color-mix` got a plain-color fallback (a guard keeps it that way), and the minimum browsers are listed in DEV-GUIDE.
+  - **Frame-time budget:** a stress scenario measures Open 10 and the podium at a 4× CPU slowdown. Smooth overall, with two short hitches noted in the backlog.
 - **Faster development** (PLAN phases A–C; the app itself didn't change):
   - **Git:** the project is now a local git repo (nothing uploaded).
   - **Source split:** `src/` holds 9 CSS files, 19 JS files and `shell.html`; `build.py` puts them together. The first build was byte-identical to the old file.

@@ -7,21 +7,37 @@ const LS={
 const freshStats=()=>({packs:0,cards:0,best:null,sets:{},cents:0,dry:{packs:0,cents:0},days:{},longest:0,bestPack:null});
 /* saved data of the wrong shape (a broken or hand-edited save) falls back to the defaults instead of breaking the app */
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),obj=v=>isObj(v)?v:{};
-let COL=obj(LS.get('col',{})), STATS=LS.get('stats',null);if(!isObj(STATS)||!isObj(STATS.sets))STATS=freshStats();
-const prefs=Object.assign({muted:false,game:'orig'},obj(LS.get('prefs',{})));if(!isObj(prefs.set))prefs.set={};if(!['normal','fast','instant'].includes(prefs.o10))delete prefs.o10;
-for(const k of['prices','setPrice'])if(k in prefs&&!isObj(prefs[k]))delete prefs[k];
-const save=()=>{LS.set('col',COL);LS.set('stats',STATS)};
-const savePrefs=()=>LS.set('prefs',prefs);
 /* Hypothetical spend, just for fun. Default USD prices (checked 2026-12-02): Pokémon 4.49 (booster MSRP), Magic 5.49 (Play Booster
    MSRP; Universes Beyond can be 6.99, so there's a per-set price), Yu-Gi-Oh! 4.49 (core booster MSRP), Gloamreach 3.99 (made up).
    Overrides: prefs.prices[game], prefs.setPrice[setKey]. Spend is added in cents when a pack opens, so edits only affect later packs.
    STATS.cents and STATS.sets[sk].cents: total spend. STATS.dry: packs and cents since the last pack with a Secret (unk: started counting at the v2 backfill). */
 const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99};
 const USD=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),money=c=>USD.format((c||0)/100);
+
+/* Saved data is {schema, col, stats, prefs}: bps.schema, bps.col, bps.stats and bps.prefs in localStorage, and the same
+   fields in a backup file. cleanData() is the one way in, for both: it fixes wrong shapes, then runs the numbered
+   migration steps from the save's version up to SCHEMA. When the saved shape changes: bump SCHEMA, add STEPS[n]
+   (it turns a version n-1 save into version n, in place), and add an old-save fixture to the legacy test.
+   Not here: the set-pick upgrade in chooseGame (it needs the network) and cached card data (DV, see start). */
+const SCHEMA=2;
+const STEPS={
+  2(d){   /* v1 = stats saved before v2: backfill each set's spend at the default price for its game */
+    let t=0,sec=0;for(const[sk,ss]of Object.entries(d.stats.sets)){ss.cents=(ss.packs||0)*Math.round((PRICE[ss.game||sk.split(':')[0]]||0)*100);t+=ss.cents;sec+=(ss.tiers||{})[6]||0}
+    d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,cents:t}}
+};
+function cleanData(raw){
+  const d=obj(raw),col=obj(d.col);let stats=d.stats;if(!isObj(stats)||!isObj(stats.sets))stats=freshStats();
+  const p=Object.assign({muted:false,game:'orig'},obj(d.prefs));if(!isObj(p.set))p.set={};if(!['normal','fast','instant'].includes(p.o10))delete p.o10;
+  for(const k of['prices','setPrice','backup'])if(k in p&&!isObj(p[k]))delete p[k];
+  const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:SCHEMA,out={col,stats,prefs:p};
+  for(let n=v+1;n<=SCHEMA;n++)STEPS[n](out);
+  return Object.assign(out,{schema:Math.max(v,SCHEMA),migrated:v<SCHEMA})}
+const D0=cleanData({schema:LS.get('schema',null),col:LS.get('col',{}),stats:LS.get('stats',null),prefs:LS.get('prefs',{})});
+let COL=D0.col,STATS=D0.stats;const prefs=D0.prefs;
+const save=()=>{LS.set('col',COL);LS.set('stats',STATS)};
+const savePrefs=()=>LS.set('prefs',prefs);
+if(D0.migrated)save();if(LS.get('schema',null)!==D0.schema)LS.set('schema',D0.schema);
 function priceC(game,sk){const sp=(prefs.setPrice||{})[sk],gp=(prefs.prices||{})[game];return Math.round((sp??gp??PRICE[game]??0)*100)}
-if(STATS.cents==null){   /* stats saved before v2: backfill each set's spend at the default price for its game */
-  let t=0,sec=0;for(const[sk,ss]of Object.entries(STATS.sets||{})){ss.cents=(ss.packs||0)*Math.round((PRICE[ss.game||sk.split(':')[0]]||0)*100);t+=ss.cents;sec+=(ss.tiers||{})[6]||0}
-  STATS.cents=t;STATS.dry=sec?{packs:0,cents:0,unk:1}:{packs:STATS.packs||0,cents:t};save()}
 function getCache(k){const v=LS.get(k,null);if(v){const idx=obj(LS.get('cidx',{}));idx[k]=Date.now();LS.set('cidx',idx)}return v}
 function putCache(k,v){
   const idx=obj(LS.get('cidx',{}));idx[k]=Date.now();

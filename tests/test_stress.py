@@ -12,7 +12,7 @@ import helpers
 from helpers import check, st, settle, game, finish_open10, cli
 
 Ctx = functools.partial(helpers.Ctx, seed=None)
-SERIAL = {'many_packs'}   # prints a timing; keep it out of the parallel crowd
+SERIAL = {'many_packs', 'frame_budget'}   # prints a timing; keep it out of the parallel crowd
 
 # ---------------- scenarios ----------------
 SPY = """window.__b = []; const F = window.__bps.FX, o = F.burst; F.burst = function (x, y, ...a) { window.__b.push([Math.round(x), Math.round(y)]); return o.call(F, x, y, ...a); };"""
@@ -326,6 +326,34 @@ async def s_mobile_widths(b):
         print('    phone widths:', out)
         for tab, o in out.items():
             check(o['sw'] <= 390, f'{tab} scrolls sideways on a phone: {o}')
+        return x.errors
+
+FRAMES = """window.__fr = []; window.__frOn = true; let last = performance.now();
+  const f = t => { if (!window.__frOn) return; window.__fr.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);"""
+
+async def s_frame_budget(b):
+    """Open 10 (tear scene, pack-by-pack reveal) and the podium on a CPU slowed 4x, like a modest phone:
+    frames must not regularly take longer than 50 ms (a visible stutter)."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        cdp = await x.c.new_cdp_session(p)
+        await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+        out = {}
+        for phase, act in [('tear+reveal', None), ('podium', 'skip')]:
+            if act is None:
+                await p.click('[data-act=open10]'); await p.evaluate(FRAMES); await p.wait_for_timeout(6000)
+            else:
+                await p.click('[data-act=skip10]'); await p.evaluate(FRAMES); await p.wait_for_timeout(3500)
+            fr = sorted(await p.evaluate('window.__frOn = false, window.__fr.slice(1)'))
+            n = len(fr); out[phase] = {'frames': n, 'p50': round(fr[n // 2], 1), 'p95': round(fr[int(n * .95)], 1), 'max': round(fr[-1]),
+                                       'over50': round(sum(f > 50 for f in fr) / n, 3)}
+        await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
+        print('    frame times at 4x CPU slowdown (ms):', out)
+        for phase, o in out.items():
+            check(o['over50'] <= 0.10 and o['p95'] <= 60, f'{phase}: too many slow frames at 4x slowdown: {o}')
+            # known hitches (2026-12-03): building the tear scene on the click (130-490 ms here) and the 100 card rows when
+            # the scene ends (~290 ms). The cap only stops them growing; lowering them is a possible optimization.
+            check(o['max'] <= 800, f'{phase}: one frame took {o["max"]} ms at 4x slowdown (known hitches are under 500 ms)')
         return x.errors
 
 if __name__ == '__main__':

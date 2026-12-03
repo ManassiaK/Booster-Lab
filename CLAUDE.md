@@ -7,7 +7,7 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
 - **`DEV-GUIDE.md`:** how the app works. It has the status, files and tests, features, code map, data sources and limits, rarity tiers, odds, storage, backlog and gotchas.
 - **`HISTORY.md`:** what was built when, and the **owner's decisions**. Check them before changing or re-adding anything.
 - **`CLAUDE-WORKFLOW.md`:** how to find, edit and test code here quickly, and how to report to the owner.
-- **`PLAN-faster-development.md`:** the development plan. Phases A–C are built; D is not started.
+- **`PLAN-faster-development.md`:** the development plan. Phases A–D are built.
 
 ## Rules
 - **Edit `src/`, never the built HTML.**

@@ -58,6 +58,7 @@ function renderStats(){
   <h3>${esc(set.name)}</h3><p>${ss.packs} pack${ss.packs===1?'':'s'} opened here · ${own} of ${set.cards.length} cards</p>
   <table class="odds"><thead><tr><th>Rarity</th><th>Expected vs yours</th><th class="n">Expected / pack</th><th class="n">Yours / pack</th><th class="n">Pulled</th><th class="n">Owned</th></tr></thead><tbody>${rows.map(r=>`<tr class="t${r.t}"><td class="r">${TIERS[r.t]}</td><td><div class="bars"><i class="e" style="width:${(r.e/mx*100).toFixed(1)}%"></i><i style="width:${(r.y/mx*100).toFixed(1)}%"></i></div></td><td class="n">${f(r.e)}</td><td class="n">${ss.packs?f(r.y):'–'}</td><td class="n">${r.n}</td><td class="n">${(a=>a.filter(c=>col[c.k]).length+' / '+a.length)(set.cards.filter(c=>c.tier===r.t))}</td></tr>`).join('')}</tbody></table>
   <div class="legend"><span class="e">Expected</span><span>Yours</span></div>
+  ${backupHTML()}
   <h3>Saved data</h3><p class="small dim" id="saved">Measuring…</p>
   <div class="danger soft"><button class="btn" data-act="clearimgs">Clear saved images</button><button class="btn" data-act="clearsets">Clear saved set data</button></div>
   <div class="danger"><button class="btn" data-act="resetset">Reset this set</button><button class="btn" data-act="resetall">Reset everything</button></div></section>`;

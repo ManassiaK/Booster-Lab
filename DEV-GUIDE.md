@@ -10,7 +10,7 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 - **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~139 KB). The owner opens it by double-clicking, so it runs from `file://`.
 - **The source:** it's built from `src/` (9 CSS and 19 JS files plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
 - **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Gloamreach**, an original 150-card set drawn in code (25 per element: 8 Common, 6 Uncommon, 4 Rare, 2 Epic, 3 Ultra, 2 Secret; numbered /138 with the Secrets as 139–150).
-- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). Nothing is in progress.
+- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Nothing is in progress.
 - **Last live checks** (Chrome on Windows 11, from `file://`):
   - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
   - **Pack art, 2026-12-03:** all three real games load their pack art, with no console errors.
@@ -19,6 +19,9 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
   - Microsoft Edge.
   - Firefox (it may block IndexedDB on `file://`; the code degrades gracefully).
   - A real iPhone. The owner has opened the file in the iOS Claude app's preview: Gloamreach works there, but the real-card games can't load (the preview blocks network requests).
+- **Minimum browsers:** Chrome/Edge 111+, Safari/iOS 16.2+, Firefox 113+ (container units `cqw`, mask compositing, `color-mix`).
+  - Older browsers: every `color-mix` has a plain-color fallback, so they show flatter colors instead of blank areas.
+  - Container units have no fallback: Gloamreach card text would be mis-sized there.
 
 ---
 
@@ -154,6 +157,9 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
   - What the packs would have cost: the total, per game (when 2+ games have been played), this set, per Ultra-or-better, per Secret, and the current drought since the last Secret.
   - **Edit prices** per game (plus an optional price for the current set) with **Reset to defaults**. New prices only affect later packs.
   - Default prices: Pokémon $4.49, Magic $5.49, Yu-Gi-Oh! $4.49, Gloamreach $3.99.
+- **Backup:** **Save a backup file** downloads the collection, stats and settings as `booster-lab-backup-<date>.json`. **Restore from a backup** checks the file, shows what it holds, asks, replaces everything and reloads on Stats with "Backup restored."
+  - Not-a-backup files and files from a newer version are refused with a message.
+  - After 100 packs since the last backup (or with none), the line turns gold: "Back up your collection?" It shows on Stats only, never over the opening.
 - **Saved data:** saved sets and their size, saved images and a storage estimate, plus **Clear saved images** and **Clear saved set data**. The collection stays.
 - **Resets:** **Reset this set** and **Reset everything**, each with an in-page confirm dialog.
 
@@ -180,23 +186,23 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 | CSS (`src/css/`) | `base` (theme vars `--bg --panel --line --dim`, `--t1..--t6` rarity colors, `--g1/--g2` per game, the layout), `pack` (wrapper `.packbox .pack .ptilt .pbase .ptop .prip .pf`, per-game faces, the tear, the Open 10 tear scene), `cards` (`.slot .tilt .inner .back .front`, per-game backs, `body.realback`, holo), `gloamreach` (`.oc` and the tier frames `.ot1..6`), `open10` (summary, `.bulkbar .brows .brow .minis .mini .podium .pc`), `binder`, `stats`, `modals`, `responsive` (the phone rules and the reduced-motion list) |
 | HTML shell (`shell.html`) | Header (tabs, mute), `#games`, `#setbtn`, `#stage`, footer, modals `#zoom` `#picker` `#confirm`, `<canvas id="fx">` |
 | Utilities (`utils.js`) | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate`, `reduced` |
-| Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk)`, `getCache`/`putCache` |
+| Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, **`SCHEMA`**, `STEPS` (numbered migrations), `cleanData(raw)` (validate + migrate; used at load and on restore), `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk)`, `getCache`/`putCache` |
 | Image cache (`imagecache.js`) | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
 | Sound (`sound.js`) | `RIP` (rip settings, 21 keys) · `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` |
 | Particles (`particles.js`) | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
-| Rarity and odds (`odds.js`) | `TIERS`, `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`**, `packSize`, `byTier`, `slotDist`, `roll`, `buildPack`, `expected` |
+| Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`**, `packSize`, `byTier`, `slotDist`, `roll`, `buildPack`, `expected` |
 | Gloamreach (`gloamreach.js`) | `ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, `face(card, size)` |
-| Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
+| Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, **`API`** (every source address), `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
 | State (`state.js`) | `st`, `renderControls`, `BACKS`/`applyBack`, `updateMute`, `showLoading`, `showError`, `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
 | Views (`views.js`) | `setTab`, `renderStage` |
 | Pack wrapper (`pack.js`) | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt` |
 | Single pack (`reveal.js`) | `rarityNotice`, `record` (stats + spend per pack), `TEAR` + `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
 | Open 10 (`open10.js`) | `O10` (speeds; Instant = no entry), `open10`, `R10` + `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
-| Binder, stats (`binder.js`, `stats.js`, `saved.js`) | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages` |
+| Binder, stats (`binder.js`, `stats.js`, `saved.js`) | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages`, `BACKUP_EVERY`, `backupHTML`, `exportData`, `importData` |
 | Modals (`modals.js`) | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
 | Events (`events.js`) | `ACT` (the `data-act` → handler map), one delegated click handler (it zooms anything with `data-k`), `keydown`, and the test hook |
 | Start (`start.js`) | Prunes saved set data from an older `DV`, then picks the game and set |
-| Test hook | `window.__bps = {buildPack, expected, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
+| Test hook | `window.__bps = {UNK, cleanData, buildPack, expected, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
 
 **Open 10 state** (all on `st`):
 - `mode` is `'bulk'` during Open 10, and `bulk` holds the 10 packs.
@@ -274,7 +280,7 @@ Six tiers drive the odds, colors, glow, suspense, particles and sound. The tier 
 | 6 | Secret | Secret, Hyper, Rainbow, Special Illustration, Shiny Ultra, Gold, Shining, … | special, bonus | Secret, Ultimate, Ghost, Starlight, Collector's, Quarter Century, Platinum, Prismatic, Grand Master |
 
 - When a slot asks for a tier the set lacks, its weights are renormalized over the tiers that exist; if none exist, it uses the nearest tier.
-- New rarity strings appear with new sets: run the live test and check its rarity → tier list.
+- **New rarity strings** appear with new sets. Any name a tier function doesn't recognize gets a fallback tier and is counted in `UNK`. The live test prints them under "unknown rarity names" and in `live_report.json`, so map each one in `odds.js` on purpose.
 
 ---
 
@@ -299,7 +305,14 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
   - `col`: `{setKey: {cardKey: count}}`.
   - `stats`: `{packs, cards, best, cents, dry: {packs, cents, unk?}, days: {YYYY-MM-DD: packs}, longest, bestPack: {score, tiers, set, sk, date}, sets: {setKey: {packs, cards, tiers, name, game, cents, trk, trkCards, newC, foils}}}`.
     - `trk*`, `newC`, `foils`, `days`, `longest` and `bestPack` started on 2026-12-03, so older packs aren't in them. Fun facts says "since stats update" when that matters.
-  - `prefs`: `{muted, game, o10?, set: {game: setMeta + pick}, prices?, setPrice?}`.
+  - `prefs`: `{muted, game, o10?, set: {game: setMeta + pick}, prices?, setPrice?, backup?: {t, packs}}`.
+  - `schema`: the saved-data version (now `2`).
+- **Schema and migrations:**
+  - `cleanData()` is the only way saved data comes in, both at load and on restore. It fixes wrong shapes, then runs `STEPS[n]` from the save's version up to `SCHEMA`.
+  - A save without `schema` counts as v1 if `stats.cents` is missing, otherwise as current.
+  - **When the saved shape changes:** bump `SCHEMA`, add `STEPS[n]`, and add an old-save fixture to `s_legacy_saves` (and to the v1-backup case in `s_backup`).
+  - **Not part of the schema:** the set-pick upgrade (in `chooseGame`, because it needs the set list) and cached card data (`DV`).
+- **Backup file:** `{app: 'Booster Lab', kind: 'backup', schema, exported, col, stats, prefs}`. A restore writes localStorage and reloads, and a `sessionStorage` flag (`bps.restored`) opens Stats with the note.
   - `sets.<game>.<DV>`: the set list, refreshed after 3 days.
   - `set.<game>.<id>.<DV>`: normalized cards, an LRU of 17 via `cidx`.
 - **Spend:**
@@ -332,7 +345,7 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
 - **P3 (extras):**
   - Several pack types per set, and a play-money budget.
   - A rare "god pack", a pull history log, and a mixed "chaos" pack across games.
-  - Export/import of the collection as JSON.
+- **Performance (not asked for):** two hitches show at a 4× CPU slowdown. Building the Open 10 tear scene on the click takes 130–490 ms, and building the 100 card rows when the scene ends takes ~290 ms. The rest stays under 21 ms per frame (95th percentile). Possible fixes: build the rows in steps, or during the scene. `s_frame_budget` caps the worst frame at 800 ms.
 
 **Owner checks by hand:** how the hover feels, the Open 10 pacing and podium, and touch swipe on a real iPhone.
 
@@ -412,6 +425,8 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
 - **Mock images** are colored by `crc32(url)`. Python's `hash()` changes every run.
 - **Parallel scenarios** share one browser. Timing checks (hover jiggle, podium timing, Open 10 duration) are in `SERIAL`, and the per-context `x.calls` keeps request counts separate.
 - **The fake clock** (`page.clock`) speeds up JS timers but not CSS animations. Use it only where timing isn't what's being tested.
+- **Line endings:** `.gitattributes` keeps text files LF in git. The built HTML is CRLF and marked `-text` so its bytes match the build. When a Python script writes a file, pass `newline='\n'`, since Windows text mode writes CRLF.
+- **Frame budget** (`s_frame_budget`, stress): Open 10 and the podium at a 4× CPU slowdown. At most 10% of frames over 50 ms, a 95th percentile ≤ 60 ms, and no frame over 800 ms.
 
 **Code style**
 - **Gloamreach frames:** per-tier rules on `.oc.ot1` to `.oc.ot6`, with the frame drawn by `.oc::before` (box-shadow rings; Secret uses a masked conic gradient). Everything is sized in `cqw`, so frames scale from thumbnails up to zoom.

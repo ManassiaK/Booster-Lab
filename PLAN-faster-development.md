@@ -6,7 +6,10 @@ Written 2026-12-03 at the owner's request. Each phase is independent, and steps 
 - **Done (2026-12-03):** phases A, B and C, approved together ("start phase 1-2. Do the code split").
   - Phase C is the full split, not the middle option. The minified lines are reflowed when they're touched; there was no bulk reformat.
   - **Changes from the plan:** section markers became separate files in `src/`, the code map is `tests/map.py`, and the tests also run in parallel.
-- **Not started:** phase D. D1 (export/import) needs the owner's OK.
+- **Done (2026-12-03):** phase D ("Start phase d").
+  - D1 backup file with a Stats-only hint, D2 `SCHEMA` + `cleanData()`, D3 `UNK` + the `API` table, D4 color fallbacks + the browser list, D5 `s_frame_budget`.
+  - **Skipped:** D3's optional monthly reminder to run the live test (it needs a scheduled task; ask if wanted).
+  - **D5 found** two hitches of a few hundred ms at a 4× slowdown (DEV-GUIDE backlog).
 - **Phase E:** the owner turned down "one session per feature" and keeps everything in one session. The other Phase E habits still apply.
 
 **Measured after A–C:**
@@ -156,8 +159,8 @@ The plan below attacks these in order of payoff per effort.
 | 1 | **A** (git, runner, screenshot diff, lab, map, lighter docs): **done** | 1 session | High, immediately | No (Pillow install and git are local) |
 | 2 | **B** (fake time, split tests, tiers, guard tests): **done** | 1 session | High: tests ~4× faster, fewer missed rules | No |
 | 3 | **C** (split source + build): **done, approved** | 1 session | Highest per change afterwards | **Yes** (given) |
-| 4 | **D1** (export/import) | Small | Protects your collection | **Yes** (P3 item) |
-| 5 | **D2–D5** | 1 session | Fewer surprises as browsers and APIs change | No |
+| 4 | **D1** (export/import): **done** | Small | Protects your collection | **Yes** (given) |
+| 5 | **D2–D5**: **done** | 1 session | Fewer surprises as browsers and APIs change | No |
 | always | **E** | none | High | — |
 
 Each phase ends with the full test suite passing and the docs updated. Nothing in the app's look or behavior changes, except D1 (new buttons) and D4 (fallbacks on old browsers).

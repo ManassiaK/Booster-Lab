@@ -319,6 +319,10 @@ async def main():
             report['games'].append(r)
             print_game(r)
         report['console_other'] = [m for gg, m in console if gg not in games]
+        # rarity names the app didn't recognize (they got a fallback tier): map them in odds.js on purpose
+        report['unknown_rarities'] = await page.evaluate('window.__bps.UNK')
+        print('
+unknown rarity names (fallback tier used):', report['unknown_rarities'] or 'none')
         await ctx.close()
         if browser:
             await browser.close()

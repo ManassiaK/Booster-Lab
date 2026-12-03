@@ -25,13 +25,15 @@ py tests/map.py               # the whole map (~180 lines)
 - **Undo:** use git (`git diff`, `git checkout -- <file>`), not scratch copies. Commit after each finished change that the owner has seen or approved. Commit messages end with the Co-Authored-By line.
 - **Use the Edit tool** on `src/` files. They're small, so the snippets stay short and unique.
 - **Long lines:** many lines are still minified. Reflow a line into short ones when you change it. Reformatting everything at once was skipped: little gain for a huge diff.
-- **For several replacements at once,** write a Python script with the Write tool (not a bash heredoc, which can trip a false safety block), using an assert-once `rep(old, new)`.
+- **For several replacements at once,** write a Python script with the Write tool (not a bash heredoc, which can trip a false safety block), using an assert-once `rep(old, new)`. Write files with `newline='\n'`: Windows text mode writes CRLF, which makes git diffs show every line changed.
 - **Backslashes:**
   - Use raw strings (`r"""…"""`) for JS that contains regex backslashes.
   - In the tests, JS inside a Python string needs `\\b` and `\\d`.
 - **New source file:** add its name to `CSS` or `JS` in `build.py`, in page order. A top-level `const` must come before any code that uses it at load time; functions hoist.
 - **The guards catch these** (`tests/test_guards.py`): `//` comments, unescaped `${x.name}`-style API text in templates, embedded base64 images, CSS `url()` to a remote host, a missing hook, and the size budget. If a flagged `${…}` is really safe, add it to `ESC_OK` with the reason.
 - **When card normalization changes,** bump `DV`. The `card_keys` scenario fails if a key changes.
+- **When the saved-data shape changes,** bump `SCHEMA` and add a `STEPS[n]` in `storage.js`, plus an old-save fixture in the tests.
+- **A new color-mix** needs a plain fallback of the same property right before it (the guards check).
 
 ## 4. Testing
 

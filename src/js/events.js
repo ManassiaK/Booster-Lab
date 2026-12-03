@@ -1,6 +1,7 @@
 /* ---------- events ---------- */
 const ACT={
   open:openPack,open10,
+  export:exportData,import:importData,
   another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage()},
   openpicker:openPicker,closepicker(){$('#picker').hidden=true},closezoom(){$('#zoom').hidden=true},
   zflip(b){const z=$('#zoom'),c=st.zc,img=$('.zface img.ci',z),zc=$('.zcard',z);if(!c||!c.imgB||!img||zc.classList.contains('zturn'))return;
@@ -55,5 +56,5 @@ document.addEventListener('keydown',e=>{
 });
 /* hidden window mid Open 10: finish quietly (timers are throttled in the background anyway) */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.mode==='bulk'&&!st.bulkDone)finishBulk(st.packId,true)});
-window.__bps={buildPack,expected,TPL,OSET,tierPkmn,tierMtg,tierYgo,GAMES,st,byTier,zoom,packArt,renderPack,S,FX,revealAll};
+window.__bps={UNK,cleanData,buildPack,expected,TPL,OSET,tierPkmn,tierMtg,tierYgo,GAMES,st,byTier,zoom,packArt,renderPack,S,FX,revealAll};
 
