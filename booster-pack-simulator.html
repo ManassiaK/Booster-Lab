@@ -646,6 +646,17 @@ display:flex;flex-direction:column;overflow:hidden}
 .dlg h3{margin:0 0 6px}.dlg p{color:var(--dim);margin:0}.dlg .actions{justify-content:flex-end;padding-bottom:0}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 
+/* the hidden dev panel (#dev at the end of the address): a small box in the bottom-left corner, under the modals */
+.devp{position:fixed;left:12px;bottom:12px;z-index:35;width:min(360px,calc(100vw - 24px));padding:10px 12px 12px;border-radius:14px;
+background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:13px}
+.devh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.devh .dim{font-size:11px;flex:1}
+.devh .x{width:28px;height:28px;font-size:20px}
+.devr{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.devr>span:first-child{color:var(--dim)}
+.devr>span:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.devp .btn{min-height:30px;padding:4px 11px;font-size:12px}.devp .btn.on{border-color:var(--acc)}
+.devp i{font-style:normal;color:var(--dim)}
+.devp input{width:92px;padding:5px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:inherit}
 @media(max-width:600px){
 :root{--cw:28vw}.grid.six{--cw:28vw}
 .grid{gap:14px 8px}
@@ -701,7 +712,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const natcmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
-const localDate=()=>{if(DEV.date)return DEV.date;const d=new Date();   /* DEV: dev.js */
+const localDate=d=>{if(!d&&DEV.date)return DEV.date;d=d||new Date();   /* today, or the given Date; DEV: dev.js */
 return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Safe HTML templates. html`<b>${name}</b>` escapes every value; html`` results and raw(s) are markup already and go in
@@ -745,7 +756,7 @@ Features read DEV, or listen to 'dev:force' (the wallet does). */
 const DEV={};
 function force(o){
 o=Object.assign({},o);
-if('seed' in o){seedRandom(o.seed);delete o.seed}
+if('seed' in o)seedRandom(o.seed);
 Object.assign(DEV,o);
 emit('dev:force',o);
 }
@@ -1679,7 +1690,8 @@ renderControls();
 st.retry=()=>selectSet(game,meta,pick);
 const ck=cacheKey(game,meta.id);
 try{
-const G=GAMES[game];let cards=G.fixed?G.local():getCache(ck);if(cards&&!Array.isArray(cards))cards=null;
+/* meta.cards: a made-up set (the dev panel's test sets) */
+const G=GAMES[game];let cards=meta.cards||(G.fixed?G.local():getCache(ck));if(cards&&!Array.isArray(cards))cards=null;
 if(!cards){showLoading(`Loading ${meta.name}…`);
 cards=await G.cards(meta,loadProg(meta.name,tk));
 if(!cards.length){const e=new Error('No cards found for this set.');e.status=404;throw e}
@@ -2818,6 +2830,54 @@ const z=$('#zoom'),c=st.zc,img=$('.zface img.ci',z),zc=$('.zcard',z);if(!c||!c.i
 st.zback=!st.zback;b.setAttribute('aria-pressed',st.zback);S.init();S.flip();zc.classList.add('zturn');
 setTimeout(()=>{IMG.set(img,st.zback?(c.imgBL||c.imgB):(c.imgL||c.img));zc.classList.remove('zturn')},reduced?0:200)},
 });
+/* ---------- the hidden dev panel: open the page with #dev at the end of the address ----------
+Buttons for the dev switches (dev.js): a god pack next, the wallet balance, a pretend date, a seed, and two test
+sets made from Noctara's cards. Everything it does is real: packs count in your stats and the wallet is your wallet.
+A test set keeps its own collection and stats ("Reset this set" in Stats clears them). */
+const DEVSETS={
+small:{name:'Test: small set',label:'Small set',cards:()=>[1,2,3,4,5,6].flatMap(t=>(byTier(OSET)[t]||[]).slice(0,2))},   /* 2 per tier: tiers run out */
+hits:{name:'Test: hits only',label:'Hits only',cards:()=>OSET.cards.filter(c=>c.tier>=4)}   /* Epic and up: every slot falls back */
+};
+const dayAfter=d=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+1);return localDate(t)};
+function devHTML(){
+const w=prefs.wallet,god=DEV.god===true?1:DEV.god||0,set=st.set&&st.set.id.startsWith('dev-');
+return html`
+<div class="devh"><b>Dev</b><span class="dim">changes are real: export a backup first (Stats)</span>
+<button class="x" data-act="devclose" aria-label="Close the dev panel">×</button></div>
+<div class="devr"><span>God pack</span><span><button class="btn" data-act="devgod">Next pack</button>
+${god?html`<i>${god} queued</i>`:''}</span></div>
+<div class="devr"><span>Wallet</span><span><input data-dev="wallet" type="number" min="0" step="0.01" aria-label="Wallet balance in dollars"
+value="${w?(w.bal/100).toFixed(2):''}" placeholder="off">${w?html`<button class="btn" data-act="devwalletoff">Off</button>`:''}</span></div>
+<div class="devr"><span>Date</span><span><i>${localDate()}${DEV.date?' (pretend)':''}</i><button class="btn" data-act="devday">+1 day</button>
+${DEV.date?html`<button class="btn" data-act="devrealdate">Real date</button>`:''}</span></div>
+<div class="devr"><span>Seed</span><span><input data-dev="seed" type="number" step="1" aria-label="Random seed"
+value="${DEV.seed??''}" placeholder="random"><i>${DEV.seed!=null?'packs repeat':''}</i></span></div>
+<div class="devr"><span>Test sets</span><span>${Object.entries(DEVSETS).map(([k,s])=>html`
+<button class="btn${st.set&&st.set.id==='dev-'+k?' on':''}" data-act="devset" data-val="${k}">${s.label}</button>`)}
+${set?html`<button class="btn" data-act="devback">Back</button>`:''}</span></div>`;
+}
+/* shown while the address ends in #dev; redrawn when a switch or a pack changes what it shows */
+function devPanel(){
+let el=$('#devpanel');
+if(location.hash!=='#dev'){if(el)el.remove();return}
+if(!el){el=document.createElement('aside');el.id='devpanel';el.className='devp';el.setAttribute('aria-label','Dev panel');document.body.append(el)}
+const a=document.activeElement;if(el.contains(a)&&a.tagName==='INPUT')return;   /* don't redraw under a field being typed in */
+el.innerHTML=html`${devHTML()}`;
+}
+addEventListener('hashchange',devPanel);
+for(const ev of['dev:force','pack:recorded','pack:shown','bulk:done'])on(ev,()=>devPanel());
+act({
+devgod(){force({god:(DEV.god===true?1:DEV.god||0)+1})},
+devwalletoff(){force({wallet:false})},
+devday(){force({date:dayAfter(localDate())});walletTick();refresh()},
+devrealdate(){force({date:null});walletTick();refresh()},
+devset(b){const s=DEVSETS[b.dataset.val];if(s&&!st.busy)selectSet(OSET.game,{id:'dev-'+b.dataset.val,name:s.name,cards:s.cards()}).then(devPanel)},
+devback(){chooseGame(st.game).then(devPanel)},
+devclose(){location.hash=''},
+});
+onInput('[data-dev=wallet]',i=>{const v=parseFloat(i.value);i.blur();force({wallet:isNaN(v)?false:Math.round(Math.max(0,v)*100)})});
+onInput('[data-dev=seed]',i=>{const v=parseInt(i.value,10);i.blur();if(!isNaN(v))force({seed:v})});
+devPanel();
 /* ---------- keyboard and screen readers ----------
 Modals (zoom, the set picker, the confirm dialog) keep focus inside them: Tab wraps around. When one closes, focus
 goes back to whatever opened it (or, if that was re-rendered meanwhile, the element with the same data-k). A

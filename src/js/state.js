@@ -75,7 +75,8 @@ async function selectSet(game,meta,pick){
   st.retry=()=>selectSet(game,meta,pick);
   const ck=cacheKey(game,meta.id);
   try{
-    const G=GAMES[game];let cards=G.fixed?G.local():getCache(ck);if(cards&&!Array.isArray(cards))cards=null;
+    /* meta.cards: a made-up set (the dev panel's test sets) */
+    const G=GAMES[game];let cards=meta.cards||(G.fixed?G.local():getCache(ck));if(cards&&!Array.isArray(cards))cards=null;
     if(!cards){showLoading(`Loading ${meta.name}…`);
       cards=await G.cards(meta,loadProg(meta.name,tk));
       if(!cards.length){const e=new Error('No cards found for this set.');e.status=404;throw e}

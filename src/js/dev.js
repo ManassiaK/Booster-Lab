@@ -9,7 +9,7 @@
 const DEV={};
 function force(o){
   o=Object.assign({},o);
-  if('seed' in o){seedRandom(o.seed);delete o.seed}
+  if('seed' in o)seedRandom(o.seed);
   Object.assign(DEV,o);
   emit('dev:force',o);
 }

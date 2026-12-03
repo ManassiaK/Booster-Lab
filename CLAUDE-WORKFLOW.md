@@ -52,6 +52,7 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
 - **The screenshot diff** lists only changed shots, with a crop at `tests/logs/diff/<name>.png` (left = baseline, right = now). Look at those crops, not every shot.
   - Changes you meant to make: run `--accept`.
   - Mid-animation shots have a looser threshold. The two mid-tear close-ups (`01c`, `01d`) aren't compared.
+- **The dev panel** (open the file with `#dev` at the end of the address) forces a god pack, sets the wallet or date, fixes the seed and loads test sets: the quick way to see a rare state by hand.
 - **The visual lab** shows one state without a test run: `py tests/lab.py rarities | zoom 6 | pack mtg | open10-live | podium | binder | stats` (add `--phone`). It writes `tests/shots/lab_*.png`.
 
 **Writing tests** (helpers in `tests/helpers.py`):

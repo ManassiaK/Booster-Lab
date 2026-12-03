@@ -1,0 +1,11 @@
+/* the hidden dev panel (#dev at the end of the address): a small box in the bottom-left corner, under the modals */
+.devp{position:fixed;left:12px;bottom:12px;z-index:35;width:min(360px,calc(100vw - 24px));padding:10px 12px 12px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:13px}
+.devh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.devh .dim{font-size:11px;flex:1}
+.devh .x{width:28px;height:28px;font-size:20px}
+.devr{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.devr>span:first-child{color:var(--dim)}
+.devr>span:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.devp .btn{min-height:30px;padding:4px 11px;font-size:12px}.devp .btn.on{border-color:var(--acc)}
+.devp i{font-style:normal;color:var(--dim)}
+.devp input{width:92px;padding:5px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:inherit}
