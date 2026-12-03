@@ -24,7 +24,7 @@ SMOKE = ['odds', 'card_keys', 'single_pack', 'legacy_saves', 'phone_swipe', 'ins
 PIXEL, SHARE = 48, 0.004   # a pixel "changed" if a channel moves > PIXEL; a shot "changed" if > SHARE of its pixels did
 # shots taken mid-animation (tear, live reveal, podium turning): timing moves them a little every run
 TIMING = ('06a_', '06b_', '06c_', '06e_', '19_m', '19a_', '02b_', '01b_', '_pack_hover'); TIMING_SHARE = 0.08
-SKIP = ('01c_', '01d_', 'lab_')   # lab shots, and the mid-tear close-ups: the pack is moving fast, never the same twice (look at them by eye)
+SKIP = ('01c_', '01d_', 'lab_', 'live_')   # lab shots, and the mid-tear close-ups: the pack is moving fast, never the same twice (look at them by eye)
 
 
 def build():

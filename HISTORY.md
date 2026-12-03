@@ -6,6 +6,8 @@ What was built and why, newest first. **Before reopening anything, read the owne
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **One session for everything:** the owner keeps all work in this one session. Don't suggest new chats or sessions per feature. |
+| 2026-12-03 | **Code split approved:** the source lives in `src/` and `py build.py` stitches it into the same single HTML file. It's a development-only build step; the owner still double-clicks one file. Phases A–C of `PLAN-faster-development.md` were approved together. |
 | 2026-12-03 | **Gloamreach has 150 cards** (like a real set), and its Secret rate is **4%** (the rare slot is R58/Epic24/Ultra14/Secret4). |
 | 2026-12-03 | **Tier 4 is "Epic", not "Holo":** "a foil Holo" read confusingly. The owner picked Epic over Super Rare and Rare+. |
 | 2026-12-03 | **Touch swipe-to-flip: yes.** It only starts on face-down cards, so the page still scrolls. |
@@ -29,6 +31,13 @@ What was built and why, newest first. **Before reopening anything, read the owne
 
 ## Changes after v2 (all 2026-12-03)
 
+- **Faster development** (PLAN phases A–C; the app itself didn't change):
+  - **Git:** the project is now a local git repo (nothing uploaded).
+  - **Source split:** `src/` holds 9 CSS files, 19 JS files and `shell.html`; `build.py` puts them together. The first build was byte-identical to the old file.
+  - **Test runner:** `tests/run.py` with tiers (smoke ~15 s, full ~90 s, stress ~1 min), logs in `tests/logs/`, and a screenshot diff against a local baseline.
+  - **Mocked test:** split into 12 independent scenarios that run in parallel. It now also asserts the odds simulation, card keys for every game, the Scryfall retry, and the cache on reload.
+  - **Stress test:** the 25-pack loop uses fake time (135 s → 3 s).
+  - **New tools:** `tests/test_guards.py` (the CLAUDE.md rules as checks), `tests/lab.py` (named visual states) and `tests/map.py` (the code map).
 - **Distinct Gloamreach rarities:** the owner said the cards looked "samey". Each tier now has its own frame (muted Common, silver Uncommon, blue-steel Rare, violet woven Epic, gold Ultra, rainbow full-art Secret), and the Epic, Ultra and Secret labels are bold capitals. Also fixed: the card's table shadow was darkening the rarity label under every card.
 - **Gloamreach 78 → 150 cards:** 12 new cards per element. The old cards keep their keys (`o1`–`o78`, so collections are safe), and the new cards are `o79`–`o150`. Printed numbers re-sort the set by element and rarity (`/138`, Secrets 139–150). The mocked test checks the counts, unique keys and the old key → card mapping.
 - **Holo → Epic:** `TIERS[4]`, the Fun facts wording, and a saved best pull shown with the card's current rarity. The mocked test checks that no "Holo" is left in Stats.

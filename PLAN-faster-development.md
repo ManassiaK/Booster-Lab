@@ -1,6 +1,18 @@
 # Plan: faster, cheaper and future-proof development
 
-Written 2026-12-03 at the owner's request. Nothing in this plan is built yet. Each phase is independent, and steps marked **needs your OK** change a project rule.
+Written 2026-12-03 at the owner's request. Each phase is independent, and steps marked **needs your OK** change a project rule.
+
+**Progress:**
+- **Done (2026-12-03):** phases A, B and C, approved together ("start phase 1-2. Do the code split").
+  - Phase C is the full split, not the middle option. The minified lines are reflowed when they're touched; there was no bulk reformat.
+  - **Changes from the plan:** section markers became separate files in `src/`, the code map is `tests/map.py`, and the tests also run in parallel.
+- **Not started:** phase D. D1 (export/import) needs the owner's OK.
+- **Phase E:** the owner turned down "one session per feature" and keeps everything in one session. The other Phase E habits still apply.
+
+**Measured after A–C:**
+- **Tests:** smoke 12 s, full mocked 86 s (was 119 s, as one script where the first failure hid the rest), stress ~60 s (was 187 s).
+- **Reading code:** the largest source file is 13 KB, against a 142 KB file before.
+- **Screenshots:** 42 of 44 are compared automatically, and an unchanged run reports 0 changed.
 
 ---
 
@@ -127,7 +139,7 @@ The plan below attacks these in order of payoff per effort.
 
 ## 6. Phase E: how we work together (costs nothing, saves the most per message)
 
-- **One session per feature.** Start a new chat for each new request. Claude reads CLAUDE.md and the docs fresh, which costs far less than carrying this whole history.
+- ~~One session per feature.~~ **Declined by the owner (2026-12-03):** all work stays in one session. Claude keeps the cost down with the runner, the screenshot diff and the small `src/` files instead.
 - **Say the size.**
   - "Quick" or "low effort" for small tweaks: Claude skips the stress test and the deep checks.
   - "Thorough" when you want everything checked.
@@ -141,9 +153,9 @@ The plan below attacks these in order of payoff per effort.
 
 | Order | Phase | Effort | Payoff | Your OK needed? |
 |---|---|---|---|---|
-| 1 | **A** (git, runner, screenshot diff, lab, map, lighter docs) | 1 session | High, immediately | No (Pillow install and git are local) |
-| 2 | **B** (fake time, split tests, tiers, guard tests) | 1 session | High: tests ~4× faster, fewer missed rules | No |
-| 3 | **C** (split source + build, or the un-minify middle option) | 1 session | Highest per change afterwards | **Yes** |
+| 1 | **A** (git, runner, screenshot diff, lab, map, lighter docs): **done** | 1 session | High, immediately | No (Pillow install and git are local) |
+| 2 | **B** (fake time, split tests, tiers, guard tests): **done** | 1 session | High: tests ~4× faster, fewer missed rules | No |
+| 3 | **C** (split source + build): **done, approved** | 1 session | Highest per change afterwards | **Yes** (given) |
 | 4 | **D1** (export/import) | Small | Protects your collection | **Yes** (P3 item) |
 | 5 | **D2–D5** | 1 session | Fewer surprises as browsers and APIs change | No |
 | always | **E** | none | High | — |

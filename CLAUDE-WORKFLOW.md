@@ -2,97 +2,82 @@
 
 How Claude works on this project quickly and without surprises. This is the "how I work" file: app facts are in `DEV-GUIDE.md` and decisions are in `HISTORY.md`.
 
-## 1. Start of a session
+## 1. Start of a session (or after a summary)
 
-1. `CLAUDE.md` loads automatically. Then skim `DEV-GUIDE.md` sections 1 (Status) and 9 (Backlog), and the decisions table at the top of `HISTORY.md`.
-2. **Don't read the whole HTML file** (~1,360 lines, many minified). Search for the name you need from the `DEV-GUIDE.md` code map, then read only those lines.
-3. If the request touches something in the HISTORY "ask before building" list, ask first. If the owner asks for it outright, that counts as the go-ahead; record it in HISTORY.
+1. `CLAUDE.md` loads automatically. Skim `DEV-GUIDE.md` section 1 (Status) and the decisions table at the top of `HISTORY.md`.
+2. `git log --oneline | head` shows what changed recently. `git status` shows uncommitted work.
+3. If the request touches something on the HISTORY "ask before building" list, ask first. If the owner asks for it outright, that counts as the go-ahead; record it in HISTORY.
 
 ## 2. Finding code
 
 ```bash
-grep -n 'function bulkFinale\|const O10' booster-pack-simulator.html | cut -c1-200   # where things are
-sed -n '1140,1165p' booster-pack-simulator.html | cut -c1-400                      # read a range, long lines trimmed
-grep -o '.\{0,80\}podAnim.\{0,120\}' booster-pack-simulator.html                    # context inside a minified line
+py tests/map.py open10        # files whose name matches, with every top-level name and its line
+py tests/map.py -n bulk       # where anything named *bulk* is defined
+py tests/map.py               # the whole map (~180 lines)
 ```
-
-- **CSS selectors** are one rule per line: `grep -n '\.pc\b'`.
-- **The reduced-motion list and the mobile rules** are in the `@media` blocks near the end of the CSS.
+- **Then read the one file** you need with the Read tool. Every file in `src/` is under 14 KB.
+- **CSS:** one file per area. The reduced-motion list and the phone rules are in `src/css/responsive.css`.
+- **Inside a long line:** `grep -o '.\{0,80\}podAnim.\{0,120\}' src/js/open10.js`.
 
 ## 3. Editing
 
-- **The project isn't a git repo.** Before a big edit, copy the file to the scratchpad (`cp booster-pack-simulator.html <scratchpad>/bps_before_X.html`).
-- **Short, unique snippets:** use the Edit tool.
-- **Long minified lines or several edits:** write a Python script to the scratchpad **with the Write tool**, then run `py <script>`. The pattern:
-  ```python
-  F='booster-pack-simulator.html'; s=open(F,encoding='utf-8').read()
-  def rep(old,new):
-      global s
-      assert s.count(old)==1,(old[:90],s.count(old)); s=s.replace(old,new)
-  rep("old exact text","new text")
-  open(F,'w',encoding='utf-8').write(s)
-  ```
-- **Don't put Python in a bash heredoc:** some content tripped a false safety block. Write the file instead.
+- **Edit `src/`**, never `booster-pack-simulator.html`. The test runner rebuilds it; `py build.py` does it by hand.
+- **Undo:** use git (`git diff`, `git checkout -- <file>`), not scratch copies. Commit after each finished change that the owner has seen or approved. Commit messages end with the Co-Authored-By line.
+- **Use the Edit tool** on `src/` files. They're small, so the snippets stay short and unique.
+- **Long lines:** many lines are still minified. Reflow a line into short ones when you change it. Reformatting everything at once was skipped: little gain for a huge diff.
+- **For several replacements at once,** write a Python script with the Write tool (not a bash heredoc, which can trip a false safety block), using an assert-once `rep(old, new)`.
 - **Backslashes:**
-  - Use **raw strings** (`r"""…"""`) for any JS that contains regex backslashes. In a normal Python string, `\b` becomes a backspace character.
-  - In the tests, JS inside a Python string needs `\\b`, `\\d`.
-- **Before slicing by index** (`s[:i]+new+s[j:]`), check which closing tags `s[j:]` starts with. A stray `</div>` once nearly broke the Open 10 header.
-- **When card normalization changes,** bump `DV`.
-- **Use `/* */` comments, never `//`.**
-- **Escape API strings with `esc()`.**
+  - Use raw strings (`r"""…"""`) for JS that contains regex backslashes.
+  - In the tests, JS inside a Python string needs `\\b` and `\\d`.
+- **New source file:** add its name to `CSS` or `JS` in `build.py`, in page order. A top-level `const` must come before any code that uses it at load time; functions hoist.
+- **The guards catch these** (`tests/test_guards.py`): `//` comments, unescaped `${x.name}`-style API text in templates, embedded base64 images, CSS `url()` to a remote host, a missing hook, and the size budget. If a flagged `${…}` is really safe, add it to `ESC_OK` with the reason.
+- **When card normalization changes,** bump `DV`. The `card_keys` scenario fails if a key changes.
 
 ## 4. Testing
 
-**Run it and read the result:**
 ```bash
-py tests/test_mocked.py > <scratchpad>/run.log 2>&1; echo exit $?
-grep -n 'Traceback\|AssertionError\|Error:' <scratchpad>/run.log | cut -c1-300
-tail -3 <scratchpad>/run.log | cut -c1-300        # the last line is the ERRORS list
+py tests/run.py                 # smoke: after every edit (~15 s)
+py tests/run.py full            # before saying "done": every scenario + screenshot diff (~90 s)
+py tests/run.py stress          # flows, timers, saved data (~1 min)
+py tests/run.py full podium     # only matching scenarios (any tier)
+py tests/run.py --accept        # after checking changed shots: make them the baseline
 ```
-- Give the Bash call `timeout: 600000`; the run takes a few minutes.
-- **Pass** = exit 0, and the ERRORS list is exactly 2× `ERR_FAILED` + 1× `503`.
-- **After changing flows, timers or saved data,** also run `cd tests && py test_stress.py` (~5 min; `py test_stress.py tear podium` runs only the matching scenarios). It prints PASS/FAIL per scenario.
-- **New race-prone feature?** Add a scenario: a `s_<name>(b)` function using `Ctx`. It's picked up automatically.
-- **Printing page text** that has ★ needs `PYTHONIOENCODING=utf-8` on Windows.
-- On a failure, the traceback names the test line. Print the state you need, rerun, then remove the debug print.
+- **What it prints:** one line per scenario, the failure with its `file:line`, then `ALL PASS` or `SOMETHING FAILED`. Full output is in `tests/logs/<suite>.log`; read it only on a failure.
+- **Give the Bash call `timeout: 600000`** for `full`, `stress` or `all`.
+- **The screenshot diff** lists only changed shots, with a crop at `tests/logs/diff/<name>.png` (left = baseline, right = now). Look at those crops, not every shot.
+  - Changes you meant to make: run `--accept`.
+  - Mid-animation shots have a looser threshold. The two mid-tear close-ups (`01c`, `01d`) aren't compared.
+- **The visual lab** shows one state without a test run: `py tests/lab.py rarities | zoom 6 | pack mtg | open10-live | podium | binder | stats` (add `--phone`). It writes `tests/shots/lab_*.png`.
 
-**Writing tests:**
-- **Flipping every card:** the Reveal all button is gone, so use `await page.evaluate('void window.__bps.revealAll()')`.
+**Writing tests** (helpers in `tests/helpers.py`):
+- **A scenario** is `async def s_<name>(b)` that opens `async with Ctx(b) as x`, then `await x.go()`, checks things, and returns `x.errors`. The runner picks it up automatically.
+- **Timing-sensitive scenarios** go in `SERIAL`, so they run alone and not alongside the parallel ones.
+- **`x.calls`** is that context's request log. Use it, not the global `CALLS`. Each context gets its own one-time Scryfall 503.
+- **Seeded packs:** the mocked tests seed `Math.random`, and every click or key press reseeds it, so packs repeat run to run. The stress tests use `seed=None`, so their packs are random.
+- **Fake time:** `await p.clock.install()` before `x.go()`, then `await p.clock.run_for(ms)` to skip waits (see `s_many_packs`). Only use it where the timing isn't what's being tested, because CSS animations still run in real time.
+- **Helpers:** `game(p, 'pkmn')` waits for the set, not `#pack`. Also `reveal_all(p)`, `finish_open10(p)`, `LS('stats')`, `x.shot(name, el=, full=)` and `x.touch(points)` (real touch events through CDP).
 - **Clicking the pack:** use `page.click('#pack', force=True)`, because it floats.
-- **After clicking a game chip,** wait for `window.__bps.st.set`, not `#pack`. The old pack stays on screen while the new set loads, which caused a flaky failure once.
 - **Motion:** headless Chrome runs rAF at ~270 fps, so measure motion per millisecond over ≥16 ms windows.
 - **Touch:**
-  - Send `Input.dispatchTouchEvent` through `context.new_cdp_session(page)`. It honours `touch-action`; Playwright has no touch-move API.
   - Never start a swipe near the screen edge: emulated Chrome treats it as the back gesture.
   - Only cards on screen can be hit.
-- **A fresh profile** (for example, Instant on a real-image set): create a new context, route non-`file:` requests through `handle`, set `bps.prefs` in localStorage, then reload.
-- **Sound:** render with an `OfflineAudioContext` (see the rip test). `RIP` must have 21 keys.
-- **Desktop vs phone:** the desktop flow uses `page` (1280×900); the phone section uses `mp` (390×844, touch).
-
-**Screenshots to look at** (`tests/shots/`, read with the Read tool):
-
-| Area | Shots |
-|---|---|
-| Pack and tear | `01*_orig_*`, `09*` (Pokémon), `12*` (Magic), `14*` (Yu-Gi-Oh!) |
-| Single-pack reveal | `02*`, `03`, `04_tilt`, `05_zoom` |
-| Open 10 | `06b` tearing, `06a` mid-reveal, `06c` 1920 wide, `06d` Instant, `06e` podium mid-flip, `06_open10` finished (full page) |
-| Binder, Stats | `07`, `08`, `08b_money_prices`, `15b_saved_data` |
-| Phone | `17`–`21_m_*` (`19b` = Open 10 finished) |
-| Live test | `live_<game>_*` |
+- **Sound:** render it with an `OfflineAudioContext` (see `s_pack_hover`). `RIP` must have 21 keys.
 
 ## 5. After every change
 
-1. Run the mocked test and look at the relevant screenshots.
-2. Update `DEV-GUIDE.md`: section 1 (Status), section 9 (Backlog), and the features, code map and gotchas if they changed.
-3. Add a line to `HISTORY.md` ("Changes after v2"), and a row in the decisions table if the owner decided something.
-4. Tell the owner in a few lines what changed and **what to try**. Mention anything not verified.
+1. Run `py tests/run.py` while working, and `py tests/run.py full` at the end (plus `stress` if flows, timers or saved data changed). Look at the changed-shot crops.
+2. Update `DEV-GUIDE.md` only if behavior, a gotcha, the backlog or the status changed.
+3. Add a line to `HISTORY.md` only for an owner decision or a notable change. Git keeps the rest.
+4. Commit.
+5. Tell the owner in a few lines what changed and **what to try**. Mention anything not verified. Offer to send the file.
 
 ## 6. Working with the owner
 
 - **Who they are:** the owner plays for fun, isn't reading code, and wants short, plain answers. They check the feel and sound by hand, so say what to look or listen for.
+- **One session:** they keep everything in this one session. Never suggest a new chat or session.
 - **How they open the app:** on Windows, by double-clicking the file. Sometimes they use the Claude iOS app remotely:
   - To let them try a build, send `booster-pack-simulator.html` with SendUserFile (display `render`).
   - In that preview only Gloamreach works, because network loads are blocked.
 - **Pausing:** if they say pause or stop, stop at once (end background tasks too) and resume when they say continue.
 - **Taste so far:** clean over flashy ("keep it clean without changing too much"), hand-flipping over automation, and big readable Open 10 cards. They're sensitive to sound that's too loud or too regular.
-- **Before the tests ran,** say so. Never call something done while the mocked test is failing.
+- **Before the tests ran,** say so. Never call something done while a test is failing.

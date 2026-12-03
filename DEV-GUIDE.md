@@ -7,13 +7,14 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 
 ## 1. Status
 
-- **The app:** `booster-pack-simulator.html`, one self-contained file (~1,360 lines of vanilla HTML/CSS/JS, no build). The owner opens it by double-clicking, so it runs from `file://`.
+- **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~139 KB). The owner opens it by double-clicking, so it runs from `file://`.
+- **The source:** it's built from `src/` (9 CSS and 19 JS files plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
 - **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Gloamreach**, an original 150-card set drawn in code (25 per element: 8 Common, 6 Uncommon, 4 Rare, 2 Epic, 3 Ultra, 2 Secret; numbered /138 with the Secrets as 139–150).
-- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Nothing is in progress.
+- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). Nothing is in progress.
 - **Last live checks** (Chrome on Windows 11, from `file://`):
   - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
   - **Pack art, 2026-12-03:** all three real games load their pack art, with no console errors.
-  - Changes since then were checked with the mocked test only.
+  - Changes since then were checked with the mocked and stress tests only.
 - **Not checked yet:**
   - Microsoft Edge.
   - Firefox (it may block IndexedDB on `file://`; the code degrades gracefully).
@@ -25,34 +26,45 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 
 | File | What it is |
 |---|---|
-| `booster-pack-simulator.html` | The whole app. |
+| `booster-pack-simulator.html` | The whole app, **built** from `src/`. It starts with a "built file" comment. Don't edit it. |
+| `src/shell.html` | The page: head, the HTML body, and two marker lines where the CSS and JS go. |
+| `src/css/*.css`, `src/js/*.js` | The source, one file per area (see section 4). All the JS shares one `{ … }` block scope, in the order listed in `build.py`. |
+| `build.py` | Stitches `src/` into the HTML. `py build.py --check` exits 1 if they differ. |
 | `CLAUDE.md` | Rules. Claude Code loads it every session; the name can't change. |
 | `DEV-GUIDE.md` | This guide. |
 | `HISTORY.md` | What was built when, the owner's decisions, and the ideas that were declined. |
 | `CLAUDE-WORKFLOW.md` | Claude's own notes: how to edit, test and report on this project quickly. |
-| `tests/test_mocked.py` | The main test, with no real network. It serves fake data for every source plus generated PNGs, and runs a 10,000-pack odds simulation per game. It clicks through every flow at desktop (1280 and 1920) and phone (390×844, touch) sizes. Screenshots go to `tests/shots/NN_*.png`. |
-| `tests/test_stress.py` | Hostile-input scenarios on the same mocks, each in a fresh browser: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error fails a scenario. Run it after changes to flows or timers. |
+| `PLAN-faster-development.md` | The development plan (phases A–C done, D open). |
+| `tests/run.py` | **The one command.** Rebuilds if needed, runs a tier, prints PASS/FAIL lines, writes logs to `tests/logs/` and diffs screenshots against `tests/baseline/` (local only, not in git). |
+| `tests/helpers.py` | Shared test code: the mock data for every source plus generated PNGs, `Ctx` (a fresh browser context per scenario), seeded packs, and the parallel scenario runner. |
+| `tests/test_mocked.py` | 12 scenarios with no real network: the odds simulation (10,000 packs per game), card keys, pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
+| `tests/test_stress.py` | 25 hostile-input scenarios, each in a fresh browser with truly random packs: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error or console warning fails a scenario. |
+| `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint, the hooks exist, and the size budget (200 KB). |
 | `tests/test_live.py` | Checks the real sources. Per game it opens the default set and one pack, flips all the cards, zooms and opens the Binder. It reports the rarity → tier mapping, images (`blob:` vs `https:`), API calls with their CORS headers, cache hits and console errors. It writes `tests/shots/live_*.png` and `live_report.json`. |
+| `tests/lab.py`, `tests/map.py` | The visual lab (renders a named state to `tests/shots/lab_*.png`) and the code map of `src/`. |
 
 **Setup:**
-- Python 3.13 with `pip install playwright`.
+- Python 3.13 with `pip install playwright pillow`.
 - The tests use the installed Chrome (`channel="chrome"`), so `playwright install` is only needed on a PC without Chrome. Set `CHROME_PATH` to use a specific browser.
 - Use `py` if `python` isn't found.
 
 ```bash
-py tests/test_mocked.py                    # after every change (a few minutes)
-py tests/test_stress.py                    # after changes to flows or timers (~5 min); add words to run only matching scenarios
-py tests/test_live.py                      # sparingly: ~2-4 API calls + ~15-25 images per game
-py tests/test_live.py --games ygo          # one game: pkmn, mtg or ygo
+py tests/run.py                            # smoke (~15 s): guards + 6 quick scenarios
+py tests/run.py full                       # every mocked scenario + screenshot diff (~90 s)
+py tests/run.py stress                     # the stress suite (~1 min); `all` = full + stress
+py tests/run.py full podium phone          # only scenarios whose name contains a word
+py tests/run.py --accept                   # make the current screenshots the baseline
+py tests/test_mocked.py -j 1               # a suite directly, one scenario at a time
+py tests/run.py live                       # sparingly: ~2-4 API calls + ~15-25 images per game
+py tests/run.py live --games ygo           # one game: pkmn, mtg or ygo
 py tests/test_live.py --profile <dir>      # persistent profile: a second run should make 0 API calls
 py tests/test_live.py --dump <dir>         # also save raw API JSON (outside this folder; don't redistribute)
 py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 ```
 
-**Expected mocked result:**
-- The run exits with 0.
-- The console errors are exactly 2× `ERR_FAILED` (Google Fonts, blocked on purpose) and 1× `503` (a deliberate one-time Scryfall error the app must retry by itself).
-- Afterwards, look at the screenshots.
+**Expected result:**
+- `ALL PASS`, with every scenario `PASS`. Fonts are blocked on purpose (`ERR_FAILED`), and each context's first Scryfall `/sets` call answers 503, which the app must retry by itself. Both are filtered as expected.
+- The screenshot diff lists only the shots that changed. Look at their crops in `tests/logs/diff/`.
 - Playwright's mocked "no CORS" responses don't really block a fetch, so only the live test tells the truth about CORS.
 
 ---
@@ -157,30 +169,33 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 
 ---
 
-## 4. Code map (`booster-pack-simulator.html`)
+## 4. Code map (`src/`)
 
-The script is one `{ … }` block. Function declarations hoist inside it, and startup runs at the bottom. Much of it is minified onto single lines. **Find code by searching for the names below** (`grep -n`); line numbers drift with every change.
+**`py tests/map.py`** prints every file with its top-level names and line numbers (`py tests/map.py open10`, `py tests/map.py -n bulk`). Use this table for the overview.
 
-| Area | Key names |
+The JS files are concatenated, in `build.py` order, into one `{ … }` block. Function declarations hoist, top-level `const`s don't, and startup runs last (`start.js`). Many lines are still minified.
+
+| Area (file) | Key names |
 |---|---|
-| CSS (top of file) | **Theme and pack:** theme vars (`--bg --panel --line --dim`, `--t1..--t6` rarity colors, `--g1/--g2` per game), pack wrapper (`.packbox .pack .ptilt .pbase .ptop .prip .pf`). **Cards:** `.slot .tilt .inner .back .front`, per-game backs (`body[data-game=…] .back`, `body.realback`). **Open 10 and the rest:** Open 10 (`.r10grid .bulkbar .brows .brow .minis .mini .podium .pc`), binder, stats, modals. **At the end:** the media queries and the reduced-motion list. |
-| HTML shell | Header (tabs, mute), `#games`, `#setbtn`, `#stage`, footer, modals `#zoom` `#picker` `#confirm`, `<canvas id="fx">` |
-| Utilities | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate` |
-| Storage | `LS` (prefix `bps.`), `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk)`, `getCache`/`putCache`, `pruneOld` |
-| Image cache | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
-| Sound | `RIP` (rip settings, 21 keys) · `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` |
-| Particles | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
-| Rarity | `TIERS`, `tierPkmn`, `tierMtg`, `tierYgo` |
-| Odds | **`TPL`**, `packSize`, `byTier`, `slotDist`, `roll`, `buildPack`, `expected` |
-| Gloamreach | `ELEM`, `ODATA`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, `face(card, size)` |
-| Card sources | `getJSON` (timeout + retries), **`DV`**, `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
-| State | `st`, `renderControls`, `BACKS`/`applyBack`, `updateMute`, `showLoading`, `showError`, `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
-| Single pack | `renderStage`, `rarityNotice`, `record` (stats + spend per pack), `TEAR` + `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
-| Open 10 | `O10` (speeds; Instant = no entry), `open10`, `R10` + `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
-| Pack wrapper | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt` |
-| Binder, stats | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages` |
-| Modals | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
-| Events | `ACT` (the `data-act` → handler map), one delegated click handler (it zooms anything with `data-k`), `keydown` |
+| CSS (`src/css/`) | `base` (theme vars `--bg --panel --line --dim`, `--t1..--t6` rarity colors, `--g1/--g2` per game, the layout), `pack` (wrapper `.packbox .pack .ptilt .pbase .ptop .prip .pf`, per-game faces, the tear, the Open 10 tear scene), `cards` (`.slot .tilt .inner .back .front`, per-game backs, `body.realback`, holo), `gloamreach` (`.oc` and the tier frames `.ot1..6`), `open10` (summary, `.bulkbar .brows .brow .minis .mini .podium .pc`), `binder`, `stats`, `modals`, `responsive` (the phone rules and the reduced-motion list) |
+| HTML shell (`shell.html`) | Header (tabs, mute), `#games`, `#setbtn`, `#stage`, footer, modals `#zoom` `#picker` `#confirm`, `<canvas id="fx">` |
+| Utilities (`utils.js`) | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate`, `reduced` |
+| Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk)`, `getCache`/`putCache` |
+| Image cache (`imagecache.js`) | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
+| Sound (`sound.js`) | `RIP` (rip settings, 21 keys) · `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` |
+| Particles (`particles.js`) | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
+| Rarity and odds (`odds.js`) | `TIERS`, `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`**, `packSize`, `byTier`, `slotDist`, `roll`, `buildPack`, `expected` |
+| Gloamreach (`gloamreach.js`) | `ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, `face(card, size)` |
+| Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
+| State (`state.js`) | `st`, `renderControls`, `BACKS`/`applyBack`, `updateMute`, `showLoading`, `showError`, `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
+| Views (`views.js`) | `setTab`, `renderStage` |
+| Pack wrapper (`pack.js`) | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt` |
+| Single pack (`reveal.js`) | `rarityNotice`, `record` (stats + spend per pack), `TEAR` + `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
+| Open 10 (`open10.js`) | `O10` (speeds; Instant = no entry), `open10`, `R10` + `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
+| Binder, stats (`binder.js`, `stats.js`, `saved.js`) | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages` |
+| Modals (`modals.js`) | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
+| Events (`events.js`) | `ACT` (the `data-act` → handler map), one delegated click handler (it zooms anything with `data-k`), `keydown`, and the test hook |
+| Start (`start.js`) | Prunes saved set data from an older `DV`, then picks the game and set |
 | Test hook | `window.__bps = {buildPack, expected, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
 
 **Open 10 state** (all on `st`):
@@ -209,7 +224,7 @@ The script is one `{ … }` block. Function declarations hoist inside it, and st
 1. Add a `GAMES` entry (`short`, `g` colors, `sets()`, `cards()` returning normalized cards).
 2. Add a tier function and a `TPL` entry.
 3. Add CSS for `body[data-game=…]` and its back.
-4. Add mocks and assertions in `test_mocked.py`.
+4. Add mocks in `tests/helpers.py` (`handle`), a scenario in `test_mocked.py`, and its keys to `s_card_keys`.
 
 ---
 
@@ -390,8 +405,16 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
   - Grains and the rip are rendered into buffers in JS, not built from hundreds of nodes.
   - `S.bus` rebuilds its reverb when the `AudioContext` changes.
 
+**Build and tests**
+- **The built file is overwritten by every build.** `run.py` refuses to build if the HTML is newer than `src/` and differs from it (a hand edit), so the edit isn't lost. The guards fail on any difference.
+- **File order matters** for top-level `const`/`let`, which can't be used before their file has run. New files go into the `CSS`/`JS` lists in `build.py`.
+- **Seeded packs in the mocked tests:** `Math.random` is seeded and reseeded on every click or key press, because sparks and sounds draw random numbers at timing-dependent moments. Without the reseed, the later packs differed between runs and every screenshot diff was noise.
+- **Mock images** are colored by `crc32(url)`. Python's `hash()` changes every run.
+- **Parallel scenarios** share one browser. Timing checks (hover jiggle, podium timing, Open 10 duration) are in `SERIAL`, and the per-context `x.calls` keeps request counts separate.
+- **The fake clock** (`page.clock`) speeds up JS timers but not CSS animations. Use it only where timing isn't what's being tested.
+
 **Code style**
 - **Gloamreach frames:** per-tier rules on `.oc.ot1` to `.oc.ot6`, with the frame drawn by `.oc::before` (box-shadow rings; Secret uses a masked conic gradient). Everything is sized in `cqw`, so frames scale from thumbnails up to zoom.
 - **CSS containers:** `container-type` sits on the face wrappers (`.front, .tf, .bface, .bf, .zface`), not on `.oc`, or Gloamreach text shrinks.
 - **12-card packs** use `.grid.six`.
-- **No `//` comments** in the minified JS: a `//` swallows the rest of its line. Use `/* */`.
+- **No `//` comments** in the JS: on a minified line, a `//` swallows the rest of it. Use `/* */`. The guards check this.
