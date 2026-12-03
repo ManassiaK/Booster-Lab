@@ -1,58 +1,18 @@
 """Stress test for booster-pack-simulator.html: rapid, out-of-order and hostile input on top of the mocked sources.
 
 Each scenario runs in its own fresh browser context and fails on any page error (uncaught exception or rejected
-promise), any unexpected console error, or a broken end state. Reuses the mocks from test_mocked.py (no real network).
+promise), any unexpected console error or warning, or a broken end state. Math.random stays truly random here
+(different packs every run). Up to 4 scenarios run at once; SERIAL ones run alone.
 
-Run:  py tests/test_stress.py            (all scenarios)
-      py tests/test_stress.py tear open10 (only scenarios whose name contains one of the words)
+Run:  py tests/test_stress.py             all scenarios
+      py tests/test_stress.py tear open10  only scenarios whose name contains one of the words
 """
-import asyncio, os, sys, time
-from playwright.async_api import async_playwright
-from test_mocked import handle, PAGE
+import functools, time
+import helpers
+from helpers import check, st, settle, game, finish_open10, cli
 
-EXPECTED = ('ERR_FAILED', 'status of 503')   # fonts blocked on purpose; the deliberate Scryfall retry
-RESULTS = []
-
-async def launch(p):
-    if os.environ.get('CHROME_PATH'):
-        return await p.chromium.launch(executable_path=os.environ['CHROME_PATH'])
-    try:
-        return await p.chromium.launch(channel='chrome')
-    except Exception:
-        return await p.chromium.launch()
-
-class Ctx:
-    def __init__(self, b, **opts):
-        self.b, self.opts, self.errors = b, opts, []
-    async def __aenter__(self):
-        self.c = await self.b.new_context(**({'viewport': {'width': 1280, 'height': 900}} | self.opts))
-        self.p = await self.c.new_page()
-        self.p.on('pageerror', lambda e: self.errors.append(f'pageerror: {e}'))
-        self.p.on('console', lambda m: self.errors.append(f'console {m.type}: {m.text}') if m.type == 'error' and not any(x in m.text for x in EXPECTED) else None)
-        await self.p.route('**/*', lambda r: handle(r) if not r.request.url.startswith('file:') else r.continue_())
-        return self
-    async def go(self, init_js=None):
-        if init_js: await self.p.add_init_script(init_js)
-        await self.p.goto(PAGE); await self.p.wait_for_selector('#pack', timeout=15000)
-    async def __aexit__(self, *a):
-        await self.c.close()
-
-def check(cond, msg):
-    if not cond: raise AssertionError(msg)
-
-async def st(p, expr):
-    return await p.evaluate(f'(() => {{ const st = window.__bps.st; return {expr}; }})()')
-
-async def settle(p, ms=300):
-    await p.wait_for_timeout(ms)
-
-async def game(p, g):
-    await p.click(f'.gchip[data-g={g}]')
-    await p.wait_for_function(f'window.__bps.st.set && window.__bps.st.set.game === "{g}" && !window.__bps.st.loading && document.querySelector("#pack")', timeout=20000)
-
-async def finish_open10(p):
-    await p.wait_for_function('window.__bps.st.bulkDone', timeout=60000)
-    await p.wait_for_timeout(2800)   # the podium finale
+Ctx = functools.partial(helpers.Ctx, seed=None)
+SERIAL = {'many_packs'}   # prints a timing; keep it out of the parallel crowd
 
 # ---------------- scenarios ----------------
 SPY = """window.__b = []; const F = window.__bps.FX, o = F.burst; F.burst = function (x, y, ...a) { window.__b.push([Math.round(x), Math.round(y)]); return o.call(F, x, y, ...a); };"""
@@ -189,11 +149,14 @@ async def s_hidden_window(b):
 
 async def s_many_packs(b):
     async with Ctx(b) as x:
-        await x.go(); p = x.p
+        p = x.p; await p.clock.install(); await x.go()   # fake timers: fast-forward the tear and the flip pauses
         t0 = time.time()
         for i in range(25):
-            await p.click('[data-act=open]'); await p.wait_for_selector('.slot', timeout=5000)
+            await p.click('[data-act=open]'); await p.clock.run_for(1500); await p.wait_for_selector('.slot', timeout=5000)
             await p.evaluate('void window.__bps.revealAll()')
+            for _ in range(40):
+                if await p.locator('.sum').count(): break
+                await p.clock.run_for(400)
             await p.wait_for_selector('.sum', timeout=30000)
             await p.click('[data-act=another]'); await p.wait_for_selector('#pack', timeout=5000)
         el = time.time() - t0
@@ -365,27 +328,5 @@ async def s_mobile_widths(b):
             check(o['sw'] <= 390, f'{tab} scrolls sideways on a phone: {o}')
         return x.errors
 
-SCENARIOS = [(n[2:], f) for n, f in list(globals().items()) if n.startswith('s_')]
-
-async def main():
-    want = sys.argv[1:]
-    async with async_playwright() as pw:
-        b = await launch(pw)
-        for name, fn in SCENARIOS:
-            if want and not any(w in name for w in want): continue
-            t0 = time.time()
-            try:
-                errs = await fn(b)
-                ok = not errs
-                RESULTS.append((name, ok, errs or []))
-                print(f'{"PASS" if ok else "FAIL"}  {name}  ({time.time() - t0:.1f}s)' + ('' if ok else '\n      ' + '\n      '.join(errs[:6])))
-            except Exception as e:
-                RESULTS.append((name, False, [repr(e)]))
-                print(f'FAIL  {name}  ({time.time() - t0:.1f}s)\n      {str(e)[:400]}')
-        await b.close()
-    bad = [r for r in RESULTS if not r[1]]
-    print(f'\n{len(RESULTS) - len(bad)} of {len(RESULTS)} scenarios passed')
-    sys.exit(1 if bad else 0)
-
 if __name__ == '__main__':
-    asyncio.run(main())
+    cli(globals(), SERIAL)

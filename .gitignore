@@ -2,3 +2,4 @@ tests/shots/
 tests/logs/
 __pycache__/
 *.pyc
+tests/baseline/
