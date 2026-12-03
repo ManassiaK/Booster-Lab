@@ -2,6 +2,7 @@
 Needs imageio-ffmpeg (pip install imageio-ffmpeg; owner-approved 2026-12-03).
 
     py tests/demo.py                 record demo/booster-lab-demo.mp4
+    py tests/demo.py --short         a 20 s version, demo/booster-lab-demo-20s.mp4 (Open 10 at Fast, waits cut out)
     py tests/demo.py --seed 7        a specific seed (skips the search for exciting pulls)
 
 The recording adds a visible mouse pointer and short captions (in the video only; the app is untouched).
@@ -43,7 +44,7 @@ OVERLAY = """addEventListener('DOMContentLoaded', () => {
 class Recorder:
     """Chrome sends a JPEG whenever the page changes; a steady clock writes the latest one to ffmpeg 30 times a second."""
     def __init__(self, page, ctx, dest):
-        self.page, self.ctx, self.dest, self.frame, self.n = page, ctx, dest, None, 0
+        self.page, self.ctx, self.dest, self.frame, self.n, self.paused = page, ctx, dest, None, 0, False
         self.silent, self.audio = dest.with_suffix('.video.mp4'), dest.with_suffix('.audio.webm')
     async def start(self):
         # the app's sound: everything it plays goes through S.master; a copy goes to a MediaRecorder
@@ -65,11 +66,18 @@ class Recorder:
         asyncio.create_task(self.cdp.send('Page.screencastFrameAck', {'sessionId': e['sessionId']}))
     async def pump(self):
         self.vT0 = await self.page.evaluate('performance.now()')   # the page time of the first video frame
-        t0 = time.perf_counter()
+        self.t0 = time.perf_counter()
         while True:
+            if self.paused: await asyncio.sleep(.005); continue
             self.ff.stdin.write(self.frame); self.n += 1
             await self.ff.stdin.drain()
-            await asyncio.sleep(max(0, t0 + self.n / FPS - time.perf_counter()))
+            await asyncio.sleep(max(0, self.t0 + self.n / FPS - time.perf_counter()))
+    async def pause(self):
+        """Stops picture and sound together (a jump cut over a wait)."""
+        self.paused = True; await self.page.evaluate('window.__arec.mr.pause()')
+    async def resume(self):
+        await self.page.evaluate('window.__arec.mr.resume()')
+        self.t0 = time.perf_counter() - self.n / FPS; self.paused = False
     async def stop(self):
         self.task.cancel()
         await self.cdp.send('Page.stopScreencast'); self.ff.stdin.close(); await self.ff.wait()
@@ -115,11 +123,19 @@ class Tour:
     async def settle(self):
         """Waits until the dealt cards stop moving (their positions are measured next)."""
         await self.p.wait_for_function('[...document.querySelectorAll(".slot")].length && document.getAnimations().every(a => !a.effect || !a.effect.target || !a.effect.target.closest || !a.effect.target.closest(".slot") || a.playState !== "running" || a.effect.getTiming().iterations === Infinity)', timeout=8000)
-    async def flip_all(self):
+    async def flip_all(self, ms_each=110):
         """Drags across both rows, then clicks any card the drag missed."""
         await self.settle()
-        c = [await self.box(f'.slot >> nth={i}', .5, .42) for i in range(10)]
-        await self.drag_over(c[:5] + c[5:][::-1])
+        # the page may scroll so both rows fit: wait for it to stop, then aim at the visible part of each card
+        await self.p.wait_for_function("""() => { const y = scrollY, t = performance.now(), w = window.__sy || (window.__sy = {y, t});
+          if (w.y !== y) { w.y = y; w.t = t } return t - w.t > 250 }""", polling=50, timeout=5000)
+        await self.p.evaluate('delete window.__sy')
+        c = []
+        for i in range(10):
+            b = await self.p.locator(f'.slot >> nth={i}').bounding_box()
+            top, bot = max(b['y'], 8), min(b['y'] + b['height'], H - 8)
+            c.append((b['x'] + b['width'] / 2, top + (bot - top) * .45))
+        await self.drag_over(c[:5] + c[5:][::-1], ms_each)
         for i in range(10):
             if await self.p.locator(f'.slot >> nth={i}').get_attribute('data-state') == 'down':
                 await self.click(f'.slot >> nth={i}', ms=350)
@@ -189,11 +205,49 @@ async def rest(t):
     await t.cap('Booster Lab: one file, opens in your browser'); await t.wait(2600)
 
 
-async def context(b, seed):
+async def short(t, rec=None):
+    """The 20-second version: one pack, a zoom, Open 10 (Fast) to the podium, then a live Pokémon pack. Waits are cut."""
+    p = t.p
+    async def cut(wait):
+        if rec: await rec.pause()
+        await wait()
+        if rec: await rec.resume()
+    await p.wait_for_selector('#pack')
+    await t.cap('Booster Lab: open booster packs in your browser')
+    for fx, fy in [(.75, .3), (.3, .55)]:
+        await t.glide(*(await t.box('#pack', fx, fy)), 380)
+    await t.click('#pack', .5, .45, 250); await p.wait_for_selector('.slot', timeout=5000)
+    await t.cap('Drag to flip. Rare cards build suspense')
+    await t.flip_all(80); await t.wait(400)
+    single = await p.evaluate('Math.max(...window.__bps.st.pack.map(e => e.t))')
+    best = await p.evaluate('window.__bps.st.pack.reduce((b, e, i, a) => e.t >= a[b].t ? i : b, 0)')
+    await t.click(f'.slot >> nth={best}', ms=450); await p.wait_for_selector('#zoom:not([hidden])'); await t.wait(700)
+    await p.keyboard.press('Escape'); await t.wait(150)
+    await t.cap('Open 10 packs at once')
+    await t.click('[data-act=open10]', ms=450); await t.glide(W * .5, H * .15, 400); await t.wait(2200)
+    async def podium():
+        await p.wait_for_function('window.__bps.st.bulkDone', timeout=60000)
+        await p.evaluate('scrollTo(0, 0)'); await p.wait_for_timeout(250)
+    await cut(podium)
+    await t.cap('Your best pulls take the podium'); await t.wait(1300)
+    o10 = await p.evaluate('Math.max(...window.__bps.st.bulk.flat().map(e => e.t))')
+    await t.cap('Plus real Pokémon, Magic and Yu-Gi-Oh! sets')
+    await t.click('.gchip[data-g=pkmn]', ms=350)
+    async def loaded():
+        await p.wait_for_function('window.__bps.st.set && window.__bps.st.set.game === "pkmn" && !window.__bps.st.loading && document.querySelector("#pack")', timeout=90000)
+        await p.wait_for_timeout(300)
+    await cut(loaded)
+    await t.click('#pack', .5, .45, 250); await p.wait_for_selector('.slot', timeout=8000)
+    await t.flip_all(80)
+    await t.cap('Booster Lab'); await t.wait(800)
+    return single, o10
+
+
+async def context(b, seed, o10='normal'):
     opts = dict(viewport={'width': W, 'height': H}, device_scale_factor=1)
     c = await b.new_context(**opts)
     await c.add_init_script(SEED_JS % seed); await c.add_init_script(OVERLAY)
-    await c.add_init_script('localStorage.setItem("bps.prefs", JSON.stringify({muted: false, game: "orig"}))')
+    await c.add_init_script('localStorage.setItem("bps.prefs", JSON.stringify({muted: false, game: "orig", o10: "%s"}))' % o10)
     return c
 
 
@@ -206,22 +260,27 @@ async def launch(pw):
 
 async def main(args):
     seed = int(args[args.index('--seed') + 1]) if '--seed' in args else None
+    sh = '--short' in args; o10 = 'fast' if sh else 'normal'
+    first = (lambda t: short(t)) if sh else gloamreach
     async with async_playwright() as pw:
         b = await launch(pw)
         if seed is None:   # find a seed whose Gloamreach pulls are exciting: an Ultra+ in the single pack, a Secret in Open 10
             for s in range(1, 40):
-                c = await context(b, s); p = await c.new_page(); await p.goto(PAGE)
-                single, o10 = await gloamreach(Tour(p, dry=True)); await c.close()
-                print(f'seed {s}: single pack best tier {single}, Open 10 best tier {o10}')
-                if single >= 5 and o10 >= 6: seed = s; break
+                c = await context(b, s, o10); p = await c.new_page(); await p.goto(PAGE)
+                try: single, best10 = await first(Tour(p, dry=True))
+                except Exception as e: print(f'seed {s}: dry run failed ({str(e)[:80]})'); await c.close(); continue
+                await c.close()
+                print(f'seed {s}: single pack best tier {single}, Open 10 best tier {best10}')
+                if single >= 5 and best10 >= 6: seed = s; break
             seed = seed or 1
         print('recording with seed', seed)
-        c = await context(b, seed); p = await c.new_page()
+        c = await context(b, seed, o10); p = await c.new_page()
         errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
         await p.goto(PAGE); await p.wait_for_selector('#pack')
-        dest = OUT / 'booster-lab-demo.mp4'; rec = Recorder(p, c, dest); await rec.start()
+        dest = OUT / ('booster-lab-demo-20s.mp4' if sh else 'booster-lab-demo.mp4'); rec = Recorder(p, c, dest); await rec.start()
         t = Tour(p)
-        print('pulls:', await gloamreach(t)); await rest(t)
+        if sh: print('pulls:', await short(t, rec))
+        else: print('pulls:', await gloamreach(t)); await rest(t)
         secs = await rec.stop(); await c.close(); await b.close()
     print('saved', dest, f'({dest.stat().st_size // 1024} KB, {secs:.0f} s)')
     if errors: print('page errors:', errors)

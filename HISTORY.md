@@ -33,7 +33,7 @@ What was built and why, newest first. **Before reopening anything, read the owne
 
 ## Changes after v2 (all 2026-12-03)
 
-- **Demo video:** `tests/demo.py` records a 91-second guided tour as `demo/booster-lab-demo.mp4`. It shows Gloamreach (hover, tear, drag-flip, zoom, Open 10 and the podium), the Binder, Stats, and a live Pokémon pack. A drawn pointer and captions are added only in the recording. It has the app's own sound: its Web Audio output is recorded in the page and mixed in, lined up by the page clock.
+- **Demo video:** `tests/demo.py` records a 91-second guided tour as `demo/booster-lab-demo.mp4`. It shows Gloamreach (hover, tear, drag-flip, zoom, Open 10 and the podium), the Binder, Stats, and a live Pokémon pack. A drawn pointer and captions are added only in the recording. It has the app's own sound: its Web Audio output is recorded in the page and mixed in, lined up by the page clock. `--short` makes a 20-second version (`demo/booster-lab-demo-20s.mp4`, ~4 MB): one pack, a zoom, Open 10 at Fast to the podium, and a live Pokémon pack, with the waits cut out.
 - **Smoother Open 10** (the owner said yes to fixing the hitches the frame budget found). At a 4× CPU slowdown, the worst frame went from 280–490 ms to ~130 ms:
   - The tear scene's second row is built two frames after the click.
   - Face-down card faces aren't drawn until they turn.
