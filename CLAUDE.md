@@ -1,6 +1,6 @@
 # Booster Lab
 
-A personal booster pack opening simulator: Pokémon, Magic, Yu-Gi-Oh! and an original set called Gloamreach.
+A personal booster pack opening simulator: Pokémon, Magic, Yu-Gi-Oh! and an original set called Noctara (named Gloamreach until 2026-12-03).
 The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it runs from `file://`). It's one self-contained file of vanilla HTML/CSS/JS, **built from `src/` by `py build.py`**.
 
 ## Docs
@@ -15,7 +15,7 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
   - `py tests/run.py` rebuilds before testing. The guards fail if the HTML and `src/` differ.
 - **The deliverable stays one file.** No frameworks, npm or server. `build.py` is the only build step (owner-approved, 2026-12-03).
 - **Don't remove or weaken any feature** in DEV-GUIDE section 3. The owner wants all of them.
-- **Never embed real card art, logos or card backs.** They load only at runtime from the card sources (the Magic back comes from Scryfall). Pack art, Gloamreach, and the Pokémon, Yu-Gi-Oh! and default backs are original CSS designs. Never draw real logos or symbols.
+- **Never embed real card art, logos or card backs.** They load only at runtime from the card sources (the Magic back comes from Scryfall). Pack art, Noctara, and the Pokémon, Yu-Gi-Oh! and default backs are original CSS designs. Never draw real logos or symbols.
 - **Pokémon data** comes from the pokemontcg.io team's GitHub data files. Never call `api.pokemontcg.io` from `file://`: it rejects every such request.
 - **APIs:**
   - Escape every API string with `esc()`.

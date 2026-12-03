@@ -79,7 +79,7 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
 - **One session:** they keep everything in this one session. Never suggest a new chat or session.
 - **How they open the app:** on Windows, by double-clicking the file. Sometimes they use the Claude iOS app remotely:
   - To let them try a build, send `booster-pack-simulator.html` with SendUserFile (display `render`).
-  - In that preview only Gloamreach works, because network loads are blocked.
+  - In that preview only Noctara works, because network loads are blocked.
 - **Pausing:** if they say pause or stop, stop at once (end background tasks too) and resume when they say continue.
 - **Taste so far:** clean over flashy ("keep it clean without changing too much"), hand-flipping over automation, and big readable Open 10 cards. They're sensitive to sound that's too loud or too regular.
 - **Before the tests ran,** say so. Never call something done while a test is failing.

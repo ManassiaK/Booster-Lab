@@ -10,7 +10,7 @@
 .oty{position:relative;font:600 4.4cqw/1.25 Sora,sans-serif;background:rgba(0,0,0,.32);border-radius:2cqw;padding:1.2cqw 2.6cqw}
 .otx{position:relative;font:italic 4.3cqw/1.3 Georgia,serif;color:rgba(255,255,255,.92);padding:0 1.6cqw;height:11.5cqw;overflow:hidden}
 .of{position:relative;display:flex;justify-content:space-between;font:600 3.8cqw/1 Sora,sans-serif;opacity:.88;padding:0 1cqw}
-/* Gloamreach frames climb with rarity, so a card's rarity reads at a glance:
+/* Noctara frames climb with rarity, so a card's rarity reads at a glance:
    Common matte and muted · Uncommon silver line · Rare blue-steel double line with a sheen · Epic violet rings on a woven
    foil · Ultra thick gold with a gold name bar · Secret full art with a rainbow frame. The footer symbol takes the rarity color. */
 .osym{color:var(--t1);letter-spacing:.3cqw}

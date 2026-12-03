@@ -8,7 +8,7 @@ const freshStats=()=>({packs:0,cards:0,best:null,sets:{},cents:0,dry:{packs:0,ce
 /* saved data of the wrong shape (a broken or hand-edited save) falls back to the defaults instead of breaking the app */
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),obj=v=>isObj(v)?v:{};
 /* Hypothetical spend, just for fun. Default USD prices (checked 2026-12-02): Pokémon 4.49 (booster MSRP), Magic 5.49 (Play Booster
-   MSRP; Universes Beyond can be 6.99, so there's a per-set price), Yu-Gi-Oh! 4.49 (core booster MSRP), Gloamreach 3.99 (made up).
+   MSRP; Universes Beyond can be 6.99, so there's a per-set price), Yu-Gi-Oh! 4.49 (core booster MSRP), Noctara 3.99 (made up).
    Overrides: prefs.prices[game], prefs.setPrice[setKey]. Spend is added in cents when a pack opens, so edits only affect later packs.
    STATS.cents and STATS.sets[sk].cents: total spend. STATS.dry: packs and cents since the last pack with a Secret (unk: started counting at the v2 backfill). */
 const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99};
@@ -19,11 +19,14 @@ const USD=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),money
    migration steps from the save's version up to SCHEMA. When the saved shape changes: bump SCHEMA, add STEPS[n]
    (it turns a version n-1 save into version n, in place), and add an old-save fixture to the legacy test.
    Not here: the set-pick upgrade in chooseGame (it needs the network) and cached card data (DV, see start). */
-const SCHEMA=2;
+const SCHEMA=3;
 const STEPS={
   2(d){   /* v1 = stats saved before v2: backfill each set's spend at the default price for its game */
     let t=0,sec=0;for(const[sk,ss]of Object.entries(d.stats.sets)){ss.cents=(ss.packs||0)*Math.round((PRICE[ss.game||sk.split(':')[0]]||0)*100);t+=ss.cents;sec+=(ss.tiers||{})[6]||0}
-    d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,cents:t}}
+    d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,cents:t}},
+  3(d){   /* the original set was renamed Gloamreach -> Noctara (2026-12-03): the names saved in stats follow (its key orig:gloam stays) */
+    const s=d.stats,ss=s.sets['orig:gloam'];if(isObj(ss))ss.name='Noctara';
+    for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'}
 };
 function cleanData(raw){
   const d=obj(raw),col=obj(d.col);let stats=d.stats;if(!isObj(stats)||!isObj(stats.sets))stats=freshStats();
@@ -32,7 +35,7 @@ function cleanData(raw){
   /* prefs.ptype: {game: pack type id}; prefs.chase: {setKey: {k, n, got?}} (optional, so no schema step) */
   if(p.ptype)for(const g in p.ptype)if(typeof p.ptype[g]!=='string')delete p.ptype[g];
   if(p.chase)for(const sk in p.chase){const c=p.chase[sk];if(!isObj(c)||typeof c.k!=='string')delete p.chase[sk];else{c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;if(c.got!=null&&typeof c.got!=='string')delete c.got}}
-  const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:SCHEMA,out={col,stats,prefs:p};
+  const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:2,   /* saves from before schema numbers were v1 or v2 */out={col,stats,prefs:p};
   for(let n=v+1;n<=SCHEMA;n++)STEPS[n](out);
   return Object.assign(out,{schema:Math.max(v,SCHEMA),migrated:v<SCHEMA})}
 const D0=cleanData({schema:LS.get('schema',null),col:LS.get('col',{}),stats:LS.get('stats',null),prefs:LS.get('prefs',{})});

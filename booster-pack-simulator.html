@@ -116,7 +116,7 @@ button:focus-visible,.slot:focus-visible,.pack:focus-visible{outline:3px solid #
 .g-ygo .art{left:8.6%;right:8.6%;top:16%;height:48%}
 .g-ygo .pname{bottom:15%;font-size:7.4cqw;text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(180deg,#fff7d6,#e3b552 55%,#9c6a1f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.9))}
 .g-ygo.printed .pbadge,.g-ygo.printed .pname{display:none}
-/* Gloamreach: original. Matte charcoal and teal, embossed geometric border, foil-stamped procedural sigil, faint stars */
+/* Noctara: original. Matte charcoal and teal, embossed geometric border, foil-stamped procedural sigil, faint stars */
 .pf.g-orig{--gl:.4;--cr:.28;background:radial-gradient(ellipse at 50% 38%,#1f4244,#121a20 58%,#0a0e12)}
 .g-orig .stars{inset:0;opacity:.8}
 .g-orig .emb{inset:9% 7% 8.5%;border-radius:3cqw;border:.9cqw solid rgba(120,220,210,.14);box-shadow:inset .7cqw .7cqw 0 rgba(255,255,255,.06),inset -.7cqw -.7cqw 0 rgba(0,0,0,.5),.5cqw .5cqw 0 rgba(0,0,0,.4),-.4cqw -.4cqw 0 rgba(255,255,255,.06)}
@@ -251,7 +251,7 @@ background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);animat
 .oty{position:relative;font:600 4.4cqw/1.25 Sora,sans-serif;background:rgba(0,0,0,.32);border-radius:2cqw;padding:1.2cqw 2.6cqw}
 .otx{position:relative;font:italic 4.3cqw/1.3 Georgia,serif;color:rgba(255,255,255,.92);padding:0 1.6cqw;height:11.5cqw;overflow:hidden}
 .of{position:relative;display:flex;justify-content:space-between;font:600 3.8cqw/1 Sora,sans-serif;opacity:.88;padding:0 1cqw}
-/* Gloamreach frames climb with rarity, so a card's rarity reads at a glance:
+/* Noctara frames climb with rarity, so a card's rarity reads at a glance:
    Common matte and muted · Uncommon silver line · Rare blue-steel double line with a sheen · Epic violet rings on a woven
    foil · Ultra thick gold with a gold name bar · Secret full art with a rainbow frame. The footer symbol takes the rarity color. */
 .osym{color:var(--t1);letter-spacing:.3cqw}
@@ -483,7 +483,7 @@ table.odds{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
     <button class="setbtn" id="setbtn" data-act="openpicker"><span>Set</span><b id="setname">Loading…</b><span aria-hidden="true">▾</span></button>
   </div>
   <main id="stage"></main>
-  <p class="foot">Card data and images load from the Pokémon TCG API project's data files (pokemontcg.io), Scryfall and YGOPRODeck, and are saved in this browser after the first load. Gloamreach is an original set made for this simulator. Not affiliated with any card game publisher.</p>
+  <p class="foot">Card data and images load from the Pokémon TCG API project's data files (pokemontcg.io), Scryfall and YGOPRODeck, and are saved in this browser after the first load. Noctara is an original set made for this simulator. Not affiliated with any card game publisher.</p>
 </div>
 <div class="modal" id="zoom" hidden></div>
 <div class="modal" id="picker" hidden></div>
@@ -512,7 +512,7 @@ const freshStats=()=>({packs:0,cards:0,best:null,sets:{},cents:0,dry:{packs:0,ce
 /* saved data of the wrong shape (a broken or hand-edited save) falls back to the defaults instead of breaking the app */
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),obj=v=>isObj(v)?v:{};
 /* Hypothetical spend, just for fun. Default USD prices (checked 2026-12-02): Pokémon 4.49 (booster MSRP), Magic 5.49 (Play Booster
-   MSRP; Universes Beyond can be 6.99, so there's a per-set price), Yu-Gi-Oh! 4.49 (core booster MSRP), Gloamreach 3.99 (made up).
+   MSRP; Universes Beyond can be 6.99, so there's a per-set price), Yu-Gi-Oh! 4.49 (core booster MSRP), Noctara 3.99 (made up).
    Overrides: prefs.prices[game], prefs.setPrice[setKey]. Spend is added in cents when a pack opens, so edits only affect later packs.
    STATS.cents and STATS.sets[sk].cents: total spend. STATS.dry: packs and cents since the last pack with a Secret (unk: started counting at the v2 backfill). */
 const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99};
@@ -523,11 +523,14 @@ const USD=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),money
    migration steps from the save's version up to SCHEMA. When the saved shape changes: bump SCHEMA, add STEPS[n]
    (it turns a version n-1 save into version n, in place), and add an old-save fixture to the legacy test.
    Not here: the set-pick upgrade in chooseGame (it needs the network) and cached card data (DV, see start). */
-const SCHEMA=2;
+const SCHEMA=3;
 const STEPS={
   2(d){   /* v1 = stats saved before v2: backfill each set's spend at the default price for its game */
     let t=0,sec=0;for(const[sk,ss]of Object.entries(d.stats.sets)){ss.cents=(ss.packs||0)*Math.round((PRICE[ss.game||sk.split(':')[0]]||0)*100);t+=ss.cents;sec+=(ss.tiers||{})[6]||0}
-    d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,cents:t}}
+    d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,cents:t}},
+  3(d){   /* the original set was renamed Gloamreach -> Noctara (2026-12-03): the names saved in stats follow (its key orig:gloam stays) */
+    const s=d.stats,ss=s.sets['orig:gloam'];if(isObj(ss))ss.name='Noctara';
+    for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'}
 };
 function cleanData(raw){
   const d=obj(raw),col=obj(d.col);let stats=d.stats;if(!isObj(stats)||!isObj(stats.sets))stats=freshStats();
@@ -536,7 +539,7 @@ function cleanData(raw){
   /* prefs.ptype: {game: pack type id}; prefs.chase: {setKey: {k, n, got?}} (optional, so no schema step) */
   if(p.ptype)for(const g in p.ptype)if(typeof p.ptype[g]!=='string')delete p.ptype[g];
   if(p.chase)for(const sk in p.chase){const c=p.chase[sk];if(!isObj(c)||typeof c.k!=='string')delete p.chase[sk];else{c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;if(c.got!=null&&typeof c.got!=='string')delete c.got}}
-  const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:SCHEMA,out={col,stats,prefs:p};
+  const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:2,   /* saves from before schema numbers were v1 or v2 */out={col,stats,prefs:p};
   for(let n=v+1;n<=SCHEMA;n++)STEPS[n](out);
   return Object.assign(out,{schema:Math.max(v,SCHEMA),migrated:v<SCHEMA})}
 const D0=cleanData({schema:LS.get('schema',null),col:LS.get('col',{}),stats:LS.get('stats',null),prefs:LS.get('prefs',{})});
@@ -780,7 +783,7 @@ function expectedMix(set,ss){
    expected number of copies: for each slot, P(the slot rolls the card's tier) / cards of that tier. */
 function cardChance(set,c,type=packType(set)){const by=byTier(set),N=(by[c.tier]||[]).length;if(!N)return 0;
   let p=0;for(const s of type.slots)p+=s.n*(slotDist(s.w,by)[c.tier]||0)/N;return Math.min(1,p)}
-/* ---------- original set: Gloamreach ---------- */
+/* ---------- original set: Noctara (called Gloamreach until 2026-12-03; its set id stays 'gloam', so keys and saves are unchanged) ---------- */
 const ELEM={
   Ember:{c:['#ff8a3d','#5a120c'],k:'#ffd2a8'},Tide:{c:['#38c6f0','#0a2350'],k:'#c9f3ff'},
   Grove:{c:['#86d96b','#123820'],k:'#e0ffd0'},Storm:{c:['#ffd84a','#2c2266'],k:'#fff7c2'},
@@ -811,7 +814,7 @@ const OSET=(()=>{const cards=[];let n=0,sec=72,ei=0;
     cards.push({k:'o'+id,id:'o'+id,name,type,el,tier,rarity:TIERS[tier],i,ei,flavor:OFLAV[el][hash(name)%4],pw:1+Math.floor(r()*3)+tier,gd:1+Math.floor(r()*3)+Math.floor(tier/2),cost:Math.min(7,1+Math.floor(r()*2)+Math.ceil(tier/2))})});ei++}
   const main=cards.filter(c=>c.tier<6).length;
   cards.sort((a,b)=>(a.tier===6)-(b.tier===6)||a.ei-b.ei||a.tier-b.tier||a.i-b.i).forEach((c,j)=>{c.num=String(j+1).padStart(3,'0');c.numL=c.num+'/'+main});
-  return{game:'orig',id:'gloam',name:'Gloamreach',logo:'',cards}})();
+  return{game:'orig',id:'gloam',name:'Noctara',logo:'',cards}})();
 let artN=0;
 function oArt(c){
   const r=rng(hash(c.name)+7),E=ELEM[c.el],a=E.c[0],b=E.c[1],id='g'+(artN++),t=c.tier;
@@ -866,8 +869,8 @@ const API={
   ygSets:'https://db.ygoprodeck.com/api/v7/cardsets.php',
   ygCards:name=>'https://db.ygoprodeck.com/api/v7/cardinfo.php?cardset='+encodeURIComponent(name)};
 const GAMES={
-  orig:{short:'Gloamreach',g:['#2bb39a','#14213a'],
-    async sets(){return[{id:'gloam',name:'Gloamreach',total:150,sub:'Original set'}]},
+  orig:{short:'Noctara',g:['#2bb39a','#14213a'],
+    async sets(){return[{id:'gloam',name:'Noctara',total:150,sub:'Original set'}]},
     async cards(){return OSET.cards}},
   pkmn:{short:'Pokémon',g:['#ff5a36','#ffb92e'],
     /* Data comes from the pokemontcg.io team's own data files on GitHub (the API is built from them).
@@ -940,7 +943,7 @@ function renderControls(){
 }
 /* Real card backs, loaded at runtime from the card sources (never embedded in this file). Magic: Scryfall's
    standard back (the card_back_id on nearly every card). Yu-Gi-Oh! and Pokémon use original CSS backs
-   in their game's colors; Gloamreach keeps the default back. */
+   in their game's colors; Noctara keeps the default back. */
 const BACKS={mtg:'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg'};   /* YGOPRODeck's back_high.jpg was too blurry: YGO uses an original CSS back */
 function applyBack(g){
   const b=document.body,u=BACKS[g];b.classList.remove('realback');if(!u)return;
@@ -957,7 +960,7 @@ function showLoading(msg){
 }
 function showError(e){
   const why=e.status===429?'too many requests. Wait a minute, then retry.':e.name==='AbortError'?'the request timed out.':e.status===404?'the set has no cards available.':e.status>=500?`the card service had a server error (HTTP ${e.status}). Try again in a minute.`:(e.message==='Failed to fetch'||e.name==='TypeError')?'the card service could not be reached or sent an error (check your connection, or try again in a minute).':(e.message||'unknown error');
-  stage.innerHTML=`<div class="center"><p class="err">Couldn't load cards: ${esc(why)}</p><div class="actions"><button class="btn primary" data-act="retry">Retry</button>${st.game!=='orig'?'<button class="btn" data-act="openpicker">Pick another set</button><button class="btn" data-act="goorig">Play Gloamreach (offline)</button>':''}</div></div>`;
+  stage.innerHTML=`<div class="center"><p class="err">Couldn't load cards: ${esc(why)}</p><div class="actions"><button class="btn primary" data-act="retry">Retry</button>${st.game!=='orig'?'<button class="btn" data-act="openpicker">Pick another set</button><button class="btn" data-act="goorig">Play Noctara (offline)</button>':''}</div></div>`;
 }
 
 const cacheKey=(game,id)=>'set.'+game+'.'+id+'.'+DV;
@@ -1000,7 +1003,7 @@ async function autoPick(g,tk){
 }
 async function chooseGame(g){
   st.game=g;prefs.game=g;savePrefs();st.set=null;st.pending='';renderControls();
-  if(g==='orig')return selectSet('orig',{id:'gloam',name:'Gloamreach'});
+  if(g==='orig')return selectSet('orig',{id:'gloam',name:'Noctara'});
   const tk=++st.token;st.retry=()=>chooseGame(g);
   let r=prefs.set[g];
   if(r&&!r.pick){   /* remembered before v2, when the default was simply the newest set: if it still is, pick again with the new rules */

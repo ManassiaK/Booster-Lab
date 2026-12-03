@@ -33,8 +33,8 @@ const API={
   ygSets:'https://db.ygoprodeck.com/api/v7/cardsets.php',
   ygCards:name=>'https://db.ygoprodeck.com/api/v7/cardinfo.php?cardset='+encodeURIComponent(name)};
 const GAMES={
-  orig:{short:'Gloamreach',g:['#2bb39a','#14213a'],
-    async sets(){return[{id:'gloam',name:'Gloamreach',total:150,sub:'Original set'}]},
+  orig:{short:'Noctara',g:['#2bb39a','#14213a'],
+    async sets(){return[{id:'gloam',name:'Noctara',total:150,sub:'Original set'}]},
     async cards(){return OSET.cards}},
   pkmn:{short:'Pokémon',g:['#ff5a36','#ffb92e'],
     /* Data comes from the pokemontcg.io team's own data files on GitHub (the API is built from them).

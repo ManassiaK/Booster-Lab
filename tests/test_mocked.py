@@ -41,7 +41,7 @@ async def pack_check(x, tag):
 
 
 async def s_odds(b):
-    """10k-pack simulation per game matches the expected odds; tier mapping; the Gloamreach set itself."""
+    """10k-pack simulation per game matches the expected odds; tier mapping; the Noctara set itself."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
         sim = await p.evaluate('''() => {
@@ -80,14 +80,14 @@ async def s_odds(b):
         g = await p.evaluate('''(C => ({n: C.length, keys: new Set(C.map(c => c.k)).size, nums: new Set(C.map(c => c.num)).size, tiers: [1,2,3,4,5,6].map(t => C.filter(c => c.tier === t).length),
           o1: C.find(c => c.k === 'o1').name, o72: C.find(c => c.k === 'o72').name, o73: C.find(c => c.k === 'o73').name, o78: C.find(c => c.k === 'o78').name, last: C.find(c => c.num === '150').numL,
           epic: C.find(c => c.tier === 4).rarity}))(window.__bps.OSET.cards)''')
-        print('gloamreach set:', g)
+        print('noctara set:', g)
         check(g == {'n': 150, 'keys': 150, 'nums': 150, 'tiers': [48, 36, 24, 12, 18, 12], 'o1': 'Cinderwick Fox', 'o72': 'Aurel, Crown of Noon', 'o73': 'Sunmaw Ascendant',
                     'o78': 'The Endless Morning', 'last': '150/138', 'epic': 'Epic'}, f'the 78 original cards keep their keys; tier 4 is Epic: {g}')
         return x.errors
 
 
 async def s_card_keys(b):
-    """Card keys (k) never change: saved collections are keyed by them. Known cards from each source, and Gloamreach."""
+    """Card keys (k) never change: saved collections are keyed by them. Known cards from each source, and Noctara."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
         k = await p.evaluate('''async () => { const G = window.__bps.GAMES, nop = () => {};
@@ -105,7 +105,7 @@ async def s_card_keys(b):
 
 
 async def s_pack_hover(b):
-    """Hover never jiggles the float; the tilt follows the cursor; the rip sound; mute; the Gloamreach wrapper."""
+    """Hover never jiggles the float; the tilt follows the cursor; the rip sound; mute; the Noctara wrapper."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
         await p.wait_for_timeout(500)
@@ -297,7 +297,7 @@ async def s_open10_flow(b):
             best: !!s.bestPack, luck: document.querySelector("#facts .mi b").textContent} }''')
         print('fun facts:', ff)
         assert ff['tiles'] == 10 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 110 and ff['newOK'] and ff['luck'] != '', ff
-        # money: 1 single pack + Open 10 = 11 Gloamreach packs at $3.99
+        # money: 1 single pack + Open 10 = 11 Noctara packs at $3.99
         s = await p.evaluate(LS('stats'))
         shown = await p.locator('#spent').inner_text()
         print('money after 11 orig packs:', s['cents'], shown, '| set:', s['sets']['orig:gloam']['cents'], '| drought:', s['dry'])
@@ -318,7 +318,7 @@ async def s_open10_flow(b):
         s = await p.evaluate(LS('stats')); print('after 1 more orig pack at $10:', s['cents'])
         assert s['cents'] == 4389 + 1000 and s['packs'] == 12, s
         await reveal_all(p)
-        assert not await p.evaluate('document.body.classList.contains("realback")'), 'gloamreach keeps the original back'
+        assert not await p.evaluate('document.body.classList.contains("realback")'), 'Noctara keeps the original back'
         return x.errors
 
 
@@ -497,8 +497,9 @@ LEGACY = '''if(!localStorage.getItem("bps.seeded")){localStorage.setItem("bps.se
     ygo:{id:"Magnificent Mock",name:"Magnificent Mock",total:120},      /* old auto-pick (newest set): re-picked */
     mtg:{id:"nob",name:"No Booster Data",total:91,sub:"expansion"}}}));  /* old, not the newest: treated as hand-picked */
   localStorage.setItem("bps.col",JSON.stringify({"ygo:Old Pack":{"x":2}}));
-  localStorage.setItem("bps.stats",JSON.stringify({packs:7,cards:63,best:null,sets:{   /* v1 stats: no spend yet */
+  localStorage.setItem("bps.stats",JSON.stringify({packs:7,cards:63,best:{t:6,name:"Old Secret",rarity:"Secret Rare",set:"Gloamreach",sk:"orig:gloam",k:"o150",orig:true},sets:{   /* v1 stats: no spend yet */
     "ygo:Old Pack":{packs:5,cards:45,tiers:{1:40,3:4,6:1},name:"Old Pack",game:"ygo"},
+    "orig:gloam":{packs:0,cards:0,tiers:{},name:"Gloamreach",game:"orig"},   /* the original set before its rename to Noctara */
     "mtg:nob":{packs:2,cards:24,tiers:{1:24},name:"No Booster Data",game:"mtg"}}}));
   localStorage.setItem("bps.set.mtg.zzz.v3","[1,2,3]");localStorage.setItem("bps.set.mtg.yyy.v4","[4]");localStorage.setItem("bps.sets.mtg.v3",JSON.stringify({t:1,list:[]}));
   localStorage.setItem("bps.cidx",JSON.stringify({"set.mtg.zzz.v3":1}))}'''
@@ -516,7 +517,8 @@ async def s_legacy_saves(b):
         m = await p.evaluate(LS('stats'))
         print('v1 stats backfill:', m['cents'], {k: v['cents'] for k, v in m['sets'].items()}, m['dry'])
         assert m['cents'] == 5 * 449 + 2 * 549 and m['sets']['ygo:Old Pack']['cents'] == 2245 and m['dry'] == {'packs': 0, 'cents': 0, 'unk': 1}, m
-        assert await p.evaluate('localStorage.getItem("bps.schema")') == '2', 'the save is marked with the current schema after migrating'
+        assert m['sets']['orig:gloam']['name'] == 'Noctara' and m['best']['set'] == 'Noctara' and m['sets']['ygo:Old Pack']['name'] == 'Old Pack', 'Gloamreach is renamed Noctara in saved stats'
+        assert await p.evaluate('localStorage.getItem("bps.schema")') == '3', 'the save is marked with the current schema after migrating'
         await game(p, 'mtg')
         r = await p.evaluate('({name:window.__bps.st.set.name,pick:JSON.parse(localStorage.getItem("bps.prefs")).set.mtg.pick})')
         print('legacy mtg pref (not newest) ->', r)
@@ -545,7 +547,7 @@ async def s_backup(b):
         data = json.loads(open(path, encoding='utf-8').read())
         print('backup file:', name, {k: (v if not isinstance(v, dict) else len(v)) for k, v in data.items()})
         assert name.startswith('booster-lab-backup-') and name.endswith('.json'), name
-        assert data['app'] == 'Booster Lab' and data['kind'] == 'backup' and data['schema'] == 2 and data['stats']['packs'] == 1 and data['col'], data.keys()
+        assert data['app'] == 'Booster Lab' and data['kind'] == 'backup' and data['schema'] == 3 and data['stats']['packs'] == 1 and data['col'], data.keys()
         assert 'Last backup' in await p.inner_text('#bkinfo') and 'Saved booster-lab-backup' in await p.inner_text('#bkmsg')
         await x.shot('22_backup', el='#stage')
         # reset everything, then restore from the file
@@ -565,7 +567,7 @@ async def s_backup(b):
         await p.wait_for_selector('#bkmsg', timeout=15000)
         r = await p.evaluate('({tab: window.__bps.st.tab, msg: document.querySelector("#bkmsg").textContent, packs: JSON.parse(localStorage.getItem("bps.stats")).packs, col: Object.keys(JSON.parse(localStorage.getItem("bps.col"))).length, schema: localStorage.getItem("bps.schema")})')
         print('after restore:', r)
-        assert r == {'tab': 'stats', 'msg': 'Backup restored.', 'packs': 1, 'col': 1, 'schema': '2'}, r
+        assert r == {'tab': 'stats', 'msg': 'Backup restored.', 'packs': 1, 'col': 1, 'schema': '3'}, r
         # files that aren't backups, or come from a newer version, are refused with a message
         import os, tempfile
         tmp = tempfile.mkdtemp()
@@ -579,7 +581,7 @@ async def s_backup(b):
         old = dict(data, schema=1, stats={'packs': 5, 'cards': 50, 'best': None, 'sets': {'orig:gloam': {'packs': 5, 'cards': 50, 'tiers': {'1': 50}, 'name': 'Gloamreach', 'game': 'orig'}}})
         fp = os.path.join(tmp, 'old.json'); open(fp, 'w', encoding='utf-8').write(json.dumps(old))
         await restore(fp); await p.wait_for_selector('#bkmsg', timeout=15000)
-        s = await p.evaluate(LS('stats')); assert s['cents'] == 5 * 399 and s['packs'] == 5, s
+        s = await p.evaluate(LS('stats')); assert s['cents'] == 5 * 399 and s['packs'] == 5 and s['sets']['orig:gloam']['name'] == 'Noctara', s
         # 100+ packs since the last backup: Stats suggests one
         await p.evaluate('(() => { const s = JSON.parse(localStorage.getItem("bps.stats")); s.packs = 140; localStorage.setItem("bps.stats", JSON.stringify(s)); })()')
         await p.reload(); await p.wait_for_selector('#pack'); await p.click('[data-tab=stats]'); await p.wait_for_selector('#bkinfo')
@@ -664,7 +666,7 @@ async def s_phone_open10(b):
         await p.tap('[data-act=o10speed][data-val=instant]')
         assert (await p.evaluate(LS('prefs'))).get('o10') == 'instant'
         await p.tap('[data-act=open10]'); await p.wait_for_selector('.brows.static', timeout=3000)
-        assert await p.locator('.brows.static').count() == 1 and await p.locator('.bestcard').count() == 1, 'instant (Gloamreach: no images to wait for) shows everything at once'
+        assert await p.locator('.brows.static').count() == 1 and await p.locator('.bestcard').count() == 1, 'instant (Noctara: no images to wait for) shows everything at once'
         await p.wait_for_timeout(800)
         await x.shot('19b_m_open10_done')
         await p.tap('[data-tab=binder]'); await p.wait_for_timeout(400)
@@ -714,14 +716,14 @@ async def s_pack_types(b):
                               '2020-01-01': 'swsh', '2023-03-31': 'sv', '2025-01-01': 'sv', '': 'sv'}, sim['eras'])
         check(sim['ygo'] == {'premium': ['premium'], 'core': ['core'], 'orig': ['booster', 'collector'], 'mtg': ['play', 'collector']}, sim['ygo'])
         check(sim['mixOk'] and sim['plainOk'], 'expectedMix weights the pack types by packs opened')
-        # the switch on the Gloamreach pack screen
+        # the switch on the Noctara pack screen
         sw = await p.evaluate('[...document.querySelectorAll("[data-act=ptype]")].map(b => [b.dataset.val, b.classList.contains("on"), b.textContent])')
         print('switch:', sw); check(sw == [['booster', True, 'Booster$3.99'], ['collector', False, 'Collector pack$11.99']], sw)
         await p.click('[data-act=ptype][data-val=collector]'); await p.wait_for_timeout(300)
         w = await p.evaluate('''({col: !!document.querySelector(".pbody .pf.pt-collector .pcol"), tag: document.querySelector(".pcol").textContent, badge: document.querySelector(".pbadge").textContent,
           sub: document.querySelector(".psub").textContent, info: document.querySelector(".ptinfo").textContent, aria: document.querySelector("#pack").getAttribute("aria-label")})''')
         print('collector wrapper:', w)
-        check(w == {'col': True, 'tag': 'COLLECTOR', 'badge': '5 CARDS', 'sub': '5 CARD COLLECTOR PACK', 'info': '5 cards per pack', 'aria': 'Tear open a Gloamreach Collector pack'}, w)
+        check(w == {'col': True, 'tag': 'COLLECTOR', 'badge': '5 CARDS', 'sub': '5 CARD COLLECTOR PACK', 'info': '5 cards per pack', 'aria': 'Tear open a Noctara Collector pack'}, w)
         check((await p.evaluate(LS('prefs')))['ptype'] == {'orig': 'collector'}, 'the pick is remembered per game')
         await x.shot('30_collector_pack', el='.packwrap')
         await p.click('[data-act=open]'); await p.wait_for_selector('.slot', timeout=3000)

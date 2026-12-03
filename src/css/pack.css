@@ -57,7 +57,7 @@
 .g-ygo .art{left:8.6%;right:8.6%;top:16%;height:48%}
 .g-ygo .pname{bottom:15%;font-size:7.4cqw;text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(180deg,#fff7d6,#e3b552 55%,#9c6a1f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.9))}
 .g-ygo.printed .pbadge,.g-ygo.printed .pname{display:none}
-/* Gloamreach: original. Matte charcoal and teal, embossed geometric border, foil-stamped procedural sigil, faint stars */
+/* Noctara: original. Matte charcoal and teal, embossed geometric border, foil-stamped procedural sigil, faint stars */
 .pf.g-orig{--gl:.4;--cr:.28;background:radial-gradient(ellipse at 50% 38%,#1f4244,#121a20 58%,#0a0e12)}
 .g-orig .stars{inset:0;opacity:.8}
 .g-orig .emb{inset:9% 7% 8.5%;border-radius:3cqw;border:.9cqw solid rgba(120,220,210,.14);box-shadow:inset .7cqw .7cqw 0 rgba(255,255,255,.06),inset -.7cqw -.7cqw 0 rgba(0,0,0,.5),.5cqw .5cqw 0 rgba(0,0,0,.4),-.4cqw -.4cqw 0 rgba(255,255,255,.06)}

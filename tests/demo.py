@@ -147,7 +147,7 @@ class Tour:
             if not self.dry: await self.p.wait_for_timeout(ms / n)
 
 
-async def gloamreach(t):
+async def noctara(t):
     """Single pack + Open 10 on the original set. Returns the best tiers pulled (to pick an exciting seed)."""
     p = t.p
     await p.wait_for_selector('#pack'); await t.wait(800)
@@ -261,10 +261,10 @@ async def launch(pw):
 async def main(args):
     seed = int(args[args.index('--seed') + 1]) if '--seed' in args else None
     sh = '--short' in args; o10 = 'fast' if sh else 'normal'
-    first = (lambda t: short(t)) if sh else gloamreach
+    first = (lambda t: short(t)) if sh else noctara
     async with async_playwright() as pw:
         b = await launch(pw)
-        if seed is None:   # find a seed whose Gloamreach pulls are exciting: an Ultra+ in the single pack, a Secret in Open 10
+        if seed is None:   # find a seed whose Noctara pulls are exciting: an Ultra+ in the single pack, a Secret in Open 10
             for s in range(1, 40):
                 c = await context(b, s, o10); p = await c.new_page(); await p.goto(PAGE)
                 try: single, best10 = await first(Tour(p, dry=True))
@@ -280,7 +280,7 @@ async def main(args):
         dest = OUT / ('booster-lab-demo-20s.mp4' if sh else 'booster-lab-demo.mp4'); rec = Recorder(p, c, dest); await rec.start()
         t = Tour(p)
         if sh: print('pulls:', await short(t, rec))
-        else: print('pulls:', await gloamreach(t)); await rest(t)
+        else: print('pulls:', await noctara(t)); await rest(t)
         secs = await rec.stop(); await c.close(); await b.close()
     print('saved', dest, f'({dest.stat().st_size // 1024} KB, {secs:.0f} s)')
     if errors: print('page errors:', errors)

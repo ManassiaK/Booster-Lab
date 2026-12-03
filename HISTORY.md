@@ -1,6 +1,6 @@
 # Booster Lab: history and owner decisions
 
-What was built and why, newest first. **Before reopening anything, read the owner's decisions.** How things work now is in `DEV-GUIDE.md`.
+What was built and why, newest first. **Noctara** (the original set) was called **Gloamreach** until 2026-12-03, so older entries use that name. **Before reopening anything, read the owner's decisions.** How things work now is in `DEV-GUIDE.md`.
 
 ## Owner decisions (don't undo these without asking)
 
@@ -18,6 +18,7 @@ What was built and why, newest first. **Before reopening anything, read the owne
 | 2026-12-03 | **No Reveal all button:** flipping by hand is more fun. **Open another** is the gold button. `revealAll` stays as a test helper only. |
 | 2026-12-03 | **Idle float severely lowered** (it hid the hover tilt), and it fades out on hover. |
 | 2026-12-03 | **Rip sound approved by ear** with the current `RIP` values, after one round of feedback ("a little too loud, and consistent"). |
+| 2026-12-03 | **The original set is now Noctara** (owner's pick from a brainstorm; was Gloamreach). Only the name changed: the set id `gloam`, card keys and saves stay. |
 | 2026-12-03 | **Pack types and the chase card approved** ("Build 2 and 3 first"; not interested in a pull history log). Pack types: Pokémon era layouts by release date, a Yu-Gi-Oh! premium layout for sets with no Commons, and Collector packs for Magic and Gloamreach (this removes the P1 items and "several pack types per set" from the ask-first list). The chase card: one per set, with odds and a celebration when it's pulled. |
 | 2026-12-03 | **A demo video to share** (`py tests/demo.py`): the owner approved installing `imageio-ffmpeg` (~30 MB, PyPI) so the video is an MP4 that plays on iPhones too. |
 | 2026-12-02 | **Real card backs are allowed,** loaded at runtime only (the Magic back comes from Scryfall). |
@@ -34,6 +35,7 @@ What was built and why, newest first. **Before reopening anything, read the owne
 
 ## Changes after v2 (all 2026-12-03)
 
+- **Gloamreach renamed Noctara:** the game chip, set name, pack wrapper, offline button and footer. A web search found no game by that name. Saved-data step 3 renames the names saved in Stats (the set's row, best pull, best pack). Files are now `noctara.js` and `noctara.css`. The star pattern on the pack changed slightly, because it's seeded by the set name.
 - **Pack types** (`TPL` is now a list of pack types per game; see DEV-GUIDE section 7):
   - **Pokémon eras**, picked by release date: vintage (11 cards), EX (9), Diamond & Pearl to XY (10), Sun & Moon to Sword & Shield (10), and Scarlet & Violet (the old layout). A line under the pack names the era.
   - **Yu-Gi-Oh! premium sets** (no Commons) open 5-card packs: 4 hits and a Secret slot. Before, their Common slots fell back to the nearest rarity.

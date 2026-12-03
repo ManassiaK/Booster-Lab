@@ -1,7 +1,7 @@
 """Visual lab: renders one named state of the app (mocked sources, seeded packs) and saves a screenshot.
 
-    py tests/lab.py rarities            one Gloamreach card of each rarity, face up
-    py tests/lab.py zoom 6              the zoom view of a Gloamreach card of tier 1-6
+    py tests/lab.py rarities            one Noctara card of each rarity, face up
+    py tests/lab.py zoom 6              the zoom view of a Noctara card of tier 1-6
     py tests/lab.py pack pkmn           the pack wrapper of a game (orig, pkmn, mtg, ygo)
     py tests/lab.py open10-live         Open 10 mid-reveal
     py tests/lab.py podium              the finished Open 10 podium

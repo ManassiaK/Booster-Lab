@@ -12,7 +12,7 @@ function renderControls(){
 }
 /* Real card backs, loaded at runtime from the card sources (never embedded in this file). Magic: Scryfall's
    standard back (the card_back_id on nearly every card). Yu-Gi-Oh! and Pokémon use original CSS backs
-   in their game's colors; Gloamreach keeps the default back. */
+   in their game's colors; Noctara keeps the default back. */
 const BACKS={mtg:'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg'};   /* YGOPRODeck's back_high.jpg was too blurry: YGO uses an original CSS back */
 function applyBack(g){
   const b=document.body,u=BACKS[g];b.classList.remove('realback');if(!u)return;
@@ -29,7 +29,7 @@ function showLoading(msg){
 }
 function showError(e){
   const why=e.status===429?'too many requests. Wait a minute, then retry.':e.name==='AbortError'?'the request timed out.':e.status===404?'the set has no cards available.':e.status>=500?`the card service had a server error (HTTP ${e.status}). Try again in a minute.`:(e.message==='Failed to fetch'||e.name==='TypeError')?'the card service could not be reached or sent an error (check your connection, or try again in a minute).':(e.message||'unknown error');
-  stage.innerHTML=`<div class="center"><p class="err">Couldn't load cards: ${esc(why)}</p><div class="actions"><button class="btn primary" data-act="retry">Retry</button>${st.game!=='orig'?'<button class="btn" data-act="openpicker">Pick another set</button><button class="btn" data-act="goorig">Play Gloamreach (offline)</button>':''}</div></div>`;
+  stage.innerHTML=`<div class="center"><p class="err">Couldn't load cards: ${esc(why)}</p><div class="actions"><button class="btn primary" data-act="retry">Retry</button>${st.game!=='orig'?'<button class="btn" data-act="openpicker">Pick another set</button><button class="btn" data-act="goorig">Play Noctara (offline)</button>':''}</div></div>`;
 }
 
 const cacheKey=(game,id)=>'set.'+game+'.'+id+'.'+DV;
@@ -72,7 +72,7 @@ async function autoPick(g,tk){
 }
 async function chooseGame(g){
   st.game=g;prefs.game=g;savePrefs();st.set=null;st.pending='';renderControls();
-  if(g==='orig')return selectSet('orig',{id:'gloam',name:'Gloamreach'});
+  if(g==='orig')return selectSet('orig',{id:'gloam',name:'Noctara'});
   const tk=++st.token;st.retry=()=>chooseGame(g);
   let r=prefs.set[g];
   if(r&&!r.pick){   /* remembered before v2, when the default was simply the newest set: if it still is, pick again with the new rules */

@@ -1,4 +1,4 @@
-/* ---------- original set: Gloamreach ---------- */
+/* ---------- original set: Noctara (called Gloamreach until 2026-12-03; its set id stays 'gloam', so keys and saves are unchanged) ---------- */
 const ELEM={
   Ember:{c:['#ff8a3d','#5a120c'],k:'#ffd2a8'},Tide:{c:['#38c6f0','#0a2350'],k:'#c9f3ff'},
   Grove:{c:['#86d96b','#123820'],k:'#e0ffd0'},Storm:{c:['#ffd84a','#2c2266'],k:'#fff7c2'},
@@ -29,7 +29,7 @@ const OSET=(()=>{const cards=[];let n=0,sec=72,ei=0;
     cards.push({k:'o'+id,id:'o'+id,name,type,el,tier,rarity:TIERS[tier],i,ei,flavor:OFLAV[el][hash(name)%4],pw:1+Math.floor(r()*3)+tier,gd:1+Math.floor(r()*3)+Math.floor(tier/2),cost:Math.min(7,1+Math.floor(r()*2)+Math.ceil(tier/2))})});ei++}
   const main=cards.filter(c=>c.tier<6).length;
   cards.sort((a,b)=>(a.tier===6)-(b.tier===6)||a.ei-b.ei||a.tier-b.tier||a.i-b.i).forEach((c,j)=>{c.num=String(j+1).padStart(3,'0');c.numL=c.num+'/'+main});
-  return{game:'orig',id:'gloam',name:'Gloamreach',logo:'',cards}})();
+  return{game:'orig',id:'gloam',name:'Noctara',logo:'',cards}})();
 let artN=0;
 function oArt(c){
   const r=rng(hash(c.name)+7),E=ELEM[c.el],a=E.c[0],b=E.c[1],id='g'+(artN++),t=c.tier;
