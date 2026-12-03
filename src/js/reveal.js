@@ -3,11 +3,13 @@ function rarityNotice(set){
   const n=set.cards.filter(c=>c.nr).length;if(!n||n<set.cards.length*.1)return'';
   return`<p class="notice">${n} of ${set.cards.length} cards in this set have no rarity data yet (the source hasn't published it), so they count as Common and packs won't have the usual hits. An older set will feel more like the real thing.</p>`;
 }
-function record(entries,later){   /* later: the caller saves once (Open 10 records 10 packs, then saves) */
+function record(entries,later,type=packType(st.set)){   /* later: the caller saves once (Open 10 records 10 packs, then saves) */
   const sk=setKey(st.set),col=COL[sk]||(COL[sk]={}),ss=STATS.sets[sk]||(STATS.sets[sk]={packs:0,cards:0,tiers:{},name:st.set.name,game:st.set.game});
   for(const e of entries){e.isNew=!col[e.c.k];col[e.c.k]=(col[e.c.k]||0)+1;ss.tiers[e.t]=(ss.tiers[e.t]||0)+1}
   ss.packs++;ss.cards+=entries.length;STATS.packs++;STATS.cards+=entries.length;
-  const pc=priceC(st.set.game,sk),d=STATS.dry||(STATS.dry={packs:0,cents:0});ss.cents=(ss.cents||0)+pc;STATS.cents=(STATS.cents||0)+pc;
+  if(type.pick){const pt=ss.pt||(ss.pt={});pt[type.id]=(pt[type.id]||0)+1}   /* picked pack types per set, for expectedMix */
+  chaseCount(entries);
+  const pc=priceC(st.set.game,sk,type),d=STATS.dry||(STATS.dry={packs:0,cents:0});ss.cents=(ss.cents||0)+pc;STATS.cents=(STATS.cents||0)+pc;
   if(entries.some(e=>e.t>=6))STATS.dry={packs:0,cents:0};else{d.packs++;d.cents+=pc}
   /* fun-facts tracking (v2 QOL): per set (so Reset this set stays consistent) and per day */
   const today=localDate(),days=STATS.days||(STATS.days={});days[today]=(days[today]||0)+1;
@@ -28,7 +30,7 @@ function tearPack(pack,delay,sound){
 }
 function openPack(){
   if(st.busy||!st.set)return;S.init();
-  const E=buildPack(st.set);if(!E.length)return;record(E);st.pack=E;st.packId++;st.artN++;
+  const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
   IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
   const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;
   if(anim){tearPack(pack,0,true);setTimeout(()=>{if(id===st.packId)flash()},760)}
@@ -37,13 +39,13 @@ function openPack(){
     st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide()}},anim?TEAR_END:60);
 }
 function slotHTML(e,i,restore){
-  const up=e.up?' flipped up':'';
-  return `<div class="slot t${e.t}${up}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}" tabindex="0" role="button" aria-label="${e.up?esc(e.c.name):'Face-down card '+(i+1)}">${e.isNew?'<span class="newb">NEW</span>':''}<div class="tilt"><div class="inner"><div class="back"></div><div class="front">${face(e.c,'grid')}${e.foil?'<div class="holo"></div>':''}</div></div></div><div class="tag">${esc(e.c.rarity)}${e.foil&&e.t<4?' · Foil':''}</div></div>`;
+  const up=e.up?' flipped up':'',ch=e.chase&&e.up?' chasehit':'';
+  return `<div class="slot t${e.t}${up}${ch}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}" tabindex="0" role="button" aria-label="${e.up?esc(e.c.name):'Face-down card '+(i+1)}">${e.isNew?'<span class="newb">NEW</span>':''}<div class="tilt"><div class="inner"><div class="back"></div><div class="front">${face(e.c,'grid')}${e.foil?'<div class="holo"></div>':''}</div></div></div><div class="tag">${esc(e.c.rarity)}${e.foil&&e.t<4?' · Foil':''}</div></div>`;
 }
 function renderReveal(restore){
-  const E=st.pack,n=E.length;
+  const E=st.pack,n=E.length,cols=n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 15 cards = 3 rows of 5, 11 or 12 = rows of 6 */
   const all=E.every(e=>e.up);
-  stage.innerHTML=`<div class="grid${n>10?' six':''}" style="--cols:${n>10?6:5}">${E.map((e,i)=>slotHTML(e,i,restore)).join('')}</div>${all?'':'<p class="hint swipetip" id="swipetip">Tip: <span class="tm">hold and drag</span><span class="tt">swipe</span> across the cards to flip them</p>'}<div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div><div id="summary"></div>`;
+  stage.innerHTML=`<div class="grid${cols===6?' six':''}" style="--cols:${cols}">${E.map((e,i)=>slotHTML(e,i,restore)).join('')}</div>${all?'':'<p class="hint swipetip" id="swipetip">Tip: <span class="tm">hold and drag</span><span class="tt">swipe</span> across the cards to flip them</p>'}<div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div><div id="summary"></div>`;
   hydrate(stage);$$('.slot',stage).forEach(bindTilt);bindSwipe($('.grid',stage));
   if(all)renderSummary(true);
 }
@@ -58,6 +60,7 @@ async function flipSlot(s,e,mode){
   s.classList.add('up');s.dataset.state='up';s.setAttribute('aria-label',e.c.name);
   if(t>=3){const r=$('.inner',s).getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,t);sw?S.chimeQ(t):S.chime(t)}
   if(t>=6){shake();S.boom()}
+  if(e.chase)chaseHit(s,e);
   if(st.pack&&st.pack.every(x=>x.up)){const tip=$('#swipetip');if(tip)tip.remove();renderSummary(false)}
 }
 /* Hold-and-drag to flip (single pack). Left mouse button or pen held on the grid: once the pointer has moved 6 px, every
@@ -105,6 +108,6 @@ async function revealAll(){
 function renderSummary(quiet){
   const box=$('#summary');if(!box||box.dataset.done)return;box.dataset.done=1;
   const E=st.pack,n=E.filter(e=>e.isNew).length,best=E[E.length-1];
-  box.innerHTML=`<div class="sum"${quiet?' style="animation:none"':''}><div><h3>Pack summary</h3><p><b>${n}</b> new card${n===1?'':'s'} · best pull: <b class="t${best.t}" style="color:var(--tc)">${esc(best.c.name)}</b> (${esc(best.c.rarity)}${best.foil&&best.t<4?', foil':''})</p></div><div class="thumbs">${E.map(e=>`<div class="th t${e.t}" data-k="${esc(e.c.k)}" data-foil="${e.foil?1:''}" title="${esc(e.c.name)}"><div class="tf">${face(e.c,'thumb')}</div>${e.isNew?'<span class="newb">NEW</span>':''}</div>`).join('')}</div></div>`;
+  box.innerHTML=`<div class="sum"${quiet?' style="animation:none"':''}><div><h3>Pack summary</h3><p><b>${n}</b> new card${n===1?'':'s'} · best pull: <b class="t${best.t}" style="color:var(--tc)">${esc(best.c.name)}</b> (${esc(best.c.rarity)}${best.foil&&best.t<4?', foil':''})</p></div><div class="thumbs">${E.map(e=>`<div class="th t${e.t}${e.chase?' chasehit':''}" data-k="${esc(e.c.k)}" data-foil="${e.foil?1:''}" title="${esc(e.c.name)}"><div class="tf">${face(e.c,'thumb')}</div>${e.isNew?'<span class="newb">NEW</span>':''}</div>`).join('')}</div></div>`;
   hydrate(box);
 }

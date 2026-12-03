@@ -47,7 +47,7 @@ async function selectSet(game,meta,pick){
       putCache(ck,cards);
     }
     if(tk!==st.token)return;
-    st.set={game,id:meta.id,name:meta.name,logo:meta.logo||'',cards};
+    st.set={game,id:meta.id,name:meta.name,logo:meta.logo||'',date:meta.date||'',cards};   /* date picks the Pokémon era template */
     if(game!=='orig'){prefs.set[game]=pick?Object.assign({},meta,{pick}):meta;savePrefs()}
     st.loading=false;renderControls();renderStage();
   }catch(e){if(tk!==st.token)return;st.loading=false;st.err=e;renderControls();showError(e)}

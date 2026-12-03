@@ -11,9 +11,11 @@ function bindTilt(el){
   el.addEventListener('pointerleave',()=>{tg.style.transform='';el.classList.remove('hov')});
 }
 function zoom(c,foil){
-  const own=(COL[setKey(st.set)]||{})[c.k]||0,z=$('#zoom');
-  z.innerHTML=`<div class="zwrap"><div class="zcard ztilt t${c.tier}"><div class="tilt"><div class="zface">${face(c,'zoom')}${foil?'<div class="holo"></div>':''}</div></div></div><div class="zinfo t${c.tier}"><b>${esc(c.name)}</b><span class="zr">${esc(c.rarity)}${foil&&c.tier<4?' · Foil':''}</span><span class="zm">${esc(st.set.name)} · #${esc(c.num)} · you own ${own}</span><div class="zbtns">${c.imgB?'<button class="btn" data-act="zflip" aria-pressed="false">Flip card</button>':''}<button class="btn" data-act="closezoom">Close</button></div></div></div>`;
-  st.zc=c;st.zback=false;z.hidden=false;hydrate(z);bindTilt($('.zcard',z));
+  const own=(COL[setKey(st.set)]||{})[c.k]||0,z=$('#zoom'),T=packType(st.set),p=cardChance(st.set,c,T),ch=chaseOf(st.set),on=ch&&ch.k===c.k&&!ch.got;
+  /* odds for the pack type in use; Chase this card pins it on the pack screen. A card you don't own yet shows in grey. */
+  const odds=`<span class="zo">${TARGET}${oddsText(p)}${packTypes(st.set).length>1?' ('+esc(T.name)+')':''}</span>`;
+  z.innerHTML=`<div class="zwrap"><div class="zcard ztilt t${c.tier}${own?'':' zmiss'}"><div class="tilt"><div class="zface">${face(c,'zoom')}${foil?'<div class="holo"></div>':''}</div></div></div><div class="zinfo t${c.tier}"><b>${esc(c.name)}</b><span class="zr">${esc(c.rarity)}${foil&&c.tier<4?' · Foil':''}</span><span class="zm">${esc(st.set.name)} · #${esc(c.num)} · you own ${own}</span>${odds}<div class="zbtns">${p?`<button class="btn${on?' on':''}" data-act="chase" aria-pressed="${!!on}">${on?'Stop chasing':'Chase this card'}</button>`:''}${c.imgB?'<button class="btn" data-act="zflip" aria-pressed="false">Flip card</button>':''}<button class="btn" data-act="closezoom">Close</button></div></div></div>`;
+  st.zc=c;st.zfoil=foil;st.zback=false;z.hidden=false;hydrate(z);bindTilt($('.zcard',z));
   if(c.imgB)IMG.prefetch([c.imgBL||c.imgB]);
 }
 function zoomBest(){const B=STATS.best;if(!B)return;const c=B.orig?OSET.cards.find(x=>x.k===B.k):{name:B.name,rarity:B.rarity,tier:B.t,num:'',img:B.img,imgL:B.imgL||B.img,k:B.k};if(!c)return;

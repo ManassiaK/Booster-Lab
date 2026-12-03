@@ -13,7 +13,8 @@
   table.odds{font-size:12px}.odds th{font-size:11px;padding:6px 3px}.odds td{padding:8px 3px}.bars{min-width:40px}
 }
 @media(prefers-reduced-motion:reduce){
-  .slot,.pack,.mini .inner,.pc .inner,.pc.p1::before,.pshine,.spk,.holo,.sum,.r10{animation:none!important}
+  .slot,.pack,.mini .inner,.pc .inner,.pc.p1::before,.pshine,.spk,.holo,.sum,.r10,.slot.chasehit .inner{animation:none!important}
+  #ctoast{transition:none}
   .mini .inner{transition:none!important}
   body.shake .app{animation:none}
 }

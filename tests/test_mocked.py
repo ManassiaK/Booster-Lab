@@ -676,5 +676,158 @@ async def s_phone_open10(b):
         return x.errors
 
 
+async def s_pack_types(b):
+    """Pack types: every template's simulation matches its expected odds; Pokémon eras by date; Yu-Gi-Oh! premium;
+    the Collector switch (wrapper, size, price, per-type stats, remembered); expectedMix; saved prefs are cleaned."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        sim = await p.evaluate('''() => {
+          const {buildPack, expected, expectedMix, packTypes, TPL, OSET, tierPkmn, tierMtg, tierYgo} = window.__bps;
+          const mk = (game, rar, fn, date) => ({game, id:'x', name:'x', date, cards: rar.map((r,i)=>({k:game+i, name:'c'+i, num:i, rarity:r, tier:fn(r)}))});
+          const sets = {orig: OSET, pkmn: mk('pkmn', %s, tierPkmn, '2025-01-01'), mtg: mk('mtg', %s, tierMtg), ygo: mk('ygo', %s, tierYgo)};
+          const res = {};
+          for (const [g, set] of Object.entries(sets)) for (const t of TPL[g]) {
+            set._by = null;
+            const N = 6000, cnt = {}, size = new Set(); let dup = 0;
+            for (let i = 0; i < N; i++) { const p = buildPack(set, t); size.add(p.length); if (new Set(p.map(e => e.c.k)).size !== p.length) dup++;
+              for (const e of p) cnt[e.t] = (cnt[e.t] || 0) + 1 }
+            const ex = expected(set, t), rows = {};
+            for (const r of [1,2,3,4,5,6]) if (ex[r] || cnt[r]) rows[r] = {exp: +(ex[r] || 0).toFixed(4), got: +((cnt[r] || 0) / N).toFixed(4)};
+            res[g + ':' + t.id] = {sizes: [...size], n: t.slots.reduce((a, s) => a + s.n, 0), dup, rows};
+          }
+          const pk = d => packTypes(mk('pkmn', %s, tierPkmn, d))[0].id;
+          const eras = Object.fromEntries(['1999-01-09', '2003-06-17', '2003-06-18', '2005-01-01', '2010-01-01', '2017-02-03', '2020-01-01', '2023-03-31', '2025-01-01', ''].map(d => [d, pk(d)]));
+          const prem = mk('ygo', ['Ultra Rare', 'Secret Rare', 'Ultra Rare', 'Starlight Rare', 'Super Rare'], tierYgo);
+          const ygo = {premium: packTypes(prem).map(t => t.id), core: packTypes(sets.ygo).map(t => t.id), orig: packTypes(OSET).map(t => t.id), mtg: packTypes(sets.mtg).map(t => t.id)};
+          OSET._by = null; const b = expected(OSET, TPL.orig[0]), c = expected(OSET, TPL.orig[1]), m = expectedMix(OSET, {packs: 4, pt: {collector: 1}});
+          const mixOk = [1,2,3,4,5,6].every(t => Math.abs((m[t] || 0) - (.75 * (b[t] || 0) + .25 * (c[t] || 0))) < 1e-9);
+          const plain = expectedMix(OSET, {packs: 0}), plainOk = [1,2,3,4,5,6].every(t => (plain[t] || 0) === (b[t] || 0));
+          return {res, eras, ygo, mixOk, plainOk};
+        }''' % (json.dumps(PK_RAR), json.dumps(MT_RAR), json.dumps(YG_RAR), json.dumps(PK_RAR)))
+        print('PACK TYPES (cards per pack by tier, 6k packs each):', json.dumps(sim['res']))
+        for k, r in sim['res'].items():
+            check(r['sizes'] == [r['n']] and r['dup'] == 0, f'{k}: fixed size {r["n"]} and unique cards: {r}')
+            for t, row in r['rows'].items():
+                check(abs(row['got'] - row['exp']) <= max(0.025, 0.05 * row['exp']), f'{k} tier {t}: simulated {row["got"]} vs expected {row["exp"]}')
+        print('eras:', sim['eras'], 'types:', sim['ygo'])
+        check(sim['eras'] == {'1999-01-09': 'wotc', '2003-06-17': 'wotc', '2003-06-18': 'ex', '2005-01-01': 'ex', '2010-01-01': 'dpxy', '2017-02-03': 'swsh',
+                              '2020-01-01': 'swsh', '2023-03-31': 'sv', '2025-01-01': 'sv', '': 'sv'}, sim['eras'])
+        check(sim['ygo'] == {'premium': ['premium'], 'core': ['core'], 'orig': ['booster', 'collector'], 'mtg': ['play', 'collector']}, sim['ygo'])
+        check(sim['mixOk'] and sim['plainOk'], 'expectedMix weights the pack types by packs opened')
+        # the switch on the Gloamreach pack screen
+        sw = await p.evaluate('[...document.querySelectorAll("[data-act=ptype]")].map(b => [b.dataset.val, b.classList.contains("on"), b.textContent])')
+        print('switch:', sw); check(sw == [['booster', True, 'Booster$3.99'], ['collector', False, 'Collector pack$11.99']], sw)
+        await p.click('[data-act=ptype][data-val=collector]'); await p.wait_for_timeout(300)
+        w = await p.evaluate('''({col: !!document.querySelector(".pbody .pf.pt-collector .pcol"), tag: document.querySelector(".pcol").textContent, badge: document.querySelector(".pbadge").textContent,
+          sub: document.querySelector(".psub").textContent, info: document.querySelector(".ptinfo").textContent, aria: document.querySelector("#pack").getAttribute("aria-label")})''')
+        print('collector wrapper:', w)
+        check(w == {'col': True, 'tag': 'COLLECTOR', 'badge': '5 CARDS', 'sub': '5 CARD COLLECTOR PACK', 'info': '5 cards per pack', 'aria': 'Tear open a Gloamreach Collector pack'}, w)
+        check((await p.evaluate(LS('prefs')))['ptype'] == {'orig': 'collector'}, 'the pick is remembered per game')
+        await x.shot('30_collector_pack', el='.packwrap')
+        await p.click('[data-act=open]'); await p.wait_for_selector('.slot', timeout=3000)
+        n = await p.locator('.slot').count(); check(n == 5, f'a Collector pack has 5 cards, got {n}')
+        s = await p.evaluate(LS('stats')); ss = s['sets']['orig:gloam']
+        check(s['cents'] == 1199 and ss['pt'] == {'collector': 1} and all(int(t) >= 3 for t in ss['tiers']), f'Collector: $11.99, counted per type, Rare or better only: {s["cents"]} {ss}')
+        await reveal_all(p); await x.shot('31_collector_reveal', el='.grid')
+        # Open 10 uses the type too; then back to the Booster
+        await p.click('[data-act=o10speed][data-val=instant]') if await p.locator('[data-act=o10speed]').count() else None
+        await p.evaluate('window.__bps.st.tab'); await p.click('[data-act=open10]'); await finish_open10(p)
+        m = await p.evaluate('[...document.querySelectorAll(".brow")].map(r => r.querySelectorAll(".mini").length)')
+        check(m == [5] * 10, f'Open 10 Collector rows: {m}')
+        check((await p.evaluate(LS('stats')))['sets']['orig:gloam']['pt'] == {'collector': 11}, 'Open 10 counts its type')
+        await p.click('[data-act=another]'); await p.click('[data-act=ptype][data-val=booster]'); await p.wait_for_timeout(200)
+        check(await p.evaluate('document.querySelector(".pbadge").textContent') == '10 CARDS' and await p.locator('.pcol').count() == 0, 'back to the Booster')
+        # Stats: the Collector price can be edited; the odds table notes the mix
+        await p.click('[data-tab=stats]'); await p.wait_for_timeout(300)
+        await p.evaluate('document.querySelector(".prices").open = true')
+        i = p.locator('[data-price=orig-collector]'); check(await i.input_value() == '11.99', 'Collector price input')
+        await i.fill('9.5'); await i.dispatch_event('change'); await p.wait_for_timeout(100)
+        check(await i.input_value() == '9.50' and (await p.evaluate(LS('prefs')))['prices'] == {'orig-collector': 9.5}, 'Collector price saved')
+        check('averaged over the pack types' in await p.inner_text('.stats'), 'the odds table explains the mix')
+        await p.click('[data-tab=open]'); await p.click('[data-act=ptype][data-val=collector]')
+        c0 = (await p.evaluate(LS('stats')))['cents']; await p.click('[data-act=open]'); await p.wait_for_timeout(300)
+        check((await p.evaluate(LS('stats')))['cents'] - c0 == 950, 'the edited Collector price is used')
+        # Pokémon: the era line, no switch
+        await game(p, 'pkmn')
+        e = await p.evaluate('({info: (document.querySelector(".ptinfo") || {}).textContent, sw: document.querySelectorAll("[data-act=ptype]").length, date: window.__bps.st.set.date})')
+        check(e == {'info': 'Scarlet & Violet era pack · 10 cards per pack', 'sw': 0, 'date': '2025-03-28'}, e)
+        # saved prefs of the wrong shape are cleaned
+        cl = await p.evaluate('''(() => { const p = window.__bps.cleanData({schema: 2, prefs: {ptype: {orig: 'collector', mtg: 5}, chase: {'orig:gloam': {k: 'o3', n: -2, got: 7}, 'x:y': 'bad', 'a:b': {n: 1}}}}).prefs;
+          return {ptype: p.ptype, chase: p.chase, bad: window.__bps.cleanData({prefs: {ptype: 'x', chase: []}}).prefs} })()''')
+        print('cleaned prefs:', cl)
+        check(cl['ptype'] == {'orig': 'collector'} and cl['chase'] == {'orig:gloam': {'k': 'o3', 'n': 0}} and 'ptype' not in cl['bad'] and 'chase' not in cl['bad'], cl)
+        return x.errors
+
+
+async def s_chase(b):
+    """Chase card: pick it from a missing binder card, odds in zoom and on the pack screen (they match a simulation),
+    the count, the celebration on a single-pack flip and in Open 10, Pulled after N, and Stop chasing."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        # odds: cardChance against a 30k-pack simulation, for a Common, a Rare and a Secret, in both pack types
+        sim = await p.evaluate('''() => { const {buildPack, cardChance, TPL, OSET} = window.__bps, C = OSET.cards, out = [];
+          for (const t of TPL.orig) for (const tier of [1, 3, 6]) { const c = C.find(c => c.tier === tier); let hit = 0;
+            for (let i = 0; i < 30000; i++) if (buildPack(OSET, t).some(e => e.c.k === c.k)) hit++;
+            out.push([t.id, tier, +cardChance(OSET, c, t).toFixed(4), +(hit / 30000).toFixed(4)]) }
+          return out }''')
+        print('chase odds (type, tier, cardChance, simulated):', sim)
+        for t, tier, exp, got in sim:
+            check(abs(exp - got) <= max(0.004, 0.08 * exp), f'{t} tier {tier}: cardChance {exp} vs simulated {got}')
+        check(await p.locator('.chasepick').count() == 1, 'the pack screen offers to pick a chase card')
+        await p.click('[data-act=chasebinder]'); await p.wait_for_selector('.binder')
+        check(await p.locator('.btip').count() == 1, 'the binder explains how to pick one')
+        k = 'o1'   # Cinderwick Fox, a Common: missing, so it opens greyed out
+        await p.click(f'.bc.miss[data-k={k}]'); await p.wait_for_selector('#zoom:not([hidden]) .zo')
+        z = await p.evaluate('({odds: document.querySelector(".zo").textContent, miss: !!document.querySelector(".zcard.zmiss"), btn: document.querySelector("[data-act=chase]").textContent})')
+        exp = await p.evaluate(f'(() => {{ const B = window.__bps, c = B.OSET.cards.find(c => c.k === "{k}"); return Math.round(1 / B.cardChance(B.OSET, c)) }})()')
+        print('zoom:', z, 'expected 1 in', exp)
+        check(z == {'odds': f'1 in {exp} packs (Booster)', 'miss': True, 'btn': 'Chase this card'}, z)
+        await p.click('[data-act=chase]'); await p.wait_for_timeout(150)
+        check(await p.evaluate('document.querySelector("[data-act=chase]").textContent') == 'Stop chasing', 'the button flips to Stop chasing')
+        check((await p.evaluate(LS('prefs')))['chase'] == {'orig:gloam': {'k': k, 'n': 0}}, 'saved per set')
+        await x.shot('32_chase_zoom')
+        await p.keyboard.press('Escape')
+        check(await p.locator(f'.bc.chased[data-k={k}]').count() == 1 and await p.locator('.btip').count() == 0, 'the binder marks the chase card')
+        await p.click('[data-tab=open]'); await p.wait_for_selector('.chase')
+        ch = await p.inner_text('.chase'); print('chip:', ascii(ch.replace('\n', ' | ')))
+        check('Cinderwick Fox' in ch and f'1 in {exp} packs' in ch and '50% chance within' in ch and 'not pulled yet' in ch, ch)
+        await x.shot('33_chase_chip', el='.packwrap')
+        # a pack without it counts; the single-pack celebration plays when a chase card flips (marked by hand here)
+        await p.click('[data-act=open]'); await p.wait_for_selector('.slot', timeout=3000)
+        n1 = (await p.evaluate(LS('prefs')))['chase']['orig:gloam']
+        had = await p.evaluate(f'window.__bps.st.pack.some(e => e.c.k === "{k}")')
+        check(n1['n'] == 1 and ('got' in n1) == had, f'one pack counted: {n1}, pulled: {had}')
+        await p.evaluate('(() => { const e = window.__bps.st.pack[9]; e.chase = 1; e.cs = 0 })()')
+        await reveal_all(p); await p.wait_for_selector('#ctoast.show', timeout=3000)
+        t = await p.evaluate('({toast: document.querySelector("#ctoast").textContent, ring: document.querySelectorAll(".slot.chasehit").length, thumb: document.querySelectorAll(".th.chasehit").length, role: document.querySelector("#ctoast").getAttribute("role")})')
+        print('single-pack celebration:', t)
+        check(t['toast'].startswith('Chase card pulled!') and t['ring'] == 1 and t['thumb'] == 1 and t['role'] == 'status', t)
+        await p.wait_for_timeout(5000); check(await p.locator('#ctoast.show').count() == 0, 'the toast goes away')
+        # Open 10 (instant) until the real chase card comes up: it's ringed, toasted, and the count stops there
+        if not had:
+            await p.click('[data-act=open10]'); await p.click('[data-act=o10speed][data-val=instant]')
+            for _ in range(8):
+                await p.wait_for_function('window.__bps.st.bulkDone', timeout=30000); await p.wait_for_timeout(2300)
+                if (await p.evaluate(LS('prefs')))['chase']['orig:gloam'].get('got'): break
+                await p.click('[data-act=open10]')
+            c = (await p.evaluate(LS('prefs')))['chase']['orig:gloam']
+            o = await p.evaluate(f'''({{toast: document.querySelector("#ctoast").textContent, ring: document.querySelectorAll(".mini.chasehit").length,
+              first: window.__bps.st.bulk.findIndex(E => E.some(e => e.chase)), pk: window.__bps.st.bulk.map(E => E.some(e => e.c.k === "{k}"))}})''')
+            print('open 10 pull:', c, o)
+            check(c.get('got') and o['ring'] == 1 and o['toast'] == f'Chase card pulled!Cinderwick Fox · after {c["n"]} packs', (c, o))
+            check(o['pk'].index(True) == o['first'], 'the first copy is the chase pull')
+            await x.shot('34_chase_open10')
+            await p.click('[data-act=another]')
+        else:
+            await p.click('[data-act=another]')
+        ch = await p.inner_text('.chase'); print('chip after:', ascii(ch.replace('\n', ' | ')))
+        check('Pulled after' in ch and await p.locator('.chase.got [data-act=chasebinder]').count() == 1, ch)
+        # chase again, then stop from the chip
+        await p.click('[data-act=chasebinder]'); await p.click(f'.bc[data-k=o2]'); await p.click('[data-act=chase]'); await p.keyboard.press('Escape')
+        await p.click('[data-tab=open]'); await p.click('[data-act=unchase]'); await p.wait_for_timeout(100)
+        check((await p.evaluate(LS('prefs')))['chase'] == {} and await p.locator('.chasepick').count() == 1, 'Stop chasing clears it')
+        return x.errors
+
+
 if __name__ == '__main__':   # importable: test_stress.py and lab.py reuse helpers
     cli(globals(), SERIAL)

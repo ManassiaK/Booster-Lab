@@ -15,14 +15,40 @@ function tierYgo(r){r=(r||'').toLowerCase();if(/short print/.test(r))return 1;
   if(/ultra|gold/.test(r))return 5;if(/super|shatterfoil|starfoil|mosaic/.test(r))return 4;
   if(/rare/.test(r)){if(r!=='rare')unk('ygo',r);return 3}if(r&&r!=='common')unk('ygo',r);return 1}
 
-/* ---------- pack templates (approximate odds; edit freely) ---------- */
+/* ---------- pack templates (approximate odds; edit freely) ----------
+   Each game has a list of pack types. Templates without `pick` are chosen automatically: the first whose `test(set)`
+   passes (Pokémon by the set's release date, Yu-Gi-Oh! premium by its rarities); one without a test is the fallback.
+   Templates with `pick:1` are extra choices the player can switch to (Collector packs), remembered per game in
+   prefs.ptype, each with its own default price. Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
 const TPL={
-  pkmn:[{n:4,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:50,2:35,3:15},foil:1},{n:1,w:{1:40,2:30,3:14,5:11,6:5},foil:1},{n:1,w:{3:66,4:22,5:9,6:3}}],
-  mtg:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}],
-  ygo:[{n:7,w:{1:1}},{n:1,w:{3:1}},{n:1,w:{4:70,5:20,6:10},foil:1}],
-  orig:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
+  pkmn:[   /* newest era first; a set with no date counts as the newest */
+    {id:'sv',name:'Booster',era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
+      slots:[{n:4,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:50,2:35,3:15},foil:1},{n:1,w:{1:40,2:30,3:14,5:11,6:5},foil:1},{n:1,w:{3:66,4:22,5:9,6:3}}]},
+    {id:'swsh',name:'Booster',era:'Sun & Moon to Sword & Shield era',test:s=>s.date>='2017-02-03',
+      slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:50,2:35,3:15},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},
+    {id:'dpxy',name:'Booster',era:'Diamond & Pearl to XY era',test:s=>s.date>='2007-05-23',
+      slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:55,2:30,3:15},foil:1},{n:1,w:{3:62,4:26,5:10,6:2}}]},
+    {id:'ex',name:'Booster',era:'EX era',test:s=>s.date>='2003-06-18',
+      slots:[{n:5,w:{1:1}},{n:2,w:{2:1}},{n:1,w:{1:55,2:30,3:15},foil:1},{n:1,w:{3:65,4:25,5:9,6:1}}]},
+    {id:'wotc',name:'Booster',era:'Vintage era (1999–2003)',
+      slots:[{n:7,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{3:66,4:32,5:1,6:1}}]}],
+  mtg:[
+    {id:'play',name:'Play Booster',slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}]},
+    {id:'collector',name:'Collector Booster',pick:1,price:24.99,
+      slots:[{n:4,w:{1:1},foil:1},{n:3,w:{2:1},foil:1},{n:3,w:{2:40,3:50,5:8,6:2}},{n:2,w:{3:86,5:13,6:1}},{n:2,w:{3:80,5:17,6:3},foil:1},{n:1,w:{3:78,5:18,6:4},foil:1}]}],   /* 15 cards: ~5.6 rares, ~1 mythic */
+  ygo:[   /* premium sets (Ultra and up only, e.g. Battles of Legend): 4 hits and a Secret slot */
+    {id:'premium',name:'Premium pack',era:'Premium',test:s=>!(byTier(s)[1]||[]).length,
+      slots:[{n:4,w:{4:55,5:45},foil:1},{n:1,w:{5:30,6:70},foil:1}]},
+    {id:'core',name:'Booster',slots:[{n:7,w:{1:1}},{n:1,w:{3:1}},{n:1,w:{4:70,5:20,6:10},foil:1}]}],
+  orig:[
+    {id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
+    {id:'collector',name:'Collector pack',pick:1,price:11.99,
+      slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}]
 };
-const packSize=g=>TPL[g].reduce((a,s)=>a+s.n,0);
+/* The pack types a set offers (the automatic one first), and the one in use (the player's pick for this game, if offered). */
+function packTypes(set){const L=TPL[set.game];return[L.find(t=>!t.pick&&(!t.test||t.test(set)))||L[0],...L.filter(t=>t.pick)]}
+function packType(set){const L=packTypes(set),id=(prefs.ptype||{})[set.game];return L.find(t=>t.id===id)||L[0]}
+const packSize=t=>t.slots.reduce((a,s)=>a+s.n,0);
 function byTier(set){if(set._by)return set._by;const b={};for(const c of set.cards)(b[c.tier]||(b[c.tier]=[])).push(c);return set._by=b}
 function slotDist(w,by){
   let tot=0;const d={};
@@ -35,12 +61,24 @@ function slotDist(w,by){
   for(const t in d)d[t]/=tot;return d;
 }
 function roll(d){let r=Math.random(),last;for(const t in d){last=t;if((r-=d[t])<=0)return+t}return+last}
-function buildPack(set){
+function buildPack(set,type=packType(set)){
   const by=byTier(set),used=new Set(),out=[];
-  for(const s of TPL[set.game]){const d=slotDist(s.w,by);
+  for(const s of type.slots){const d=slotDist(s.w,by);
     for(let i=0;i<s.n;i++){const t=roll(d);if(!t)continue;const pool=by[t];let fresh=pool.filter(c=>!used.has(c.k));if(!fresh.length)fresh=pool;
       const c=fresh[Math.random()*fresh.length|0];used.add(c.k);out.push({c,t,foil:!!s.foil||t>=4,i:out.length})}}
   return out.sort((a,b)=>a.t-b.t||(a.foil-b.foil)||a.i-b.i);
 }
-function expected(set){const by=byTier(set),e={};for(const s of TPL[set.game]){const d=slotDist(s.w,by);for(const t in d)e[t]=(e[t]||0)+d[t]*s.n}return e}
-
+function expected(set,type=packType(set)){const by=byTier(set),e={};for(const s of type.slots){const d=slotDist(s.w,by);for(const t in d)e[t]=(e[t]||0)+d[t]*s.n}return e}
+/* Expected pulls per pack averaged over the pack types actually opened in this set (ss.pt counts the picked types;
+   the rest were the automatic one). No packs yet: the type in use. */
+function expectedMix(set,ss){
+  const L=packTypes(set),pt=(ss&&ss.pt)||{},n=(ss&&ss.packs)||0;if(!n)return expected(set);
+  const e={};let rest=n;
+  for(const t of L.slice(1)){const k=Math.min(rest,pt[t.id]||0);rest-=k;if(k)for(const[r,v]of Object.entries(expected(set,t)))e[r]=(e[r]||0)+v*k/n}
+  if(rest)for(const[r,v]of Object.entries(expected(set,L[0])))e[r]=(e[r]||0)+v*rest/n;
+  return e;
+}
+/* Chance that one pack holds a given card. Cards never repeat within a pack (unless a tier runs out), so it's the
+   expected number of copies: for each slot, P(the slot rolls the card's tier) / cards of that tier. */
+function cardChance(set,c,type=packType(set)){const by=byTier(set),N=(by[c.tier]||[]).length;if(!N)return 0;
+  let p=0;for(const s of type.slots)p+=s.n*(slotDist(s.w,by)[c.tier]||0)/N;return Math.min(1,p)}

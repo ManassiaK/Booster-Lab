@@ -42,20 +42,22 @@ function wrinkles(r){
   return g.join(',');
 }
 function packFace(set,f){
-  const g=set.game,n=packSize(g),art=f&&f.u?`<div class="art"><img alt="" data-nofb data-src="${esc(f.u)}"></div>`:'';let h='';
+  const g=set.game,T=packType(set),n=packSize(T),art=f&&f.u?`<div class="art"><img alt="" data-nofb data-src="${esc(f.u)}"></div>`:'';let h='';
   if(g==='pkmn')h=`<div class="burst"></div><div class="dia"></div>${art}<i class="spk" style="left:13%;top:19%"></i><i class="spk" style="left:79%;top:16%;animation-delay:-.8s"></i><i class="spk" style="left:84%;top:52%;width:3.5cqw;animation-delay:-1.6s"></i><i class="spk" style="left:9%;top:58%;width:3.5cqw;animation-delay:-1.1s"></i><div class="pband"><div class="plogo">${set.logo?`<img alt="${esc(set.name)}" data-nofb data-src="${esc(set.logo)}">`:''}</div><div class="pname">${esc(set.name)}</div><b>${n} CARDS</b></div>`;
   else if(g==='mtg')h=`${art}<div class="vig"></div><div class="pframe"></div><div class="pmed">${set.logo?`<i class="picon" data-mask="${esc(set.logo)}"></i>`:''}</div><div class="pname">${esc(set.name)}</div>`;
   else if(g==='ygo')h=`<div class="trim"></div>${art?art:'<div class="art"></div>'}<div class="pname">${esc(set.name)}</div>${set.logo?`<div class="print"><img alt="" data-nofb data-src="${esc(set.logo)}"></div>`:''}<div class="holo2"></div>`;
   else{const r=rng(hash(set.name)),c=f&&f.c;let s='<svg class="stars" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true">';
     for(let i=0;i<46;i++)s+=`<circle cx="${(r()*100).toFixed(1)}" cy="${(r()*180).toFixed(1)}" r="${(.15+r()*.45).toFixed(2)}" fill="#cfeee8" opacity="${(.2+r()*.6).toFixed(2)}"/>`;
-    h=`${s}</svg><div class="emb"></div><div class="sig">${oArt(c?{name:c.name,el:c.el,tier:Math.max(5,c.tier)}:{name:set.name+' pack',el:'Umbra',tier:5})}</div><div class="pname">${esc(set.name)}</div><div class="psub">${n} CARD BOOSTER</div>`}
-  return`<div class="pf g-${g}${g==='ygo'&&set.logo?' printed':''}">${h}<div class="ppil"></div><div class="pwr t"></div><div class="pwr b"></div><div class="pcr"></div><div class="pseal t"></div><div class="pseal b"></div><div class="pperf"></div><div class="pbadge">${n} CARDS</div><div class="pfine"></div><div class="pedge"></div><div class="pshine"></div><div class="pglare"></div></div>`;
+    h=`${s}</svg><div class="emb"></div><div class="sig">${oArt(c?{name:c.name,el:c.el,tier:Math.max(5,c.tier)}:{name:set.name+' pack',el:'Umbra',tier:5})}</div><div class="pname">${esc(set.name)}</div><div class="psub">${n} CARD ${T.pick?'COLLECTOR PACK':'BOOSTER'}</div>`}
+  /* a picked pack type (Collector) gets a gold tag and a gold-flecked foil; the wrapper is otherwise the game's own */
+  const ct=T.pick?`<div class="pcolf"></div><div class="pcol">${esc(T.name.split(' ')[0].toUpperCase())}</div>`:'';
+  return`<div class="pf g-${g}${T.pick?' pt-'+T.id:''}${g==='ygo'&&set.logo?' printed':''}">${h}${ct}<div class="ppil"></div><div class="pwr t"></div><div class="pwr b"></div><div class="pcr"></div><div class="pseal t"></div><div class="pseal b"></div><div class="pperf"></div><div class="pbadge">${n} CARDS</div><div class="pfine"></div><div class="pedge"></div><div class="pshine"></div><div class="pglare"></div></div>`;
 }
 /* One pack's markup: `main` is the clickable #pack on the pack screen; Open 10's packs are plain copies. Each seed gives
    its own tear line and wrinkles. */
 function packHTML(set,f,seed,main){
   const g=set.game,cut=packCut(seed),r=rng(seed+3),face=packFace(set,f);crinkle();
-  return`<div class="packbox" style="--wt:${wrinkles(r)};--wb:${wrinkles(r)}"><div class="pack g-${g}"${main?` id="pack" tabindex="0" role="button" aria-label="Tear open a ${esc(set.name)} pack"`:''}><div class="ptilt"><div class="pbase"><div class="pinside"></div><div class="pcard"><div class="back"></div></div><div class="pcard"><div class="back"></div></div><div class="pcard"><div class="back"></div></div><div class="pbody" style="clip-path:${cut.body}">${face}</div></div><div class="ptop" style="clip-path:${cut.top}">${face}</div><svg class="prip" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cut.line}"/></svg></div></div><div class="pshadow"></div></div>`;
+  return`<div class="packbox" style="--wt:${wrinkles(r)};--wb:${wrinkles(r)}"><div class="pack g-${g}"${main?` id="pack" tabindex="0" role="button" aria-label="Tear open a ${esc(set.name)} ${esc(packType(set).name)}"`:''}><div class="ptilt"><div class="pbase"><div class="pinside"></div><div class="pcard"><div class="back"></div></div><div class="pcard"><div class="back"></div></div><div class="pcard"><div class="back"></div></div><div class="pbody" style="clip-path:${cut.body}">${face}</div></div><div class="ptop" style="clip-path:${cut.top}">${face}</div><svg class="prip" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cut.line}"/></svg></div></div><div class="pshadow"></div></div>`;
 }
 function hydratePack(root){
   /* if the printed Yu-Gi-Oh! pack front fails, fall back to the framed art and name (this listener goes on before hydrate's, which takes the img out) */
@@ -66,7 +68,7 @@ function hydratePack(root){
 const featured=(set,n)=>{const a=packArt(set);return a.length?a[n%a.length]:null};
 function renderPack(){
   const set=st.set;
-  stage.innerHTML=`<div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}<p class="hint">Click the pack to tear it open</p>${rarityNotice(set)}<div class="actions"><button class="btn primary" data-act="open">Open pack</button><button class="btn" data-act="open10">Open 10</button></div></div>`;
+  stage.innerHTML=`<div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}<p class="hint">Click the pack to tear it open</p>${rarityNotice(set)}<div class="actions"><button class="btn primary" data-act="open">Open pack</button><button class="btn" data-act="open10">Open 10</button></div>${typesHTML(set)}${chaseHTML(set)}</div>`;
   hydratePack(stage);bindPackTilt($('#pack'));
 }
 /* Pack hover: lift plus a tilt toward the cursor (max 11°, 4° with reduced motion). Each frame eases toward the target
@@ -84,4 +86,11 @@ function bindPackTilt(el){
     const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
     Object.assign(tg,{rx:(.5-y)*2*max,ry:(x-.5)*2*max,lift:1,lx:x*100,ly:y*100});kick()});
   el.addEventListener('pointerleave',()=>{Object.assign(tg,rest);kick()});
+}
+/* Pack type: a switch when the set offers more than one (Collector packs), with each type's price; a line naming the
+   automatic layout when there's something to say (a Pokémon era, a Yu-Gi-Oh! premium set). */
+function typesHTML(set){
+  const L=packTypes(set),T=packType(set),sk=setKey(set),n=packSize(T);
+  const sw=L.length>1?`<div class="seg ptypes" role="group" aria-label="Pack type">${L.map(t=>`<button class="${t===T?'on':''}" data-act="ptype" data-val="${esc(t.id)}" aria-pressed="${t===T}">${esc(t.name)}<span>${money(priceC(set.game,sk,t))}</span></button>`).join('')}</div>`:'';
+  return sw||T.era?`${sw}<p class="small dim ptinfo">${T.era?esc(T.era)+' pack · ':''}${n} cards per pack</p>`:'';
 }

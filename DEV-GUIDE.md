@@ -7,10 +7,10 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 
 ## 1. Status
 
-- **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~139 KB). The owner opens it by double-clicking, so it runs from `file://`.
-- **The source:** it's built from `src/` (9 CSS and 19 JS files plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
+- **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~162 KB). The owner opens it by double-clicking, so it runs from `file://`.
+- **The source:** it's built from `src/` (10 CSS and 20 JS files plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
 - **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Gloamreach**, an original 150-card set drawn in code (25 per element: 8 Common, 6 Uncommon, 4 Rare, 2 Epic, 3 Ultra, 2 Secret; numbered /138 with the Secrets as 139–150).
-- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Nothing is in progress.
+- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Gloamreach) and the **chase card**. Nothing is in progress.
 - **Last live checks** (Chrome on Windows 11, from `file://`):
   - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
   - **Pack art, 2026-12-03:** all three real games load their pack art, with no console errors.
@@ -40,7 +40,7 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 | `PLAN-faster-development.md` | The development plan (phases A–C done, D open). |
 | `tests/run.py` | **The one command.** Rebuilds if needed, runs a tier, prints PASS/FAIL lines, writes logs to `tests/logs/` and diffs screenshots against `tests/baseline/` (local only, not in git). |
 | `tests/helpers.py` | Shared test code: the mock data for every source plus generated PNGs, `Ctx` (a fresh browser context per scenario), seeded packs, and the parallel scenario runner. |
-| `tests/test_mocked.py` | 12 scenarios with no real network: the odds simulation (10,000 packs per game), card keys, pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
+| `tests/test_mocked.py` | 15 scenarios with no real network: the odds simulation (10,000 packs per game), card keys, pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, backup, **pack types** (every template's odds, Pokémon eras, Yu-Gi-Oh! premium, the Collector switch, prices and per-type stats), the **chase card** (odds vs simulation, picking, counting, the celebration), and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
 | `tests/test_stress.py` | 25 hostile-input scenarios, each in a fresh browser with truly random packs: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error or console warning fails a scenario. |
 | `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint, the hooks exist, and the size budget (200 KB). |
 | `tests/test_live.py` | Checks the real sources. Per game it opens the default set and one pack, flips all the cards, zooms and opens the Binder. It reports the rarity → tier mapping, images (`blob:` vs `https:`), API calls with their CORS headers, cache hits and console errors. It writes `tests/shots/live_*.png` and `live_report.json`. |
@@ -89,6 +89,14 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
   - **Gloamreach:** matte charcoal and teal, with a foil sigil and stars.
 - **Pack art:** 4 pack arts per set rotate with each opening. If an image fails, the wrapper and set name stay.
 - **Rarity notice:** shown when ≥10% of a set's cards have no rarity data.
+- **Pack types** (section 7):
+  - **Automatic layouts:** Pokémon sets use their era's pack (vintage 11 cards, EX 9, later eras 10), picked by release date. A Yu-Gi-Oh! set with no Commons opens 5-card premium packs.
+  - **Collector packs:** Magic (Collector Booster, 15 cards, $24.99) and Gloamreach (Collector pack, 5 cards, Rare or better, $11.99). A switch under the Open buttons shows each type's price, remembered per game. The wrapper gets a gold COLLECTOR tag and gold-flecked foil.
+  - A line under the switch says the layout and card count ("Scarlet & Violet era pack · 10 cards per pack").
+- **Chase card** (one per set):
+  - **Pick it** from zoom: any card, including a **missing binder card** (it opens in grey). Zoom shows every card's odds for the pack type in use ("1 in 48 packs").
+  - **The pack screen** shows it with its odds, "50% chance within N packs", and the packs opened since it was picked. The Binder marks it with a gold ring.
+  - **When it's pulled:** the card gets a pulsing gold ring when it turns face-up, with a big burst, a chime and a "Chase card pulled! · after N packs" toast (also after Skip or Instant). The pin then says "Pulled after N packs!" with **Pick another**.
 
 **Opening and flipping**
 - **Opening:**
@@ -129,7 +137,7 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 - **Reveal buttons:** **Open another** (gold) and **Open 10**. There is deliberately no Reveal all button (see `HISTORY.md`).
 - **Zoom:** any revealed card, thumbnail, binder card or best pull opens a large view with tilt, holo, rarity, set, number and owned count. Double-faced Magic cards get a **Flip card** button.
 
-**Open 10**
+**Open 10** (uses the pack type in use)
 1. **All ten packs float in and tear at once,** each with its own art and tear line. A click skips the scene; Instant and reduced motion skip it too.
 2. **The reveal goes pack by pack** in nearly full-width rows of big cards. Each row has "Pack N" and its summary, and phones get two lines per pack.
    - Cards flip left to right. Hits pause with a glow, then a small burst and chime.
@@ -153,11 +161,11 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
   - Packs, cards, unique cards owned and % of the set complete.
   - **Fun facts:** luck vs average, best pack ever, % new, foils, duplicates, most-pulled card, longest Secret drought, what's still missing by rarity, packs today, days opening, and streak.
   - **Best pull ever** (zoomable).
-  - A per-set table of **expected vs actual pulls per pack**, with how many of each rarity you own.
+  - A per-set table of **expected vs actual pulls per pack**, with how many of each rarity you own. Expected is averaged over the pack types actually opened there.
 - **Money spent (for fun):**
   - What the packs would have cost: the total, per game (when 2+ games have been played), this set, per Ultra-or-better, per Secret, and the current drought since the last Secret.
   - **Edit prices** per game (plus an optional price for the current set) with **Reset to defaults**. New prices only affect later packs.
-  - Default prices: Pokémon $4.49, Magic $5.49, Yu-Gi-Oh! $4.49, Gloamreach $3.99.
+  - Default prices: Pokémon $4.49, Magic $5.49, Yu-Gi-Oh! $4.49, Gloamreach $3.99. Collector packs have their own prices (Magic $24.99, Gloamreach $11.99); the per-set price is for the regular pack.
 - **Backup:** **Save a backup file** downloads the collection, stats and settings as `booster-lab-backup-<date>.json`. **Restore from a backup** checks the file, shows what it holds, asks, replaces everything and reloads on Stats with "Backup restored."
   - Not-a-backup files and files from a newer version are refused with a message.
   - After 100 packs since the last backup (or with none), the line turns gold: "Back up your collection?" It shows on Stats only, never over the opening.
@@ -172,7 +180,7 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 - **Loading:**
   - Progress ("Loading X… 250 / 412 cards"), a slow-load hint after 5 s, and automatic retries.
   - An error screen with Retry, Pick another set, and Play Gloamreach (offline).
-- **Layout:** 5 cards per row (6 for 12-card packs), 3 on phones. Honors `prefers-reduced-motion`.
+- **Layout:** 5 cards per row (6 for 11- or 12-card packs, so 15 cards make 3 rows of 5), 3 on phones. Honors `prefers-reduced-motion`.
 
 ---
 
@@ -187,23 +195,24 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 | CSS (`src/css/`) | `base` (theme vars `--bg --panel --line --dim`, `--t1..--t6` rarity colors, `--g1/--g2` per game, the layout), `pack` (wrapper `.packbox .pack .ptilt .pbase .ptop .prip .pf`, per-game faces, the tear, the Open 10 tear scene), `cards` (`.slot .tilt .inner .back .front`, per-game backs, `body.realback`, holo), `gloamreach` (`.oc` and the tier frames `.ot1..6`), `open10` (summary, `.bulkbar .brows .brow .minis .mini .podium .pc`), `binder`, `stats`, `modals`, `responsive` (the phone rules and the reduced-motion list) |
 | HTML shell (`shell.html`) | Header (tabs, mute), `#games`, `#setbtn`, `#stage`, footer, modals `#zoom` `#picker` `#confirm`, `<canvas id="fx">` |
 | Utilities (`utils.js`) | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate`, `reduced` |
-| Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, **`SCHEMA`**, `STEPS` (numbered migrations), `cleanData(raw)` (validate + migrate; used at load and on restore), `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk)`, `getCache`/`putCache` |
+| Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, **`SCHEMA`**, `STEPS` (numbered migrations), `cleanData(raw)` (validate + migrate; used at load and on restore), `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk, type)`, `keyPrice(key)`, `getCache`/`putCache` |
 | Image cache (`imagecache.js`) | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
 | Sound (`sound.js`) | `RIP` (rip settings, 21 keys) · `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` |
 | Particles (`particles.js`) | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
-| Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`**, `packSize`, `byTier`, `slotDist`, `roll`, `buildPack`, `expected` |
+| Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`** (pack types per game), `packTypes(set)`, `packType(set)`, `packSize(type)`, `byTier`, `slotDist`, `roll`, `buildPack(set, type)`, `expected(set, type)`, `expectedMix(set, ss)`, `cardChance(set, card, type)` |
 | Gloamreach (`gloamreach.js`) | `ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, `face(card, size)` |
 | Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, **`API`** (every source address), `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
 | State (`state.js`) | `st`, `renderControls`, `BACKS`/`applyBack`, `updateMute`, `showLoading`, `showError`, `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
 | Views (`views.js`) | `setTab`, `renderStage` |
-| Pack wrapper (`pack.js`) | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt` |
+| Pack wrapper (`pack.js`) | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt`, `typesHTML(set)` (the pack type switch) |
 | Single pack (`reveal.js`) | `rarityNotice`, `record` (stats + spend per pack), `TEAR` + `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
 | Open 10 (`open10.js`) | `O10` (speeds; Instant = no entry), `open10`, `R10` + `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
+| Chase card (`chase.js`) | `TARGET` (icon), `chaseOf(set)`, `oddsText(p)`, `within(p, q)`, `chaseHTML(set)` (the pin), `chaseCount(entries)` (called by `record`), `setChase(card)`, `chaseHit(el, entry)` (the celebration), `chaseToast` |
 | Binder, stats (`binder.js`, `stats.js`, `saved.js`) | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages`, `BACKUP_EVERY`, `backupHTML`, `exportData`, `importData` |
 | Modals (`modals.js`) | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
 | Events (`events.js`) | `ACT` (the `data-act` → handler map), one delegated click handler (it zooms anything with `data-k`), `keydown`, and the test hook |
 | Start (`start.js`) | Prunes saved set data from an older `DV`, then picks the game and set |
-| Test hook | `window.__bps = {UNK, cleanData, buildPack, expected, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
+| Test hook | `window.__bps = {UNK, cleanData, buildPack, expected, expectedMix, packTypes, packType, cardChance, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
 
 **Open 10 state** (all on `st`):
 - `mode` is `'bulk'` during Open 10, and `bulk` holds the 10 packs.
@@ -224,12 +233,12 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
   - Yu-Gi-Oh!: `${id}_${set_code}_${set_rarity_code || set_rarity}`.
   - Gloamreach: `o<id>`. Ids 1–78 are the original cards (fixed forever), and 79–150 were added on 2026-12-03. The printed number is separate (`num`, `numL`).
   - **Never change how keys are built**: it orphans owned cards.
-- **Pack entry:** `{c, t, foil, i, isNew, up}`.
+- **Pack entry:** `{c, t, foil, i, isNew, up}`, plus `chase: 1` on the pull of the chase card and `cs: 1` once its celebration has played.
 - **Set key:** `setKey = game + ':' + setId`. YGO's set id is the set name.
 
 **Adding a game:**
 1. Add a `GAMES` entry (`short`, `g` colors, `sets()`, `cards()` returning normalized cards).
-2. Add a tier function and a `TPL` entry.
+2. Add a tier function and a `TPL` entry (a list of pack types; at least one without `pick`).
 3. Add CSS for `body[data-game=…]` and its back.
 4. Add mocks in `tests/helpers.py` (`handle`), a scenario in `test_mocked.py`, and its keys to `s_card_keys`.
 
@@ -287,10 +296,30 @@ Six tiers drive the odds, colors, glow, suspense, particles and sound. The tier 
 
 ## 7. Pack templates (`TPL`)
 
-Invented, approximate odds (official rates mostly aren't published).
+Invented, approximate odds (official rates mostly aren't published). Each game has a list of **pack types**:
+- **Automatic:** a template without `pick`. The first whose `test(set)` passes is used; one without a test is the fallback. Pokémon picks by the set's release date (`st.set.date`, from the set list); Yu-Gi-Oh! picks premium when the set has no Commons.
+- **Choosable:** a template with `pick: 1` and its own default `price`. It's offered next to the automatic one, and the choice is remembered per game in `prefs.ptype`.
 
-| Game | Size | Slots |
-|---|---|---|
+| Game | Type | Size | Slots |
+|---|---|---|---|
+| Pokémon | Scarlet & Violet era (2023-03-31 on, or no date) | 10 | 4×C · 3×U · foil (C50/U35/R15) · foil "reverse or hit" (C40/U30/R14/Ultra11/Secret5) · rare (R66/Epic22/Ultra9/Secret3) |
+| | Sun & Moon to Sword & Shield (2017-02-03 on) | 10 | 5×C · 3×U · reverse foil (C50/U35/R15) · rare (R58/Epic24/Ultra14/Secret4) |
+| | Diamond & Pearl to XY (2007-05-23 on) | 10 | 5×C · 3×U · reverse foil (C55/U30/R15) · rare (R62/Epic26/Ultra10/Secret2) |
+| | EX era (2003-06-18 on) | 9 | 5×C · 2×U · reverse foil (C55/U30/R15) · rare (R65/Epic25/Ultra9/Secret1) |
+| | Vintage (before that) | 11 | 7×C · 3×U · rare (R66/Epic32/Ultra1/Secret1) |
+| Magic | Play Booster | 12 | 6×C · 3×U · wildcard (C40/U35/R20/Mythic4/Special1) · foil (C60/U25/R11/M3/S1) · rare (R86/Mythic13/Special1) |
+| | Collector Booster (pick, $24.99) | 15 | 4×foil C · 3×foil U · 3×wildcard (U40/R50/M8/S2) · 2×rare (R86/M13/S1) · 2×foil rare (R80/M17/S3) · foil rare (R78/M18/S4) |
+| Yu-Gi-Oh! | Premium (no Commons in the set) | 5 | 4×foil (Super55/Ultra45) · foil (Ultra30/Secret70) |
+| | Booster | 9 | 7×C · 1×Rare · foil (Super70/Ultra20/Secret10) |
+| Gloamreach | Booster | 10 | 5×C · 3×U · foil (U40/R40/Epic20) · rare (R58/Epic24/Ultra14/Secret4) |
+| | Collector pack (pick, $11.99) | 5 | 2×foil (R60/Epic40) · 2×foil (Epic70/Ultra30) · foil (Ultra75/Secret25) |
+
+- **Tests:** the mocked `odds` scenario simulates each game's type in use, and `pack_types` simulates every template (6k packs each). Both should match to about ±0.02. `chase` checks `cardChance` against a 30k-pack simulation.
+- **Card odds:** `cardChance` is the expected copies per pack (Σ slots × P(tier) ÷ cards of that tier). Cards don't repeat within a pack, so this is the chance of at least one.
+- **Per-type stats:** `record` counts packs of a picked type in `STATS.sets[sk].pt`. `expectedMix` averages the expected pulls over the types opened.
+- **Older Pokémon packs** opened before 2026-12-03 used the Scarlet & Violet layout, so their "expected" is slightly off.
+
+---|---|---|
 | Pokémon | 10 | 4×C · 3×U · foil (C50/U35/R15) · foil "reverse or hit" (C40/U30/R14/Ultra11/Secret5) · rare (R66/Epic22/Ultra9/Secret3) |
 | Magic | 12 | 6×C · 3×U · wildcard (C40/U35/R20/Mythic4/Special1) · foil (C60/U25/R11/M3/S1) · rare (R86/Mythic13/Special1) |
 | Yu-Gi-Oh! | 9 | 7×C · 1×Rare · foil (Super70/Ultra20/Secret10) |
@@ -304,9 +333,12 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
 
 - **localStorage** (prefix `bps.`):
   - `col`: `{setKey: {cardKey: count}}`.
-  - `stats`: `{packs, cards, best, cents, dry: {packs, cents, unk?}, days: {YYYY-MM-DD: packs}, longest, bestPack: {score, tiers, set, sk, date}, sets: {setKey: {packs, cards, tiers, name, game, cents, trk, trkCards, newC, foils}}}`.
+  - `stats`: `{packs, cards, best, cents, dry: {packs, cents, unk?}, days: {YYYY-MM-DD: packs}, longest, bestPack: {score, tiers, set, sk, date}, sets: {setKey: {packs, cards, tiers, name, game, cents, trk, trkCards, newC, foils, pt?: {typeId: packs}}}}`.
     - `trk*`, `newC`, `foils`, `days`, `longest` and `bestPack` started on 2026-12-03, so older packs aren't in them. Fun facts says "since stats update" when that matters.
-  - `prefs`: `{muted, game, o10?, set: {game: setMeta + pick}, prices?, setPrice?, backup?: {t, packs}}`.
+  - `prefs`: `{muted, game, o10?, set: {game: setMeta + pick}, prices?, setPrice?, backup?: {t, packs}, ptype?: {game: typeId}, chase?: {setKey: {k, n, got?}}}`.
+    - `prices` also holds Collector prices as `'<game>-<typeId>'` (`'mtg-collector'`).
+    - `chase.n` counts the packs opened in that set since the card was picked, up to and including the pull; `got` is the date it was pulled.
+    - `ptype` and `chase` are optional and validated by `cleanData`, so they didn't need a schema step.
   - `schema`: the saved-data version (now `2`).
 - **Schema and migrations:**
   - `cleanData()` is the only way saved data comes in, both at load and on restore. It fixes wrong shapes, then runs `STEPS[n]` from the save's version up to `SCHEMA`.
@@ -336,15 +368,12 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
   - A price sticker on the pack, and a "this session" spend counter.
   - A real recorded rip sound (embedded as base64; see `HISTORY.md`).
   - Swipe-to-flip in Open 10.
-- **P1 (optional):**
-  - Pokémon era templates (older sets had different pack structures).
-  - A premium Yu-Gi-Oh! template for sets with no Commons or Rares.
 - **P2 (polish and accessibility):**
   - A focus trap in modals, with focus returning to the card when zoom closes.
   - An `aria-live` announcement of each pull, and arrow-key navigation between cards.
   - Very long set names on the pack and in the set button.
 - **P3 (extras):**
-  - Several pack types per set, and a play-money budget.
+  - A play-money budget. (Pack types and the chase card were built on 2026-12-03.)
   - A rare "god pack", a pull history log, and a mixed "chaos" pack across games.
 
 **Owner checks by hand:** how the hover feels, the Open 10 pacing and podium, and touch swipe on a real iPhone.

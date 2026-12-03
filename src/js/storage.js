@@ -28,7 +28,10 @@ const STEPS={
 function cleanData(raw){
   const d=obj(raw),col=obj(d.col);let stats=d.stats;if(!isObj(stats)||!isObj(stats.sets))stats=freshStats();
   const p=Object.assign({muted:false,game:'orig'},obj(d.prefs));if(!isObj(p.set))p.set={};if(!['normal','fast','instant'].includes(p.o10))delete p.o10;
-  for(const k of['prices','setPrice','backup'])if(k in p&&!isObj(p[k]))delete p[k];
+  for(const k of['prices','setPrice','backup','ptype','chase'])if(k in p&&!isObj(p[k]))delete p[k];
+  /* prefs.ptype: {game: pack type id}; prefs.chase: {setKey: {k, n, got?}} (optional, so no schema step) */
+  if(p.ptype)for(const g in p.ptype)if(typeof p.ptype[g]!=='string')delete p.ptype[g];
+  if(p.chase)for(const sk in p.chase){const c=p.chase[sk];if(!isObj(c)||typeof c.k!=='string')delete p.chase[sk];else{c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;if(c.got!=null&&typeof c.got!=='string')delete c.got}}
   const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:SCHEMA,out={col,stats,prefs:p};
   for(let n=v+1;n<=SCHEMA;n++)STEPS[n](out);
   return Object.assign(out,{schema:Math.max(v,SCHEMA),migrated:v<SCHEMA})}
@@ -37,7 +40,12 @@ let COL=D0.col,STATS=D0.stats;const prefs=D0.prefs;
 const save=()=>{LS.set('col',COL);LS.set('stats',STATS)};
 const savePrefs=()=>LS.set('prefs',prefs);
 if(D0.migrated)save();if(LS.get('schema',null)!==D0.schema)LS.set('schema',D0.schema);
-function priceC(game,sk){const sp=(prefs.setPrice||{})[sk],gp=(prefs.prices||{})[game];return Math.round((sp??gp??PRICE[game]??0)*100)}
+/* A picked pack type (Collector) has its own price: prefs.prices['mtg-collector'] or the type's default. The per-set price is for the regular pack. */
+function priceC(game,sk,type){
+  if(type&&type.pick){const v=(prefs.prices||{})[game+'-'+type.id];return Math.round((v??type.price??0)*100)}
+  const sp=(prefs.setPrice||{})[sk],gp=(prefs.prices||{})[game];return Math.round((sp??gp??PRICE[game]??0)*100)}
+/* the price input keys: 'mtg' or 'mtg-collector' */
+function keyPrice(key){const[g,id]=key.split('-');return priceC(g,'',id&&TPL[g]?TPL[g].find(t=>t.id===id):null)}
 function getCache(k){const v=LS.get(k,null);if(v){const idx=obj(LS.get('cidx',{}));idx[k]=Date.now();LS.set('cidx',idx)}return v}
 function putCache(k,v){
   const idx=obj(LS.get('cidx',{}));idx[k]=Date.now();

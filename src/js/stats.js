@@ -31,7 +31,7 @@ function factsHTML(set,ss,col,ex,uniq){
 function renderStats(){
   const set=st.set,sk=setKey(set),col=COL[sk]||{},ss=STATS.sets[sk]||{packs:0,cards:0,tiers:{}};
   const own=set.cards.filter(c=>col[c.k]).length,pct=set.cards.length?Math.round(own/set.cards.length*1000)/10:0;
-  const uniq=Object.values(COL).reduce((a,o)=>a+Object.keys(o).length,0),ex=expected(set),B=STATS.best;
+  const uniq=Object.values(COL).reduce((a,o)=>a+Object.keys(o).length,0),ex=expectedMix(set,ss),B=STATS.best,mixed=Object.values(ss.pt||{}).some(Boolean);
   const rows=[1,2,3,4,5,6].filter(t=>ex[t]||ss.tiers[t]).map(t=>{const e=ex[t]||0,y=ss.packs?(ss.tiers[t]||0)/ss.packs:0;return{t,e,y,n:ss.tiers[t]||0}});
   const mx=Math.max(.0001,...rows.map(r=>Math.max(r.e,r.y)));
   const f=v=>v>=1?v.toFixed(2):v>=.01?v.toFixed(3):v>0?v.toFixed(4):'0';
@@ -47,7 +47,7 @@ function renderStats(){
   ${mi('Per Secret',sec?money(STATS.cents/sec):'–',sec?sec+' pulled':'none yet after '+money(STATS.cents))}
   ${mi('Current drought',money(d.cents),pl(d.packs)+(d.unk?' since spend tracking began':' since your last Secret'))}</div>
   <details class="prices"${st.pricesOpen?' open':''}><summary>Edit prices</summary>
-  <div class="pgrid">${Object.keys(GAMES).map(g=>pin(`data-price="${g}"`,(priceC(g,'')/100).toFixed(2),'',GAMES[g].short)).join('')}${pin('data-setprice="1"',sp!=null?sp.toFixed(2):'',(priceC(set.game,'')/100).toFixed(2),'Only '+esc(set.name))}</div>
+  <div class="pgrid">${Object.keys(GAMES).map(g=>pin(`data-price="${g}"`,(priceC(g,'')/100).toFixed(2),'',GAMES[g].short)+TPL[g].filter(t=>t.pick).map(t=>pin(`data-price="${g}-${t.id}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+esc(t.name.split(' ')[0]))).join('')).join('')}${pin('data-setprice="1"',sp!=null?sp.toFixed(2):'',(priceC(set.game,'')/100).toFixed(2),'Only '+esc(set.name))}</div>
   <p class="small dim">New prices apply to packs you open from now on. Leave "Only ${esc(set.name)}" empty to use the ${esc(GAMES[set.game].short)} price. <span id="psaved"></span></p>
   <button class="btn" data-act="resetprices">Reset to defaults</button></details></div>`;
   if(B){const oc=B.orig?OSET.cards.find(c=>c.k===B.k):null;bestHTML=`<div class="bf t${B.t}" data-best="1">${oc?oFace(oc):`<img class="ci" alt="${esc(B.name)}" data-src="${esc(B.img)}">`}</div><div><p>Best pull ever</p><b class="t${B.t}" style="color:var(--tc)">${esc(B.name)}</b><p>${esc(oc?oc.rarity:B.rarity)} · ${esc(B.set)}</p></div>`}
@@ -57,7 +57,7 @@ function renderStats(){
   <div class="bestever">${bestHTML}</div>
   <h3>${esc(set.name)}</h3><p>${ss.packs} pack${ss.packs===1?'':'s'} opened here · ${own} of ${set.cards.length} cards</p>
   <table class="odds"><thead><tr><th>Rarity</th><th>Expected vs yours</th><th class="n">Expected / pack</th><th class="n">Yours / pack</th><th class="n">Pulled</th><th class="n">Owned</th></tr></thead><tbody>${rows.map(r=>`<tr class="t${r.t}"><td class="r">${TIERS[r.t]}</td><td><div class="bars"><i class="e" style="width:${(r.e/mx*100).toFixed(1)}%"></i><i style="width:${(r.y/mx*100).toFixed(1)}%"></i></div></td><td class="n">${f(r.e)}</td><td class="n">${ss.packs?f(r.y):'–'}</td><td class="n">${r.n}</td><td class="n">${(a=>a.filter(c=>col[c.k]).length+' / '+a.length)(set.cards.filter(c=>c.tier===r.t))}</td></tr>`).join('')}</tbody></table>
-  <div class="legend"><span class="e">Expected</span><span>Yours</span></div>
+  <div class="legend"><span class="e">Expected</span><span>Yours</span></div>${mixed?'<p class="small dim">Expected is averaged over the pack types you opened here.</p>':''}
   ${backupHTML()}
   <h3>Saved data</h3><p class="small dim" id="saved">Measuring…</p>
   <div class="danger soft"><button class="btn" data-act="clearimgs">Clear saved images</button><button class="btn" data-act="clearsets">Clear saved set data</button></div>

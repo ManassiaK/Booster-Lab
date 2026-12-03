@@ -12,9 +12,9 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'booster-pack-simulator.html'
 
-CSS = ['base', 'pack', 'cards', 'gloamreach', 'open10', 'binder', 'stats', 'modals', 'responsive']
+CSS = ['base', 'pack', 'cards', 'gloamreach', 'open10', 'chase', 'binder', 'stats', 'modals', 'responsive']
 JS = ['utils', 'storage', 'imagecache', 'sound', 'particles', 'odds', 'gloamreach', 'sources', 'state',
-      'views', 'pack', 'reveal', 'open10', 'binder', 'stats', 'saved', 'modals', 'events', 'start']
+      'views', 'pack', 'reveal', 'open10', 'chase', 'binder', 'stats', 'saved', 'modals', 'events', 'start']
 MARKERS = {'<!-- build:css -->': ('css', CSS), '<!-- build:js -->': ('js', JS)}
 
 

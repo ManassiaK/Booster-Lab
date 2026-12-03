@@ -7,7 +7,7 @@ const tallyChips=c=>[6,5,4,3,2,1].filter(t=>c[t]).map(t=>`<span class="chip t${t
 const rowSum=E=>{const b=Math.max(...E.map(e=>e.t)),n=E.filter(e=>e.isNew).length;return`<span class="rsum t${b}">${n} new · best: <b>${TIERS[b]}</b></span>`};
 function open10(){
   if(!st.set)return;S.init();const P=[];
-  for(let i=0;i<10;i++){const E=buildPack(st.set);record(E,true);P.push(E)}save();
+  const T=packType(st.set);for(let i=0;i<10;i++){const E=buildPack(st.set,T);record(E,true,T);P.push(E)}save();
   st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[prefs.o10||'normal'];
   if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
   const id=st.packId;st.artN++;scrollTo({top:0});
@@ -49,7 +49,7 @@ function renderBulk(restore){
   const head=done?`<div class="bulkhead"><div class="podium">${pc(top[1],2)}${pc(top[0],1)}${pc(top[2],3)}</div><div><h2>10 packs opened</h2><p>${all.length} cards · <b>${nNew}</b> new · best pull: <b class="t${best.t}" style="color:var(--tc)">${esc(best.c.name)}</b> (${esc(best.c.rarity)})</p><div class="chips">${tallyChips(counts)}</div></div></div>`
     :`<div class="bulkbar"><div><h2>Opening 10 packs…</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div><div class="bbctl">${speeds}<button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div>`;
   stage.innerHTML=`${head}
-  <div class="brows ${done?'static':'live'}">${P.map((E,pi)=>`<div class="brow"><div class="bhd"><span class="bn">Pack ${pi+1}</span>${done?rowSum(E):'<span class="rsum"></span>'}</div><div class="minis" style="--n:${E.length};--mc:${Math.ceil(E.length/2)}">${E.map(e=>`<div class="mini t${e.t}" ${done?'data-k':'data-kq'}="${esc(e.c.k)}" data-foil="${e.foil?1:''}"${done?` title="${esc(e.c.name)} · ${esc(e.c.rarity)}"`:''}><div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${e.foil?'<div class="holo"></div>':''}</div></div>${e.isNew?'<span class="newb">NEW</span>':''}</div>`).join('')}</div></div>`).join('')}</div>
+  <div class="brows ${done?'static':'live'}">${P.map((E,pi)=>`<div class="brow"><div class="bhd"><span class="bn">Pack ${pi+1}</span>${done?rowSum(E):'<span class="rsum"></span>'}</div><div class="minis" style="--n:${E.length};--mc:${Math.ceil(E.length/2)}">${E.map(e=>`<div class="mini t${e.t}${done&&e.chase?' chasehit':''}" ${done?'data-k':'data-kq'}="${esc(e.c.k)}" data-foil="${e.foil?1:''}"${done?` title="${esc(e.c.name)} · ${esc(e.c.rarity)}"`:''}><div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${e.foil?'<div class="holo"></div>':''}</div></div>${e.isNew?'<span class="newb">NEW</span>':''}</div>`).join('')}</div></div>`).join('')}</div>
   <div class="actions"><button class="btn primary" data-act="open10">Open 10 more</button><button class="btn" data-act="another">Back to single packs</button>${done?speeds:''}</div>`;
   hydrate(stage);
 }
@@ -68,6 +68,7 @@ async function runBulk(id){
       tally[e.t]=(tally[e.t]||0)+1;if(e.isNew)nNew++;const tl=$('#btally');if(tl)tl.innerHTML=tallyChips(tally);prog(pi);
       if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);S.chimeQ(e.t)}
       if(e.t>=6){shake();S.boom()}
+      if(e.chase)chaseHit(m,e);
       await wait(sp.card);
     }
     row.classList.remove('cur');row.classList.add('done');const rs=$('.rsum',row);if(rs)rs.outerHTML=rowSum(P[pi]);
@@ -91,6 +92,7 @@ function finishBulk(id,quiet){
   if(!quiet&&!reduced)st.podAnim=id;   /* the podium renders face-down; bulkFinale turns it */
   renderBulk(true);if(quiet)return;
   scrollTo({top:0,behavior:reduced?'auto':'smooth'});bulkFinale(id);
+  const ce=st.bulk.flat().find(e=>e.chase&&!e.cs);if(ce)setTimeout(()=>{if(id===st.packId)chaseHit(null,ce)},reduced?0:1900);   /* skipped past it: toast after the podium */
 }
 /* The finale: the podium turns #3, #2, then the best card after a short charge, each with sparks and a chime by rarity
    (Secret: shake + boom). Reduced motion renders it face-up, so only the best card's burst plays. */

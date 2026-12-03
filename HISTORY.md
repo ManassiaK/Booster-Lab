@@ -18,6 +18,7 @@ What was built and why, newest first. **Before reopening anything, read the owne
 | 2026-12-03 | **No Reveal all button:** flipping by hand is more fun. **Open another** is the gold button. `revealAll` stays as a test helper only. |
 | 2026-12-03 | **Idle float severely lowered** (it hid the hover tilt), and it fades out on hover. |
 | 2026-12-03 | **Rip sound approved by ear** with the current `RIP` values, after one round of feedback ("a little too loud, and consistent"). |
+| 2026-12-03 | **Pack types and the chase card approved** ("Build 2 and 3 first"; not interested in a pull history log). Pack types: Pokémon era layouts by release date, a Yu-Gi-Oh! premium layout for sets with no Commons, and Collector packs for Magic and Gloamreach (this removes the P1 items and "several pack types per set" from the ask-first list). The chase card: one per set, with odds and a celebration when it's pulled. |
 | 2026-12-03 | **A demo video to share** (`py tests/demo.py`): the owner approved installing `imageio-ffmpeg` (~30 MB, PyPI) so the video is an MP4 that plays on iPhones too. |
 | 2026-12-02 | **Real card backs are allowed,** loaded at runtime only (the Magic back comes from Scryfall). |
 | v1 | **Nothing removed from the opening experience,** ever ("I don't want anything removed from it"). |
@@ -27,12 +28,22 @@ What was built and why, newest first. **Before reopening anything, read the owne
 - A price sticker on the pack, and a session spend counter.
 - A real recorded rip sound. The owner would supply a CC0 clip; it would be trimmed to ~20–40 KB mono, embedded as base64 with ±5% pitch, keeping synthesis as the fallback, with the source and license noted.
 - Swipe in Open 10.
-- The P1 to P3 items in `DEV-GUIDE.md` section 9 (export/import is now built).
+- The P2 and P3 items in `DEV-GUIDE.md` section 9 (export/import, pack types and the P1 items are now built).
 
 ---
 
 ## Changes after v2 (all 2026-12-03)
 
+- **Pack types** (`TPL` is now a list of pack types per game; see DEV-GUIDE section 7):
+  - **Pokémon eras**, picked by release date: vintage (11 cards), EX (9), Diamond & Pearl to XY (10), Sun & Moon to Sword & Shield (10), and Scarlet & Violet (the old layout). A line under the pack names the era.
+  - **Yu-Gi-Oh! premium sets** (no Commons) open 5-card packs: 4 hits and a Secret slot. Before, their Common slots fell back to the nearest rarity.
+  - **Collector packs** for Magic (15 cards, $24.99) and Gloamreach (5 cards, Rare or better, $11.99): a switch with prices, a gold COLLECTOR tag on the wrapper, their own price in Edit prices, and Stats averages the expected pulls over the types opened.
+  - 15-card packs lay out as 3 rows of 5.
+- **Chase card:**
+  - Pick any card in zoom. Missing binder cards now open in zoom (in grey) for this, and zoom shows every card's odds.
+  - The pack screen pins it with its odds, "50% chance within N packs", and the count so far. The Binder marks it.
+  - When it turns face-up (single pack, Open 10, or after Skip/Instant): a pulsing gold ring, a big burst, a chime, and a "Chase card pulled! · after N packs" toast. Then the pin offers Pick another.
+  - **Tests:** new mocked scenarios `pack_types` and `chase`. The odds math is checked against simulations.
 - **Demo video:** `tests/demo.py` records a 91-second guided tour as `demo/booster-lab-demo.mp4`. It shows Gloamreach (hover, tear, drag-flip, zoom, Open 10 and the podium), the Binder, Stats, and a live Pokémon pack. A drawn pointer and captions are added only in the recording. It has the app's own sound: its Web Audio output is recorded in the page and mixed in, lined up by the page clock. `--short` makes a 20-second version (`demo/booster-lab-demo-20s.mp4`, ~4 MB): one pack, a zoom, Open 10 at Fast to the podium, and a live Pokémon pack, with the waits cut out.
 - **Smoother Open 10** (the owner said yes to fixing the hitches the frame budget found). At a 4× CPU slowdown, the worst frame went from 280–490 ms to ~130 ms:
   - The tear scene's second row is built two frames after the click.

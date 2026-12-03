@@ -97,3 +97,14 @@
 .flash{position:fixed;inset:0;pointer-events:none;z-index:55;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.7),transparent 55%);animation:flash .7s forwards}
 @keyframes flash{to{opacity:0}}
 
+/* Pack type switch (Collector packs) and the line naming the layout */
+.ptypes button{display:inline-flex;align-items:baseline;gap:7px}.ptypes button span{font-weight:500;font-size:12px;opacity:.75}
+.ptinfo{margin:-8px 0 0}
+/* Collector: a gold tag where the card count is on the other side, and gold flecks in the foil (original design, any game) */
+.pcol{left:7%;top:12.6%;padding:1cqw 2.8cqw;border-radius:99px;font:800 3.9cqw/1 Sora,system-ui,sans-serif;letter-spacing:.12em;color:#2a1b05;background:linear-gradient(135deg,#fff4c8,#e3b14f 42%,#a9741f 68%,#ffe49c);box-shadow:0 .5cqw 1.5cqw rgba(0,0,0,.45),inset 0 .3cqw 0 rgba(255,255,255,.6)}
+.pcolf{inset:0;mix-blend-mode:color-dodge;opacity:.5;background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,214,120,.5),transparent 40%),repeating-linear-gradient(135deg,transparent 0 3cqw,rgba(255,206,110,.2) 3cqw 3.5cqw),repeating-linear-gradient(45deg,transparent 0 5cqw,rgba(255,236,170,.14) 5cqw 5.4cqw)}
+.pf.pt-collector{--gl:.8}
+.pf.g-mtg.pt-collector{background:#0d0a08}
+.g-mtg.pt-collector .pframe{border-image:linear-gradient(160deg,#fff4cf,#e0b25a 25%,#6b4a14 50%,#f0cc78 75%,#fff1c4) 1}
+.g-orig.pt-collector .emb{border-color:rgba(230,190,100,.35)}
+.g-orig.pt-collector .psub{color:#ecd08a}
