@@ -84,7 +84,10 @@ const GAMES={
         /* "New" is a placeholder print YGOPRODeck lists next to the real ones (seen in Magnificent Maestros) */
         for(const p of real.length?real:ps){const k=c.id+'_'+(p.set_code||'')+'_'+(p.set_rarity_code||p.set_rarity);if(seen.has(k))continue;seen.add(k);
           out.push({k,id:c.id,name:c.name,num:p.set_code||'',rarity:p.set_rarity||'Common',tier:tierYgo(p.set_rarity),img:im.image_url,imgL:im.image_url,art:im.image_url_cropped||''})}}
-      prog(out.length,out.length);return out}}
+      prog(out.length,out.length);return out}},
+  chaos:{short:'Chaos',g:['#ff5a36','#7a45e0'],   /* mixes saved sets of every game (extras.js); never downloads */
+    async sets(){return[{id:'mix',name:'Chaos',total:0,sub:'Mixed'}]},
+    async cards(){return chaosCards()}}
 };
 async function getSets(g){
   const k='sets.'+g+'.'+DV,c=LS.get(k,null);

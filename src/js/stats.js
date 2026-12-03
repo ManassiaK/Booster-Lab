@@ -25,11 +25,12 @@ function factsHTML(set,ss,col,ex,uniq){
   ${mi('Longest Secret drought',pl(dry,'pack'),'in a row without a Secret')}
   ${mi('Still missing here',miss.length?miss.reduce((a,m)=>a+(+m.split(' ')[0]),0):0,miss.length?miss.join(' · '):'every Rare or better owned!')}
   ${mi('Packs today',R.today,R.n?'best day: '+pl(R.top,'pack'):'')}
+  ${mi('God packs',STATS.god||0,STATS.god?'every card Epic or better':'about 1 in 500 packs')}
   ${mi('Days opening',R.n,R.n?'streak: '+pl(R.cur,'day')+' · best '+pl(R.best,'day'):'')}
   </div></div>`;
 }
 function renderStats(){
-  const set=st.set,sk=setKey(set),col=COL[sk]||{},ss=STATS.sets[sk]||{packs:0,cards:0,tiers:{}};
+  const set=st.set,sk=setKey(set),col=setCol(set),ss=STATS.sets[sk]||{packs:0,cards:0,tiers:{}};
   const own=set.cards.filter(c=>col[c.k]).length,pct=set.cards.length?Math.round(own/set.cards.length*1000)/10:0;
   const uniq=Object.values(COL).reduce((a,o)=>a+Object.keys(o).length,0),ex=expectedMix(set,ss),B=STATS.best,mixed=Object.values(ss.pt||{}).some(Boolean);
   const rows=[1,2,3,4,5,6].filter(t=>ex[t]||ss.tiers[t]).map(t=>{const e=ex[t]||0,y=ss.packs?(ss.tiers[t]||0)/ss.packs:0;return{t,e,y,n:ss.tiers[t]||0}});
@@ -49,7 +50,7 @@ function renderStats(){
   <details class="prices"${st.pricesOpen?' open':''}><summary>Edit prices</summary>
   <div class="pgrid">${Object.keys(GAMES).map(g=>pin(`data-price="${g}"`,(priceC(g,'')/100).toFixed(2),'',GAMES[g].short)+TPL[g].filter(t=>t.pick).map(t=>pin(`data-price="${g}-${t.id}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+esc(t.name.split(' ')[0]))).join('')).join('')}${pin('data-setprice="1"',sp!=null?sp.toFixed(2):'',(priceC(set.game,'')/100).toFixed(2),'Only '+esc(set.name))}</div>
   <p class="small dim">New prices apply to packs you open from now on. Leave "Only ${esc(set.name)}" empty to use the ${esc(GAMES[set.game].short)} price. <span id="psaved"></span></p>
-  <button class="btn" data-act="resetprices">Reset to defaults</button></details></div>`;
+  <button class="btn" data-act="resetprices">Reset to defaults</button></details>${walletPanel()}</div>`;
   if(B){const oc=B.orig?OSET.cards.find(c=>c.k===B.k):null;bestHTML=`<div class="bf t${B.t}" data-best="1">${oc?oFace(oc):`<img class="ci" alt="${esc(B.name)}" data-src="${esc(B.img)}">`}</div><div><p>Best pull ever</p><b class="t${B.t}" style="color:var(--tc)">${esc(B.name)}</b><p>${esc(oc?oc.rarity:B.rarity)} · ${esc(B.set)}</p></div>`}
   stage.innerHTML=`<section class="stats"><div class="kpis"><div class="kpi"><b>${STATS.packs}</b><span>packs opened</span></div><div class="kpi"><b>${STATS.cards}</b><span>cards pulled</span></div><div class="kpi"><b>${uniq}</b><span>unique cards owned</span></div><div class="kpi"><b>${pct}%</b><span>${esc(set.name)} complete</span></div></div>
   ${moneyHTML}

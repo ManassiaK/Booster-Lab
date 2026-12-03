@@ -18,5 +18,5 @@ const FX={ps:[],run:false,
   }
 };
 function shake(){if(reduced)return;document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600)}
-function flash(){if(reduced)return;const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),750)}
+function flash(gold){if(reduced)return;const f=document.createElement('div');f.className='flash'+(gold?' gold':'');document.body.appendChild(f);setTimeout(()=>f.remove(),750)}
 

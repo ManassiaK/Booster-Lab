@@ -19,7 +19,7 @@ function crinkle(){
    they're the same every visit; st.artN moves to the next one after each opening. */
 const PACKART=new WeakMap();
 function packArt(set){
-  if(PACKART.has(set))return PACKART.get(set);
+  if(PACKART.has(set))return PACKART.get(set);if(set.game==='chaos')return[];   /* chaos has its own wrapper art */
   const g=set.game,src=c=>g==='orig'?'':g==='pkmn'?c.img:(c.art||''),ok=c=>g==='orig'||!!src(c);
   let pool=set.cards.filter(c=>c.tier>=5&&ok(c));if(pool.length<2)pool=set.cards.filter(c=>c.tier>=3&&ok(c));if(!pool.length)pool=set.cards.filter(ok);
   const r=rng(hash(setKey(set))),out=[];pool=pool.slice();
@@ -46,12 +46,15 @@ function packFace(set,f){
   if(g==='pkmn')h=`<div class="burst"></div><div class="dia"></div>${art}<i class="spk" style="left:13%;top:19%"></i><i class="spk" style="left:79%;top:16%;animation-delay:-.8s"></i><i class="spk" style="left:84%;top:52%;width:3.5cqw;animation-delay:-1.6s"></i><i class="spk" style="left:9%;top:58%;width:3.5cqw;animation-delay:-1.1s"></i><div class="pband"><div class="plogo">${set.logo?`<img alt="${esc(set.name)}" data-nofb data-src="${esc(set.logo)}">`:''}</div><div class="pname">${esc(set.name)}</div><b>${n} CARDS</b></div>`;
   else if(g==='mtg')h=`${art}<div class="vig"></div><div class="pframe"></div><div class="pmed">${set.logo?`<i class="picon" data-mask="${esc(set.logo)}"></i>`:''}</div><div class="pname">${esc(set.name)}</div>`;
   else if(g==='ygo')h=`<div class="trim"></div>${art?art:'<div class="art"></div>'}<div class="pname">${esc(set.name)}</div>${set.logo?`<div class="print"><img alt="" data-nofb data-src="${esc(set.logo)}"></div>`:''}<div class="holo2"></div>`;
+  else if(g==='chaos')h=`<div class="cswirl"></div><div class="cq">?</div><div class="pname">${esc(set.name)}</div><div class="psub">${n} CARD MIXED PACK</div>`;
   else{const r=rng(hash(set.name)),c=f&&f.c;let s='<svg class="stars" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true">';
     for(let i=0;i<46;i++)s+=`<circle cx="${(r()*100).toFixed(1)}" cy="${(r()*180).toFixed(1)}" r="${(.15+r()*.45).toFixed(2)}" fill="#cfeee8" opacity="${(.2+r()*.6).toFixed(2)}"/>`;
     h=`${s}</svg><div class="emb"></div><div class="sig">${oArt(c?{name:c.name,el:c.el,tier:Math.max(5,c.tier)}:{name:set.name+' pack',el:'Umbra',tier:5})}</div><div class="pname">${esc(set.name)}</div><div class="psub">${n} CARD ${T.pick?'COLLECTOR PACK':'BOOSTER'}</div>`}
   /* a picked pack type (Collector) gets a gold tag and a gold-flecked foil; the wrapper is otherwise the game's own */
   const ct=T.pick?`<div class="pcolf"></div><div class="pcol">${esc(T.name.split(' ')[0].toUpperCase())}</div>`:'';
-  return`<div class="pf g-${g}${T.pick?' pt-'+T.id:''}${g==='ygo'&&set.logo?' printed':''}">${h}${ct}<div class="ppil"></div><div class="pwr t"></div><div class="pwr b"></div><div class="pcr"></div><div class="pseal t"></div><div class="pseal b"></div><div class="pperf"></div><div class="pbadge">${n} CARDS</div><div class="pfine"></div><div class="pedge"></div><div class="pshine"></div><div class="pglare"></div></div>`;
+  /* long set names ("The Lord of the Rings: Tales of Middle-earth") get a smaller type size so they fit the wrapper */
+  const nl=set.name.length,nm=nl>34?' nm-xl':nl>20?' nm-l':'';
+  return`<div class="pf g-${g}${nm}${T.pick?' pt-'+T.id:''}${g==='ygo'&&set.logo?' printed':''}">${h}${ct}<div class="ppil"></div><div class="pwr t"></div><div class="pwr b"></div><div class="pcr"></div><div class="pseal t"></div><div class="pseal b"></div><div class="pperf"></div><div class="pbadge">${n} CARDS</div><div class="pfine"></div><div class="pedge"></div><div class="pshine"></div><div class="pglare"></div></div>`;
 }
 /* One pack's markup: `main` is the clickable #pack on the pack screen; Open 10's packs are plain copies. Each seed gives
    its own tear line and wrinkles. */
@@ -68,7 +71,7 @@ function hydratePack(root){
 const featured=(set,n)=>{const a=packArt(set);return a.length?a[n%a.length]:null};
 function renderPack(){
   const set=st.set;
-  stage.innerHTML=`<div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}<p class="hint">Click the pack to tear it open</p>${rarityNotice(set)}<div class="actions"><button class="btn primary" data-act="open">Open pack</button><button class="btn" data-act="open10">Open 10</button></div>${typesHTML(set)}${chaseHTML(set)}</div>`;
+  stage.innerHTML=`<div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}<p class="hint">Click the pack to tear it open</p>${rarityNotice(set)}${walletHTML()}<div class="actions"><button class="btn primary" data-act="open"${affords(1)?'':' disabled'}>Open pack</button><button class="btn" data-act="open10"${affords(10)?'':' disabled'}>Open 10</button></div>${set.game==='chaos'?chaosInfo(set):typesHTML(set)}${chaseHTML(set)}</div>`;
   hydratePack(stage);bindPackTilt($('#pack'));
 }
 /* Pack hover: lift plus a tilt toward the cursor (max 11°, 4° with reduced motion). Each frame eases toward the target

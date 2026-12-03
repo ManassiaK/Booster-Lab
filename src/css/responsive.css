@@ -15,6 +15,7 @@
 @media(prefers-reduced-motion:reduce){
   .slot,.pack,.mini .inner,.pc .inner,.pc.p1::before,.pshine,.spk,.holo,.sum,.r10,.slot.chasehit .inner{animation:none!important}
   #ctoast{transition:none}
+  .g-chaos .cswirl,.godban{animation:none!important}
   .mini .inner{transition:none!important}
   body.shake .app{animation:none}
 }

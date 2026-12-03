@@ -43,7 +43,9 @@ const TPL={
   orig:[
     {id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
     {id:'collector',name:'Collector pack',pick:1,price:11.99,
-      slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}]
+      slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
+  chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */
+    {id:'chaos',name:'Chaos pack',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:30,3:45,4:25},foil:1},{n:1,w:{3:55,4:25,5:15,6:5}}]}]
 };
 /* The pack types a set offers (the automatic one first), and the one in use (the player's pick for this game, if offered). */
 function packTypes(set){const L=TPL[set.game];return[L.find(t=>!t.pick&&(!t.test||t.test(set)))||L[0],...L.filter(t=>t.pick)]}
@@ -61,14 +63,26 @@ function slotDist(w,by){
   for(const t in d)d[t]/=tot;return d;
 }
 function roll(d){let r=Math.random(),last;for(const t in d){last=t;if((r-=d[t])<=0)return+t}return+last}
-function buildPack(set,type=packType(set)){
-  const by=byTier(set),used=new Set(),out=[];
+/* God pack: about 1 pack in 500 has nothing below Epic, every card foil, same size as the pack. Only in sets that have
+   Epic, Ultra or Secret cards. expected() and cardChance() include it, so the odds stay honest. */
+const GOD=1/500,GODW={4:50,5:35,6:15};
+/* only where a whole pack of different Epic-or-better cards exists */
+const canGod=(set,type)=>{const by=byTier(set);return[4,5,6].reduce((a,t)=>a+((by[t]||[]).length),0)>=packSize(type)};
+const godType=type=>type._god||(type._god={id:type.id+'-god',name:type.name,slots:[{n:packSize(type),w:GODW,foil:1}]});
+function buildPack(set,type=packType(set),god=Math.random()<GOD&&canGod(set,type)){
+  const by=byTier(set),used=new Set(),out=[];if(god)type=godType(type);
   for(const s of type.slots){const d=slotDist(s.w,by);
-    for(let i=0;i<s.n;i++){const t=roll(d);if(!t)continue;const pool=by[t];let fresh=pool.filter(c=>!used.has(c.k));if(!fresh.length)fresh=pool;
+    for(let i=0;i<s.n;i++){let t=roll(d);if(!t)continue;let pool=by[t],fresh=pool.filter(c=>!used.has(c.k));
+      if(!fresh.length){   /* this rarity ran out: roll again among the slot's rarities that still have unused cards */
+        const left={};let tot=0;for(const r in d)if(by[r].some(c=>!used.has(c.k))){left[r]=d[r];tot+=d[r]}
+        if(tot){for(const r in left)left[r]/=tot;t=roll(left);pool=by[t];fresh=pool.filter(c=>!used.has(c.k))}else fresh=pool}
       const c=fresh[Math.random()*fresh.length|0];used.add(c.k);out.push({c,t,foil:!!s.foil||t>=4,i:out.length})}}
-  return out.sort((a,b)=>a.t-b.t||(a.foil-b.foil)||a.i-b.i);
+  out.sort((a,b)=>a.t-b.t||(a.foil-b.foil)||a.i-b.i);if(god)out.god=true;return out;
 }
-function expected(set,type=packType(set)){const by=byTier(set),e={};for(const s of type.slots){const d=slotDist(s.w,by);for(const t in d)e[t]=(e[t]||0)+d[t]*s.n}return e}
+function expSlots(set,slots){const by=byTier(set),e={};for(const s of slots){const d=slotDist(s.w,by);for(const t in d)e[t]=(e[t]||0)+d[t]*s.n}return e}
+function expected(set,type=packType(set)){
+  const a=expSlots(set,type.slots),g=canGod(set,type)?GOD:0;if(!g)return a;
+  const b=expSlots(set,godType(type).slots),e={};for(const t of new Set([...Object.keys(a),...Object.keys(b)]))e[t]=(1-g)*(a[t]||0)+g*(b[t]||0);return e}
 /* Expected pulls per pack averaged over the pack types actually opened in this set (ss.pt counts the picked types;
    the rest were the automatic one). No packs yet: the type in use. */
 function expectedMix(set,ss){
@@ -81,4 +95,5 @@ function expectedMix(set,ss){
 /* Chance that one pack holds a given card. Cards never repeat within a pack (unless a tier runs out), so it's the
    expected number of copies: for each slot, P(the slot rolls the card's tier) / cards of that tier. */
 function cardChance(set,c,type=packType(set)){const by=byTier(set),N=(by[c.tier]||[]).length;if(!N)return 0;
-  let p=0;for(const s of type.slots)p+=s.n*(slotDist(s.w,by)[c.tier]||0)/N;return Math.min(1,p)}
+  const one=slots=>{let p=0;for(const s of slots)p+=s.n*(slotDist(s.w,by)[c.tier]||0)/N;return Math.min(1,p)};
+  const g=canGod(set,type)?GOD:0;return(1-g)*one(type.slots)+(g?g*one(godType(type).slots):0)}

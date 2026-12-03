@@ -35,9 +35,6 @@ function chaseHit(el,e){
   chaseToast(e);
 }
 function chaseToast(e){
-  const ch=chaseOf(st.set),n=ch&&ch.k===e.c.k?ch.n:0;let t=$('#ctoast');
-  if(!t){t=document.createElement('div');t.id='ctoast';t.setAttribute('role','status');document.body.appendChild(t)}
-  t.innerHTML=`${TARGET}<div><b>Chase card pulled!</b><span>${esc(e.c.name)}${n?` · after ${n} pack${n===1?'':'s'}`:''}</span></div>`;
-  t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
-  clearTimeout(chaseToast.to);chaseToast.to=setTimeout(()=>t.classList.remove('show'),4500);
+  const ch=chaseOf(st.set),n=ch&&ch.k===e.c.k?ch.n:0;
+  toast(`${TARGET}<div><b>Chase card pulled!</b><span>${esc(e.c.name)}${n?` · after ${n} pack${n===1?'':'s'}`:''}</span></div>`);
 }

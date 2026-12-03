@@ -296,7 +296,7 @@ async def s_open10_flow(b):
             today: Object.values(s.days || {}).reduce((a, b) => a + b, 0), trk: g.trk, trkCards: g.trkCards, newOK: g.newC > 0 && g.newC <= g.trkCards,
             best: !!s.bestPack, luck: document.querySelector("#facts .mi b").textContent} }''')
         print('fun facts:', ff)
-        assert ff['tiles'] == 10 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 110 and ff['newOK'] and ff['luck'] != '', ff
+        assert ff['tiles'] == 11 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 110 and ff['newOK'] and ff['luck'] != '', ff
         # money: 1 single pack + Open 10 = 11 Noctara packs at $3.99
         s = await p.evaluate(LS('stats'))
         shown = await p.locator('#spent').inner_text()
@@ -799,7 +799,7 @@ async def s_chase(b):
         n1 = (await p.evaluate(LS('prefs')))['chase']['orig:gloam']
         had = await p.evaluate(f'window.__bps.st.pack.some(e => e.c.k === "{k}")')
         check(n1['n'] == 1 and ('got' in n1) == had, f'one pack counted: {n1}, pulled: {had}')
-        await p.evaluate('(() => { const e = window.__bps.st.pack[9]; e.chase = 1; e.cs = 0 })()')
+        if not had: await p.evaluate('(() => { const e = window.__bps.st.pack[9]; e.chase = 1; e.cs = 0 })()')   # mark one by hand (unless the real one is here)
         await reveal_all(p); await p.wait_for_selector('#ctoast.show', timeout=3000)
         t = await p.evaluate('({toast: document.querySelector("#ctoast").textContent, ring: document.querySelectorAll(".slot.chasehit").length, thumb: document.querySelectorAll(".th.chasehit").length, role: document.querySelector("#ctoast").getAttribute("role")})')
         print('single-pack celebration:', t)
@@ -829,6 +829,142 @@ async def s_chase(b):
         await p.click('[data-tab=open]'); await p.click('[data-act=unchase]'); await p.wait_for_timeout(100)
         check((await p.evaluate(LS('prefs')))['chase'] == {} and await p.locator('.chasepick').count() == 1, 'Stop chasing clears it')
         return x.errors
+
+
+FIRST0 = '''(() => { const r = Math.random; let first = true; Math.random = () => first ? (first = false, 0) : r() })()'''   # the next roll is 0: a god pack
+
+
+async def s_god_pack(b):
+    """God packs: odds include them, a forced one is all Epic+ foils with the banner, counted in Stats, and an Open 10 row turns gold."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        g = await p.evaluate('''() => { const {buildPack, TPL, OSET, GOD, canGod, expected, cardChance} = window.__bps; let ok = 0, bad = [];
+          for (let i = 0; i < 300; i++) { const P = buildPack(OSET, TPL.orig[0], true); if (P.god && P.length === 10 && P.every(e => e.t >= 4 && e.foil) && new Set(P.map(e => e.c.k)).size === 10) ok++; else bad.push(P.map(e => e.t)) }
+          const tiny = {game: 'orig', id: 't', name: 't', cards: OSET.cards.filter(c => c.tier <= 4).slice(0, 60)};
+          return {ok, bad: bad.slice(0, 2), GOD, canTiny: canGod(tiny, TPL.orig[0]), canO: canGod(OSET, TPL.orig[0])} }''')
+        print('god packs:', g)
+        check(g['ok'] == 300 and abs(g['GOD'] - 1 / 500) < 1e-12 and g['canO'] and not g['canTiny'], g)
+        await p.evaluate(FIRST0); await p.click('[data-act=open]'); await p.wait_for_selector('.godban', timeout=4000)
+        s = await p.evaluate('({god: window.__bps.st.pack.god, all: window.__bps.st.pack.every(e => e.t >= 4 && e.foil), grid: !!document.querySelector(".grid.godpack"), live: document.querySelector("#live").textContent})')
+        await p.wait_for_timeout(200); s['live'] = await p.evaluate('document.querySelector("#live").textContent')
+        print('single god pack:', s)
+        check(s['god'] and s['all'] and s['grid'] and 'God pack' in s['live'], s)
+        await x.shot('35_god_pack')
+        st_ = await p.evaluate(LS('stats')); check(st_['god'] == 1 and st_['sets']['orig:gloam']['god'] == 1, st_.get('god'))
+        await p.click('[data-tab=stats]'); await p.wait_for_selector('#facts')
+        check('God packs' in await p.inner_text('#facts'), 'the God packs fun fact')
+        await p.click('[data-tab=open]')
+        await p.evaluate(FIRST0); await p.click('[data-act=open10]'); await p.wait_for_timeout(300); await p.keyboard.press(' ')
+        await p.wait_for_function('window.__bps.st.bulkDone', timeout=30000); await p.wait_for_timeout(500)
+        o = await p.evaluate('({rows: [...document.querySelectorAll(".brow")].map(r => r.classList.contains("god")), chip: (document.querySelector(".godchip") || {}).textContent})')
+        print('open 10 god row:', o); check(o == {'rows': [True] + [False] * 9, 'chip': 'God pack'}, o)
+        return x.errors
+
+
+async def s_wallet(b):
+    """Play-money wallet: off by default; start, pay per pack, daily allowance, too little money blocks opening, top up, turn off."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        check(await p.locator('.wallet').count() == 0, 'no wallet until it is turned on')
+        await p.click('[data-tab=stats]'); await p.evaluate('document.querySelector("details.wallet").open = true')
+        await p.click('[data-act=walleton]'); await p.wait_for_timeout(100)
+        w = (await p.evaluate(LS('prefs')))['wallet']; check(w['bal'] == 5000 and w['daily'] == 1000 and w['last'], w)
+        await x.shot('36_wallet_stats', el='#money')
+        await p.click('[data-tab=open]'); await p.wait_for_selector('.wallet')
+        check('$50.00' in await p.inner_text('.wallet') and '12 packs left' in await p.inner_text('.wallet'), await p.inner_text('.wallet'))
+        await p.click('[data-act=open]'); await p.wait_for_selector('.slot')
+        check((await p.evaluate(LS('prefs')))['wallet']['bal'] == 5000 - 399, 'a pack costs its price')
+        # 3 days later: +$30; then nearly empty: the buttons are disabled and the pack can't be torn
+        await p.evaluate('''(() => { const p = JSON.parse(localStorage.getItem("bps.prefs")); const d = new Date(Date.now() - 3 * 864e5);
+          p.wallet.last = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); localStorage.setItem("bps.prefs", JSON.stringify(p)) })()''')
+        await p.reload(); await p.wait_for_selector('#pack')
+        check((await p.evaluate(LS('prefs')))['wallet']['bal'] == 5000 - 399 + 3000, 'three days of allowance')
+        await p.evaluate('(() => { const p = JSON.parse(localStorage.getItem("bps.prefs")); p.wallet.bal = 300; localStorage.setItem("bps.prefs", JSON.stringify(p)) })()')
+        await p.reload(); await p.wait_for_selector('#pack')
+        d = await p.evaluate('({open: document.querySelector("[data-act=open]").disabled, ten: document.querySelector("[data-act=open10]").disabled, cls: document.querySelector(".wallet").className})')
+        check(d == {'open': True, 'ten': True, 'cls': 'wallet empty'}, d)
+        n0 = (await p.evaluate(LS('stats')))['packs']; await p.evaluate('document.querySelector("#pack").click()'); await p.wait_for_selector('#ctoast.show.warn', timeout=2000)
+        check('Not enough play money' in await p.inner_text('#ctoast') and (await p.evaluate(LS('stats')))['packs'] == n0 and await p.locator('#pack').count() == 1, 'blocked without money')
+        await x.shot('37_wallet_empty')
+        await p.click('[data-tab=stats]'); await p.evaluate('document.querySelector("details.wallet").open = true')
+        i = p.locator('[data-wallet=daily]'); await i.fill('5'); await i.dispatch_event('change')
+        await p.click('[data-act=walletadd]'); w = (await p.evaluate(LS('prefs')))['wallet']
+        check(w['bal'] == 2300 and w['daily'] == 500, w)
+        await p.click('[data-act=walletoff]'); check('wallet' not in await p.evaluate(LS('prefs')), 'turned off')
+        await p.click('[data-tab=open]'); check(not await p.evaluate('document.querySelector("[data-act=open]").disabled'), 'opening works again')
+        return x.errors
+
+
+async def s_chaos(b):
+    """Chaos pack: mixes Noctara with saved sets of the other games (no downloads), cards go into their own sets' collections."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        await game(p, 'chaos')
+        c = await p.evaluate('({info: document.querySelector(".ptinfo").textContent, n: window.__bps.st.set.cards.length, face: !!document.querySelector(".pbody .pf.g-chaos .cq"), btn: document.querySelector("#setbtn").disabled})')
+        print('chaos (Noctara only):', ascii(c)); check(c == {'info': 'Mixes Noctara', 'n': 150, 'face': True, 'btn': True}, c)
+        await game(p, 'pkmn'); calls = len(x.calls); await game(p, 'chaos')
+        c = await p.evaluate('({info: document.querySelector(".ptinfo").textContent, n: window.__bps.st.set.cards.length, sk: [...new Set(window.__bps.st.set.cards.map(c => c.sk))]})')
+        data = [u for u in x.calls[calls:] if not any(h in u for h in ('images.', 'cards.scryfall.io', 'svgs.scryfall.io', 'backs.scryfall.io'))]   # images from the last screen may still load
+        print('chaos (with Pokémon):', ascii(c), 'card-data requests:', data)
+        check(c['info'] == 'Mixes Noctara · Journey Test' and c['sk'] == ['orig:gloam', 'pkmn:sv9'] and c['n'] > 150 and not data, c)
+        await x.shot('38_chaos_pack', el='.packwrap')
+        for _ in range(3):
+            await p.click('[data-act=open]'); await p.wait_for_selector('.slot'); await p.click('[data-act=another]')
+        col = await p.evaluate(LS('col')); s = await p.evaluate(LS('stats'))
+        tot = lambda sk: sum(col.get(sk, {}).values())
+        print('chaos pulls by set:', {k: tot(k) for k in col}, 'chaos stats:', s['sets']['chaos:mix']['packs'], s['sets']['chaos:mix']['cents'])
+        check('chaos:mix' not in col and tot('orig:gloam') + tot('pkmn:sv9') == 30 and s['sets']['chaos:mix']['packs'] == 3 and s['sets']['chaos:mix']['cents'] == 3 * 499, (col.keys(), s['sets']['chaos:mix']))
+        await p.click('[data-tab=binder]'); own = await p.locator('.bc:not(.miss)').count()
+        check(own == len(col.get('orig:gloam', {})) + len(col.get('pkmn:sv9', {})), f'the chaos binder shows both sets: {own}')
+        k = await p.evaluate('Object.keys(JSON.parse(localStorage.getItem("bps.col"))["pkmn:sv9"] || {})[0] || ""')
+        if k:
+            await p.click(f'.bc[data-k="{k}"]'); await p.wait_for_selector('#zoom:not([hidden])')
+            check((await p.inner_text('#zoom .zm')).startswith('Journey Test · #'), 'zoom names the card\'s own set')
+            await p.keyboard.press('Escape')
+        return x.errors
+
+
+async def s_keyboard_a11y(b):
+    """P2: zoom keeps focus inside and gives it back; arrow keys move between cards; pulls are announced; long set names fit."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        await p.click('[data-act=open]'); await p.wait_for_selector('.slot'); await reveal_all(p)
+        await p.focus('.slot[data-i="0"]'); await p.keyboard.press('ArrowRight')
+        a = await p.evaluate('document.activeElement.dataset.i'); await p.keyboard.press('ArrowDown')
+        b_ = await p.evaluate('document.activeElement.dataset.i'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowLeft')
+        c = await p.evaluate('document.activeElement.dataset.i')
+        print('arrows:', a, b_, c); check((a, b_, c) == ('1', '6', '0'), (a, b_, c))
+        await p.keyboard.press('Enter'); await p.wait_for_selector('#zoom:not([hidden])'); await p.wait_for_timeout(100)
+        inside = await p.evaluate('document.querySelector("#zoom").contains(document.activeElement)')
+        n = await p.evaluate('document.querySelectorAll("#zoom button").length')
+        for _ in range(n + 1): await p.keyboard.press('Tab')
+        still = await p.evaluate('document.querySelector("#zoom").contains(document.activeElement)')
+        await p.keyboard.press('Shift+Tab'); still2 = await p.evaluate('document.querySelector("#zoom").contains(document.activeElement)')
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(100)
+        back = await p.evaluate('document.activeElement.matches(".slot") && document.activeElement.dataset.i')
+        print('focus:', inside, still, still2, back); check(inside and still and still2 and back == '0', (inside, still, still2, back))
+        role = await p.evaluate('[document.querySelector("#live").getAttribute("aria-live"), document.querySelector("#live").textContent]')
+        print('live region:', role); check(role[0] == 'polite' and role[1].startswith('Pack done:'), role)
+        # binder arrows
+        await p.click('[data-tab=binder]'); await p.focus('.bc[data-k]'); await p.keyboard.press('ArrowRight')
+        check(await p.evaluate('document.activeElement.matches(".bc[data-k]") && document.activeElement !== document.querySelector(".bc[data-k]")'), 'arrows in the binder')
+        # the confirm dialog: focus starts on Cancel and comes back to the button
+        await p.click('[data-tab=stats]'); await p.focus('[data-act=resetall]'); await p.keyboard.press('Enter'); await p.wait_for_timeout(150)
+        f = await p.evaluate('document.activeElement.dataset.r'); await p.keyboard.press('Escape'); await p.wait_for_timeout(150)
+        check(f == '0' and await p.evaluate('document.activeElement.dataset.act') == 'resetall', 'confirm dialog focus')
+        # long set names: smaller type, at most 3 lines, inside the wrapper, for every game
+        await p.click('[data-tab=open]')
+        L = await p.evaluate('''() => { const B = window.__bps, name = 'The Lord of the Rings: Tales of Middle-earth Remastered', out = {};
+          for (const g of ['orig', 'pkmn', 'mtg', 'ygo', 'chaos']) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:240px;height:420px';
+            document.body.appendChild(d); d.innerHTML = B.packHTMLFor({game: g, id: 'x', name, logo: '', cards: B.OSET.cards});
+            const pf = d.querySelector('.pbody .pf'), n = pf.querySelector('.pname'), a = pf.getBoundingClientRect(), r = n.getBoundingClientRect();
+            out[g] = {cls: pf.classList.contains('nm-xl'), fits: r.left >= a.left - 1 && r.right <= a.right + 1 && n.scrollHeight <= n.clientHeight + 2, lines: Math.round(r.height / parseFloat(getComputedStyle(n).lineHeight))}; d.remove() }
+          return out }''')
+        print('long names:', L)
+        check(all(v['cls'] and v['fits'] and v['lines'] <= 3 for k, v in L.items()), L)
+        t = await p.evaluate('document.querySelector("#setbtn").title'); check(t == 'Noctara', t)
+        return x.errors
+
 
 
 if __name__ == '__main__':   # importable: test_stress.py and lab.py reuse helpers

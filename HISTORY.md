@@ -18,6 +18,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 | 2026-12-03 | **No Reveal all button:** flipping by hand is more fun. **Open another** is the gold button. `revealAll` stays as a test helper only. |
 | 2026-12-03 | **Idle float severely lowered** (it hid the hover tilt), and it fades out on hover. |
 | 2026-12-03 | **Rip sound approved by ear** with the current `RIP` values, after one round of feedback ("a little too loud, and consistent"). |
+| 2026-12-03 | **P3 extras and P2 polish approved** ("Build the fun extras p3, and the polish p2"): god packs, a play-money wallet, chaos packs, focus trap and return, pull announcements, arrow keys, long set names. The pull history log stays out (declined earlier). |
 | 2026-12-03 | **The original set is now Noctara** (owner's pick from a brainstorm; was Gloamreach). Only the name changed: the set id `gloam`, card keys and saves stay. |
 | 2026-12-03 | **Pack types and the chase card approved** ("Build 2 and 3 first"; not interested in a pull history log). Pack types: Pokémon era layouts by release date, a Yu-Gi-Oh! premium layout for sets with no Commons, and Collector packs for Magic and Gloamreach (this removes the P1 items and "several pack types per set" from the ask-first list). The chase card: one per set, with odds and a celebration when it's pulled. |
 | 2026-12-03 | **A demo video to share** (`py tests/demo.py`): the owner approved installing `imageio-ffmpeg` (~30 MB, PyPI) so the video is an MP4 that plays on iPhones too. |
@@ -35,6 +36,13 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 ## Changes after v2 (all 2026-12-03)
 
+- **P3 extras:**
+  - **God packs:** about 1 in 500 packs, every card Epic or better and foil. A gold flash, banner and fanfare in a single pack; a gold row in Open 10. Counted in Stats. The odds tables include them.
+  - **Play-money wallet** (opt-in in Stats): $50 to start, $10 a day, each pack costs its price, and opening is blocked when it runs out.
+  - **Chaos packs:** a fifth chip that mixes Noctara with the saved sets of the other games. Each card lands in its own set's collection.
+- **P2 polish:** modals keep focus and give it back (this also fixed focus staying on a button inside a closed modal, where Space would press it); arrow keys between cards; a live region announces pulls; long set names shrink on the wrapper, and the set button shows the full name on hover.
+- **Odds detail:** when a rarity's cards are all used up in a pack, the slot re-rolls among rarities with unused cards instead of repeating a card.
+- **Tests:** new mocked scenarios `god_pack`, `wallet`, `chaos` and `keyboard_a11y`. The extra god-pack roll changed the seeded packs, so many screenshots were re-accepted.
 - **Gloamreach renamed Noctara:** the game chip, set name, pack wrapper, offline button and footer. A web search found no game by that name. Saved-data step 3 renames the names saved in Stats (the set's row, best pull, best pack). Files are now `noctara.js` and `noctara.css`. The star pattern on the pack changed slightly, because it's seeded by the set name.
 - **Pack types** (`TPL` is now a list of pack types per game; see DEV-GUIDE section 7):
   - **Pokémon eras**, picked by release date: vintage (11 cards), EX (9), Diamond & Pearl to XY (10), Sun & Moon to Sword & Shield (10), and Scarlet & Violet (the old layout). A line under the pack names the era.

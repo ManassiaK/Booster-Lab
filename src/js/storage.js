@@ -11,7 +11,7 @@ const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),obj=v=>isObj(v)?v:{};
    MSRP; Universes Beyond can be 6.99, so there's a per-set price), Yu-Gi-Oh! 4.49 (core booster MSRP), Noctara 3.99 (made up).
    Overrides: prefs.prices[game], prefs.setPrice[setKey]. Spend is added in cents when a pack opens, so edits only affect later packs.
    STATS.cents and STATS.sets[sk].cents: total spend. STATS.dry: packs and cents since the last pack with a Secret (unk: started counting at the v2 backfill). */
-const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99};
+const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99,chaos:4.99};   /* chaos: made up, a little over the average */
 const USD=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),money=c=>USD.format((c||0)/100);
 
 /* Saved data is {schema, col, stats, prefs}: bps.schema, bps.col, bps.stats and bps.prefs in localStorage, and the same
@@ -31,7 +31,8 @@ const STEPS={
 function cleanData(raw){
   const d=obj(raw),col=obj(d.col);let stats=d.stats;if(!isObj(stats)||!isObj(stats.sets))stats=freshStats();
   const p=Object.assign({muted:false,game:'orig'},obj(d.prefs));if(!isObj(p.set))p.set={};if(!['normal','fast','instant'].includes(p.o10))delete p.o10;
-  for(const k of['prices','setPrice','backup','ptype','chase'])if(k in p&&!isObj(p[k]))delete p[k];
+  for(const k of['prices','setPrice','backup','ptype','chase','wallet'])if(k in p&&!isObj(p[k]))delete p[k];
+  if(p.wallet){const w=p.wallet,int=v=>Number.isInteger(v)&&v>=0;if(!int(w.bal))w.bal=0;if(!int(w.daily))w.daily=0;if(typeof w.last!=='string')w.last=''}   /* prefs.wallet: {bal, daily, last} in cents */
   /* prefs.ptype: {game: pack type id}; prefs.chase: {setKey: {k, n, got?}} (optional, so no schema step) */
   if(p.ptype)for(const g in p.ptype)if(typeof p.ptype[g]!=='string')delete p.ptype[g];
   if(p.chase)for(const sk in p.chase){const c=p.chase[sk];if(!isObj(c)||typeof c.k!=='string')delete p.chase[sk];else{c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;if(c.got!=null&&typeof c.got!=='string')delete c.got}}

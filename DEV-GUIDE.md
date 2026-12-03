@@ -7,10 +7,10 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 
 ## 1. Status
 
-- **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~162 KB). The owner opens it by double-clicking, so it runs from `file://`.
-- **The source:** it's built from `src/` (10 CSS and 20 JS files plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
+- **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~178 KB). The owner opens it by double-clicking, so it runs from `file://`.
+- **The source:** it's built from `src/` (11 CSS and 22 JS files plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
 - **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Noctara**, an original 150-card set drawn in code (25 per element: 8 Common, 6 Uncommon, 4 Rare, 2 Epic, 3 Ultra, 2 Secret; numbered /138 with the Secrets as 139–150).
-- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Noctara) and the **chase card**. Nothing is in progress.
+- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Noctara) the **chase card**, the P3 extras (**god packs**, a **play-money wallet**, **chaos packs**) and the P2 polish (keyboard and screen-reader support, long set names). Nothing is in progress.
 - **Last live checks** (Chrome on Windows 11, from `file://`):
   - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
   - **Pack art, 2026-12-03:** all three real games load their pack art, with no console errors.
@@ -40,7 +40,7 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 | `PLAN-faster-development.md` | The development plan (phases A–C done, D open). |
 | `tests/run.py` | **The one command.** Rebuilds if needed, runs a tier, prints PASS/FAIL lines, writes logs to `tests/logs/` and diffs screenshots against `tests/baseline/` (local only, not in git). |
 | `tests/helpers.py` | Shared test code: the mock data for every source plus generated PNGs, `Ctx` (a fresh browser context per scenario), seeded packs, and the parallel scenario runner. |
-| `tests/test_mocked.py` | 15 scenarios with no real network: the odds simulation (10,000 packs per game), card keys, pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, backup, **pack types** (every template's odds, Pokémon eras, Yu-Gi-Oh! premium, the Collector switch, prices and per-type stats), the **chase card** (odds vs simulation, picking, counting, the celebration), and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
+| `tests/test_mocked.py` | 19 scenarios with no real network: the odds simulation (10,000 packs per game), card keys, pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, backup, **pack types** (every template's odds, Pokémon eras, Yu-Gi-Oh! premium, the Collector switch, prices and per-type stats), the **chase card** (odds vs simulation, picking, counting, the celebration), **god packs**, the **wallet**, **chaos packs**, **keyboard and screen readers** (focus trap and return, arrow keys, the live region, long set names), and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
 | `tests/test_stress.py` | 25 hostile-input scenarios, each in a fresh browser with truly random packs: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error or console warning fails a scenario. |
 | `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint, the hooks exist, and the size budget (200 KB). |
 | `tests/test_live.py` | Checks the real sources. Per game it opens the default set and one pack, flips all the cards, zooms and opens the Binder. It reports the rarity → tier mapping, images (`blob:` vs `https:`), API calls with their CORS headers, cache hits and console errors. It writes `tests/shots/live_*.png` and `live_report.json`. |
@@ -153,6 +153,21 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
    - It's already face-up when you return to the tab, after a hidden-window finish, and with reduced motion.
 7. Leaving the tab or hiding the window mid-reveal finishes the reveal.
 
+**Extras**
+- **God pack:** about 1 pack in 500 (any game, single or Open 10) has nothing below Epic, all foil. Only in sets with a full pack's worth of Epic-or-better cards.
+  - **Single pack:** a gold flash at the tear, a "God pack! Every card is Epic or better" banner, gold-glowing backs, a charge and a chime.
+  - **Open 10:** the row turns gold with a God pack tag when its turn comes (no spoilers), and the finished summary has a God pack chip.
+  - Counted in Stats (a fun fact). The odds, Expected and card chances all include it.
+- **Play-money wallet** (opt-in, Stats → Money → Play-money wallet):
+  - Starts with $50 and adds a daily allowance ($10 by default, editable) for each day since the last visit, up to 30 days.
+  - Each pack costs its price. The pack screen shows the balance and how many packs it buys.
+  - With too little money the Open buttons are disabled, and tearing the pack shows "Not enough play money". Add $20 and Turn off are in Stats.
+- **Chaos pack** (the fifth game chip):
+  - Mixes Noctara with the remembered set of each real game whose cards are already saved in this browser. It never downloads anything; a line says what's in the mix.
+  - 10 cards: 5 Common, 3 Uncommon, a foil (U30/R45/Epic25) and a rare slot (R55/Epic25/Ultra15/Secret5). Drawn from all the mixed cards at once, so bigger sets turn up more. $4.99.
+  - Its own wrapper (a swirl of the games' colors behind a gold question mark) and the default card back.
+  - Each card goes into **its own set's collection**. The chaos set keeps only its own stats; its Binder shows all the mixed sets together, and zoom names each card's set.
+
 **Collection and stats**
 - **Binder** per set:
   - Owned cards with ×count, and missing cards as dark placeholders.
@@ -173,6 +188,11 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 - **Resets:** **Reset this set** and **Reset everything**, each with an in-page confirm dialog.
 
 **Other**
+- **Keyboard and screen readers:**
+  - Zoom, the set picker and the confirm dialog keep focus inside (Tab wraps) and give it back to whatever opened them. If that was re-rendered, focus goes to the card with the same key.
+  - Arrow keys move between the cards of a pack and between binder cards (up and down jump a row). Binder cards, owned or missing, are focusable.
+  - A polite live region reads out each card as it flips, the pack summary, each finished Open 10 pack and its best pull, and god packs. The chase toast is a status message too.
+- **Long set names:** smaller type on the wrapper past 20 and 34 characters (at most 3 lines), and the set button shows the full name on hover.
 - **Choosing a set:**
   - Game chips, and a **set picker** with search, newest first.
   - Remembers the last game and the last set per game.
@@ -199,7 +219,7 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 | Image cache (`imagecache.js`) | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
 | Sound (`sound.js`) | `RIP` (rip settings, 21 keys) · `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` |
 | Particles (`particles.js`) | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
-| Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`** (pack types per game), `packTypes(set)`, `packType(set)`, `packSize(type)`, `byTier`, `slotDist`, `roll`, `buildPack(set, type)`, `expected(set, type)`, `expectedMix(set, ss)`, `cardChance(set, card, type)` |
+| Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`** (pack types per game), `packTypes(set)`, `packType(set)`, `packSize(type)`, `byTier`, `slotDist`, `roll`, `GOD`, `canGod(set, type)`, `godType`, `buildPack(set, type, god)`, `expSlots`, `expected(set, type)`, `expectedMix(set, ss)`, `cardChance(set, card, type)` |
 | Noctara (`noctara.js`) | `ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, `face(card, size)` |
 | Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, **`API`** (every source address), `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
 | State (`state.js`) | `st`, `renderControls`, `BACKS`/`applyBack`, `updateMute`, `showLoading`, `showError`, `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
@@ -207,12 +227,14 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 | Pack wrapper (`pack.js`) | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt`, `typesHTML(set)` (the pack type switch) |
 | Single pack (`reveal.js`) | `rarityNotice`, `record` (stats + spend per pack), `TEAR` + `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
 | Open 10 (`open10.js`) | `O10` (speeds; Instant = no entry), `open10`, `R10` + `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
+| Extras (`extras.js`) | `toast(html, kind)`, `godBanner`, `godFanfare(row)`, `WALLET`, `walletTick`, `packCost`, `affords(n)`, `canPay(n)`, `walletHTML`, `walletPanel`, `chaosSources`, `chaosCards`, `setCol(set)` (the collection a set's cards count in), `chaosInfo` |
+| Keyboard (`a11y.js`) | `MODALS`, `focusables`, `topModal`, `lastFocus`, `modalChanged` (the MutationObserver), `trapTab`, `arrowNav`, `say(msg)` (the `#live` region), `pullText(entry)` |
 | Chase card (`chase.js`) | `TARGET` (icon), `chaseOf(set)`, `oddsText(p)`, `within(p, q)`, `chaseHTML(set)` (the pin), `chaseCount(entries)` (called by `record`), `setChase(card)`, `chaseHit(el, entry)` (the celebration), `chaseToast` |
 | Binder, stats (`binder.js`, `stats.js`, `saved.js`) | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages`, `BACKUP_EVERY`, `backupHTML`, `exportData`, `importData` |
 | Modals (`modals.js`) | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
 | Events (`events.js`) | `ACT` (the `data-act` → handler map), one delegated click handler (it zooms anything with `data-k`), `keydown`, and the test hook |
 | Start (`start.js`) | Prunes saved set data from an older `DV`, then picks the game and set |
-| Test hook | `window.__bps = {UNK, cleanData, buildPack, expected, expectedMix, packTypes, packType, cardChance, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
+| Test hook | `window.__bps = {GOD, canGod, chaosCards, packHTMLFor, UNK, cleanData, buildPack, expected, expectedMix, packTypes, packType, cardChance, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
 
 **Open 10 state** (all on `st`):
 - `mode` is `'bulk'` during Open 10, and `bulk` holds the 10 packs.
@@ -227,12 +249,14 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 - **Normalized card:** `{k, id, name, num, rarity, tier, img, imgL}`.
   - Optional fields: `art` (pack fronts), `imgB, imgBL` (Magic back face), `ub: 1` (Universes Beyond) and `nr: 1` (no rarity in the source).
   - Noctara cards add `{type, el, flavor, pw, gd, cost, numL}` and are drawn by `oFace`.
+  - Chaos cards are copies with `sk` (their own set key), `sn` (set name) and `si` (source order).
 - **Card key `k`:**
   - Pokémon: the card id (`me6-1`).
   - Magic: the Scryfall id.
   - Yu-Gi-Oh!: `${id}_${set_code}_${set_rarity_code || set_rarity}`.
   - Noctara: `o<id>` (set key `orig:gloam`, kept from its old name Gloamreach). Ids 1–78 are the original cards (fixed forever), and 79–150 were added on 2026-12-03. The printed number is separate (`num`, `numL`).
   - **Never change how keys are built**: it orphans owned cards.
+- **Pack:** an array of entries; `.god = true` on a god pack.
 - **Pack entry:** `{c, t, foil, i, isNew, up}`, plus `chase: 1` on the pull of the chase card and `cs: 1` once its celebration has played.
 - **Set key:** `setKey = game + ':' + setId`. YGO's set id is the set name.
 
@@ -313,8 +337,12 @@ Invented, approximate odds (official rates mostly aren't published). Each game h
 | | Booster | 9 | 7×C · 1×Rare · foil (Super70/Ultra20/Secret10) |
 | Noctara | Booster | 10 | 5×C · 3×U · foil (U40/R40/Epic20) · rare (R58/Epic24/Ultra14/Secret4) |
 | | Collector pack (pick, $11.99) | 5 | 2×foil (R60/Epic40) · 2×foil (Epic70/Ultra30) · foil (Ultra75/Secret25) |
+| Chaos | Chaos pack ($4.99) | 10 | 5×C · 3×U · foil (U30/R45/Epic25) · rare (R55/Epic25/Ultra15/Secret5), over all the mixed sets' cards |
+| Any | God pack (1 in 500, `GOD`) | same as the pack | every slot foil (Epic50/Ultra35/Secret15) |
 
 - **Tests:** the mocked `odds` scenario simulates each game's type in use, and `pack_types` simulates every template (6k packs each). Both should match to about ±0.02. `chase` checks `cardChance` against a 30k-pack simulation.
+- **God packs:** `expected` and `cardChance` mix them in: (1 − 1/500) × normal + 1/500 × god. `canGod` needs a pack's worth of Epic-or-better cards.
+- **Running out:** when a slot rolls a rarity whose cards are all in the pack already, it rolls again among its rarities that still have unused cards (it only repeats a card when none are left).
 - **Card odds:** `cardChance` is the expected copies per pack (Σ slots × P(tier) ÷ cards of that tier). Cards don't repeat within a pack, so this is the chance of at least one.
 - **Per-type stats:** `record` counts packs of a picked type in `STATS.sets[sk].pt`. `expectedMix` averages the expected pulls over the types opened.
 - **Older Pokémon packs** opened before 2026-12-03 used the Scarlet & Violet layout, so their "expected" is slightly off.
@@ -325,9 +353,10 @@ Invented, approximate odds (official rates mostly aren't published). Each game h
 
 - **localStorage** (prefix `bps.`):
   - `col`: `{setKey: {cardKey: count}}`.
-  - `stats`: `{packs, cards, best, cents, dry: {packs, cents, unk?}, days: {YYYY-MM-DD: packs}, longest, bestPack: {score, tiers, set, sk, date}, sets: {setKey: {packs, cards, tiers, name, game, cents, trk, trkCards, newC, foils, pt?: {typeId: packs}}}}`.
+  - `stats`: `{packs, cards, best, cents, dry: {packs, cents, unk?}, days: {YYYY-MM-DD: packs}, longest, bestPack: {score, tiers, set, sk, date}, god?, sets: {setKey: {packs, cards, tiers, name, game, cents, trk, trkCards, newC, foils, pt?: {typeId: packs}, god?}}}`.
+    - `chaos:mix` has its own stats row; its cards are counted in `col` under their own sets.
     - `trk*`, `newC`, `foils`, `days`, `longest` and `bestPack` started on 2026-12-03, so older packs aren't in them. Fun facts says "since stats update" when that matters.
-  - `prefs`: `{muted, game, o10?, set: {game: setMeta + pick}, prices?, setPrice?, backup?: {t, packs}, ptype?: {game: typeId}, chase?: {setKey: {k, n, got?}}}`.
+  - `prefs`: `{muted, game, o10?, set: {game: setMeta + pick}, prices?, setPrice?, backup?: {t, packs}, ptype?: {game: typeId}, chase?: {setKey: {k, n, got?}}, wallet?: {bal, daily, last}}` (wallet amounts in cents).
     - `prices` also holds Collector prices as `'<game>-<typeId>'` (`'mtg-collector'`).
     - `chase.n` counts the packs opened in that set since the card was picked, up to and including the pull; `got` is the date it was pulled.
     - `ptype` and `chase` are optional and validated by `cleanData`, so they didn't need a schema step.
@@ -360,13 +389,8 @@ Invented, approximate odds (official rates mostly aren't published). Each game h
   - A price sticker on the pack, and a "this session" spend counter.
   - A real recorded rip sound (embedded as base64; see `HISTORY.md`).
   - Swipe-to-flip in Open 10.
-- **P2 (polish and accessibility):**
-  - A focus trap in modals, with focus returning to the card when zoom closes.
-  - An `aria-live` announcement of each pull, and arrow-key navigation between cards.
-  - Very long set names on the pack and in the set button.
-- **P3 (extras):**
-  - A play-money budget. (Pack types and the chase card were built on 2026-12-03.)
-  - A rare "god pack", a pull history log, and a mixed "chaos" pack across games.
+- **P3 (extras):** a pull history log (the owner wasn't interested, 2026-12-03).
+- Built on 2026-12-03: pack types, the chase card, all of P2, and the other P3 extras.
 
 **Owner checks by hand:** how the hover feels, the Open 10 pacing and podium, and touch swipe on a real iPhone.
 

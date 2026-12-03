@@ -5,8 +5,8 @@ const setKey=s=>s.game+':'+s.id;
 
 function renderControls(){
   $('#games').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button class="gchip${k===st.game?' on':''}" data-g="${k}" style="--c1:${g.g[0]};--c2:${g.g[1]}"><i></i>${g.short}</button>`).join('');
-  $('#setname').textContent=st.set?st.set.name:(st.pending||'Choose a set');
-  $('#setbtn').disabled=st.game==='orig';
+  $('#setname').textContent=st.set?st.set.name:(st.pending||'Choose a set');$('#setbtn').title=$('#setname').textContent;   /* the full name when it's cut short */
+  $('#setbtn').disabled=st.game==='orig'||st.game==='chaos';
   document.body.dataset.game=st.game;
   if(applyBack.g!==st.game){applyBack.g=st.game;applyBack(st.game)}
 }
@@ -40,7 +40,7 @@ async function selectSet(game,meta,pick){
   st.retry=()=>selectSet(game,meta,pick);
   const ck=cacheKey(game,meta.id);
   try{
-    let cards=game==='orig'?OSET.cards:getCache(ck);if(cards&&!Array.isArray(cards))cards=null;
+    let cards=game==='orig'?OSET.cards:game==='chaos'?chaosCards():getCache(ck);if(cards&&!Array.isArray(cards))cards=null;
     if(!cards){showLoading(`Loading ${meta.name}…`);
       cards=await GAMES[game].cards(meta,loadProg(meta.name,tk));
       if(!cards.length){const e=new Error('No cards found for this set.');e.status=404;throw e}
@@ -48,7 +48,7 @@ async function selectSet(game,meta,pick){
     }
     if(tk!==st.token)return;
     st.set={game,id:meta.id,name:meta.name,logo:meta.logo||'',date:meta.date||'',cards};   /* date picks the Pokémon era template */
-    if(game!=='orig'){prefs.set[game]=pick?Object.assign({},meta,{pick}):meta;savePrefs()}
+    if(game!=='orig'&&game!=='chaos'){prefs.set[game]=pick?Object.assign({},meta,{pick}):meta;savePrefs()}
     st.loading=false;renderControls();renderStage();
   }catch(e){if(tk!==st.token)return;st.loading=false;st.err=e;renderControls();showError(e)}
 }
@@ -73,6 +73,7 @@ async function autoPick(g,tk){
 async function chooseGame(g){
   st.game=g;prefs.game=g;savePrefs();st.set=null;st.pending='';renderControls();
   if(g==='orig')return selectSet('orig',{id:'gloam',name:'Noctara'});
+  if(g==='chaos')return selectSet('chaos',{id:'mix',name:'Chaos'});
   const tk=++st.token;st.retry=()=>chooseGame(g);
   let r=prefs.set[g];
   if(r&&!r.pick){   /* remembered before v2, when the default was simply the newest set: if it still is, pick again with the new rules */

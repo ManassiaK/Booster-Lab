@@ -5,4 +5,4 @@
   if(!old.length)return;old.forEach(k=>{localStorage.removeItem(k);delete idx[k.slice(4)]});LS.set('cidx',idx)}catch{}})();
 /* just restored from a backup (importData reloads): show Stats with a note */
 try{if(sessionStorage.getItem('bps.restored')){sessionStorage.removeItem('bps.restored');st.tab='stats';st.flash='Backup restored.';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='stats'))}}catch{}
-FX.init();updateMute();renderControls();chooseGame(st.game);
+FX.init();updateMute();walletTick();renderControls();chooseGame(st.game);

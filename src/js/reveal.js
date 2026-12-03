@@ -4,12 +4,12 @@ function rarityNotice(set){
   return`<p class="notice">${n} of ${set.cards.length} cards in this set have no rarity data yet (the source hasn't published it), so they count as Common and packs won't have the usual hits. An older set will feel more like the real thing.</p>`;
 }
 function record(entries,later,type=packType(st.set)){   /* later: the caller saves once (Open 10 records 10 packs, then saves) */
-  const sk=setKey(st.set),col=COL[sk]||(COL[sk]={}),ss=STATS.sets[sk]||(STATS.sets[sk]={packs:0,cards:0,tiers:{},name:st.set.name,game:st.set.game});
-  for(const e of entries){e.isNew=!col[e.c.k];col[e.c.k]=(col[e.c.k]||0)+1;ss.tiers[e.t]=(ss.tiers[e.t]||0)+1}
-  ss.packs++;ss.cards+=entries.length;STATS.packs++;STATS.cards+=entries.length;
+  const sk=setKey(st.set),ss=STATS.sets[sk]||(STATS.sets[sk]={packs:0,cards:0,tiers:{},name:st.set.name,game:st.set.game});
+  for(const e of entries){const ck=e.c.sk||sk,col=COL[ck]||(COL[ck]={});e.isNew=!col[e.c.k];col[e.c.k]=(col[e.c.k]||0)+1;ss.tiers[e.t]=(ss.tiers[e.t]||0)+1}   /* a chaos card counts in its own set */
+  ss.packs++;ss.cards+=entries.length;STATS.packs++;STATS.cards+=entries.length;if(entries.god){STATS.god=(STATS.god||0)+1;ss.god=(ss.god||0)+1}
   if(type.pick){const pt=ss.pt||(ss.pt={});pt[type.id]=(pt[type.id]||0)+1}   /* picked pack types per set, for expectedMix */
   chaseCount(entries);
-  const pc=priceC(st.set.game,sk,type),d=STATS.dry||(STATS.dry={packs:0,cents:0});ss.cents=(ss.cents||0)+pc;STATS.cents=(STATS.cents||0)+pc;
+  const pc=priceC(st.set.game,sk,type),d=STATS.dry||(STATS.dry={packs:0,cents:0});ss.cents=(ss.cents||0)+pc;STATS.cents=(STATS.cents||0)+pc;if(prefs.wallet){prefs.wallet.bal=Math.max(0,prefs.wallet.bal-pc);savePrefs()}
   if(entries.some(e=>e.t>=6))STATS.dry={packs:0,cents:0};else{d.packs++;d.cents+=pc}
   /* fun-facts tracking (v2 QOL): per set (so Reset this set stays consistent) and per day */
   const today=localDate(),days=STATS.days||(STATS.days={});days[today]=(days[today]||0)+1;
@@ -18,7 +18,7 @@ function record(entries,later,type=packType(st.set)){   /* later: the caller sav
   const sc=entries.reduce((a,e)=>a+(e.t>=4?2**(e.t-3):0),0);   /* best pack: Epic 2, Ultra 4, Secret 8 points */
   if(sc&&(!STATS.bestPack||sc>STATS.bestPack.score))STATS.bestPack={score:sc,tiers:entries.filter(e=>e.t>=4).map(e=>e.t).sort((a,b)=>b-a),set:st.set.name,sk,date:today};
   const best=entries[entries.length-1];
-  if(best&&(!STATS.best||best.t>STATS.best.t))STATS.best={t:best.t,name:best.c.name,rarity:best.c.rarity,set:st.set.name,sk,k:best.c.k,img:best.c.img||'',imgL:best.c.imgL||'',orig:st.set.game==='orig'};
+  if(best&&(!STATS.best||best.t>STATS.best.t))STATS.best={t:best.t,name:best.c.name,rarity:best.c.rarity,set:best.c.sn||st.set.name,sk,k:best.c.k,img:best.c.img||'',imgL:best.c.imgL||'',orig:!!best.c.el};
   if(!later)save();
 }
 /* The tear, in phases (each one tells the sound engine): pinch 120 ms, rip 450 ms (a bright jagged line runs left to
@@ -29,14 +29,14 @@ function tearPack(pack,delay,sound){
   for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);if(sound)S.tearStage(name,sound===true?1:sound)},delay+t);
 }
 function openPack(){
-  if(st.busy||!st.set)return;S.init();
+  if(st.busy||!st.set||!canPay(1))return;S.init();
   const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
   IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
   const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;
-  if(anim){tearPack(pack,0,true);setTimeout(()=>{if(id===st.packId)flash()},760)}
+  if(anim){tearPack(pack,0,true);setTimeout(()=>{if(id===st.packId)flash(E.god)},760)}
   else S.tear();
   setTimeout(()=>{if(st.busy===id)st.busy=0;if(id!==st.packId||st.pack!==E)return;   /* something else started meanwhile */
-    st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide()}},anim?TEAR_END:60);
+    st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();if(E.god)godFanfare()}},anim?TEAR_END:60);
 }
 function slotHTML(e,i,restore){
   const up=e.up?' flipped up':'',ch=e.chase&&e.up?' chasehit':'';
@@ -45,7 +45,7 @@ function slotHTML(e,i,restore){
 function renderReveal(restore){
   const E=st.pack,n=E.length,cols=n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 15 cards = 3 rows of 5, 11 or 12 = rows of 6 */
   const all=E.every(e=>e.up);
-  stage.innerHTML=`<div class="grid${cols===6?' six':''}" style="--cols:${cols}">${E.map((e,i)=>slotHTML(e,i,restore)).join('')}</div>${all?'':'<p class="hint swipetip" id="swipetip">Tip: <span class="tm">hold and drag</span><span class="tt">swipe</span> across the cards to flip them</p>'}<div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div><div id="summary"></div>`;
+  stage.innerHTML=`${E.god?godBanner():''}<div class="grid${cols===6?' six':''}${E.god?' godpack':''}" style="--cols:${cols}">${E.map((e,i)=>slotHTML(e,i,restore)).join('')}</div>${all?'':'<p class="hint swipetip" id="swipetip">Tip: <span class="tm">hold and drag</span><span class="tt">swipe</span> across the cards to flip them</p>'}<div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div><div id="summary"></div>`;
   hydrate(stage);$$('.slot',stage).forEach(bindTilt);bindSwipe($('.grid',stage));
   if(all)renderSummary(true);
 }
@@ -57,7 +57,7 @@ async function flipSlot(s,e,mode){
   if(!s.isConnected)return;
   s.classList.add('flipped');sw?S.flipT():S.flip();await wait(260);
   e.up=true;if(!s.isConnected)return;   /* re-rendered meanwhile: the new view already shows it face-up */
-  s.classList.add('up');s.dataset.state='up';s.setAttribute('aria-label',e.c.name);
+  s.classList.add('up');s.dataset.state='up';s.setAttribute('aria-label',pullText(e));if(!sw)say(pullText(e));
   if(t>=3){const r=$('.inner',s).getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,t);sw?S.chimeQ(t):S.chime(t)}
   if(t>=6){shake();S.boom()}
   if(e.chase)chaseHit(s,e);
@@ -108,6 +108,7 @@ async function revealAll(){
 function renderSummary(quiet){
   const box=$('#summary');if(!box||box.dataset.done)return;box.dataset.done=1;
   const E=st.pack,n=E.filter(e=>e.isNew).length,best=E[E.length-1];
+  if(!quiet)say(`Pack done: ${n} new. Best pull: ${pullText(best)}`);
   box.innerHTML=`<div class="sum"${quiet?' style="animation:none"':''}><div><h3>Pack summary</h3><p><b>${n}</b> new card${n===1?'':'s'} · best pull: <b class="t${best.t}" style="color:var(--tc)">${esc(best.c.name)}</b> (${esc(best.c.rarity)}${best.foil&&best.t<4?', foil':''})</p></div><div class="thumbs">${E.map(e=>`<div class="th t${e.t}${e.chase?' chasehit':''}" data-k="${esc(e.c.k)}" data-foil="${e.foil?1:''}" title="${esc(e.c.name)}"><div class="tf">${face(e.c,'thumb')}</div>${e.isNew?'<span class="newb">NEW</span>':''}</div>`).join('')}</div></div>`;
   hydrate(box);
 }

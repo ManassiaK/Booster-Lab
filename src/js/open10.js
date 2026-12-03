@@ -6,7 +6,7 @@ const bestOf=all=>all.reduce((a,b)=>(b.t>a.t||(b.t===a.t&&b.foil&&!a.foil))?b:a)
 const tallyChips=c=>[6,5,4,3,2,1].filter(t=>c[t]).map(t=>`<span class="chip t${t}">${TIERS[t]} ×${c[t]}</span>`).join('');
 const rowSum=E=>{const b=Math.max(...E.map(e=>e.t)),n=E.filter(e=>e.isNew).length;return`<span class="rsum t${b}">${n} new · best: <b>${TIERS[b]}</b></span>`};
 function open10(){
-  if(!st.set)return;S.init();const P=[];
+  if(!st.set||!canPay(10))return;S.init();const P=[];
   const T=packType(st.set);for(let i=0;i<10;i++){const E=buildPack(st.set,T);record(E,true,T);P.push(E)}save();
   st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[prefs.o10||'normal'];
   if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
@@ -46,10 +46,10 @@ function renderBulk(restore){
   /* top 3 distinct cards (by rarity, then foil); face-down when the finale will turn them (st.podAnim), face-up on restore */
   const anim=done&&st.podAnim===st.packId&&!reduced,seen=new Set(),top=[...all].sort((a,b)=>b.t-a.t||(b.foil?1:0)-(a.foil?1:0)).filter(e=>!seen.has(e.c.k)&&seen.add(e.c.k)).slice(0,3);st.podAnim=0;
   const pc=(e,r)=>e?`<div class="pc p${r} t${e.t}${anim?'':' up'}${r===1?' bestcard':''}" data-rank="${r}" ${anim?'data-kq':'data-k'}="${esc(e.c.k)}" data-foil="${e.foil?1:''}"><div class="inner"><div class="back"></div><div class="front">${face(e.c,'grid')}${e.foil?'<div class="holo"></div>':''}</div></div><div class="pl"><b class="t${e.t}" style="color:var(--tc)">${esc(e.c.rarity)}${e.foil&&e.t<4?' · Foil':''}</b><span>${esc(e.c.name)}</span></div>${r===1?'<span class="crown">Best pull</span>':''}</div>`:'';
-  const head=done?`<div class="bulkhead"><div class="podium">${pc(top[1],2)}${pc(top[0],1)}${pc(top[2],3)}</div><div><h2>10 packs opened</h2><p>${all.length} cards · <b>${nNew}</b> new · best pull: <b class="t${best.t}" style="color:var(--tc)">${esc(best.c.name)}</b> (${esc(best.c.rarity)})</p><div class="chips">${tallyChips(counts)}</div></div></div>`
+  const head=done?`<div class="bulkhead"><div class="podium">${pc(top[1],2)}${pc(top[0],1)}${pc(top[2],3)}</div><div><h2>10 packs opened</h2><p>${all.length} cards · <b>${nNew}</b> new · best pull: <b class="t${best.t}" style="color:var(--tc)">${esc(best.c.name)}</b> (${esc(best.c.rarity)})</p><div class="chips">${(g=>g?`<span class="chip godchip">God pack${g>1?' ×'+g:''}</span>`:'')(P.filter(E=>E.god).length)}${tallyChips(counts)}</div></div></div>`
     :`<div class="bulkbar"><div><h2>Opening 10 packs…</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div><div class="bbctl">${speeds}<button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div>`;
   stage.innerHTML=`${head}
-  <div class="brows ${done?'static':'live'}">${P.map((E,pi)=>`<div class="brow"><div class="bhd"><span class="bn">Pack ${pi+1}</span>${done?rowSum(E):'<span class="rsum"></span>'}</div><div class="minis" style="--n:${E.length};--mc:${Math.ceil(E.length/2)}">${E.map(e=>`<div class="mini t${e.t}${done&&e.chase?' chasehit':''}" ${done?'data-k':'data-kq'}="${esc(e.c.k)}" data-foil="${e.foil?1:''}"${done?` title="${esc(e.c.name)} · ${esc(e.c.rarity)}"`:''}><div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${e.foil?'<div class="holo"></div>':''}</div></div>${e.isNew?'<span class="newb">NEW</span>':''}</div>`).join('')}</div></div>`).join('')}</div>
+  <div class="brows ${done?'static':'live'}">${P.map((E,pi)=>`<div class="brow${done&&E.god?' god':''}"><div class="bhd"><span class="bn">Pack ${pi+1}${E.god?'<span class="godtag">God pack</span>':''}</span>${done?rowSum(E):'<span class="rsum"></span>'}</div><div class="minis" style="--n:${E.length};--mc:${Math.ceil(E.length/2)}">${E.map(e=>`<div class="mini t${e.t}${done&&e.chase?' chasehit':''}" ${done?'data-k':'data-kq'}="${esc(e.c.k)}" data-foil="${e.foil?1:''}"${done?` title="${esc(e.c.name)} · ${esc(e.c.rarity)}"`:''}><div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${e.foil?'<div class="holo"></div>':''}</div></div>${e.isNew?'<span class="newb">NEW</span>':''}</div>`).join('')}</div></div>`).join('')}</div>
   <div class="actions"><button class="btn primary" data-act="open10">Open 10 more</button><button class="btn" data-act="another">Back to single packs</button>${done?speeds:''}</div>`;
   hydrate(stage);
 }
@@ -59,6 +59,7 @@ async function runBulk(id){
   for(let pi=0;pi<P.length;pi++){
     if(!live())return;
     const row=rows[pi],ms=$$('.mini',row);row.classList.add('cur');prog(pi);
+    if(P[pi].god){row.classList.add('god');godFanfare(true)}
     row.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
     for(let ci=0;ci<P[pi].length;ci++){
       const sp=O10[prefs.o10||'normal'];if(!sp)return finishBulk(id);if(!live())return;
@@ -72,6 +73,7 @@ async function runBulk(id){
       await wait(sp.card);
     }
     row.classList.remove('cur');row.classList.add('done');const rs=$('.rsum',row);if(rs)rs.outerHTML=rowSum(P[pi]);
+    say(`Pack ${pi+1}: best ${TIERS[Math.max(...P[pi].map(e=>e.t))]}, ${P[pi].filter(e=>e.isNew).length} new`);
     if(pi<P.length-1)await wait((O10[prefs.o10||'normal']||{gap:0}).gap);
   }
   if(live())finishBulk(id);
@@ -91,6 +93,7 @@ function finishBulk(id,quiet){
   if(st.tab!=='open')return;
   if(!quiet&&!reduced)st.podAnim=id;   /* the podium renders face-down; bulkFinale turns it */
   renderBulk(true);if(quiet)return;
+  {const all=st.bulk.flat(),b=bestOf(all);say(`10 packs opened, ${all.filter(e=>e.isNew).length} new. Best pull: ${pullText(b)}`)}
   scrollTo({top:0,behavior:reduced?'auto':'smooth'});bulkFinale(id);
   const ce=st.bulk.flat().find(e=>e.chase&&!e.cs);if(ce)setTimeout(()=>{if(id===st.packId)chaseHit(null,ce)},reduced?0:1900);   /* skipped past it: toast after the podium */
 }
