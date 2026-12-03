@@ -3,7 +3,7 @@ function rarityNotice(set){
   const n=set.cards.filter(c=>c.nr).length;if(!n||n<set.cards.length*.1)return'';
   return`<p class="notice">${n} of ${set.cards.length} cards in this set have no rarity data yet (the source hasn't published it), so they count as Common and packs won't have the usual hits. An older set will feel more like the real thing.</p>`;
 }
-function record(entries){
+function record(entries,later){   /* later: the caller saves once (Open 10 records 10 packs, then saves) */
   const sk=setKey(st.set),col=COL[sk]||(COL[sk]={}),ss=STATS.sets[sk]||(STATS.sets[sk]={packs:0,cards:0,tiers:{},name:st.set.name,game:st.set.game});
   for(const e of entries){e.isNew=!col[e.c.k];col[e.c.k]=(col[e.c.k]||0)+1;ss.tiers[e.t]=(ss.tiers[e.t]||0)+1}
   ss.packs++;ss.cards+=entries.length;STATS.packs++;STATS.cards+=entries.length;
@@ -17,7 +17,7 @@ function record(entries){
   if(sc&&(!STATS.bestPack||sc>STATS.bestPack.score))STATS.bestPack={score:sc,tiers:entries.filter(e=>e.t>=4).map(e=>e.t).sort((a,b)=>b-a),set:st.set.name,sk,date:today};
   const best=entries[entries.length-1];
   if(best&&(!STATS.best||best.t>STATS.best.t))STATS.best={t:best.t,name:best.c.name,rarity:best.c.rarity,set:st.set.name,sk,k:best.c.k,img:best.c.img||'',imgL:best.c.imgL||'',orig:st.set.game==='orig'};
-  save();
+  if(!later)save();
 }
 /* The tear, in phases (each one tells the sound engine): pinch 120 ms, rip 450 ms (a bright jagged line runs left to
    right while the strip lifts and curls off), peek 150 ms (card tops slide up), drop, then the deal. */

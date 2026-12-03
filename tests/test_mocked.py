@@ -234,6 +234,7 @@ async def s_open10_flow(b):
         await x.go(); p = x.p
         await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await reveal_all(p)
         await p.click('[data-act=open10]')
+        await p.wait_for_function('document.querySelectorAll(".r10grid .pack").length === 10', timeout=2000)   # the second row comes 2 frames later
         sc = await p.evaluate('''() => ({packs: document.querySelectorAll('.r10grid .pack').length, main: document.querySelectorAll('#pack').length,
           cuts: new Set([...document.querySelectorAll('.r10grid .ptop')].map(p => p.style.clipPath)).size, brows: document.querySelectorAll('.brows').length})''')
         print('open 10 tear scene:', sc)

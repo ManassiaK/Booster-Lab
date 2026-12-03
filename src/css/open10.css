@@ -43,6 +43,9 @@
 /* Open 10 reveals pack by pack (runBulk): a mini turns over when it gets .up; .static = everything revealed */
 .mini.up .inner,.static .mini .inner{transform:rotateY(180deg)}
 .mini .inner{transition-duration:.38s}
+/* A face-down mini's face isn't laid out or painted until it turns: drawing all 100 faces when the rows appear cost
+   ~300 ms at a 4x CPU slowdown. This also keeps face-down names away from screen readers (no spoilers). */
+.mini .front{content-visibility:hidden}.mini.up .front,.static .mini .front{content-visibility:visible}
 .mini.charging .inner{animation:jit .09s linear infinite}
 .mini.t3 .front,.mini.t4 .front,.mini.t5 .front{box-shadow:0 0 0 2px var(--tc),0 0 12px var(--tc),0 10px 18px -4px rgba(0,0,0,.7)}
 .mini .newb{font-size:9px;padding:3px 4px;top:-5px;right:-5px;opacity:0;transform:scale(.5);transition:opacity .25s .2s,transform .25s .2s}

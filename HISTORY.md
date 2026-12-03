@@ -32,6 +32,11 @@ What was built and why, newest first. **Before reopening anything, read the owne
 
 ## Changes after v2 (all 2026-12-03)
 
+- **Smoother Open 10** (the owner said yes to fixing the hitches the frame budget found). At a 4× CPU slowdown, the worst frame went from 280–490 ms to ~130 ms:
+  - The tear scene's second row is built two frames after the click.
+  - Face-down card faces aren't drawn until they turn.
+  - Open 10 saves once instead of 10 times.
+  - Nothing looks different (0 screenshots changed).
 - **Future-proofing (PLAN phase D):**
   - **Backup:** Stats can save the collection, stats and settings to a file and restore them. After 100 packs without a backup, Stats suggests one.
   - **Versioned saved data:** a `bps.schema` number and one `cleanData()` that validates and runs the numbered migration steps. The v1 spend backfill moved into it. Restored backups go through the same path.

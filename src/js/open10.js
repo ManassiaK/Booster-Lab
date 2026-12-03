@@ -7,7 +7,7 @@ const tallyChips=c=>[6,5,4,3,2,1].filter(t=>c[t]).map(t=>`<span class="chip t${t
 const rowSum=E=>{const b=Math.max(...E.map(e=>e.t)),n=E.filter(e=>e.isNew).length;return`<span class="rsum t${b}">${n} new · best: <b>${TIERS[b]}</b></span>`};
 function open10(){
   if(!st.set)return;S.init();const P=[];
-  for(let i=0;i<10;i++){const E=buildPack(st.set);record(E);P.push(E)}
+  for(let i=0;i<10;i++){const E=buildPack(st.set);record(E,true);P.push(E)}save();
   st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[prefs.o10||'normal'];
   if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
   const id=st.packId;st.artN++;scrollTo({top:0});
@@ -21,11 +21,14 @@ function open10(){
    speed and reduced motion go straight to the cards. */
 const R10={start:650,step:40,flash:1750,end:1950};
 function rip10(id){
-  const set=st.set,base=hash(setKey(set))+id*31;st.rip10=id;st.rip10At=performance.now();
-  stage.innerHTML=`<div class="rip10" data-act="skiprip" title="Click to skip the tearing"><div class="bulkbar"><div><h2>Tearing 10 packs…</h2><p>Click to skip to the cards · Space skips to the summary</p></div><div class="bbctl"><button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div><div class="r10grid">${Array.from({length:10},(_,i)=>`<div class="r10" style="--i:${i}">${packHTML(set,featured(set,st.artN+i),base+i,false)}</div>`).join('')}</div></div>`;
+  const set=st.set,base=hash(setKey(set))+id*31,pk=i=>packHTML(set,featured(set,st.artN+i),base+i,false);st.rip10=id;st.rip10At=performance.now();
+  /* The second row of packs is built two frames later: laying out all ten in the click's frame stuttered on slower
+     phones (~0.5 s at a 4x CPU slowdown). They float in 35 ms apart, so the wait doesn't show. */
+  stage.innerHTML=`<div class="rip10" data-act="skiprip" title="Click to skip the tearing"><div class="bulkbar"><div><h2>Tearing 10 packs…</h2><p>Click to skip to the cards · Space skips to the summary</p></div><div class="bbctl"><button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div><div class="r10grid">${Array.from({length:10},(_,i)=>`<div class="r10" style="--i:${i}">${i<5?pk(i):''}</div>`).join('')}</div></div>`;
   hydratePack(stage);
-  const packs=$$('.r10grid .pack',stage);
-  setTimeout(()=>{if(st.rip10===id)packs.forEach((p,i)=>tearPack(p,i*R10.step,i%4===0&&.55))},R10.start);   /* 3 of the 10 make the sound, quieter */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.rip10!==id)return;
+    $$('.r10grid .r10',stage).slice(5).forEach((w,j)=>{w.innerHTML=pk(5+j);hydratePack(w)})}));
+  setTimeout(()=>{if(st.rip10===id)$$('.r10grid .pack',stage).forEach((p,i)=>tearPack(p,i*R10.step,i%4===0&&.55))},R10.start);   /* 3 of the 10 make the sound, quieter */
   setTimeout(()=>{if(st.rip10===id)flash()},R10.flash);
   setTimeout(()=>endRip10(id),R10.end);
 }

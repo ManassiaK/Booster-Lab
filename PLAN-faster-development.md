@@ -9,7 +9,7 @@ Written 2026-12-03 at the owner's request. Each phase is independent, and steps 
 - **Done (2026-12-03):** phase D ("Start phase d").
   - D1 backup file with a Stats-only hint, D2 `SCHEMA` + `cleanData()`, D3 `UNK` + the `API` table, D4 color fallbacks + the browser list, D5 `s_frame_budget`.
   - **Skipped:** D3's optional monthly reminder to run the live test (it needs a scheduled task; ask if wanted).
-  - **D5 found** two hitches of a few hundred ms at a 4× slowdown (DEV-GUIDE backlog).
+  - **D5 found** two hitches of a few hundred ms at a 4× slowdown; they were fixed the same day (worst frame ~130 ms).
 - **Phase E:** the owner turned down "one session per feature" and keeps everything in one session. The other Phase E habits still apply.
 
 **Measured after A–C:**

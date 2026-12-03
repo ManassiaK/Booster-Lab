@@ -351,9 +351,9 @@ async def s_frame_budget(b):
         print('    frame times at 4x CPU slowdown (ms):', out)
         for phase, o in out.items():
             check(o['over50'] <= 0.10 and o['p95'] <= 60, f'{phase}: too many slow frames at 4x slowdown: {o}')
-            # known hitches (2026-12-03): building the tear scene on the click (130-490 ms here) and the 100 card rows when
-            # the scene ends (~290 ms). The cap only stops them growing; lowering them is a possible optimization.
-            check(o['max'] <= 800, f'{phase}: one frame took {o["max"]} ms at 4x slowdown (known hitches are under 500 ms)')
+            # the worst frames were 280-490 ms until 2026-12-03 (building the tear scene, then 100 card faces at once);
+            # the second pack row now comes 2 frames later and face-down faces aren't drawn: worst ~140 ms
+            check(o['max'] <= 300, f'{phase}: one frame took {o["max"]} ms at 4x slowdown (normal is under ~150 ms)')
         return x.errors
 
 if __name__ == '__main__':

@@ -345,7 +345,6 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
 - **P3 (extras):**
   - Several pack types per set, and a play-money budget.
   - A rare "god pack", a pull history log, and a mixed "chaos" pack across games.
-- **Performance (not asked for):** two hitches show at a 4× CPU slowdown. Building the Open 10 tear scene on the click takes 130–490 ms, and building the 100 card rows when the scene ends takes ~290 ms. The rest stays under 21 ms per frame (95th percentile). Possible fixes: build the rows in steps, or during the scene. `s_frame_budget` caps the worst frame at 800 ms.
 
 **Owner checks by hand:** how the hover feels, the Open 10 pacing and podium, and touch swipe on a real iPhone.
 
@@ -407,6 +406,10 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
 - **Waiting for images:**
   - While `st.bulkWait` holds the id, `runBulk` stops and a second Skip is ignored.
   - Image downloads keep `IMG`'s pacing, which is why a set's first Instant takes a few seconds. Don't loosen it without checking each host's limits.
+- **Smoothness:**
+  - **The tear scene builds its second row of packs two frames after the click** (`rip10`, double `requestAnimationFrame`), so the click's frame lays out 5 packs, not 10. The tear timer looks the packs up when it fires, not at build time.
+  - **Face-down minis skip drawing their face** (`.mini .front{content-visibility:hidden}` until `.up` or `.static`). Drawing 100 faces when the rows appeared was the ~300 ms hitch. It also keeps face-down names away from screen readers.
+  - **`record(E, true)` skips the save:** Open 10 records 10 packs, then saves once.
 - **Podium:**
   - `finishBulk` sets `st.podAnim` before `renderBulk(true)`. Any other render draws the podium face-up.
   - The best card keeps the `.bestcard` class, and the tests count it.
@@ -426,7 +429,7 @@ The mocked test prints expected vs simulated pulls per pack for all four. They s
 - **Parallel scenarios** share one browser. Timing checks (hover jiggle, podium timing, Open 10 duration) are in `SERIAL`, and the per-context `x.calls` keeps request counts separate.
 - **The fake clock** (`page.clock`) speeds up JS timers but not CSS animations. Use it only where timing isn't what's being tested.
 - **Line endings:** `.gitattributes` keeps text files LF in git. The built HTML is CRLF and marked `-text` so its bytes match the build. When a Python script writes a file, pass `newline='\n'`, since Windows text mode writes CRLF.
-- **Frame budget** (`s_frame_budget`, stress): Open 10 and the podium at a 4× CPU slowdown. At most 10% of frames over 50 ms, a 95th percentile ≤ 60 ms, and no frame over 800 ms.
+- **Frame budget** (`s_frame_budget`, stress): Open 10 and the podium at a 4× CPU slowdown. At most 10% of frames over 50 ms, a 95th percentile ≤ 60 ms, and no frame over 300 ms (the worst is ~140 ms).
 
 **Code style**
 - **Gloamreach frames:** per-tier rules on `.oc.ot1` to `.oc.ot6`, with the frame drawn by `.oc::before` (box-shadow rings; Secret uses a masked conic gradient). Everything is sized in `cqw`, so frames scale from thumbnails up to zoom.
