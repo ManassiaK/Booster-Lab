@@ -7,18 +7,20 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
 - **`DEV-GUIDE.md`:** how the app works. It has the status, files and tests, features, code map, data sources and limits, rarity tiers, odds, storage, backlog and gotchas.
 - **`HISTORY.md`:** what was built when, and the **owner's decisions**. Check them before changing or re-adding anything.
 - **`CLAUDE-WORKFLOW.md`:** how to find, edit and test code here quickly, and how to report to the owner.
-- **`PLAN-faster-development.md`:** the development plan. Phases A–D are built.
+- **`PLAN-faster-development.md`:** the development-tooling plan. Phases A–D are built.
+- **`PLAN-modular-and-features.md`:** the modular-code plan and the ideas list. M1–M3 are built.
 
 ## Rules
 - **Edit `src/`, never the built HTML.**
   - `src/shell.html` is the page. `src/css/*.css` and `src/js/*.js` are listed in page order in `build.py`.
+  - Each game's own code and look live in `src/js/games/` and `src/css/games/`. Features plug in through the hooks in `hooks.js` (DEV-GUIDE section 4).
   - `py tests/run.py` rebuilds before testing. The guards fail if the HTML and `src/` differ.
 - **The deliverable stays one file.** No frameworks, npm or server. `build.py` is the only build step (owner-approved, 2026-12-03).
 - **Don't remove or weaken any feature** in DEV-GUIDE section 3. The owner wants all of them.
 - **Never embed real card art, logos or card backs.** They load only at runtime from the card sources (the Magic back comes from Scryfall). Pack art, Noctara, and the Pokémon, Yu-Gi-Oh! and default backs are original CSS designs. Never draw real logos or symbols.
 - **Pokémon data** comes from the pokemontcg.io team's GitHub data files. Never call `api.pokemontcg.io` from `file://`: it rejects every such request.
 - **APIs:**
-  - Escape every API string with `esc()`.
+  - Escape every API string with `esc()`, or write the markup as an `html` template, which escapes for you.
   - Respect the limits: YGOPRODeck bans your IP for an hour above 20 requests/second, and Scryfall allows 2 searches/second.
 - **Code:**
   - Odds live in `TPL`.

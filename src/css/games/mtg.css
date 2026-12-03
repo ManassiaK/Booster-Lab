@@ -1,0 +1,24 @@
+/* ---------- Magic: theme colors, pack wrapper (the card back is a real image: body.realback in cards.css) ---------- */
+body[data-game=mtg]{--g1:#c97a34;--g2:#2e1c3d}
+/* Magic: painted and premium. Full-bleed art, dark vignette, bevelled bronze frame, gold-foil set symbol in a medallion */
+.pf.g-mtg{--gl:.45;--cr:.3;background:#1a120e}
+.g-mtg .art{inset:5% 0 6%}.g-mtg .art img{object-position:50% 30%}
+.g-mtg .vig{inset:0;
+  background:radial-gradient(ellipse 85% 70% at 50% 40%,transparent 38%,rgba(0,0,0,.7) 100%),linear-gradient(180deg,
+      rgba(0,0,0,.45),transparent 22%,transparent 50%,rgba(14,8,5,.94) 80%)
+}
+.g-mtg .pframe{inset:8.5% 5.5% 8%;border:1.5cqw solid transparent;
+  border-image:linear-gradient(160deg,#f6e2b0,#9a6a2e 28%,#4e3214 50%,#c99a52 72%,#f3d9a4) 1;
+  box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.55),inset 0 0 0 .9cqw rgba(255,226,170,.25),inset 0 0 6cqw rgba(0,0,0,.45)}
+.g-mtg .pmed{left:50%;bottom:17%;width:23cqw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#4a3622,#130c07 70%);
+  box-shadow:0 0 0 1.1cqw #c09048,0 0 0 1.8cqw #3b2610,0 0 0 2.2cqw rgba(255,222,160,.35),0 2cqw 5cqw rgba(0,0,0,.7)}
+.g-mtg .picon{position:absolute;inset:22%;opacity:0;
+  background:linear-gradient(150deg,#fff6cf,#e7b85e 38%,#9a6820 64%,#f7dc90);
+  -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:opacity .4s}
+.g-mtg .picon.on{opacity:1}
+.g-mtg .pname{bottom:9.5%;font:700 6.8cqw/1.1 Cinzel,Georgia,serif;letter-spacing:.04em;
+  background:linear-gradient(180deg,#fff3cc,#d9a64f 60%,#a8752c);-webkit-background-clip:text;background-clip:text;
+  color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
+.pf.g-mtg.pt-collector{background:#0d0a08}
+.g-mtg.pt-collector .pframe{border-image:linear-gradient(160deg,#fff4cf,#e0b25a 25%,#6b4a14 50%,#f0cc78 75%,#fff1c4) 1}

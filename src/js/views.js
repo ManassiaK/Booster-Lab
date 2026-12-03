@@ -11,3 +11,22 @@ function renderStage(){
   if(st.mode==='bulk'&&st.bulk)return renderBulk(true);
   renderPack();
 }
+/* Re-render whatever is on screen after something changed (a setting, the chase card). A pack mid-reveal, a running
+   Open 10 or an opening in progress is left alone: it picks the change up on its next render. */
+function refresh(){
+  if(!st.set||st.loading||st.err)return;
+  if(st.tab==='open'&&(st.mode!=='pack'||st.busy))return;
+  renderStage();
+}
+/* Change a saved setting (null deletes it), save, and re-render. */
+function setPref(key,val){
+  if(val==null)delete prefs[key];else prefs[key]=val;
+  savePrefs();refresh();
+}
+/* Panels that remember being open: <details ${keep('name')}> stays open or closed across re-renders. */
+const keep=name=>raw(` data-keep="${esc(name)}"${st.keep[name]?' open':''}`);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.keep)st.keep[d.dataset.keep]=d.open},true);
+/* a card's face: Noctara is drawn in code, real cards are their image (loaded by hydrate) */
+function face(c,size){
+  return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
+}

@@ -1,0 +1,41 @@
+/* ---------- Pokémon ---------- */
+/* rarity name -> tier (1 Common ... 6 Secret) */
+function tierPkmn(r){r=(r||'').toLowerCase();if(!r||r==='promo')return 1;
+  if(/secret|hyper|rainbow|special illustration|shiny ultra|gold|holo star|shining/.test(r))return 6;
+  if(r.includes('uncommon'))return 2;if(r.includes('common'))return 1;
+  if(/ultra|illustration|\bex\b|\bgx\b|\bv\b|vmax|vstar|lv\.x|legend|prime|break|amazing|radiant|\bace\b|prism|shiny|gallery|classic/.test(r))return 5;
+  if(r.includes('double')||r.includes('holo'))return 4;
+  if(r!=='rare')unk('pkmn',r);return 3}
+GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
+  /* Data comes from the pokemontcg.io team's own data files on GitHub (the API is built from them).
+     Their API rejects every request from a file:// page (Origin: null) with a 5xx, so it's only a fallback. */
+  async sets(){let L;
+    try{L=await getJSON(API.pkSets,{timeout:30000});if(!Array.isArray(L))throw new Error('Unexpected set list')}
+    catch(e){if(location.protocol==='file:')throw e;L=(await getJSON(API.pkApiSets,{timeout:45000})).data}
+    return L.filter(s=>s.total>=60&&!/promo/i.test(s.name)).sort((a,b)=>String(b.releaseDate).localeCompare(String(a.releaseDate)))
+      .map(s=>({id:s.id,name:s.name,date:(s.releaseDate||'').replace(/\//g,'-'),total:s.total,logo:(s.images&&s.images.logo)||'',sub:s.series}))},
+  async cards(set,prog){let all;prog(0,set.total);
+    try{all=await getJSON(API.pkCards(set.id),{timeout:45000});if(!Array.isArray(all))throw new Error('Unexpected card list')}
+    catch(e){if(location.protocol==='file:')throw e;let page=1,total=Infinity;all=[];
+      while(all.length<total){const j=await getJSON(API.pkApiCards(set.id,page),{timeout:60000});
+        total=j.totalCount??j.count??0;all=all.concat(j.data||[]);prog(all.length,total);if(!(j.data||[]).length)break;page++}}
+    prog(all.length,all.length);
+    return all.filter(c=>c.images).map(c=>{
+      const o={
+        k:c.id,id:c.id,name:c.name,num:c.number,rarity:c.rarity||'Common',tier:tierPkmn(c.rarity),img:c.images.small,imgL:c.images.large||c.images.small
+      };
+      if(!c.rarity)o.nr=1;
+      return o
+    })},
+  art:c=>c.img,   /* the pack wrapper shows a whole card */
+  wrapper:(set,f,art,T,n)=>html`
+    <div class="burst"></div><div class="dia"></div>${art}
+    <i class="spk" style="left:13%;top:19%"></i>
+    <i class="spk" style="left:79%;top:16%;animation-delay:-.8s"></i>
+    <i class="spk" style="left:84%;top:52%;width:3.5cqw;animation-delay:-1.6s"></i>
+    <i class="spk" style="left:9%;top:58%;width:3.5cqw;animation-delay:-1.1s"></i>
+    <div class="pband">
+      <div class="plogo">${set.logo?html`<img alt="${set.name}" data-nofb data-src="${set.logo}">`:''}</div>
+      <div class="pname">${set.name}</div><b>${n} CARDS</b>
+    </div>`
+};

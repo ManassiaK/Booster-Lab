@@ -1,0 +1,19 @@
+/* ---------- Chaos: theme colors, pack wrapper ---------- */
+body[data-game=chaos]{--g1:#7a45e0;--g2:#ff5a36}
+/* Chaos wrapper: an original design. A slow swirl of the four games' colors behind a big gold question mark */
+.pf.g-chaos{--gl:.7;--cr:.35;background:radial-gradient(ellipse at 50% 40%,#2a1d3e,#120d1c 65%,#08060d)}
+.g-chaos .cswirl{inset:-30%;background:conic-gradient(from 0deg,#2bb39a,#ff5a36,#ffb92e,#c97a34,#7a45e0,#2bb39a);
+  filter:blur(7cqw) saturate(1.2);opacity:.5;animation:cswirl 14s linear infinite;
+  -webkit-mask:radial-gradient(circle at 50% 40%,#000 18%,transparent 52%);
+  mask:radial-gradient(circle at 50% 40%,#000 18%,transparent 52%)}
+@keyframes cswirl{to{transform:rotate(1turn)}}
+.g-chaos .cq{left:0;right:0;top:14%;font:800 54cqw/1 Cinzel,Georgia,serif;
+  background:linear-gradient(180deg,#fff2c8,#d4ab5a 60%,#9a7330);-webkit-background-clip:text;background-clip:text;
+  color:transparent;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.7))}
+.g-chaos .pname{top:66%;font:800 9cqw/1.1 Cinzel,Georgia,serif;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff2c8,#d4ab5a 60%,#9a7330);-webkit-background-clip:text;background-clip:text;
+  color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
+.g-chaos .psub{left:0;right:0;top:77.5%;font:600 3.4cqw/1 Sora,system-ui,sans-serif;letter-spacing:.3em;color:rgba(235,220,255,.75)}
+@media(prefers-reduced-motion:reduce){
+  .g-chaos .cswirl{animation:none!important}
+}

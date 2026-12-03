@@ -5,111 +5,50 @@
    crinkle texture › seals › printed details › idle shine › cursor glare. */
 .packwrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:22px 0 6px}
 .packbox{position:relative;padding-bottom:12px;--rx:0deg;--ry:0deg;--lift:0;--lx:50%;--ly:30%}
-.pack{position:relative;width:min(232px,58vw);aspect-ratio:69/124;cursor:pointer;perspective:900px;animation:wob 4.6s ease-in-out infinite;--fa:calc(1 - var(--lift))}   /* idle float: small, and its size fades to 0 with the hover lift (--fa), so the hover tilt shows clean */
-.ptilt{position:absolute;inset:0;transform:translateY(calc(var(--lift)*-8px)) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift)*.03));filter:drop-shadow(0 calc(12px + var(--lift)*16px) calc(16px + var(--lift)*14px) rgba(0,0,0,.7))}
-.pshadow{position:absolute;left:12%;right:12%;bottom:-2px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);filter:blur(calc(3px + var(--lift)*8px));opacity:calc(.9 - var(--lift)*.45);transform:scale(calc(1 - var(--lift)*.14));pointer-events:none}
+.pack{position:relative;width:min(232px,58vw);aspect-ratio:69/124;cursor:pointer;perspective:900px;
+  animation:wob 4.6s ease-in-out infinite;--fa:calc(1 - var(--lift))}
+/* idle float: small, and its size fades to 0 with the hover lift (--fa), so the hover tilt shows clean */
+.ptilt{position:absolute;inset:0;
+  transform:translateY(calc(var(--lift)*-8px)) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift)*.03));
+  filter:drop-shadow(0 calc(12px + var(--lift)*16px) calc(16px + var(--lift)*14px) rgba(0,0,0,.7))}
+.pshadow{position:absolute;left:12%;right:12%;bottom:-2px;height:26px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);filter:blur(calc(3px + var(--lift)*8px));
+  opacity:calc(.9 - var(--lift)*.45);transform:scale(calc(1 - var(--lift)*.14));pointer-events:none}
 .pbase,.pbody,.ptop{position:absolute;inset:0}
 .ptop{transform-origin:100% 10.5%;transition:transform .12s ease-out}
-.pf{position:absolute;inset:0;overflow:hidden;container-type:inline-size;color:#fff;text-align:center;--gl:.6;--cr:.5;background:linear-gradient(160deg,var(--g1),var(--g2))}
+.pf{position:absolute;inset:0;overflow:hidden;container-type:inline-size;color:#fff;text-align:center;--gl:.6;--cr:.5;
+  background:linear-gradient(160deg,var(--g1),var(--g2))}
 .pf>*{position:absolute;pointer-events:none}
 .pf img{display:block;width:100%;height:100%;object-fit:cover}
-.ppil{inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 9%,transparent 22%,rgba(255,255,255,.1) 46%,rgba(255,255,255,.04) 56%,transparent 76%,rgba(0,0,0,.14) 91%,rgba(0,0,0,.55)),linear-gradient(180deg,rgba(0,0,0,.4) 6%,transparent 15%,transparent 85%,rgba(0,0,0,.42) 94%)}
-.pwr{left:0;right:0;mix-blend-mode:overlay}.pwr.t{top:5%;height:26%;background:var(--wt);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.pwr.b{bottom:5%;height:24%;background:var(--wb);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+.ppil{inset:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 9%,transparent 22%,rgba(255,255,255,.1) 46%,
+      rgba(255,255,255,.04) 56%,transparent 76%,rgba(0,0,0,.14) 91%,rgba(0,0,0,.55)),linear-gradient(180deg,rgba(0,0,0,.4) 6%,
+      transparent 15%,transparent 85%,rgba(0,0,0,.42) 94%)
+}
+.pwr{left:0;right:0;mix-blend-mode:overlay}.pwr.t{top:5%;height:26%;background:var(--wt);
+  -webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.pwr.b{bottom:5%;height:24%;
+  background:var(--wb);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
 .pcr{inset:0;background:var(--crinkle) 0 0/150px;mix-blend-mode:overlay;opacity:var(--cr)}
-.pseal{left:0;right:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.26) 0 1.2px,rgba(0,0,0,.24) 1.2px 3px),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06))}
-.pseal.t{top:0;height:6.5%;box-shadow:0 1px 0 rgba(0,0,0,.35),0 2px 0 rgba(255,255,255,.12)}.pseal.b{bottom:0;height:6%;box-shadow:0 -1px 0 rgba(0,0,0,.35),0 -2px 0 rgba(255,255,255,.12)}
+.pseal{left:0;right:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.26) 0 1.2px,rgba(0,0,0,.24) 1.2px 3px),linear-gradient(180deg,
+      rgba(255,255,255,.22),rgba(255,255,255,.06))
+}
+.pseal.t{top:0;height:6.5%;box-shadow:0 1px 0 rgba(0,0,0,.35),0 2px 0 rgba(255,255,255,.12)}.pseal.b{bottom:0;height:6%;
+  box-shadow:0 -1px 0 rgba(0,0,0,.35),0 -2px 0 rgba(255,255,255,.12)}
 .pperf{left:7%;right:7%;top:10.3%;border-top:.6cqw dashed rgba(255,255,255,.55)}
 .pperf::before{content:"";position:absolute;left:-3.2%;top:-1.6cqw;border:1.3cqw solid transparent;border-left-color:rgba(255,255,255,.6)}
-.pbadge{right:7%;top:12.6%;padding:1cqw 2.8cqw;border-radius:99px;font:800 3.9cqw/1 Sora,system-ui,sans-serif;letter-spacing:.08em;background:rgba(0,0,0,.5);border:.5cqw solid rgba(255,255,255,.6)}
+.pbadge{right:7%;top:12.6%;padding:1cqw 2.8cqw;border-radius:99px;font:800 3.9cqw/1 Sora,system-ui,sans-serif;
+  letter-spacing:.08em;background:rgba(0,0,0,.5);border:.5cqw solid rgba(255,255,255,.6)}
 .pfine{left:8%;bottom:7.4%;width:30%;height:2%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.4) 0 .35cqw,transparent .35cqw 1cqw);opacity:.45}
 .pedge{inset:0;background:linear-gradient(90deg,rgba(255,255,255,.4),transparent 1.4%,transparent 98.6%,rgba(255,255,255,.3))}
 .pname{left:6%;right:6%;font:800 8.2cqw/1.08 Sora,system-ui,sans-serif;text-shadow:0 .6cqw 2.5cqw rgba(0,0,0,.6);text-wrap:balance}
-.pshine{inset:-60%;background:linear-gradient(115deg,transparent 44%,rgba(255,255,255,.22) 50%,transparent 56%);animation:shine 3.6s ease-in-out infinite;mix-blend-mode:screen}
-.pglare{inset:0;mix-blend-mode:screen;opacity:calc((.35 + var(--lift)*.65)*var(--gl));background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,255,255,.55),rgba(255,255,255,.12) 22%,transparent 48%),linear-gradient(115deg,transparent calc(var(--lx) - 34%),rgba(255,255,255,.18) var(--lx),transparent calc(var(--lx) + 34%))}
-.spk{width:5cqw;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:twk 2.4s ease-in-out infinite;filter:drop-shadow(0 0 1.5cqw #fff)}
+.pshine{inset:-60%;background:linear-gradient(115deg,transparent 44%,rgba(255,255,255,.22) 50%,transparent 56%);
+  animation:shine 3.6s ease-in-out infinite;mix-blend-mode:screen}
+.pglare{inset:0;mix-blend-mode:screen;opacity:calc((.35 + var(--lift)*.65)*var(--gl));
+  background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,255,255,.55),rgba(255,255,255,.12) 22%,
+      transparent 48%),linear-gradient(115deg,transparent calc(var(--lx) - 34%),rgba(255,255,255,.18) var(--lx),transparent calc(var(--lx) + 34%))
+}
+.spk{width:5cqw;aspect-ratio:1;background:#fff;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  animation:twk 2.4s ease-in-out infinite;filter:drop-shadow(0 0 1.5cqw #fff)}
 @keyframes twk{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
-/* Pokémon: bright, glossy foil with a burst, a featured card's art, sparkles and a light band with the set logo */
-.pf.g-pkmn{--gl:1;--cr:.4;background:radial-gradient(120% 70% at 50% 38%,#fff7b0 0,#ffd23a 17%,#ff8c1e 40%,#e2304e 68%,#5a1f9e 100%)}
-.g-pkmn .burst{inset:0;background:repeating-conic-gradient(from 3deg at 50% 38%,rgba(255,255,255,.24) 0 6deg,transparent 6deg 17deg);-webkit-mask:radial-gradient(circle at 50% 38%,#000 15%,transparent 72%);mask:radial-gradient(circle at 50% 38%,#000 15%,transparent 72%)}
-.g-pkmn .dia{inset:0;background:linear-gradient(118deg,transparent 14%,rgba(255,255,255,.3) 14% 19%,transparent 19% 72%,rgba(255,244,140,.38) 72% 78%,transparent 78%)}
-.g-pkmn .art{left:0;right:0;top:13%;height:44%;-webkit-mask:radial-gradient(ellipse 62% 60% at 50% 48%,#000 60%,transparent 100%);mask:radial-gradient(ellipse 62% 60% at 50% 48%,#000 60%,transparent 100%)}
-.g-pkmn .art img{object-position:50% 18%;transform:scale(1.3);transform-origin:50% 20%}
-.g-pkmn .pband{left:-3%;right:-3%;bottom:5.5%;height:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw;padding:3cqw 12% 2cqw;background:linear-gradient(180deg,#fff,#dde5ee);border-radius:50% 50% 0 0/26% 26% 0 0;box-shadow:0 -1cqw 4cqw rgba(0,0,0,.3),inset 0 1cqw 0 rgba(255,255,255,.9);color:#1d2a4a}
-.g-pkmn .plogo{position:relative;width:78%;height:60%}.g-pkmn .plogo img{object-fit:contain;filter:drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.3))}
-.g-pkmn .plogo:not(:empty)+.pname{display:none}
-.g-pkmn .pband b{font:800 3.8cqw/1 Sora,system-ui,sans-serif;letter-spacing:.1em}.g-pkmn .pband .pname{position:relative;left:auto;right:auto;font-size:6.5cqw;text-shadow:none}
-.g-pkmn .pbadge{display:none}
-/* Magic: painted and premium. Full-bleed art, dark vignette, bevelled bronze frame, gold-foil set symbol in a medallion */
-.pf.g-mtg{--gl:.45;--cr:.3;background:#1a120e}
-.g-mtg .art{inset:5% 0 6%}.g-mtg .art img{object-position:50% 30%}
-.g-mtg .vig{inset:0;background:radial-gradient(ellipse 85% 70% at 50% 40%,transparent 38%,rgba(0,0,0,.7) 100%),linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 50%,rgba(14,8,5,.94) 80%)}
-.g-mtg .pframe{inset:8.5% 5.5% 8%;border:1.5cqw solid transparent;border-image:linear-gradient(160deg,#f6e2b0,#9a6a2e 28%,#4e3214 50%,#c99a52 72%,#f3d9a4) 1;box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.55),inset 0 0 0 .9cqw rgba(255,226,170,.25),inset 0 0 6cqw rgba(0,0,0,.45)}
-.g-mtg .pmed{left:50%;bottom:17%;width:23cqw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 38% 32%,#4a3622,#130c07 70%);box-shadow:0 0 0 1.1cqw #c09048,0 0 0 1.8cqw #3b2610,0 0 0 2.2cqw rgba(255,222,160,.35),0 2cqw 5cqw rgba(0,0,0,.7)}
-.g-mtg .picon{position:absolute;inset:22%;opacity:0;background:linear-gradient(150deg,#fff6cf,#e7b85e 38%,#9a6820 64%,#f7dc90);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:opacity .4s}
-.g-mtg .picon.on{opacity:1}
-.g-mtg .pname{bottom:9.5%;font:700 6.8cqw/1.1 Cinzel,Georgia,serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff3cc,#d9a64f 60%,#a8752c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
-/* Yu-Gi-Oh!: the real pack front (YGOPRODeck's set_image) printed on the wrapper with a holographic sheen; otherwise card art in a dark-metal angular frame */
-.pf.g-ygo{--gl:.9;--cr:.38;background:linear-gradient(160deg,#2c3140,#0c0e15 70%)}
-.g-ygo .print{inset:0}.g-ygo .print img{object-position:50% 50%}
-.g-ygo .holo2{inset:0;mix-blend-mode:color-dodge;opacity:.8;background:linear-gradient(125deg,transparent 28%,rgba(110,200,255,.24) 40%,rgba(255,110,230,.22) 50%,rgba(255,236,120,.2) 60%,transparent 72%) 0 0/220% 220%;background-position:var(--lx) var(--ly)}
-.g-ygo .trim,.g-ygo .art{left:7%;right:7%;top:15%;height:50%;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
-.g-ygo .trim{background:linear-gradient(150deg,#fff1b8,#c8922f 35%,#6b4512 55%,#e9c06a 80%)}
-.g-ygo .art{left:8.6%;right:8.6%;top:16%;height:48%}
-.g-ygo .pname{bottom:15%;font-size:7.4cqw;text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(180deg,#fff7d6,#e3b552 55%,#9c6a1f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.9))}
-.g-ygo.printed .pbadge,.g-ygo.printed .pname{display:none}
-/* Noctara: original. Matte charcoal and teal, embossed geometric border, foil-stamped procedural sigil, faint stars */
-.pf.g-orig{--gl:.4;--cr:.28;background:radial-gradient(ellipse at 50% 38%,#1f4244,#121a20 58%,#0a0e12)}
-.g-orig .stars{inset:0;opacity:.8}
-.g-orig .emb{inset:9% 7% 8.5%;border-radius:3cqw;border:.9cqw solid rgba(120,220,210,.14);box-shadow:inset .7cqw .7cqw 0 rgba(255,255,255,.06),inset -.7cqw -.7cqw 0 rgba(0,0,0,.5),.5cqw .5cqw 0 rgba(0,0,0,.4),-.4cqw -.4cqw 0 rgba(255,255,255,.06)}
-.g-orig .emb::before,.g-orig .emb::after{content:"";position:absolute;left:50%;width:5cqw;height:5cqw;transform:translate(-50%,-50%) rotate(45deg);border:.7cqw solid rgba(214,180,100,.55)}
-.g-orig .emb::before{top:0}.g-orig .emb::after{top:100%}
-.g-orig .sig{left:50%;top:19%;width:62cqw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;overflow:hidden;box-shadow:0 0 0 1cqw #c9a85a,0 0 0 1.8cqw rgba(0,0,0,.55),0 0 9cqw rgba(64,220,200,.35)}
-.g-orig .sig svg{width:100%;height:100%;display:block}
-.g-orig .sig::after{content:"";position:absolute;inset:0;mix-blend-mode:overlay;background:linear-gradient(125deg,rgba(255,215,130,.0) 20%,rgba(255,215,130,.55) calc(var(--lx) - 6%),rgba(120,255,235,.45) var(--lx),rgba(255,215,130,0) calc(var(--lx) + 22%))}
-.g-orig .pname{top:66%;font:800 8cqw/1.1 Cinzel,Georgia,serif;letter-spacing:.05em;background:linear-gradient(180deg,#fff2c8,#d4ab5a 60%,#9a7330);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
-.g-orig .psub{left:0;right:0;top:76.5%;font:600 3.4cqw/1 Sora,system-ui,sans-serif;letter-spacing:.32em;color:rgba(170,235,225,.7)}
-/* the staged tear (openPack): pinch, rip (a bright jagged line runs left to right while the strip lifts and curls off), peek, drop */
-.pinside{position:absolute;left:2%;right:2%;top:8.4%;height:4.4%;border-radius:50%/45%;background:radial-gradient(ellipse at 50% 70%,#05060a 30%,#2a2e36 70%,#b9c0ca)}
-.pcard{position:absolute;top:12%;width:70%;aspect-ratio:63/88;transform:translateY(0);transition:transform .18s cubic-bezier(.2,.8,.3,1)}
-.pcard:nth-child(1){left:9%;rotate:-4deg}.pcard:nth-child(2){left:15%}.pcard:nth-child(3){left:21%;rotate:4deg}
-.prip{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:visible}
-.prip polyline{fill:none;stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #fff)}
-.pack.torn{animation-play-state:paused;pointer-events:none}   /* tear from whatever pose it's in, no snap */
-.pack.torn .pglare{display:none}
-.pack.pinch .ptop{transform:rotate(1.4deg) translateY(-.6%)}
-.pack.rip .ptop{animation:rip .78s cubic-bezier(.5,.05,.35,1) forwards}
-.pack.rip .prip{animation:ripline .5s ease-out forwards}
-.pack.peek .pcard{transform:translateY(-15%)}
-.pack.drop .pbase{animation:drop .32s ease-in forwards}
-@keyframes rip{0%{transform:perspective(700px) translate(0,-.6%) rotate(1.4deg) rotateX(0)}58%{transform:perspective(700px) translate(2%,-4%) rotate(8deg) rotateX(14deg)}100%{transform:perspective(700px) translate(58%,-62%) rotate(30deg) rotateX(62deg);opacity:0}}
-@keyframes ripline{0%{opacity:1;clip-path:inset(0 100% 0 0)}70%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
-@keyframes wob{0%,100%{transform:rotate(calc(-.4deg*var(--fa))) translateY(0)}50%{transform:rotate(calc(.4deg*var(--fa))) translateY(calc(-3px*var(--fa)))}}
-@keyframes shine{0%,30%{transform:translateX(-40%)}70%,100%{transform:translateX(40%)}}
-@keyframes drop{20%{transform:translateY(-1.5%) scale(1.02)}100%{transform:translateY(22%) scale(.85);opacity:0}}
-/* Open 10: ten packs tearing at once */
-.rip10{cursor:pointer}
-.r10grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:clamp(10px,2.4vw,30px) clamp(8px,2vw,26px);padding:18px 0 10px}
-.r10 .pack{width:100%;animation-delay:calc(var(--i)*-.37s)}
-.r10{animation:r10in .45s calc(var(--i)*35ms) cubic-bezier(.2,.8,.3,1) both}
-@keyframes r10in{from{opacity:0;transform:translateY(34px) scale(.82)}}
-#stage.fadein>*{animation:fadein .4s ease-out both}
-@keyframes fadein{from{opacity:0;transform:translateY(10px)}}
-.flash{position:fixed;inset:0;pointer-events:none;z-index:55;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.7),transparent 55%);animation:flash .7s forwards}
-@keyframes flash{to{opacity:0}}
-
-/* Pack type switch (Collector packs) and the line naming the layout */
-.ptypes button{display:inline-flex;align-items:baseline;gap:7px}.ptypes button span{font-weight:500;font-size:12px;opacity:.75}
-.ptinfo{margin:-8px 0 0}
-/* Collector: a gold tag where the card count is on the other side, and gold flecks in the foil (original design, any game) */
-.pcol{left:7%;top:12.6%;padding:1cqw 2.8cqw;border-radius:99px;font:800 3.9cqw/1 Sora,system-ui,sans-serif;letter-spacing:.12em;color:#2a1b05;background:linear-gradient(135deg,#fff4c8,#e3b14f 42%,#a9741f 68%,#ffe49c);box-shadow:0 .5cqw 1.5cqw rgba(0,0,0,.45),inset 0 .3cqw 0 rgba(255,255,255,.6)}
-.pcolf{inset:0;mix-blend-mode:color-dodge;opacity:.5;background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,214,120,.5),transparent 40%),repeating-linear-gradient(135deg,transparent 0 3cqw,rgba(255,206,110,.2) 3cqw 3.5cqw),repeating-linear-gradient(45deg,transparent 0 5cqw,rgba(255,236,170,.14) 5cqw 5.4cqw)}
-.pf.pt-collector{--gl:.8}
-/* Long set names: smaller type, at most 3 lines, broken anywhere if a word is too long */
-.pf.nm-l .pname,.pf.nm-xl .pname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
-.pf.nm-l .pname{font-size:6cqw}.pf.nm-xl .pname{font-size:4.9cqw}
-.g-pkmn.nm-l .pband .pname{font-size:5cqw}.g-pkmn.nm-xl .pband .pname{font-size:4.2cqw}
-.g-ygo.nm-xl .pname{font-size:4.6cqw}
-.pf.g-mtg.pt-collector{background:#0d0a08}
-.g-mtg.pt-collector .pframe{border-image:linear-gradient(160deg,#fff4cf,#e0b25a 25%,#6b4a14 50%,#f0cc78 75%,#fff1c4) 1}
-.g-orig.pt-collector .emb{border-color:rgba(230,190,100,.35)}
-.g-orig.pt-collector .psub{color:#ecd08a}

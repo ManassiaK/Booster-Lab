@@ -1,0 +1,49 @@
+/* the staged tear (openPack): pinch, rip (a bright jagged line runs left to right while the strip lifts and curls off), peek, drop */
+.pinside{position:absolute;left:2%;right:2%;top:8.4%;height:4.4%;border-radius:50%/45%;
+  background:radial-gradient(ellipse at 50% 70%,#05060a 30%,#2a2e36 70%,#b9c0ca)}
+.pcard{position:absolute;top:12%;width:70%;aspect-ratio:63/88;transform:translateY(0);transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+.pcard:nth-child(1){left:9%;rotate:-4deg}.pcard:nth-child(2){left:15%}.pcard:nth-child(3){left:21%;rotate:4deg}
+.prip{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:visible}
+.prip polyline{fill:none;stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #fff)}
+.pack.torn{animation-play-state:paused;pointer-events:none}   /* tear from whatever pose it's in, no snap */
+.pack.torn .pglare{display:none}
+.pack.pinch .ptop{transform:rotate(1.4deg) translateY(-.6%)}
+.pack.rip .ptop{animation:rip .78s cubic-bezier(.5,.05,.35,1) forwards}
+.pack.rip .prip{animation:ripline .5s ease-out forwards}
+.pack.peek .pcard{transform:translateY(-15%)}
+.pack.drop .pbase{animation:drop .32s ease-in forwards}
+@keyframes rip{0%{transform:perspective(700px) translate(0,-.6%) rotate(1.4deg) rotateX(0)}58%{
+    transform:perspective(700px) translate(2%,-4%) rotate(8deg) rotateX(14deg)}100%{
+    transform:perspective(700px) translate(58%,-62%) rotate(30deg) rotateX(62deg);opacity:0}}
+@keyframes ripline{0%{opacity:1;clip-path:inset(0 100% 0 0)}70%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes wob{0%,100%{transform:rotate(calc(-.4deg*var(--fa))) translateY(0)}50%{transform:rotate(calc(.4deg*var(--fa))) translateY(calc(-3px*var(--fa)))}}
+@keyframes shine{0%,30%{transform:translateX(-40%)}70%,100%{transform:translateX(40%)}}
+@keyframes drop{20%{transform:translateY(-1.5%) scale(1.02)}100%{transform:translateY(22%) scale(.85);opacity:0}}
+/* Open 10: ten packs tearing at once */
+.rip10{cursor:pointer}
+.r10grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:clamp(10px,2.4vw,30px) clamp(8px,2vw,26px);padding:18px 0 10px}
+.r10 .pack{width:100%;animation-delay:calc(var(--i)*-.37s)}
+.r10{animation:r10in .45s calc(var(--i)*35ms) cubic-bezier(.2,.8,.3,1) both}
+@keyframes r10in{from{opacity:0;transform:translateY(34px) scale(.82)}}
+#stage.fadein>*{animation:fadein .4s ease-out both}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:55;
+  background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.7),transparent 55%);animation:flash .7s forwards}
+@keyframes flash{to{opacity:0}}
+
+/* Pack type switch (Collector packs) and the line naming the layout */
+.ptypes button{display:inline-flex;align-items:baseline;gap:7px}.ptypes button span{font-weight:500;font-size:12px;opacity:.75}
+.ptinfo{margin:-8px 0 0}
+/* Collector: a gold tag where the card count is on the other side, and gold flecks in the foil (original design, any game) */
+.pcol{left:7%;top:12.6%;padding:1cqw 2.8cqw;border-radius:99px;font:800 3.9cqw/1 Sora,system-ui,sans-serif;
+  letter-spacing:.12em;color:#2a1b05;background:linear-gradient(135deg,#fff4c8,#e3b14f 42%,#a9741f 68%,#ffe49c);
+  box-shadow:0 .5cqw 1.5cqw rgba(0,0,0,.45),inset 0 .3cqw 0 rgba(255,255,255,.6)}
+.pcolf{inset:0;mix-blend-mode:color-dodge;opacity:.5;
+  background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,214,120,.5),transparent 40%),
+      repeating-linear-gradient(135deg,transparent 0 3cqw,rgba(255,206,110,.2) 3cqw 3.5cqw),
+      repeating-linear-gradient(45deg,transparent 0 5cqw,rgba(255,236,170,.14) 5cqw 5.4cqw)
+}
+.pf.pt-collector{--gl:.8}
+/* Long set names: smaller type, at most 3 lines, broken anywhere if a word is too long */
+.pf.nm-l .pname,.pf.nm-xl .pname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.pf.nm-l .pname{font-size:6cqw}.pf.nm-xl .pname{font-size:4.9cqw}

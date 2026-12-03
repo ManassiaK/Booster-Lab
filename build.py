@@ -4,16 +4,18 @@
     py build.py --check  exit 1 if the HTML differs from a fresh build (someone edited the built file)
 
 src/shell.html is the page; its marker lines are replaced by the files listed below, in order.
-To add a file: create it in src/css or src/js and add its name to CSS or JS here.
+To add a file: create it in src/css or src/js and add its name to CSS or JS here (a game's files: 'games/<name>').
 """
-import pathlib, sys
+import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'booster-pack-simulator.html'
 
-CSS = ['base', 'pack', 'cards', 'noctara', 'open10', 'chase', 'extras', 'binder', 'stats', 'modals', 'responsive']
-JS = ['utils', 'storage', 'imagecache', 'sound', 'particles', 'odds', 'noctara', 'sources', 'state',
+CSS = ['base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'tear', 'cards', 'open10', 'chase',
+       'extras', 'binder', 'stats', 'modals', 'responsive']
+JS = ['utils', 'hooks', 'config', 'storage', 'imagecache', 'sound', 'particles', 'odds', 'sources',
+      'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'state',
       'views', 'pack', 'reveal', 'open10', 'chase', 'extras', 'binder', 'stats', 'saved', 'modals', 'a11y', 'events', 'start']
 MARKERS = {'<!-- build:css -->': ('css', CSS), '<!-- build:js -->': ('js', JS)}
 
@@ -29,6 +31,7 @@ def build():
             sub, names = MARKERS[line.strip()]
             for n in names:
                 s = read(SRC / sub / f'{n}.{sub}')
+                s = re.sub(r'(?m)^[ \t]+', '', s)   # indentation is for reading src/; the page doesn't need it (html`` drops it anyway)
                 out.append(s[:-1] if s.endswith('\n') else s)   # drop only the final newline; blank lines stay
         else:
             out.append(line)

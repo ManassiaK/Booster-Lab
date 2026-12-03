@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Modular refactor M1–M3 approved** ("Start with m1, then m2, then m3", from `PLAN-modular-and-features.md`): pure refactors, nothing visible changes. M4–M6 and the Part 2 ideas wait for the owner. |
 | 2026-12-03 | **Phase D approved** ("Start phase d"), including **backup files** (export/import, formerly a P3 item). The backup hint shows on Stats only. |
 | 2026-12-03 | **One session for everything:** the owner keeps all work in this one session. Don't suggest new chats or sessions per feature. |
 | 2026-12-03 | **Code split approved:** the source lives in `src/` and `py build.py` stitches it into the same single HTML file. It's a development-only build step; the owner still double-clicks one file. Phases A–C of `PLAN-faster-development.md` were approved together. |
@@ -35,6 +36,12 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Modular refactor M1–M3** (zero screenshot changes; full, stress and guards pass):
+  - **M1:** `html` tagged templates that escape every value; config numbers in `config.js`; `refresh`, `setPref` and `keep` helpers; `build.py` strips indentation; lines ≤160 characters (guarded).
+  - **M2:** `hooks.js`: events (`pack:recorded`, `card:revealed`, `bulk:done`…), vetoes (`pack:canOpen`), `act()` button handlers (guarded), `onInput`, and panels. Chase, wallet, god packs, stats bookkeeping and screen-reader lines now listen instead of being called from the core; the Stats page and the zoom are lists of panels.
+  - **M3:** one file per game (`src/js/games/`, `src/css/games/`). The core reads descriptor fields (`fixed`, `wrapper`, `art`, `back`, `col`, `resetText`) instead of checking game names (guarded). `pack.css` was split into `pack` + `tear`.
+  - Screenshots `35_god_pack` and `06d` can differ by timing noise between runs; rerun before reading anything into them.
 
 - **P3 extras:**
   - **God packs:** about 1 in 500 packs, every card Epic or better and foil. A gold flash, banner and fanfare in a single pack; a gold row in Open 10. Counted in Stats. The odds tables include them.

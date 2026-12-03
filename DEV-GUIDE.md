@@ -7,10 +7,10 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 
 ## 1. Status
 
-- **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~178 KB). The owner opens it by double-clicking, so it runs from `file://`.
-- **The source:** it's built from `src/` (11 CSS and 22 JS files plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
+- **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~188 KB). The owner opens it by double-clicking, so it runs from `file://`.
+- **The source:** it's built from `src/` (16 CSS and 28 JS files, each game's own in `games/`, plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
 - **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Noctara**, an original 150-card set drawn in code (25 per element: 8 Common, 6 Uncommon, 4 Rare, 2 Epic, 3 Ultra, 2 Secret; numbered /138 with the Secrets as 139–150).
-- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Noctara) the **chase card**, the P3 extras (**god packs**, a **play-money wallet**, **chaos packs**) and the P2 polish (keyboard and screen-reader support, long set names). Nothing is in progress.
+- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Noctara) the **chase card**, the P3 extras (**god packs**, a **play-money wallet**, **chaos packs**) and the P2 polish (keyboard and screen-reader support, long set names). Then the **modular refactor M1–M3** (`PLAN-modular-and-features.md`): `html` templates, config in one file, feature hooks and panels, and one file per game. It changed nothing visible (zero screenshot changes). Nothing is in progress.
 - **Last live checks** (Chrome on Windows 11, from `file://`):
   - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
   - **Pack art, 2026-12-03:** all three real games load their pack art, with no console errors.
@@ -31,18 +31,19 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 |---|---|
 | `booster-pack-simulator.html` | The whole app, **built** from `src/`. It starts with a "built file" comment. Don't edit it. |
 | `src/shell.html` | The page: head, the HTML body, and two marker lines where the CSS and JS go. |
-| `src/css/*.css`, `src/js/*.js` | The source, one file per area (see section 4). All the JS shares one `{ … }` block scope, in the order listed in `build.py`. |
+| `src/css/*.css`, `src/js/*.js` | The source, one file per area (see section 4); each game's own code and look are in `src/js/games/` and `src/css/games/`. All the JS shares one `{ … }` block scope, in the order listed in `build.py`. |
 | `build.py` | Stitches `src/` into the HTML. `py build.py --check` exits 1 if they differ. |
 | `CLAUDE.md` | Rules. Claude Code loads it every session; the name can't change. |
 | `DEV-GUIDE.md` | This guide. |
 | `HISTORY.md` | What was built when, the owner's decisions, and the ideas that were declined. |
 | `CLAUDE-WORKFLOW.md` | Claude's own notes: how to edit, test and report on this project quickly. |
-| `PLAN-faster-development.md` | The development plan (phases A–C done, D open). |
+| `PLAN-faster-development.md` | The development-tooling plan (phases A–D, all built). |
+| `PLAN-modular-and-features.md` | The modular-code plan (M1–M3 built, M4–M6 open) and the ideas list (Part 2). |
 | `tests/run.py` | **The one command.** Rebuilds if needed, runs a tier, prints PASS/FAIL lines, writes logs to `tests/logs/` and diffs screenshots against `tests/baseline/` (local only, not in git). |
 | `tests/helpers.py` | Shared test code: the mock data for every source plus generated PNGs, `Ctx` (a fresh browser context per scenario), seeded packs, and the parallel scenario runner. |
 | `tests/test_mocked.py` | 19 scenarios with no real network: the odds simulation (10,000 packs per game), card keys, pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, backup, **pack types** (every template's odds, Pokémon eras, Yu-Gi-Oh! premium, the Collector switch, prices and per-type stats), the **chase card** (odds vs simulation, picking, counting, the celebration), **god packs**, the **wallet**, **chaos packs**, **keyboard and screen readers** (focus trap and return, arrow keys, the live region, long set names), and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
 | `tests/test_stress.py` | 25 hostile-input scenarios, each in a fresh browser with truly random packs: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error or console warning fails a scenario. |
-| `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint, the hooks exist, and the size budget (200 KB). |
+| `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint (`html` templates escape by themselves), the Pokémon API only behind the `file://` check, the hooks exist, the size budget (200 KB), color-mix fallbacks, lines ≤160 characters, every `data-act` has a handler (and every handler a button), and game names only in `games/`. |
 | `tests/test_live.py` | Checks the real sources. Per game it opens the default set and one pack, flips all the cards, zooms and opens the Binder. It reports the rarity → tier mapping, images (`blob:` vs `https:`), API calls with their CORS headers, cache hits and console errors. It writes `tests/shots/live_*.png` and `live_report.json`. |
 | `tests/demo.py` | Records the shareable demo video `demo/booster-lab-demo.mp4` with the app's sound (~2 min, live Pokémon data; needs `imageio-ffmpeg`). It first tries seeds until the Noctara pulls are exciting; `--seed N` skips that. `--short` records the 20-second version `demo/booster-lab-demo-20s.mp4`. `demo/` is gitignored. |
 | `tests/lab.py`, `tests/map.py` | The visual lab (renders a named state to `tests/shots/lab_*.png`) and the code map of `src/`. |
@@ -212,27 +213,29 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 
 | Area (file) | Key names |
 |---|---|
-| CSS (`src/css/`) | `base` (theme vars `--bg --panel --line --dim`, `--t1..--t6` rarity colors, `--g1/--g2` per game, the layout), `pack` (wrapper `.packbox .pack .ptilt .pbase .ptop .prip .pf`, per-game faces, the tear, the Open 10 tear scene), `cards` (`.slot .tilt .inner .back .front`, per-game backs, `body.realback`, holo), `noctara` (`.oc` and the tier frames `.ot1..6`), `open10` (summary, `.bulkbar .brows .brow .minis .mini .podium .pc`), `binder`, `stats`, `modals`, `responsive` (the phone rules and the reduced-motion list) |
+| CSS (`src/css/`) | `base` (theme vars `--bg --panel --line --dim`, `--t1..--t6` rarity colors, the default `--g1/--g2`, the layout), `pack` (wrapper `.packbox .pack .ptilt .pbase .ptop .prip .pf`), **`games/<game>`** (its `body[data-game=…]` colors, its wrapper front `.g-<game>` with its long-name and Collector tweaks, its card back; Noctara's also holds the card frames `.oc .ot1..6`), `tear` (the tear, the Open 10 tear scene, pack types, Collector tag, long names), `cards` (`.slot .tilt .inner .back .front`, `body.realback`, holo), `open10` (summary, `.bulkbar .brows .brow .minis .mini .podium .pc`), `chase`, `extras`, `binder`, `stats`, `modals`, `responsive` (the phone rules and the reduced-motion list). Order matters: `games/` sits between `pack` and `tear`, as the faces did in the old `pack.css`. |
 | HTML shell (`shell.html`) | Header (tabs, mute), `#games`, `#setbtn`, `#stage`, footer, modals `#zoom` `#picker` `#confirm`, `<canvas id="fx">` |
-| Utilities (`utils.js`) | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate`, `reduced` |
-| Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, **`SCHEMA`**, `STEPS` (numbered migrations), `cleanData(raw)` (validate + migrate; used at load and on restore), `COL`, `STATS`, `prefs`, `PRICE`, `money`, `priceC(game, sk, type)`, `keyPrice(key)`, `getCache`/`putCache` |
+| Utilities (`utils.js`) | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate`, `reduced`, and **`html`** (see *Templates* below): `raw(s)`, `Raw` |
+| Hooks (`hooks.js`) | `on(name, fn)`, `emit(name, …)`, `allowed(name, …)` (any listener can veto), `act({name: fn})` (button handlers), `onInput(selector, fn)`, `panel(where, {order, html})`, `panels(where, …)`. See *Hooks* below. |
+| Config (`config.js`) | The numbers to tweak: `DEFAULT_GAME`, `PRICE` (per game), `WALLET`, `BACKUP_EVERY`, `TEAR`/`TEAR_END`, `SUSPENSE`, `O10`, `R10`, `RIP` (21 rip-sound keys). The odds stay in `TPL`/`GOD`. |
+| Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, **`SCHEMA`**, `STEPS` (numbered migrations), `cleanData(raw)` (validate + migrate; used at load and on restore), `COL`, `STATS`, `prefs`, `money`, `priceC(game, sk, type)`, `keyPrice(key)`, `getCache`/`putCache` |
 | Image cache (`imagecache.js`) | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
-| Sound (`sound.js`) | `RIP` (rip settings, 21 keys) · `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` |
+| Sound (`sound.js`) | `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` (settings: `RIP` in `config.js`) |
 | Particles (`particles.js`) | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
-| Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), `tierPkmn`, `tierMtg`, `tierYgo`, **`TPL`** (pack types per game), `packTypes(set)`, `packType(set)`, `packSize(type)`, `byTier`, `slotDist`, `roll`, `GOD`, `canGod(set, type)`, `godType`, `buildPack(set, type, god)`, `expSlots`, `expected(set, type)`, `expectedMix(set, ss)`, `cardChance(set, card, type)` |
-| Noctara (`noctara.js`) | `ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, `face(card, size)` |
-| Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, **`API`** (every source address), `PKGH`, `GAMES.{orig,pkmn,mtg,ygo}` (`sets()`, `cards(set, prog, check?)`, `prefer/check/ok`), `getSets` |
-| State (`state.js`) | `st`, `renderControls`, `BACKS`/`applyBack`, `updateMute`, `showLoading`, `showError`, `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
-| Views (`views.js`) | `setTab`, `renderStage` |
+| Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), **`TPL`** (pack types per game), `packTypes(set)`, `packType(set)`, `packSize(type)`, `byTier`, `slotDist`, `roll`, `GOD`, `canGod(set, type)`, `godType`, `buildPack(set, type, god)`, `expSlots`, `expected(set, type)`, `expectedMix(set, ss)`, `cardChance(set, card, type)` |
+| Games (`games/*.js`) | One file per game, in chip order: `noctara` (`ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, the `goorig` button on load errors), `pkmn` (`tierPkmn`), `mtg` (`tierMtg`, the real back), `ygo` (`YGO_SPECIAL`, `YGO_NOT_PACKS`, `tierYgo`), `chaos` (`chaosSources`, `chaosCards`, `chaosInfo`). Each sets `GAMES.<id>`: the fields are listed above `GAMES` in `sources.js`. |
+| Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, **`API`** (every source address), `PKGH`, `SCRY`, the list of `GAMES` descriptor fields and `GAMES` itself (filled by `games/`), `getSets` |
+| State (`state.js`) | `st`, `setKey`, `setCol(set)` (the collection a set's cards count in), `renderControls`, `applyBack`, `updateMute`, `showLoading`, `showError` (panel `error:actions`), `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
+| Views (`views.js`) | `setTab`, `renderStage`, `refresh()` (redraw the current view when it's safe), `setPref(key, val)` (save a pref, then refresh), `keep(name)` (a `<details>` that stays open across redraws), `face(card, size)` |
 | Pack wrapper (`pack.js`) | `crinkle`, `PACKART` + `packArt(set)`, `featured(set, n)`, `packCut(seed)`, `wrinkles`, `packFace(set, f)`, `packHTML(set, f, seed, main)`, `hydratePack(root)`, `renderPack`, `bindPackTilt`, `typesHTML(set)` (the pack type switch) |
-| Single pack (`reveal.js`) | `rarityNotice`, `record` (stats + spend per pack), `TEAR` + `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
-| Open 10 (`open10.js`) | `O10` (speeds; Instant = no entry), `open10`, `R10` + `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
-| Extras (`extras.js`) | `toast(html, kind)`, `godBanner`, `godFanfare(row)`, `WALLET`, `walletTick`, `packCost`, `affords(n)`, `canPay(n)`, `walletHTML`, `walletPanel`, `chaosSources`, `chaosCards`, `setCol(set)` (the collection a set's cards count in), `chaosInfo` |
+| Single pack (`reveal.js`) | `rarityNotice`, `record` (counts a pack, then emits `pack:recorded`), `tearPack(pack, delay, sound)`, `openPack`, `renderReveal`, `flipSlot(slot, entry, mode)`, `SW` + `bindSwipe`/`swipeAt`/`swipeStep`/`swipeEnd` (drag- and touch-to-flip), `revealAll` (test helper only), `renderSummary` |
+| Open 10 (`open10.js`) | `open10`, `rip10(id)`/`endRip10(id)` (tear scene), `renderBulk(restore)` (rows, and the podium when done), `runBulk(id)` (pack by pack), `bulkImgs(id)`, `finishBulk(id, quiet)`, `bulkFinale(id)` (turns the podium) |
+| Extras (`extras.js`) | `toast(html, kind)`, `godBanner`, `godFanfare(row)`, `walletTick`, `packCost`, `affords(n)`, `canPay(n)`, `walletHTML`, `walletPanel`; listeners for god packs and the wallet |
 | Keyboard (`a11y.js`) | `MODALS`, `focusables`, `topModal`, `lastFocus`, `modalChanged` (the MutationObserver), `trapTab`, `arrowNav`, `say(msg)` (the `#live` region), `pullText(entry)` |
-| Chase card (`chase.js`) | `TARGET` (icon), `chaseOf(set)`, `oddsText(p)`, `within(p, q)`, `chaseHTML(set)` (the pin), `chaseCount(entries)` (called by `record`), `setChase(card)`, `chaseHit(el, entry)` (the celebration), `chaseToast` |
-| Binder, stats (`binder.js`, `stats.js`, `saved.js`) | `renderBinder`, `dayRuns`, `factsHTML`, `renderStats`, `setKeys`, `showSaved`, `clearImages`, `BACKUP_EVERY`, `backupHTML`, `exportData`, `importData` |
+| Chase card (`chase.js`) | `TARGET` (icon), `chaseOf(set)`, `oddsText(p)`, `within(p, q)`, `chaseHTML(set)` (the pin), `chaseCount(entries)` (on `pack:recorded`), `setChase(card)`, `chaseHit(el, entry)` (the celebration), `chaseToast` |
+| Binder, stats (`binder.js`, `stats.js`, `saved.js`) | `renderBinder`, `pocket`, `dayRuns`, `factsHTML`, `moneyHTML`, `bestHTML`, `oddsTable`, `renderStats` (a list of `stats` panels), `setKeys`, `showSaved`, `clearImages`, `backupHTML`, `exportData`, `importData` |
 | Modals (`modals.js`) | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
-| Events (`events.js`) | `ACT` (the `data-act` → handler map), one delegated click handler (it zooms anything with `data-k`), `keydown`, and the test hook |
+| Events (`events.js`) | One delegated click handler (`data-act` → the `act` handlers; it zooms anything with `data-k`), the `change` handler for `onInput`, `keydown`, `visibilitychange`, and the test hook |
 | Start (`start.js`) | Prunes saved set data from an older `DV`, then picks the game and set |
 | Test hook | `window.__bps = {GOD, canGod, chaosCards, packHTMLFor, UNK, cleanData, buildPack, expected, expectedMix, packTypes, packType, cardChance, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
 
@@ -260,11 +263,32 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 - **Pack entry:** `{c, t, foil, i, isNew, up}`, plus `chase: 1` on the pull of the chase card and `cs: 1` once its celebration has played.
 - **Set key:** `setKey = game + ':' + setId`. YGO's set id is the set name.
 
+**Templates:** markup is written with `html` tagged templates: `` html`<b>${c.name}</b>` ``.
+- Every `${value}` is escaped, so API text is safe without `esc()`. An array is joined, and `null`, `undefined` and `false` print nothing.
+- Nested `html` results and `raw(s)` go in as they are. Use `raw` only for markup you built yourself (`oArt`, `keep()`).
+- A line break between two tags, or next to a `${}` at the edge of the template, disappears; any other line break becomes one space. So templates can be indented freely.
+- The result is an object (always truthy): write `cond ? html`…` : ''`, never `cond && html`…``.
+
+**Hooks: adding a feature without editing the core** (`hooks.js`):
+- **Events** (`on(name, fn)`):
+  - `pack:recorded (entries, {set, sk, ss, type, cents})`: once per pack opened.
+  - `pack:shown (E)`: the single pack's cards are dealt.
+  - `card:revealed (el, entry, how)`: `how` is `click`, `all`, `swipe` or `bulk`.
+  - `pack:done (E, quiet)`: the single pack's summary.
+  - `bulk:row (row, E, i)` and `bulk:rowDone (row, E, i)`: an Open 10 row starts or finishes.
+  - `bulk:done (packs, id)`: after the podium.
+  - `view:stats`: the Stats page was drawn.
+- **Vetoes** (`allowed(name, n)` is false when any listener returns `false`): `pack:canOpen` (refuse an opening), `pack:canAfford` (grey out the buttons). The wallet uses both.
+- **Panels** (`panel(where, {order, html: (...args) => html`…`})`): `pack:above` and `pack:below` (around the pack buttons), `stats` (the Stats page, in `order`: 10 totals, 20 money, 30 fun facts, 40 best pull, 50 the set's odds, 60 backup, 70 saved data, 80 reset), `stats:money`, `zoom:info`, `zoom:buttons`, `error:actions`.
+- **Buttons:** `data-act="name"` plus `act({name(btn){…}})` in the feature's file. **Inputs:** `onInput('[data-x]', input => …)`.
+- After changing a pref, `setPref(key, value)` saves it and redraws.
+
 **Adding a game:**
-1. Add a `GAMES` entry (`short`, `g` colors, `sets()`, `cards()` returning normalized cards).
-2. Add a tier function and a `TPL` entry (a list of pack types; at least one without `pick`).
-3. Add CSS for `body[data-game=…]` and its back.
-4. Add mocks in `tests/helpers.py` (`handle`), a scenario in `test_mocked.py`, and its keys to `s_card_keys`.
+1. Create `src/js/games/<id>.js`: its tier function, and `GAMES.<id> = {short, g, sets(), cards()}` plus the optional fields listed above `GAMES` in `sources.js` (`wrapper()` draws its pack front, `art()` picks the featured art, `back` a real card back…).
+2. Add a `TPL.<id>` entry in `odds.js` (a list of pack types; at least one without `pick`) and a `PRICE.<id>` in `config.js`.
+3. Create `src/css/games/<id>.css`: `body[data-game=<id>]` colors, the `.g-<id>` wrapper front, and its back.
+4. Add both files to `build.py` (`'games/<id>'`, after the other games).
+5. Add mocks in `tests/helpers.py` (`handle`), a scenario in `test_mocked.py`, and its keys to `s_card_keys`.
 
 ---
 

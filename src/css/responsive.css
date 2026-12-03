@@ -6,7 +6,8 @@
   .bulkhead{text-align:center}.chips{justify-content:center}
   .brows,.bulkbar{width:calc(100vw - 16px)}
   .brow{scroll-margin-top:120px;padding:8px 8px 10px}.minis{grid-template-columns:repeat(var(--mc),minmax(0,1fr));gap:6px}
-  .bulkbar{padding:8px 10px;gap:6px 10px}.bulkbar h2{font-size:16px}.bulkbar p{font-size:12px}.bulkbar .chips{justify-content:flex-start;margin-top:5px;gap:4px}.bulkbar .chip{padding:2px 8px;font-size:11px}
+  .bulkbar{padding:8px 10px;gap:6px 10px}.bulkbar h2{font-size:16px}.bulkbar p{font-size:12px}.bulkbar .chips{
+    justify-content:flex-start;margin-top:5px;gap:4px}.bulkbar .chip{padding:2px 8px;font-size:11px}
   .bbctl .seg button{min-height:30px;padding:4px 10px;font-size:12px}.bbctl .btn{min-height:34px;padding:5px 14px}
   .binder{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
   .tag{font-size:10px}
@@ -15,7 +16,7 @@
 @media(prefers-reduced-motion:reduce){
   .slot,.pack,.mini .inner,.pc .inner,.pc.p1::before,.pshine,.spk,.holo,.sum,.r10,.slot.chasehit .inner{animation:none!important}
   #ctoast{transition:none}
-  .g-chaos .cswirl,.godban{animation:none!important}
+  .godban{animation:none!important}
   .mini .inner{transition:none!important}
   body.shake .app{animation:none}
 }

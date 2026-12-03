@@ -7,4 +7,14 @@ const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>
 const natcmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
 const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Safe HTML templates. html`<b>${name}</b>` escapes every value; html`` results and raw(s) are markup already and go in
+   as they are, so templates nest. Arrays are joined; null, undefined and false print nothing. Templates can spread over
+   several lines: a line break (with the spaces around it) between two tags, or between a tag and a ${value}, disappears;
+   anywhere else (in text, between attributes) it becomes one space, as HTML would show it. A result is an object: test
+   for "nothing" with '' (cond?html`…`:''), since an empty result is still truthy. */
+class Raw{constructor(s){this.s=s}toString(){return this.s}}
+const raw=s=>s instanceof Raw?s:new Raw(s==null||s===false?'':String(s));
+const hv=v=>v==null||v===false?'':v instanceof Raw?v.s:Array.isArray(v)?v.map(hv).join(''):esc(v);
+const hws=p=>p.replace(/\s*\n\s*/g,(m,o)=>{const b=p[o-1],n=p[o+m.length];return(b===undefined||b==='>')&&(n===undefined||n==='<')?'':' '});
+const html=(parts,...vals)=>new Raw(parts.reduce((a,p,i)=>a+hws(p)+(i<vals.length?hv(vals[i]):''),''));
 

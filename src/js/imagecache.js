@@ -2,8 +2,29 @@
 /* Hosts without CORS get a plain <img> (cached only by the browser's HTTP cache). images.ygoprodeck.com is known
    (verified live; it allows 31-day browser caching), so we skip the failing probe; others are found per session. */
 const IMG={memo:new Map(),q:[],active:0,last:0,noCors:new Set(['images.ygoprodeck.com']),
-  open(){if(this.dbp)return this.dbp;this.dbp=new Promise(res=>{try{const r=indexedDB.open('bps-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}});return this.dbp},
-  async get(k){const db=await this.open();if(!db)return null;return new Promise(res=>{try{const t=db.transaction('i').objectStore('i').get(k);t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)}catch{res(null)}})},
+  open(){
+    if(this.dbp)return this.dbp;
+    this.dbp=new Promise(res=>{
+      try{
+        const r=indexedDB.open('bps-img',1);
+        r.onupgradeneeded=()=>r.result.createObjectStore('i');
+        r.onsuccess=()=>res(r.result);
+        r.onerror=()=>res(null)
+      }catch{res(null)}
+    });
+    return this.dbp
+  },
+  async get(k){
+    const db=await this.open();
+    if(!db)return null;
+    return new Promise(res=>{
+      try{
+        const t=db.transaction('i').objectStore('i').get(k);
+        t.onsuccess=()=>res(t.result||null);
+        t.onerror=()=>res(null)
+      }catch{res(null)}
+    })
+  },
   async put(k,v){const db=await this.open();if(!db)return;try{db.transaction('i','readwrite').objectStore('i').put(v,k)}catch{}},
   pump(){
     while(this.active<3&&this.q.length){
@@ -34,7 +55,15 @@ const IMG={memo:new Map(),q:[],active:0,last:0,noCors:new Set(['images.ygoprodec
 function hydrate(root){
   $$('img[data-src]',root).forEach(img=>{
     const u=img.dataset.src;img.removeAttribute('data-src');
-    const fail=()=>{if(img.hasAttribute('data-nofb')){img.remove();return}const d=document.createElement('div');d.className='ci fb';d.textContent=img.alt||'Image unavailable';img.replaceWith(d)};
+    const fail=()=>{
+      if(img.hasAttribute('data-nofb')){
+        img.remove();
+        return
+      }const d=document.createElement('div');
+      d.className='ci fb';
+      d.textContent=img.alt||'Image unavailable';
+      img.replaceWith(d)
+    };
     img.addEventListener('error',fail,{once:true});
     if(!u){fail();return}
     IMG.set(img,u);

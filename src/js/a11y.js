@@ -16,7 +16,13 @@ function modalChanged(m){
   /* nothing to go back to: never leave focus on a button inside the hidden modal (Space would press it) */
   if(m.contains(document.activeElement))document.activeElement.blur();
 }
-{const mo=new MutationObserver(recs=>recs.forEach(r=>modalChanged(r.target)));MODALS.forEach(m=>{m.tabIndex=-1;mo.observe(m,{attributes:true,attributeFilter:['hidden']})})}
+{
+  const mo=new MutationObserver(recs=>recs.forEach(r=>modalChanged(r.target)));
+  MODALS.forEach(m=>{
+    m.tabIndex=-1;
+    mo.observe(m,{attributes:true,attributeFilter:['hidden']})
+  })
+}
 function trapTab(e){
   const m=topModal();if(!m)return;const f=focusables(m);if(!f.length){e.preventDefault();m.focus();return}
   const i=f.indexOf(document.activeElement);
@@ -38,3 +44,7 @@ function arrowNav(e){
 function say(msg){const r=$('#live');if(!r)return;r.textContent='';clearTimeout(say.t);say.t=setTimeout(()=>{r.textContent=msg},60)}
 /* plain text (it goes to textContent and aria-label, never into HTML) */
 const pullText=e=>e.c.rarity+(e.foil&&e.t<4?' foil':'')+': '+e.c.name+(e.isNew?', new':'');
+on('card:revealed',(el,e,how)=>{if(how==='click'||how==='all')say(pullText(e))});
+on('pack:done',(E,quiet)=>{if(!quiet)say(`Pack done: ${E.filter(e=>e.isNew).length} new. Best pull: ${pullText(E[E.length-1])}`)});
+on('bulk:rowDone',(row,E,pi)=>say(`Pack ${pi+1}: best ${TIERS[Math.max(...E.map(e=>e.t))]}, ${E.filter(e=>e.isNew).length} new`));
+on('bulk:done',P=>{const all=P.flat();say(`10 packs opened, ${all.filter(e=>e.isNew).length} new. Best pull: ${pullText(bestOf(all))}`)});

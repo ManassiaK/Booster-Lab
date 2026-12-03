@@ -1,19 +1,9 @@
 /* ---------- rarity tiers ---------- */
 const TIERS=[null,'Common','Uncommon','Rare','Epic','Ultra','Secret'];
 /* Rarity names the tier functions don't recognize (a new set's "Mega Shiny Rare"...) get a fallback tier and are counted
-   here, per game: UNK.pkmn['mega shiny rare'] = cards. The live test reports them, so a new name gets mapped on purpose. */
+   here, per game (each game's tier function is in games/<id>.js): UNK.pkmn['mega shiny rare'] = cards. The live test
+   reports them, so a new name gets mapped on purpose. */
 const UNK={},unk=(g,r)=>{const m=UNK[g]||(UNK[g]={});m[r]=(m[r]||0)+1};   /* tier 4 was 'Holo' until 2026-12-03 (owner: "a foil Holo" read confusingly) */
-function tierPkmn(r){r=(r||'').toLowerCase();if(!r||r==='promo')return 1;
-  if(/secret|hyper|rainbow|special illustration|shiny ultra|gold|holo star|shining/.test(r))return 6;
-  if(r.includes('uncommon'))return 2;if(r.includes('common'))return 1;
-  if(/ultra|illustration|\bex\b|\bgx\b|\bv\b|vmax|vstar|lv\.x|legend|prime|break|amazing|radiant|\bace\b|prism|shiny|gallery|classic/.test(r))return 5;
-  if(r.includes('double')||r.includes('holo'))return 4;
-  if(r!=='rare')unk('pkmn',r);return 3}
-function tierMtg(r){const t={common:1,uncommon:2,rare:3,mythic:5,special:6,bonus:6}[r];if(!t)unk('mtg',String(r));return t||1}
-function tierYgo(r){r=(r||'').toLowerCase();if(/short print/.test(r))return 1;
-  if(/starlight|ghost|quarter century|secret|collector|ultimate|platinum|prismatic|grand master/.test(r))return 6;
-  if(/ultra|gold/.test(r))return 5;if(/super|shatterfoil|starfoil|mosaic/.test(r))return 4;
-  if(/rare/.test(r)){if(r!=='rare')unk('ygo',r);return 3}if(r&&r!=='common')unk('ygo',r);return 1}
 
 /* ---------- pack templates (approximate odds; edit freely) ----------
    Each game has a list of pack types. Templates without `pick` are chosen automatically: the first whose `test(set)`
@@ -33,15 +23,21 @@ const TPL={
     {id:'wotc',name:'Booster',era:'Vintage era (1999–2003)',
       slots:[{n:7,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{3:66,4:32,5:1,6:1}}]}],
   mtg:[
-    {id:'play',name:'Play Booster',slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}]},
+    {
+      id:'play',name:'Play Booster',slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,
+          6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}]
+    },
     {id:'collector',name:'Collector Booster',pick:1,price:24.99,
-      slots:[{n:4,w:{1:1},foil:1},{n:3,w:{2:1},foil:1},{n:3,w:{2:40,3:50,5:8,6:2}},{n:2,w:{3:86,5:13,6:1}},{n:2,w:{3:80,5:17,6:3},foil:1},{n:1,w:{3:78,5:18,6:4},foil:1}]}],   /* 15 cards: ~5.6 rares, ~1 mythic */
+      slots:[{n:4,w:{1:1},foil:1},{n:3,w:{2:1},foil:1},{n:3,w:{2:40,3:50,5:8,6:2}},{n:2,w:{3:86,5:13,6:1}},{n:2,w:{3:80,5:17,6:3},
+          foil:1},{n:1,w:{3:78,5:18,6:4},foil:1}]}],   /* 15 cards: ~5.6 rares, ~1 mythic */
   ygo:[   /* premium sets (Ultra and up only, e.g. Battles of Legend): 4 hits and a Secret slot */
     {id:'premium',name:'Premium pack',era:'Premium',test:s=>!(byTier(s)[1]||[]).length,
       slots:[{n:4,w:{4:55,5:45},foil:1},{n:1,w:{5:30,6:70},foil:1}]},
     {id:'core',name:'Booster',slots:[{n:7,w:{1:1}},{n:1,w:{3:1}},{n:1,w:{4:70,5:20,6:10},foil:1}]}],
   orig:[
-    {id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
+    {
+      id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]
+    },   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
     {id:'collector',name:'Collector pack',pick:1,price:11.99,
       slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
   chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */

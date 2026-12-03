@@ -1,48 +1,151 @@
 /* ---------- sound (generated, no files) ---------- */
-/* Rip sound settings (v2). A pair [a, b] is a range: each rip picks a random value in it, so no two sound the same.
-   grains: foil crackle grains per tear (pinchShare of them during the pinch); tail: higher = mostly quiet grains with rare
-   loud crackles; slip: stick-slip pulse rate in Hz (rises as the tear speeds up); ripVary: 0 = a steady tear, 1 = it catches and gives
-   in uneven bursts; ripFloor: steady hiss between the pulses; verb: tiny room reverb mix. */
-const RIP={grains:110,grainMs:[2,12],grainHz:[2000,6000],grainGain:.28,tail:3,pinchMs:150,pinchShare:.22,
-  ripMs:[380,480],ripHz:[1500,3800],ripQ:.7,slip:[30,120],ripGain:1.1,ripVary:.75,ripFloor:.08,sizzle:.3,snap:.3,thump:.35,thumpHz:[200,380],flutter:.15,verb:.12,peek:.05};
+/* the rip sound settings are RIP in config.js */
 const S={ctx:null,P:RIP,
-  init(){try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.55;this.master.connect(this.ctx.destination)}if(this.ctx.state==='suspended')this.ctx.resume()}catch{}},
+  init(){
+    try{
+      if(!this.ctx){
+        const C=window.AudioContext||window.webkitAudioContext;
+        if(!C)return;
+        this.ctx=new C();
+        this.master=this.ctx.createGain();
+        this.master.gain.value=.55;
+        this.master.connect(this.ctx.destination)
+      }if(this.ctx.state==='suspended')this.ctx.resume()
+    }catch{}
+  },
   ok(){return !prefs.muted&&this.ctx},
   rnd(a){return a[0]+Math.random()*(a[1]-a[0])},
-  nbuf(){if(this._nb)return this._nb;const c=this.ctx,b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return this._nb=b},
-  noise(t0,dur,f0,f1,q,g,out,atk=.012){const c=this.ctx,s=c.createBufferSource();s.buffer=this.nbuf();s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);const a=c.createGain();a.gain.setValueAtTime(.0001,t0);a.gain.exponentialRampToValueAtTime(g,t0+atk);a.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f).connect(a).connect(out||this.master);s.start(t0,Math.random()*.9);s.stop(t0+dur+.05)},
-  tone(t0,freq,dur,type,g,f1){const c=this.ctx,o=c.createOscillator(),a=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t0+dur);a.gain.setValueAtTime(.0001,t0);a.gain.exponentialRampToValueAtTime(g||.2,t0+.015);a.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(a).connect(this.master);o.start(t0);o.stop(t0+dur+.05)},
+  nbuf(){
+    if(this._nb)return this._nb;
+    const c=this.ctx,b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    return this._nb=b
+  },
+  noise(t0,dur,f0,f1,q,g,out,atk=.012){
+    const c=this.ctx,s=c.createBufferSource();
+    s.buffer=this.nbuf();
+    s.loop=true;
+    const f=c.createBiquadFilter();
+    f.type='bandpass';
+    f.Q.value=q;
+    f.frequency.setValueAtTime(f0,t0);
+    f.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    const a=c.createGain();
+    a.gain.setValueAtTime(.0001,t0);
+    a.gain.exponentialRampToValueAtTime(g,t0+atk);
+    a.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    s.connect(f).connect(a).connect(out||this.master);
+    s.start(t0,Math.random()*.9);
+    s.stop(t0+dur+.05)
+  },
+  tone(t0,freq,dur,type,g,f1){
+    const c=this.ctx,o=c.createOscillator(),a=c.createGain();
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(freq,t0);
+    if(f1)o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    a.gain.setValueAtTime(.0001,t0);
+    a.gain.exponentialRampToValueAtTime(g||.2,t0+.015);
+    a.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(a).connect(this.master);
+    o.start(t0);
+    o.stop(t0+dur+.05)
+  },
   /* low-passed noise with a soft attack: paper friction (card slide, cards peeking out) */
-  rub(t0,dur,f0,f1,g,out){const c=this.ctx,s=c.createBufferSource();s.buffer=this.nbuf();s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=.5;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);const a=c.createGain();a.gain.setValueAtTime(.0001,t0);a.gain.exponentialRampToValueAtTime(g,t0+dur*.3);a.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f).connect(a).connect(out||this.master);s.start(t0,Math.random()*.9);s.stop(t0+dur+.05)},
+  rub(t0,dur,f0,f1,g,out){
+    const c=this.ctx,s=c.createBufferSource();
+    s.buffer=this.nbuf();
+    s.loop=true;
+    const f=c.createBiquadFilter();
+    f.type='lowpass';
+    f.Q.value=.5;
+    f.frequency.setValueAtTime(f0,t0);
+    f.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    const a=c.createGain();
+    a.gain.setValueAtTime(.0001,t0);
+    a.gain.exponentialRampToValueAtTime(g,t0+dur*.3);
+    a.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    s.connect(f).connect(a).connect(out||this.master);
+    s.start(t0,Math.random()*.9);
+    s.stop(t0+dur+.05)
+  },
   /* a sharp broadband transient: the end of the tear, and the card flip */
-  snap(t0,g,out,dec=.0035,hp=1200){const c=this.ctx,sr=c.sampleRate,n=Math.floor(sr*.03),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*dec));d[0]=1;d[1]=-.8;
-    const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=.9+Math.random()*.2;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const a=c.createGain();a.gain.value=g;s.connect(f).connect(a).connect(out||this.master);s.start(t0)},
+  snap(t0,g,out,dec=.0035,hp=1200){
+    const c=this.ctx,sr=c.sampleRate,n=Math.floor(sr*.03),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*dec));
+    d[0]=1;
+    d[1]=-.8;
+    const s=c.createBufferSource();
+    s.buffer=b;
+    s.playbackRate.value=.9+Math.random()*.2;
+    const f=c.createBiquadFilter();
+    f.type='highpass';
+    f.frequency.value=hp;
+    const a=c.createGain();
+    a.gain.value=g;
+    s.connect(f).connect(a).connect(out||this.master);
+    s.start(t0)},
   /* the tear's output: dry, plus a send to a tiny generated room (0.3 s of decaying noise) */
-  bus(vol){const c=this.ctx;if(!this.vb||this.vb.context!==c){const n=Math.floor(c.sampleRate*.3),ir=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+  bus(vol){
+    const c=this.ctx;
+    if(!this.vb||this.vb.context!==c){
+      const n=Math.floor(c.sampleRate*.3),ir=c.createBuffer(2,n,c.sampleRate);
+      for(let ch=0;ch<2;ch++){
+        const d=ir.getChannelData(ch);
+        for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)
+      }
       this.vb=c.createConvolver();this.vb.buffer=ir;this.vg=c.createGain();this.vb.connect(this.vg).connect(this.master)}
     this.vg.gain.value=this.P.verb;const g=c.createGain();g.gain.value=vol;g.connect(this.master);g.connect(this.vb);return g},
   /* foil crackle: n grains of high-passed noise (2-12 ms) with heavy-tailed random loudness and random pan, rendered
      into one stereo buffer. shape < 1 bunches them toward the end (the tear speeding up). */
-  crackle(t0,ms,n,out,shape=1){const c=this.ctx,P=this.P,sr=c.sampleRate,pad=Math.ceil(sr*.032),len=Math.ceil(sr*ms/1000)+pad,b=c.createBuffer(2,len,sr),L=b.getChannelData(0),R=b.getChannelData(1);
-    for(let k=0;k<n;k++){const at=Math.floor(Math.pow(Math.random(),shape)*(len-pad)),gl=Math.floor(sr*this.rnd(P.grainMs)/1000),a=1/(1+2*Math.PI*this.rnd(P.grainHz)/sr),
+  crackle(t0,ms,n,out,shape=1){
+    const c=this.ctx,P=this.P,sr=c.sampleRate,pad=Math.ceil(sr*.032),len=Math.ceil(sr*ms/1000)+pad,b=c.createBuffer(2,len,sr),
+        L=b.getChannelData(0),R=b.getChannelData(1);
+    for(let k=0;k<n;k++){
+      const at=Math.floor(Math.pow(Math.random(),shape)*(len-pad)),gl=Math.floor(sr*this.rnd(P.grainMs)/1000),a=1/(1+2*Math.PI*this.rnd(P.grainHz)/sr),
         g=P.grainGain*(.04+Math.pow(Math.random(),P.tail)),pan=(Math.random()*1.6-.8+1)*Math.PI/4,gL=g*Math.cos(pan),gR=g*Math.sin(pan);
-      let px=0,py=0;for(let i=0;i<gl;i++){const x=Math.random()*2-1;py=a*(py+x-px);px=x;const e=Math.exp(-5*i/gl)*(i<8?i/8:1);L[at+i]+=py*e*gL;R[at+i]+=py*e*gR}}
+      let px=0,py=0;
+      for(let i=0;i<gl;i++){
+        const x=Math.random()*2-1;
+        py=a*(py+x-px);
+        px=x;
+        const e=Math.exp(-5*i/gl)*(i<8?i/8:1);
+        L[at+i]+=py*e*gL;
+        R[at+i]+=py*e*gR
+      }}
     const s=c.createBufferSource();s.buffer=b;s.connect(out);s.start(t0)},
   /* the rip: noise shaped by irregular stick-slip pulses (faster as the tear speeds up), through a band-pass that
      brightens, plus a little high sizzle; ends in an abrupt snap. Returns when it ends. */
-  rip(t0,out){const c=this.ctx,P=this.P,sr=c.sampleRate,dur=this.rnd(P.ripMs)/1000,len=Math.ceil(sr*(dur+.03)),b=c.createBuffer(1,len,sr),d=b.getChannelData(0),env=new Float32Array(len);
+  rip(t0,out){
+    const c=this.ctx,P=this.P,sr=c.sampleRate,dur=this.rnd(P.ripMs)/1000,len=Math.ceil(sr*(dur+.03)),b=c.createBuffer(1,len,sr),
+        d=b.getChannelData(0),env=new Float32Array(len);
     const V=P.ripVary,r0=this.rnd([P.slip[0],P.slip[0]*1.6]),r1=this.rnd([P.slip[1]*.7,P.slip[1]]),mix=(a,b)=>a+(b-a)*V;
     /* pulses: with more ripVary their loudness is heavy-tailed (mostly small, a few big) and their spacing more irregular */
-    for(let t=0;t<dur;){const p=t/dur,rate=r0+(r1-r0)*p*p,r=Math.random(),amp=mix(.35+.65*r,.05+Math.pow(r,2.5)),i0=Math.floor(t*sr),dl=Math.floor(sr*(.002+Math.random()*.006));
+    for(let t=0;t<dur;){
+      const p=t/dur,rate=r0+(r1-r0)*p*p,r=Math.random(),amp=mix(.35+.65*r,.05+Math.pow(r,2.5)),i0=Math.floor(t*sr),dl=Math.floor(sr*(.002+Math.random()*.006));
       for(let i=0;i<dl*4&&i0+i<len;i++)env[i0+i]=Math.max(env[i0+i],amp*Math.exp(-i/dl));t+=Math.max(.15,1+(Math.random()*2-1)*(.4+.5*V))/rate}
     /* bursts: the tear surges and stalls in 20-70 ms stretches (an occasional near-gap), crossfaded over 6 ms */
-    const lv=[];for(let t=0;t<dur+.03;){const n=Math.floor(sr*(.02+Math.random()*.05));lv.push([Math.floor(t*sr),Math.random()<.18*V?.1:mix(1,.3+.7*Math.random())]);t+=n/sr}
+    const lv=[];
+    for(let t=0;t<dur+.03;){
+      const n=Math.floor(sr*(.02+Math.random()*.05));
+      lv.push([Math.floor(t*sr),Math.random()<.18*V?.1:mix(1,.3+.7*Math.random())]);
+      t+=n/sr
+    }
     const atk=Math.floor(sr*.008),end=Math.floor(sr*dur),xf=Math.floor(sr*.006);let k=0,cur=lv[0][1];
     for(let i=0;i<len;i++){while(k+1<lv.length&&i>=lv[k+1][0])k++;cur+=(lv[k][1]-cur)/xf;
       d[i]=(Math.random()*2-1)*(P.ripFloor+env[i])*cur*(i<atk?i/atk:i<end?1:Math.exp(-(i-end)/(sr*.004)))}
     const s=c.createBufferSource(),pr=.94+Math.random()*.12,real=dur/pr;s.buffer=b;s.playbackRate.value=pr;
-    const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=P.ripQ;f.frequency.setValueAtTime(P.ripHz[0]*(.9+Math.random()*.2),t0);f.frequency.exponentialRampToValueAtTime(P.ripHz[1]*(.9+Math.random()*.2),t0+real);
-    const h=c.createBiquadFilter();h.type='highpass';h.frequency.value=5000;const hg=c.createGain();hg.gain.value=P.sizzle;const g=c.createGain();g.gain.value=P.ripGain;
+    const f=c.createBiquadFilter();
+    f.type='bandpass';
+    f.Q.value=P.ripQ;
+    f.frequency.setValueAtTime(P.ripHz[0]*(.9+Math.random()*.2),t0);
+    f.frequency.exponentialRampToValueAtTime(P.ripHz[1]*(.9+Math.random()*.2),t0+real);
+    const h=c.createBiquadFilter();
+    h.type='highpass';
+    h.frequency.value=5000;
+    const hg=c.createGain();
+    hg.gain.value=P.sizzle;
+    const g=c.createGain();
+    g.gain.value=P.ripGain;
     s.connect(f).connect(g);s.connect(h).connect(hg).connect(g);g.connect(out);s.start(t0);
     this.snap(t0+real,P.snap,out);return t0+real},
   /* the strip separating: a short low-mid thump and a light flutter */
@@ -63,8 +166,22 @@ const S={ctx:null,P:RIP,
   tick(){if(!this.ok())return;const n=performance.now();if(n-(this._tk||0)<40)return;this._tk=n;this.flip(.4)},
   /* chimes queued at least 150 ms apart, so a fast run of hits doesn't turn into noise */
   chimeQ(tier){const n=performance.now(),at=Math.max(n,(this._ch||0)+150);this._ch=at;setTimeout(()=>this.chime(tier),at-n)},
-  charge(tier,ms){if(!this.ok())return;const t=this.ctx.currentTime,d=ms/1000;this.tone(t,110+tier*20,d,'sawtooth',.03,330+tier*80);this.tone(t,220+tier*30,d,'sine',.05,660+tier*120)},
-  chime(tier){if(!this.ok())return;const t=this.ctx.currentTime;const n={3:[659,988],4:[523,659,784],5:[523,659,784,1047],6:[523,659,784,1047,1319,1568,2093]}[Math.min(6,tier)]||[];n.forEach((f,i)=>{this.tone(t+i*.07,f,.5+i*.05,'sine',.12);this.tone(t+i*.07,f*2,.3,'triangle',.028)});if(tier>=5)this.noise(t+.05,1.2,6000,9000,4,.06)},
+  charge(tier,ms){
+    if(!this.ok())return;
+    const t=this.ctx.currentTime,d=ms/1000;
+    this.tone(t,110+tier*20,d,'sawtooth',.03,330+tier*80);
+    this.tone(t,220+tier*30,d,'sine',.05,660+tier*120)
+  },
+  chime(tier){
+    if(!this.ok())return;
+    const t=this.ctx.currentTime;
+    const n={3:[659,988],4:[523,659,784],5:[523,659,784,1047],6:[523,659,784,1047,1319,1568,2093]}[Math.min(6,tier)]||[];
+    n.forEach((f,i)=>{
+      this.tone(t+i*.07,f,.5+i*.05,'sine',.12);
+      this.tone(t+i*.07,f*2,.3,'triangle',.028)
+    });
+    if(tier>=5)this.noise(t+.05,1.2,6000,9000,4,.06)
+  },
   boom(){if(!this.ok())return;const t=this.ctx.currentTime;this.tone(t,90,.6,'sine',.4,40);this.noise(t,.5,400,120,.7,.35)}
 };
 

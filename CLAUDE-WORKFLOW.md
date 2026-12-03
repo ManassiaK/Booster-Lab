@@ -17,6 +17,7 @@ py tests/map.py               # the whole map (~180 lines)
 ```
 - **Then read the one file** you need with the Read tool. Every file in `src/` is under 14 KB.
 - **CSS:** one file per area. The reduced-motion list and the phone rules are in `src/css/responsive.css`.
+- **A game's own code and look** are in `src/js/games/<id>.js` and `src/css/games/<id>.css`. The rest of the code never names a game: it reads the game's `GAMES` fields (listed above `GAMES` in `sources.js`).
 - **Inside a long line:** `grep -o '.\{0,80\}podAnim.\{0,120\}' src/js/open10.js`.
 
 ## 3. Editing
@@ -29,8 +30,9 @@ py tests/map.py               # the whole map (~180 lines)
 - **Backslashes:**
   - Use raw strings (`r"""…"""`) for JS that contains regex backslashes.
   - In the tests, JS inside a Python string needs `\\b` and `\\d`.
-- **New source file:** add its name to `CSS` or `JS` in `build.py`, in page order. A top-level `const` must come before any code that uses it at load time; functions hoist.
-- **The guards catch these** (`tests/test_guards.py`): `//` comments, unescaped `${x.name}`-style API text in templates, embedded base64 images, CSS `url()` to a remote host, a missing hook, and the size budget. If a flagged `${…}` is really safe, add it to `ESC_OK` with the reason.
+- **A new feature** usually needs no core edits (DEV-GUIDE section 4, *Hooks*): put it in its own file, listen with `on('pack:recorded', …)` and friends, add markup with `panel('stats', {order, html})`, buttons with `act({...})`, inputs with `onInput`, and write markup with `html` templates. Numbers to tweak go in `config.js`.
+- **New source file:** add its name to `CSS` or `JS` in `build.py`, in page order (a game's: `'games/<id>'`). A top-level `const` must come before any code that uses it at load time; functions hoist.
+- **The guards catch these** (`tests/test_guards.py`): `//` comments, unescaped `${x.name}`-style API text in plain templates, embedded base64 images, CSS `url()` to a remote host, a missing hook, the size budget, lines over 160 characters, a `data-act` without a handler (or a handler without a button), and a game name outside `games/`. If a flagged `${…}` is really safe, add it to `ESC_OK` with the reason.
 - **When card normalization changes,** bump `DV`. The `card_keys` scenario fails if a key changes.
 - **When the saved-data shape changes,** bump `SCHEMA` and add a `STEPS[n]` in `storage.js`, plus an old-save fixture in the tests.
 - **A new color-mix** needs a plain fallback of the same property right before it (the guards check).

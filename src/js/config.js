@@ -1,0 +1,32 @@
+/* ---------- config: the numbers to tweak ----------
+   Prices, the wallet, timings and the rip sound live here, so a change like "make the daily allowance $5" is one edit.
+   The odds are not here: they live in TPL and GOD (odds.js). */
+
+/* The game shown on a first visit. */
+const DEFAULT_GAME='orig';
+/* Default pack prices in dollars, per game (Stats can override them). Chaos: made up, a little over the average. */
+const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99,chaos:4.99};
+/* Play-money wallet, in cents: the starting balance, the default daily allowance, and the Add button. */
+const WALLET={start:5000,daily:1000,add:2000};
+/* Stats suggests a backup every this many packs. */
+const BACKUP_EVERY=100;
+
+/* The tear, in phases (each one tells the sound engine): pinch 120 ms, rip 450 ms (a bright jagged line runs left to
+   right while the strip lifts and curls off), peek 150 ms (card tops slide up), drop, then the deal. */
+const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
+/* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
+const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
+/* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier); Instant has no entry. */
+const O10={normal:{card:120,gap:350,pause:{4:200,5:400,6:700}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
+/* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
+const R10={start:650,step:40,flash:1750,end:1950};
+
+/* Rip sound settings (v2, approved by ear). A pair [a, b] is a range: each rip picks a random value in it, so no two
+   sound the same. grains: foil crackle grains per tear (pinchShare of them during the pinch); tail: higher = mostly quiet
+   grains with rare loud crackles; slip: stick-slip pulse rate in Hz (rises as the tear speeds up); ripVary: 0 = a steady
+   tear, 1 = it catches and gives in uneven bursts; ripFloor: steady hiss between the pulses; verb: tiny room reverb mix. */
+const RIP={
+  grains:110,grainMs:[2,12],grainHz:[2000,6000],grainGain:.28,tail:3,pinchMs:150,pinchShare:.22,
+  ripMs:[380,480],ripHz:[1500,3800],ripQ:.7,slip:[30,120],ripGain:1.1,ripVary:.75,ripFloor:.08,
+  sizzle:.3,snap:.3,thump:.35,thumpHz:[200,380],flutter:.15,verb:.12,peek:.05
+};

@@ -12,12 +12,14 @@
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
 .facts .mtop b{font-size:20px}
 .mi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.mi span{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi b{font-size:18px;font-variant-numeric:tabular-nums}.mi em{font-style:normal;font-size:12px;color:var(--dim)}
+.mi span{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi b{font-size:18px;
+  font-variant-numeric:tabular-nums}.mi em{font-style:normal;font-size:12px;color:var(--dim)}
 .prices{margin-top:14px}.prices summary{cursor:pointer;color:var(--dim);font-size:13px;width:max-content}.prices summary:hover{color:var(--ink)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0 8px}
 .pgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim);min-width:0}
 .pin{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}
-.pin input{width:100%;min-width:0;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.pin input{width:100%;min-width:0;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink);font:14px Sora,sans-serif;font-variant-numeric:tabular-nums}
 .prices .btn{margin-top:6px}
 .stats h3{margin:28px 0 4px;font-size:18px}
 .stats>p{margin:0;color:var(--dim)}
@@ -36,7 +38,8 @@ table.odds{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
 .danger.soft{margin-top:10px;padding-top:0;border-top:0}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .bkdue{color:var(--t5)}.bkdue b{color:#ffe08a}
-.notice{max-width:440px;margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,200,61,.1);border:1px solid rgba(255,200,61,.35);color:#ffe2a0;font-size:13px;text-align:center}
+.notice{max-width:440px;margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,200,61,.1);
+  border:1px solid rgba(255,200,61,.35);color:#ffe2a0;font-size:13px;text-align:center}
 .zbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .zface{transition:transform .2s ease-in}.zcard.zturn .zface{transform:rotateY(90deg)}
 
