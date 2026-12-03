@@ -7,6 +7,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 | Date | Decision |
 |---|---|
 | 2026-12-03 | **M5 approved** ("Start m5"): tests per feature, a unit tier, fake sets, dev switches. |
+| 2026-12-03 | **Size budget raised to 500 KB** ("Raise it to 500kb for more room"; it was 200 KB, an arbitrary tripwire against embedded images). |
 | 2026-12-03 | **Hidden dev panel approved** ("Sure, i bet that would also make your testing easier"): only with `#dev` in the address. |
 | 2026-12-03 | **Commit after each phase** of multi-phase work (the owner's request after M1–M3 landed as one commit). |
 | 2026-12-03 | **Modular refactor M1–M3 approved** ("Start with m1, then m2, then m3", from `PLAN-modular-and-features.md`): pure refactors, nothing visible changes. M4–M6 and the Part 2 ideas wait for the owner. |

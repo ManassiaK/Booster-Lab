@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
 HTML = ROOT / 'booster-pack-simulator.html'
-BUDGET_KB = 200
+BUDGET_KB = 500   # owner raised it from 200 on 2026-12-03 ("for more room"); a sudden jump still means something got embedded
 LINE_MAX = 160
 # handlers reached some other way than a data-act button (name: how)
 ACT_OK = {}
