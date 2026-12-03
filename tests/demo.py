@@ -5,13 +5,14 @@ Needs imageio-ffmpeg (pip install imageio-ffmpeg; owner-approved 2026-12-03).
     py tests/demo.py --seed 7        a specific seed (skips the search for exciting pulls)
 
 The recording adds a visible mouse pointer and short captions (in the video only; the app is untouched).
-The browser's frames are streamed into ffmpeg at a steady 30 fps (Chrome screencast), so the video has no sound.
+The browser's frames are streamed into ffmpeg at a steady 30 fps (Chrome screencast). The sound is the app's own: its
+Web Audio output (S.master) is also recorded in the page, then mixed in, lined up by the page clock.
 """
-import asyncio, base64, sys, time
+import asyncio, base64, subprocess, sys, time
 import imageio_ffmpeg
 from pathlib import Path
 from playwright.async_api import async_playwright
-from helpers import PAGE, SEED_JS, launch
+from helpers import PAGE, SEED_JS
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'demo'; OUT.mkdir(exist_ok=True)
@@ -43,11 +44,17 @@ class Recorder:
     """Chrome sends a JPEG whenever the page changes; a steady clock writes the latest one to ffmpeg 30 times a second."""
     def __init__(self, page, ctx, dest):
         self.page, self.ctx, self.dest, self.frame, self.n = page, ctx, dest, None, 0
+        self.silent, self.audio = dest.with_suffix('.video.mp4'), dest.with_suffix('.audio.webm')
     async def start(self):
+        # the app's sound: everything it plays goes through S.master; a copy goes to a MediaRecorder
+        await self.page.evaluate("""async () => { const S = window.__bps.S; S.init(); await S.ctx.resume();
+          const md = S.ctx.createMediaStreamDestination(); S.master.connect(md);
+          const mr = new MediaRecorder(md.stream, {mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 192000}), chunks = [];
+          mr.ondataavailable = e => chunks.push(e.data); window.__arec = {mr, chunks}; mr.start(); window.__aT0 = performance.now() }""")
         self.ff = await asyncio.create_subprocess_exec(imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error',
             '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
-            '-vf', f'scale={W}:{H}:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
-            '-movflags', '+faststart', str(self.dest), stdin=asyncio.subprocess.PIPE)
+            '-vf', f'scale={W}:{H}:flags=lanczos:out_range=tv,format=yuv420p', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
+            str(self.silent), stdin=asyncio.subprocess.PIPE)
         self.cdp = await self.ctx.new_cdp_session(self.page)
         self.cdp.on('Page.screencastFrame', self.on_frame)
         await self.cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': W, 'maxHeight': H, 'everyNthFrame': 1})
@@ -57,6 +64,7 @@ class Recorder:
         self.frame = base64.b64decode(e['data'])
         asyncio.create_task(self.cdp.send('Page.screencastFrameAck', {'sessionId': e['sessionId']}))
     async def pump(self):
+        self.vT0 = await self.page.evaluate('performance.now()')   # the page time of the first video frame
         t0 = time.perf_counter()
         while True:
             self.ff.stdin.write(self.frame); self.n += 1
@@ -65,6 +73,14 @@ class Recorder:
     async def stop(self):
         self.task.cancel()
         await self.cdp.send('Page.stopScreencast'); self.ff.stdin.close(); await self.ff.wait()
+        a = await self.page.evaluate("""() => new Promise(ok => { const {mr, chunks} = window.__arec;
+          mr.onstop = () => { const f = new FileReader(); f.onload = () => ok({b64: f.result.split(',')[1], t0: window.__aT0}); f.readAsDataURL(new Blob(chunks)) }; mr.stop() })""")
+        self.audio.write_bytes(base64.b64decode(a['b64']))
+        skip = max(0, (self.vT0 - a['t0']) / 1000)   # the audio began first: drop the part before the first frame
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-i', str(self.silent), '-ss', f'{skip:.3f}', '-i', str(self.audio),
+            '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'aresample=48000,volume=9dB,alimiter=limit=0.9', '-c:a', 'aac', '-b:a', '192k',
+            '-shortest', '-movflags', '+faststart', str(self.dest)], check=True)
+        self.silent.unlink(); self.audio.unlink()
         return self.n / FPS
 
 
@@ -177,8 +193,15 @@ async def context(b, seed):
     opts = dict(viewport={'width': W, 'height': H}, device_scale_factor=1)
     c = await b.new_context(**opts)
     await c.add_init_script(SEED_JS % seed); await c.add_init_script(OVERLAY)
-    await c.add_init_script('localStorage.setItem("bps.prefs", JSON.stringify({muted: true, game: "orig"}))')
+    await c.add_init_script('localStorage.setItem("bps.prefs", JSON.stringify({muted: false, game: "orig"}))')
     return c
+
+
+async def launch(pw):
+    """Chrome that may play sound without a click first (the recorder starts the audio before the tour does)."""
+    args = ['--autoplay-policy=no-user-gesture-required']
+    try: return await pw.chromium.launch(channel='chrome', args=args)
+    except Exception: return await pw.chromium.launch(args=args)
 
 
 async def main(args):
