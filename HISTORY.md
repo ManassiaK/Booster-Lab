@@ -18,6 +18,7 @@ What was built and why, newest first. **Before reopening anything, read the owne
 | 2026-12-03 | **No Reveal all button:** flipping by hand is more fun. **Open another** is the gold button. `revealAll` stays as a test helper only. |
 | 2026-12-03 | **Idle float severely lowered** (it hid the hover tilt), and it fades out on hover. |
 | 2026-12-03 | **Rip sound approved by ear** with the current `RIP` values, after one round of feedback ("a little too loud, and consistent"). |
+| 2026-12-03 | **A demo video to share** (`py tests/demo.py`): the owner approved installing `imageio-ffmpeg` (~30 MB, PyPI) so the video is an MP4 that plays on iPhones too. |
 | 2026-12-02 | **Real card backs are allowed,** loaded at runtime only (the Magic back comes from Scryfall). |
 | v1 | **Nothing removed from the opening experience,** ever ("I don't want anything removed from it"). |
 
@@ -32,6 +33,7 @@ What was built and why, newest first. **Before reopening anything, read the owne
 
 ## Changes after v2 (all 2026-12-03)
 
+- **Demo video:** `tests/demo.py` records a 91-second guided tour as `demo/booster-lab-demo.mp4`. It shows Gloamreach (hover, tear, drag-flip, zoom, Open 10 and the podium), the Binder, Stats, and a live Pokémon pack. A drawn pointer and captions are added only in the recording.
 - **Smoother Open 10** (the owner said yes to fixing the hitches the frame budget found). At a 4× CPU slowdown, the worst frame went from 280–490 ms to ~130 ms:
   - The tear scene's second row is built two frames after the click.
   - Face-down card faces aren't drawn until they turn.

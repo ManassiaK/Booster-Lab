@@ -44,6 +44,7 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 | `tests/test_stress.py` | 25 hostile-input scenarios, each in a fresh browser with truly random packs: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error or console warning fails a scenario. |
 | `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint, the hooks exist, and the size budget (200 KB). |
 | `tests/test_live.py` | Checks the real sources. Per game it opens the default set and one pack, flips all the cards, zooms and opens the Binder. It reports the rarity → tier mapping, images (`blob:` vs `https:`), API calls with their CORS headers, cache hits and console errors. It writes `tests/shots/live_*.png` and `live_report.json`. |
+| `tests/demo.py` | Records the shareable demo video `demo/booster-lab-demo.mp4` (~2 min, live Pokémon data; needs `imageio-ffmpeg`). It first tries seeds until the Gloamreach pulls are exciting; `--seed N` skips that. `demo/` is gitignored. |
 | `tests/lab.py`, `tests/map.py` | The visual lab (renders a named state to `tests/shots/lab_*.png`) and the code map of `src/`. |
 
 **Setup:**

@@ -1,0 +1,208 @@
+"""Records a ~80 s guided tour of Booster Lab as an MP4, to share. Uses the REAL card sources for the Pokémon part.
+Needs imageio-ffmpeg (pip install imageio-ffmpeg; owner-approved 2026-12-03).
+
+    py tests/demo.py                 record demo/booster-lab-demo.mp4
+    py tests/demo.py --seed 7        a specific seed (skips the search for exciting pulls)
+
+The recording adds a visible mouse pointer and short captions (in the video only; the app is untouched).
+The browser's frames are streamed into ffmpeg at a steady 30 fps (Chrome screencast), so the video has no sound.
+"""
+import asyncio, base64, sys, time
+import imageio_ffmpeg
+from pathlib import Path
+from playwright.async_api import async_playwright
+from helpers import PAGE, SEED_JS, launch
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'demo'; OUT.mkdir(exist_ok=True)
+W, H, FPS = 1280, 720, 30
+
+# a drawn pointer (videos don't show the real one), a press ring, and a caption bar
+OVERLAY = """addEventListener('DOMContentLoaded', () => {
+  const st = document.createElement('style'); st.textContent = `
+    #demo-cur{position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;pointer-events:none;transform:translate(-100px,-100px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+    #demo-ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid rgba(255,255,255,.85);border-radius:50%;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s}
+    #demo-ring.on{opacity:1}
+    #demo-cap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(10px);z-index:2147483645;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;
+      background:rgba(10,14,24,.82);color:#fff;font:600 19px/1.3 Sora,system-ui,sans-serif;padding:10px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.18);white-space:nowrap}
+    #demo-cap.on{opacity:1;transform:translateX(-50%)}`;
+  document.head.append(st);
+  const cur = document.createElement('div'); cur.id = 'demo-cur';
+  cur.innerHTML = '<svg viewBox="0 0 22 22" width="22" height="22"><path d="M2 1 L2 18 L6.5 13.8 L9.6 20.5 L12.6 19.2 L9.6 12.6 L15.5 12.6 Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  const ring = document.createElement('div'); ring.id = 'demo-ring';
+  const cap = document.createElement('div'); cap.id = 'demo-cap';
+  document.body.append(cur, ring, cap);
+  addEventListener('mousemove', e => { cur.style.transform = `translate(${e.clientX - 2}px,${e.clientY - 1}px)`; ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, true);
+  addEventListener('mousedown', () => ring.classList.add('on'), true);
+  addEventListener('mouseup', () => ring.classList.remove('on'), true);
+  window.__cap = t => { if (t) { cap.textContent = t; cap.classList.add('on'); } else cap.classList.remove('on'); };
+});"""
+
+
+class Recorder:
+    """Chrome sends a JPEG whenever the page changes; a steady clock writes the latest one to ffmpeg 30 times a second."""
+    def __init__(self, page, ctx, dest):
+        self.page, self.ctx, self.dest, self.frame, self.n = page, ctx, dest, None, 0
+    async def start(self):
+        self.ff = await asyncio.create_subprocess_exec(imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error',
+            '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
+            '-vf', f'scale={W}:{H}:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
+            '-movflags', '+faststart', str(self.dest), stdin=asyncio.subprocess.PIPE)
+        self.cdp = await self.ctx.new_cdp_session(self.page)
+        self.cdp.on('Page.screencastFrame', self.on_frame)
+        await self.cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': W, 'maxHeight': H, 'everyNthFrame': 1})
+        while self.frame is None: await asyncio.sleep(.02)
+        self.task = asyncio.create_task(self.pump())
+    def on_frame(self, e):
+        self.frame = base64.b64decode(e['data'])
+        asyncio.create_task(self.cdp.send('Page.screencastFrameAck', {'sessionId': e['sessionId']}))
+    async def pump(self):
+        t0 = time.perf_counter()
+        while True:
+            self.ff.stdin.write(self.frame); self.n += 1
+            await self.ff.stdin.drain()
+            await asyncio.sleep(max(0, t0 + self.n / FPS - time.perf_counter()))
+    async def stop(self):
+        self.task.cancel()
+        await self.cdp.send('Page.stopScreencast'); self.ff.stdin.close(); await self.ff.wait()
+        return self.n / FPS
+
+
+class Tour:
+    def __init__(self, p, dry=False):
+        self.p, self.dry, self.x, self.y = p, dry, W / 2, H / 2
+    async def wait(self, ms):
+        await self.p.wait_for_timeout(ms // 8 if self.dry else ms)
+    async def cap(self, text):
+        await self.p.evaluate('t => window.__cap && window.__cap(t)', text)
+    async def glide(self, x, y, ms=600):
+        """Moves the pointer smoothly, like a hand."""
+        n = max(4, ms // 25)
+        for i in range(1, n + 1):
+            k = i / n; k = k * k * (3 - 2 * k)
+            await self.p.mouse.move(self.x + (x - self.x) * k, self.y + (y - self.y) * k)
+            if not self.dry: await self.p.wait_for_timeout(ms / n)
+        self.x, self.y = x, y
+    async def box(self, sel, fx=.5, fy=.5):
+        el = self.p.locator(sel).first; b = await el.bounding_box()
+        if b['y'] < 0 or b['y'] + b['height'] > H:   # off screen: scroll it into view smoothly, as a person would
+            await el.evaluate('e => e.scrollIntoView({block: "center", behavior: "smooth"})'); await self.p.wait_for_timeout(700)
+            b = await el.bounding_box()
+        return b['x'] + b['width'] * fx, b['y'] + b['height'] * fy
+    async def click(self, sel, fx=.5, fy=.5, ms=600):
+        await self.glide(*(await self.box(sel, fx, fy)), ms)
+        await self.p.mouse.down(); await self.wait(90); await self.p.mouse.up()
+    async def drag_over(self, points, ms_each=110):
+        await self.glide(*points[0], 500); await self.p.mouse.down()
+        for pt in points[1:]: await self.glide(*pt, ms_each)
+        await self.p.mouse.up()
+    async def settle(self):
+        """Waits until the dealt cards stop moving (their positions are measured next)."""
+        await self.p.wait_for_function('[...document.querySelectorAll(".slot")].length && document.getAnimations().every(a => !a.effect || !a.effect.target || !a.effect.target.closest || !a.effect.target.closest(".slot") || a.playState !== "running" || a.effect.getTiming().iterations === Infinity)', timeout=8000)
+    async def flip_all(self):
+        """Drags across both rows, then clicks any card the drag missed."""
+        await self.settle()
+        c = [await self.box(f'.slot >> nth={i}', .5, .42) for i in range(10)]
+        await self.drag_over(c[:5] + c[5:][::-1])
+        for i in range(10):
+            if await self.p.locator(f'.slot >> nth={i}').get_attribute('data-state') == 'down':
+                await self.click(f'.slot >> nth={i}', ms=350)
+        await self.p.wait_for_selector('.sum', timeout=25000)
+    async def scroll(self, dy, ms=1200):
+        n = 24
+        for _ in range(n):
+            await self.p.mouse.wheel(0, dy / n)
+            if not self.dry: await self.p.wait_for_timeout(ms / n)
+
+
+async def gloamreach(t):
+    """Single pack + Open 10 on the original set. Returns the best tiers pulled (to pick an exciting seed)."""
+    p = t.p
+    await p.wait_for_selector('#pack'); await t.wait(800)
+    await t.cap('Booster Lab: a booster pack opening simulator'); await t.wait(1800)
+    await t.cap('Hover a pack: it tilts toward you')
+    for fx, fy in [(.75, .3), (.25, .35), (.7, .7), (.4, .25)]:
+        await t.glide(*(await t.box('#pack', fx, fy)), 650)
+    await t.cap('Click to tear it open'); await t.wait(500)
+    await t.click('#pack', .5, .45, 300); await p.wait_for_selector('.slot', timeout=5000); await t.wait(1700)
+    await t.cap('Drag across the cards to flip them')
+    await t.flip_all(); await t.wait(1200)
+    single = await p.evaluate('Math.max(...window.__bps.st.pack.map(e => e.t))')
+    await t.cap('Rarer cards glow, shimmer and build suspense')
+    best = await p.evaluate('(() => { const s = [...document.querySelectorAll(".slot")]; let b = 0; s.forEach((x, i) => { if (+x.className.match(/\\bt(\\d)/)[1] >= +s[b].className.match(/\\bt(\\d)/)[1]) b = i }); return b })()')
+    await t.glide(*(await t.box(f'.slot >> nth={best}', .7, .3)), 700); await t.wait(1200)
+    await t.cap('Click any card for a closer look')
+    await t.click(f'.slot >> nth={best}', .5, .5, 300); await p.wait_for_selector('#zoom:not([hidden])'); await t.wait(600)
+    zb = await p.locator('#zoom .zface, #zoom .zcard, #zoom img').first.bounding_box() if not t.dry else None
+    if zb:
+        for fx, fy in [(.8, .2), (.2, .3), (.7, .8), (.5, .5)]:
+            await t.glide(zb['x'] + zb['width'] * fx, zb['y'] + zb['height'] * fy, 500)
+    await p.keyboard.press('Escape'); await t.wait(400)
+    await t.cap('Or open 10 packs at once'); await t.wait(400)
+    await t.click('[data-act=open10]', ms=700)
+    await t.glide(W * .5, H * .2, 900); await t.wait(1500)
+    await t.cap('All ten tear, then they reveal pack by pack'); await t.wait(5500)
+    await t.cap(''); await p.wait_for_function('window.__bps.st.bulkDone', timeout=60000)
+    await p.evaluate('scrollTo({top: 0, behavior: "smooth"})')
+    await t.cap('The finale: your top three pulls on a podium'); await t.wait(3800)
+    o10 = await p.evaluate('Math.max(...window.__bps.st.bulk.flat().map(e => e.t))')
+    return single, o10
+
+
+async def rest(t):
+    p = t.p
+    await t.cap('Every card goes into your Binder')
+    await t.click('[data-tab=binder]', ms=700); await t.wait(900); await t.glide(W * .5, H * .6, 400)
+    await t.scroll(900, 1800); await t.wait(500)
+    await t.cap('Stats: your luck vs the real odds, money "spent", fun facts')
+    await t.click('[data-tab=stats]', ms=700); await t.wait(1000); await t.glide(W * .5, H * .6, 400)
+    await t.scroll(1300, 3000); await t.wait(900); await t.scroll(-2600, 900)
+    await t.cap('Real card games too: Pokémon, Magic and Yu-Gi-Oh!')
+    await t.click('[data-tab=open]', ms=600); await t.wait(300)
+    await t.click('.gchip[data-g=pkmn]', ms=700)
+    await p.wait_for_function('window.__bps.st.set && window.__bps.st.set.game === "pkmn" && !window.__bps.st.loading && document.querySelector("#pack")', timeout=90000)
+    await t.wait(1500)
+    await t.cap('Real sets and card art, loaded live')
+    for fx, fy in [(.7, .3), (.3, .6)]:
+        await t.glide(*(await t.box('#pack', fx, fy)), 600)
+    await t.click('#pack', .5, .45, 300); await p.wait_for_selector('.slot', timeout=8000); await t.wait(1800)
+    await t.cap(''); await t.flip_all(); await t.wait(1500)
+    await t.glide(*(await t.box('.slot >> nth=9', .7, .3)), 700); await t.wait(1200)
+    await t.click('.slot >> nth=9', ms=300); await p.wait_for_selector('#zoom:not([hidden])'); await t.wait(2200)
+    await p.keyboard.press('Escape'); await t.wait(500)
+    await t.cap('Booster Lab: one file, opens in your browser'); await t.wait(2600)
+
+
+async def context(b, seed):
+    opts = dict(viewport={'width': W, 'height': H}, device_scale_factor=1)
+    c = await b.new_context(**opts)
+    await c.add_init_script(SEED_JS % seed); await c.add_init_script(OVERLAY)
+    await c.add_init_script('localStorage.setItem("bps.prefs", JSON.stringify({muted: true, game: "orig"}))')
+    return c
+
+
+async def main(args):
+    seed = int(args[args.index('--seed') + 1]) if '--seed' in args else None
+    async with async_playwright() as pw:
+        b = await launch(pw)
+        if seed is None:   # find a seed whose Gloamreach pulls are exciting: an Ultra+ in the single pack, a Secret in Open 10
+            for s in range(1, 40):
+                c = await context(b, s); p = await c.new_page(); await p.goto(PAGE)
+                single, o10 = await gloamreach(Tour(p, dry=True)); await c.close()
+                print(f'seed {s}: single pack best tier {single}, Open 10 best tier {o10}')
+                if single >= 5 and o10 >= 6: seed = s; break
+            seed = seed or 1
+        print('recording with seed', seed)
+        c = await context(b, seed); p = await c.new_page()
+        errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+        await p.goto(PAGE); await p.wait_for_selector('#pack')
+        dest = OUT / 'booster-lab-demo.mp4'; rec = Recorder(p, c, dest); await rec.start()
+        t = Tour(p)
+        print('pulls:', await gloamreach(t)); await rest(t)
+        secs = await rec.stop(); await c.close(); await b.close()
+    print('saved', dest, f'({dest.stat().st_size // 1024} KB, {secs:.0f} s)')
+    if errors: print('page errors:', errors)
+
+
+if __name__ == '__main__':
+    asyncio.run(main(sys.argv[1:]))
