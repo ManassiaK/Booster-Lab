@@ -1,0 +1,51 @@
+/* ---------- original set: Gloamreach ---------- */
+const ELEM={
+  Ember:{c:['#ff8a3d','#5a120c'],k:'#ffd2a8'},Tide:{c:['#38c6f0','#0a2350'],k:'#c9f3ff'},
+  Grove:{c:['#86d96b','#123820'],k:'#e0ffd0'},Storm:{c:['#ffd84a','#2c2266'],k:'#fff7c2'},
+  Umbra:{c:['#a27fe0','#0e0a1c'],k:'#e4d6ff'},Lumen:{c:['#ffe9a3','#a8701c'],k:'#ffffff'}
+};
+const ODATA={
+  Ember:['Cinderwick Fox|Beast','Ashling Scout|Spirit','Kiln Beetle|Insect','Smolder Moth|Insect','Charcoal Imp|Fiend','Forge-Tender|Artisan','Blazeback Boar|Beast','Ember Choir|Spirit','Pyre Warden|Knight','The Last Kindling|Relic','Furnace-Heart Drake|Dragon','Sunmaw, the Red Hunger|Titan','Sunmaw Ascendant|Titan','Sparkling Newt|Beast','Coal Urchin|Fiend','Hearth Mouse|Beast','Bellows Golem|Construct','Cinder Monk|Mage','Lava Strider|Beast','Flarecrest Hawk|Bird','Brazier Knight|Knight','Phoenix Hatchling|Bird','Magma Leviathan|Dragon','Ignis, the Ninth Flame|Titan','Crown of Cinders|Relic'],
+  Tide:['Brinefin|Fish','Kelp Lurker|Horror','Tidepool Sprite|Spirit','Saltglass Crab|Crustacean','Fogbell Ray|Fish','Drowned Bellringer|Spirit','Current Weaver|Mage','Pearl Diver|Wanderer','Leviathan Calf|Beast','Abyssal Lantern|Relic','Moonwake Serpent|Dragon','Thalassa, Deep Mother|Titan','The Sunken Crown|Relic','Driftling|Spirit','Barnacle Hermit|Crustacean','Gullwing Pup|Bird','Riptide Eel|Fish','Coral Sentinel|Construct','Mistveil Siren|Spirit','Wavebreaker Captain|Wanderer','Tidecaller Oracle|Mage','Glasswater Kraken|Horror','Maelstrom Wyrm|Dragon','Nereth, Tide Unbound|Titan','The Drowned Bell|Relic'],
+  Grove:['Mossling|Spirit','Thornback Hare|Beast','Sporecap|Fungus','Barkskin Toad|Beast','Seedwhisper|Spirit','Rootcaller|Druid','Hollow Stag|Beast','Bramble Knight|Knight','Elder Sap|Treant','Verdant Colossus|Giant','Bloomtide Dryad|Spirit','Yggra, Heartwood|Titan','The First Seed|Relic','Acorn Imp|Fiend','Fernback Snail|Beast','Lichen Moth|Insect','Briar Wolf|Beast','Mushroom Hermit|Druid','Vine Archer|Ranger','Oakshield Warden|Knight','Petal Witch|Mage','Ancient Bloom|Spirit','Thornwood Behemoth|Giant','Sylvara, Green Queen|Titan','Heart of the Forest|Relic'],
+  Storm:['Static Wisp|Spirit','Gale Finch|Bird','Sparkjaw|Beast','Thunder Pup|Beast','Cloudskipper|Wanderer','Stormglass Sage|Mage','Volt Lancer|Knight','Squall Rider|Wanderer','Tempest Roc|Bird','Eye of the Gale|Relic','Skyrend Wyvern|Dragon','Raikan, Storm Sovereign|Titan',"Heaven's Fracture|Omen",'Drizzle Imp|Fiend','Cloud Lamb|Beast','Rumble Toad|Beast','Windmill Golem|Construct','Hailstone Brute|Giant','Lightning Lark|Bird','Thunderclap Monk|Mage','Galeblade Duelist|Knight','Cyclone Djinn|Spirit','Aether Thunderbird|Bird','Voltara, Sky Empress|Titan','The Silent Thunder|Omen'],
+  Umbra:['Gloomkin|Fiend','Hollow Wisp|Spirit','Dusk Rat|Beast','Murk Leech|Horror','Candle Thief|Rogue','Veil Witch|Mage','Grave Lantern|Relic','Night Hound|Beast','Ossuary Knight|Knight','The Pale Choir|Spirit','Eclipse Wraith|Spirit','Morrow, Lord of Dusk|Titan','The Unlit Door|Omen','Ink Sprite|Spirit','Cobweb Crawler|Insect','Mothwing Bat|Beast','Shade Duelist|Rogue','Hexed Doll|Construct','Fogbound Ferryman|Spirit','Bone Oracle|Mage','Midnight Assassin|Rogue','Nightmare Steed|Beast','Void Leviathan|Horror','Nox, the Hollow King|Titan','The Last Shadow|Omen'],
+  Lumen:['Glimmerkit|Beast','Halo Moth|Insect','Prism Sprite|Spirit','Dawn Sparrow|Bird','Lantern Page|Squire','Radiant Squire|Knight','Mirror Nun|Mage','Starwell Keeper|Keeper','Aurora Stag|Beast','Choir of Morning|Spirit','Solace, Gilded Angel|Angel','Aurel, Crown of Noon|Titan','The Endless Morning|Omen','Sunbeam Kit|Beast','Dewdrop Fairy|Spirit','Candle Chick|Bird','Gleam Archer|Ranger','Halo Scribe|Keeper','Brightmane Lion|Beast','Dawnbreaker Paladin|Knight','Seraph Cantor|Angel','Starborn Pegasus|Beast','Sunforged Dragon|Dragon','Lux, the Morning Star|Titan','Crown of First Light|Relic']
+};
+const OFLAV={
+  Ember:['It remembers every fire it ever started.','Warmth, given freely, is still a kind of hunger.','The ash tells you where it has been.','Feed it once and it follows you home.'],
+  Tide:['The tide keeps what the shore forgets.','Listen closely: the deep is counting.','Salt in the wound, salt in the song.','Every wave is a door that closes.'],
+  Grove:['Patience is the oldest kind of power.','Where it walks, the moss writes its name.','Roots hold the memory of every rain.','Nothing here is dead. Only waiting.'],
+  Storm:['You hear it a heartbeat after it hits.','The sky does not apologize.','It rides the air like a rumor.','Static on the tongue, thunder in the bones.'],
+  Umbra:['Every candle has a shadow that waits for it.','It only exists when you stop looking.','The dark is not empty. It is full of listening.','Some doors are locked from the other side.'],
+  Lumen:['It hums when the sun comes up.','Light remembers the shape of everything it touched.','Even the smallest spark argues with the night.','Dawn is not gentle. It is relentless.']
+};
+const OTIER=[1,1,1,1,1,2,2,2,3,3,4,5,6,1,1,1,2,2,2,3,3,4,5,5,6], OSYM=['','●','◆','★','★','★★','★★★'];
+/* 150 cards, 25 per element (8 C, 6 U, 4 R, 2 Epic, 3 Ultra, 2 Secret). Card keys are o<id>: ids 1-78 are the original
+   cards (their old numbering; saved collections use them, never change it), 79-150 were added on 2026-12-03. The printed
+   number orders the set like a real one: by element, then rarity, with the Secrets last (139-150, past /138). */
+const OSET=(()=>{const cards=[];let n=0,sec=72,ei=0;
+  for(const el in ODATA){ODATA[el].forEach((s,i)=>{const[name,type]=s.split('|'),tier=OTIER[i],id=i<13?(tier===6?++sec:++n):78+ei*12+i-12,r=rng(hash(name));
+    cards.push({k:'o'+id,id:'o'+id,name,type,el,tier,rarity:TIERS[tier],i,ei,flavor:OFLAV[el][hash(name)%4],pw:1+Math.floor(r()*3)+tier,gd:1+Math.floor(r()*3)+Math.floor(tier/2),cost:Math.min(7,1+Math.floor(r()*2)+Math.ceil(tier/2))})});ei++}
+  const main=cards.filter(c=>c.tier<6).length;
+  cards.sort((a,b)=>(a.tier===6)-(b.tier===6)||a.ei-b.ei||a.tier-b.tier||a.i-b.i).forEach((c,j)=>{c.num=String(j+1).padStart(3,'0');c.numL=c.num+'/'+main});
+  return{game:'orig',id:'gloam',name:'Gloamreach',logo:'',cards}})();
+let artN=0;
+function oArt(c){
+  const r=rng(hash(c.name)+7),E=ELEM[c.el],a=E.c[0],b=E.c[1],id='g'+(artN++),t=c.tier;
+  let s=`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}a" x1="0" y1="0" x2="${r().toFixed(2)}" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="${id}b" cx="50%" cy="44%" r="45%"><stop offset="0" stop-color="${E.k}" stop-opacity=".9"/><stop offset="1" stop-color="${E.k}" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="url(#${id}a)"/>`;
+  for(let i=0,k=14+t*6;i<k;i++)s+=`<circle cx="${(r()*100).toFixed(1)}" cy="${(r()*70).toFixed(1)}" r="${(.3+r()*1.1).toFixed(2)}" fill="${E.k}" opacity="${(.3+r()*.6).toFixed(2)}"/>`;
+  s+=`<circle cx="50" cy="44" r="${30+t*3}" fill="url(#${id}b)" opacity="${(.35+t*.08).toFixed(2)}"/>`;
+  if(t>=4){const k=8+t*2;for(let i=0;i<k;i++){const g=i/k*Math.PI*2+r()*.2,l=34+r()*24;s+=`<line x1="50" y1="44" x2="${(50+Math.cos(g)*l).toFixed(1)}" y2="${(44+Math.sin(g)*l).toFixed(1)}" stroke="${E.k}" stroke-width=".5" opacity=".45"/>`}}
+  for(let j=0,rings=1+Math.min(t,5);j<rings;j++){const sides=3+Math.floor(r()*6),rad=7+j*5.5,rot=r()*Math.PI*2,pts=[];
+    for(let i=0;i<sides;i++){const g=rot+i/sides*Math.PI*2;pts.push((50+Math.cos(g)*rad).toFixed(1)+','+(44+Math.sin(g)*rad).toFixed(1))}
+    s+=`<polygon points="${pts.join(' ')}" fill="none" stroke="${j%2?E.k:'#fff'}" stroke-width="${(1.4-j*.15).toFixed(2)}" opacity="${(.9-j*.1).toFixed(2)}"/>`}
+  s+=`<circle cx="50" cy="44" r="${(3+t*.6).toFixed(1)}" fill="#fff"/><circle cx="50" cy="44" r="${(1.4+t*.3).toFixed(1)}" fill="${a}"/>`;
+  let p='M0 100 L0 '+(76+r()*8).toFixed(1);for(let x=8;x<=100;x+=8)p+=` L${x} ${(70+r()*16).toFixed(1)}`;s+=`<path d="${p} L100 100Z" fill="${b}" opacity=".85"/>`;
+  p='M0 100 L0 '+(86+r()*6).toFixed(1);for(let x=6;x<=100;x+=6)p+=` L${x} ${(82+r()*10).toFixed(1)}`;s+=`<path d="${p} L100 100Z" fill="#000" opacity=".35"/>`;
+  return s+'</svg>';
+}
+function oFace(c){const E=ELEM[c.el];
+  return `<div class="oc ot${c.tier}${c.tier===6?' full':''}" style="--a:${E.c[0]};--b:${E.c[1]};--k:${E.k}"><div class="oh"><b>${esc(c.name)}</b><span class="ocost">${c.cost}</span></div><div class="oart">${oArt(c)}</div><div class="oty">${c.el} · ${esc(c.type)}</div><div class="otx">${esc(c.flavor)}</div><div class="of"><span>${c.numL}</span><span class="osym">${OSYM[c.tier]}</span><span>${c.pw}/${c.gd}</span></div></div>`}
+function face(c,size){return c.el?oFace(c):`<img class="ci" alt="${esc(c.name)}" draggable="false" data-src="${esc(size==='zoom'?(c.imgL||c.img):c.img)}">`}
+

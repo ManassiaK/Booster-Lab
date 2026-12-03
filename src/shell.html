@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booster Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+<!-- build:css -->
+</style>
+</head>
+<body data-game="orig">
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="lg"></span>Booster Lab</div>
+    <nav class="tabs" aria-label="Views">
+      <button data-tab="open" class="on">Open</button><button data-tab="binder">Binder</button><button data-tab="stats">Stats</button>
+    </nav>
+    <button class="iconbtn" id="mute" data-act="mute" aria-label="Mute sounds"></button>
+  </header>
+  <div class="controls">
+    <div class="games" id="games"></div>
+    <button class="setbtn" id="setbtn" data-act="openpicker"><span>Set</span><b id="setname">Loading…</b><span aria-hidden="true">▾</span></button>
+  </div>
+  <main id="stage"></main>
+  <p class="foot">Card data and images load from the Pokémon TCG API project's data files (pokemontcg.io), Scryfall and YGOPRODeck, and are saved in this browser after the first load. Gloamreach is an original set made for this simulator. Not affiliated with any card game publisher.</p>
+</div>
+<div class="modal" id="zoom" hidden></div>
+<div class="modal" id="picker" hidden></div>
+<div class="modal" id="confirm" hidden></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+<!-- build:js -->
+}
+</script>
+</body>
+</html>

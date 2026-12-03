@@ -1,0 +1,72 @@
+/* cards */
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px;padding:20px 0 6px;margin:0 auto;max-width:calc(var(--cols,5)*(var(--cw) + 14px))}
+.slot{width:var(--cw);perspective:1000px;position:relative;cursor:pointer;animation:deal .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*65ms)}
+.slot.nodeal{animation:none}
+.slot>.tilt{position:relative}
+/* the table shadow sits under the card's bottom edge (the rarity label below the card stays on top of it) */
+.slot::before{content:"";position:absolute;left:6%;right:6%;bottom:12px;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(6px);transition:transform .25s ease-out,opacity .25s,filter .25s;pointer-events:none}
+.slot.hov::before{transform:translateY(9px) scale(1.12);opacity:.7;filter:blur(12px)}
+.slot[data-state=down].hov .back{filter:brightness(1.12)}
+.grid.six{--cw:clamp(96px,13.6vw,170px)}
+@keyframes deal{from{opacity:0;transform:translateY(-140px) scale(.7) rotate(-9deg)}}
+.tilt{transform-style:preserve-3d;transition:transform .18s ease-out}
+.inner{position:relative;width:100%;aspect-ratio:63/88;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.slot.flipped .inner{transform:rotateY(180deg)}
+/* drag-to-flip turns the card in the drag direction: right = default, .fl left, .fu up, .fd down (the face is pre-turned on X so it isn't upside down) */
+.slot.fl.flipped .inner{transform:rotateY(-180deg)}
+.slot.fu .front,.slot.fd .front{transform:rotateX(180deg)}
+.slot.fu.flipped .inner{transform:rotateX(180deg)}.slot.fd.flipped .inner{transform:rotateX(-180deg)}
+.grid{-webkit-user-select:none;user-select:none}
+.slot[data-state=down]{cursor:grab}.slot.up{cursor:zoom-in}body.swiping,body.swiping .slot{cursor:grabbing}
+.swipetip{margin:4px 0 0;text-align:center}.swipetip .tt{display:none}
+@media(hover:none){.swipetip .tm{display:none}.swipetip .tt{display:inline}}
+/* touch: a finger that lands on a face-down card swipes instead of scrolling; face-up cards and the gaps still scroll */
+.slot[data-state=down]{touch-action:none;-webkit-touch-callout:none}
+.back,.front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6%/4.3%;overflow:hidden}
+.front{transform:rotateY(180deg);background:#151a28;box-shadow:0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+.back{background:radial-gradient(circle,transparent 0 16%,rgba(255,255,255,.7) 16.5% 18%,transparent 18.5% 25%,rgba(255,255,255,.3) 25.5% 26.5%,transparent 27%),repeating-conic-gradient(from 0deg,var(--g2) 0 15deg,color-mix(in srgb,var(--g1) 55%,var(--g2)) 15deg 30deg);box-shadow:inset 0 0 0 5px #0c0e16,inset 0 0 0 7px rgba(255,255,255,.25),0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+.back::after{content:"";position:absolute;inset:34% 30%;border:2px solid rgba(255,255,255,.65);transform:rotate(45deg);border-radius:14%}
+/* Pokémon: an original back in Pokémon-like colors (deep blue, sky-blue glow, gold sparkle). Deliberately no ball, logo or swirl from the real back. */
+body[data-game=pkmn] .back{background:
+  radial-gradient(circle at 50% 50%,rgba(255,236,140,.55) 0 7%,transparent 16%),
+  repeating-conic-gradient(from 7deg at 50% 50%,rgba(255,255,255,.075) 0 7deg,transparent 7deg 20deg),
+  radial-gradient(circle at 50% 50%,transparent 0 30%,rgba(255,204,51,.55) 30.5% 31.5%,transparent 32% 41%,rgba(120,190,255,.35) 41.5% 42.5%,transparent 43%),
+  radial-gradient(ellipse at 50% 42%,#5db2ff 0,#2366d6 38%,#0d3184 70%,#071b4d 100%);
+  box-shadow:inset 0 0 0 5px #0a2466,inset 0 0 0 7px #f4c430,inset 0 0 0 9px #0a2466,0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+body[data-game=pkmn] .back::after{inset:37% 33%;border:0;border-radius:0;transform:none;background:linear-gradient(160deg,#fffbe0,#ffd23f 55%,#f0a400);
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+/* Yu-Gi-Oh!: an original back in Yu-Gi-Oh!-like colors (near-black, ember orange, bronze frame); sharp at any size. YGOPRODeck's back image is only 428x614 and blurry. */
+body[data-game=ygo] .back{background:
+  radial-gradient(ellipse at 50% 50%,#000 0 14%,transparent 30%),
+  repeating-radial-gradient(ellipse at 50% 50%,rgba(255,140,40,.0) 0 5%,rgba(255,150,50,.38) 5.6% 6.3%,rgba(255,140,40,0) 7% 9%),
+  repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,170,60,.10) 0 4deg,transparent 4deg 15deg),
+  radial-gradient(ellipse at 50% 50%,#3a1a08 0,#1b0b04 60%,#0a0402 100%);
+  box-shadow:inset 0 0 0 4px #2a1206,inset 0 0 0 7px #c06a24,inset 0 0 0 9px #2a1206,inset 0 0 26px 10px rgba(0,0,0,.7),0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+body[data-game=ygo] .back::after{inset:41% 37%;border:0;border-radius:50%;transform:none;background:radial-gradient(circle,#ffe2a8 0,#ff9a2e 40%,rgba(255,120,30,0) 72%)}
+body.realback .back{background:var(--backimg) center/cover no-repeat,#111;box-shadow:0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+body.realback .back::after{display:none}
+.ci{display:block;width:100%;height:100%;object-fit:cover}
+.ci.fb{display:grid;place-items:center;padding:10%;text-align:center;font-weight:600;font-size:13px;color:var(--dim);background:#151a28}
+.t1{--tc:var(--t1)}.t2{--tc:var(--t2)}.t3{--tc:var(--t3)}.t4{--tc:var(--t4)}.t5{--tc:var(--t5)}.t6{--tc:var(--t6)}
+.tag{position:relative;margin-top:9px;text-align:center;font-size:12px;font-weight:600;color:var(--tc);opacity:0;transition:opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.up .tag{opacity:1}
+.slot.t4 .tag,.slot.t5 .tag,.slot.t6 .tag{font-weight:800;letter-spacing:.05em;text-transform:uppercase;text-shadow:0 0 10px var(--tc)}
+.slot.up.t3 .front,.slot.up.t4 .front,.slot.up.t5 .front{box-shadow:0 0 0 2px var(--tc),0 0 24px 3px var(--tc),0 16px 28px -4px rgba(0,0,0,.75)}
+.slot.up.t6 .front,.mini.t6 .front,.pc.up.t6 .front,.zcard.t6 .zface{animation:rb 2.4s linear infinite}
+@keyframes rb{0%{box-shadow:0 0 0 2px #ff5f5f,0 0 28px 5px #ff5f5f}25%{box-shadow:0 0 0 2px #ffd84a,0 0 28px 5px #ffd84a}50%{box-shadow:0 0 0 2px #4affb0,0 0 28px 5px #4affb0}75%{box-shadow:0 0 0 2px #5fa8ff,0 0 28px 5px #5fa8ff}100%{box-shadow:0 0 0 2px #ff5f5f,0 0 28px 5px #ff5f5f}}
+.slot.charging .tilt{animation:jit .09s linear infinite}
+.slot.charging .back{box-shadow:inset 0 0 0 5px #0c0e16,0 0 0 2px var(--tc),0 0 34px 8px var(--tc)}
+@keyframes jit{25%{transform:translate(1px,-1px) rotate(-.7deg)}50%{transform:translate(-1px,1px) rotate(.7deg)}75%{transform:translate(1px,1px)}}
+.newb{position:absolute;z-index:3;top:-7px;right:-7px;background:#ff3d71;color:#fff;font:800 10px/1 Sora,system-ui,sans-serif;padding:4px 6px;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.45);pointer-events:none}
+.slot .newb{opacity:0;transform:scale(.5);transition:.3s .2s}.slot.up .newb{opacity:1;transform:none}
+body.shake .app{animation:shake .55s}
+@keyframes shake{10%,50%,90%{transform:translate(-6px,3px)}30%,70%{transform:translate(6px,-3px)}}
+
+/* holo */
+.holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.5;z-index:2;
+background:repeating-linear-gradient(115deg,rgba(255,77,77,0) 0%,rgba(255,77,77,.55) 6%,rgba(255,225,77,.55) 12%,rgba(77,255,138,.55) 18%,rgba(77,210,255,.55) 24%,rgba(181,77,255,.55) 30%,rgba(255,77,77,0) 36%);
+background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);animation:holo 6s linear infinite}
+.hov .holo{animation:none}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.6),transparent 45%);mix-blend-mode:soft-light}
+@keyframes holo{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+

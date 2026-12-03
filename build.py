@@ -1,0 +1,45 @@
+"""Builds booster-pack-simulator.html from src/.
+
+    py build.py          write the HTML
+    py build.py --check  exit 1 if the HTML differs from a fresh build (someone edited the built file)
+
+src/shell.html is the page; its marker lines are replaced by the files listed below, in order.
+To add a file: create it in src/css or src/js and add its name to CSS or JS here.
+"""
+import pathlib, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+OUT = ROOT / 'booster-pack-simulator.html'
+
+CSS = ['base', 'pack', 'cards', 'gloamreach', 'open10', 'binder', 'stats', 'modals', 'responsive']
+JS = ['utils', 'storage', 'imagecache', 'sound', 'particles', 'odds', 'gloamreach', 'sources', 'state',
+      'views', 'pack', 'reveal', 'open10', 'binder', 'stats', 'saved', 'modals', 'events', 'start']
+MARKERS = {'<!-- build:css -->': ('css', CSS), '<!-- build:js -->': ('js', JS)}
+
+
+def read(p):
+    return p.read_text(encoding='utf-8').replace('\r\n', '\n')
+
+
+def build():
+    out = []
+    for line in read(SRC / 'shell.html').split('\n'):
+        if line.strip() in MARKERS:
+            sub, names = MARKERS[line.strip()]
+            for n in names:
+                s = read(SRC / sub / f'{n}.{sub}')
+                out.append(s[:-1] if s.endswith('\n') else s)   # drop only the final newline; blank lines stay
+        else:
+            out.append(line)
+    return '\n'.join(out).replace('\n', '\r\n').encode('utf-8')
+
+
+if __name__ == '__main__':
+    html = build()
+    if '--check' in sys.argv:
+        same = OUT.exists() and OUT.read_bytes() == html
+        print('build check: ' + ('OK, the HTML matches src/' if same else 'DIFFERENT: run py build.py (or move hand edits into src/)'))
+        sys.exit(0 if same else 1)
+    OUT.write_bytes(html)
+    print(f'built {OUT.name}: {len(html) // 1024} KB')
