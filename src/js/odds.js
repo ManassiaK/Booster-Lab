@@ -65,7 +65,7 @@ const GOD=1/500,GODW={4:50,5:35,6:15};
 /* only where a whole pack of different Epic-or-better cards exists */
 const canGod=(set,type)=>{const by=byTier(set);return[4,5,6].reduce((a,t)=>a+((by[t]||[]).length),0)>=packSize(type)};
 const godType=type=>type._god||(type._god={id:type.id+'-god',name:type.name,slots:[{n:packSize(type),w:GODW,foil:1}]});
-function buildPack(set,type=packType(set),god=Math.random()<GOD&&canGod(set,type)){
+function buildPack(set,type=packType(set),god=(devTake('god')||Math.random()<GOD)&&canGod(set,type)){
   const by=byTier(set),used=new Set(),out=[];if(god)type=godType(type);
   for(const s of type.slots){const d=slotDist(s.w,by);
     for(let i=0;i<s.n;i++){let t=roll(d);if(!t)continue;let pool=by[t],fresh=pool.filter(c=>!used.has(c.k));

@@ -12,4 +12,5 @@ try{
     $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='stats'))
   }
 }catch{}
+if(window.__bpsDev)force(window.__bpsDev);   /* dev switches set before the page loaded (tests) */
 FX.init();updateMute();walletTick();renderControls();chooseGame(st.game);

@@ -10,7 +10,7 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 - **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~188 KB). The owner opens it by double-clicking, so it runs from `file://`.
 - **The source:** it's built from `src/` (16 CSS and 28 JS files, each game's own in `games/`, plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
 - **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Noctara**, an original 150-card set drawn in code (25 per element: 8 Common, 6 Uncommon, 4 Rare, 2 Epic, 3 Ultra, 2 Secret; numbered /138 with the Secrets as 139–150).
-- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Noctara) the **chase card**, the P3 extras (**god packs**, a **play-money wallet**, **chaos packs**) and the P2 polish (keyboard and screen-reader support, long set names). Then the **modular refactor M1–M3** (`PLAN-modular-and-features.md`): `html` templates, config in one file, feature hooks and panels, and one file per game. It changed nothing visible (zero screenshot changes). Nothing is in progress.
+- **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Noctara) the **chase card**, the P3 extras (**god packs**, a **play-money wallet**, **chaos packs**) and the P2 polish (keyboard and screen-reader support, long set names). Then the **modular refactor M1–M3** (`PLAN-modular-and-features.md`): `html` templates, config in one file, feature hooks and panels, and one file per game. It changed nothing visible (zero screenshot changes). Then **M5**: tests split per feature, a 3-second unit tier, `fake_set`, and dev switches (`__bps.force`). Nothing is in progress.
 - **Last live checks** (Chrome on Windows 11, from `file://`):
   - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
   - **Pack art, 2026-12-03:** all three real games load their pack art, with no console errors.
@@ -41,7 +41,9 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 | `PLAN-modular-and-features.md` | The modular-code plan (M1–M3 built, M4–M6 open) and the ideas list (Part 2). |
 | `tests/run.py` | **The one command.** Rebuilds if needed, runs a tier, prints PASS/FAIL lines, writes logs to `tests/logs/` and diffs screenshots against `tests/baseline/` (local only, not in git). |
 | `tests/helpers.py` | Shared test code: the mock data for every source plus generated PNGs, `Ctx` (a fresh browser context per scenario), seeded packs, and the parallel scenario runner. |
-| `tests/test_mocked.py` | 19 scenarios with no real network: the odds simulation (10,000 packs per game), card keys, pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, backup, **pack types** (every template's odds, Pokémon eras, Yu-Gi-Oh! premium, the Collector switch, prices and per-type stats), the **chase card** (odds vs simulation, picking, counting, the celebration), **god packs**, the **wallet**, **chaos packs**, **keyboard and screen readers** (focus trap and return, arrow keys, the live region, long set names), and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
+| `tests/scenarios/<feature>.py` | **The tests, one file per feature**, found automatically: `odds`, `core` (html, hooks, game descriptors, prices, dev switches), `games`, `opening`, `open10`, `saves`, `pack_types`, `chase`, `god`, `wallet`, `chaos`, `a11y`. A file holds browser scenarios `s_<name>(b)` and unit checks `u_<name>(p)`, plus an optional `SERIAL` set. |
+| `tests/test_mocked.py` | Runs the 17 browser scenarios with no real network: pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, backup, the Collector switch, the **chase card**, **god packs**, the **wallet**, **chaos packs**, **keyboard and screen readers**, and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
+| `tests/test_unit.py` | **The unit tier** (~3 s): the 15 `u_` checks in one page load, no clicking. The odds simulation (10,000 packs per game) and every pack type's odds, odds that add up, rarity tiers, card keys, god packs, the Noctara set, saved-data cleaning and migrations, the html helper, hooks and panels, the game descriptors, prices and the dev switches. |
 | `tests/test_stress.py` | 25 hostile-input scenarios, each in a fresh browser with truly random packs: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error or console warning fails a scenario. |
 | `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint (`html` templates escape by themselves), the Pokémon API only behind the `file://` check, the hooks exist, the size budget (200 KB), color-mix fallbacks, lines ≤160 characters, every `data-act` has a handler (and every handler a button), and game names only in `games/`. |
 | `tests/test_live.py` | Checks the real sources. Per game it opens the default set and one pack, flips all the cards, zooms and opens the Binder. It reports the rarity → tier mapping, images (`blob:` vs `https:`), API calls with their CORS headers, cache hits and console errors. It writes `tests/shots/live_*.png` and `live_report.json`. |
@@ -54,10 +56,11 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 - Use `py` if `python` isn't found.
 
 ```bash
-py tests/run.py                            # smoke (~15 s): guards + 6 quick scenarios
-py tests/run.py full                       # every mocked scenario + screenshot diff (~90 s)
+py tests/run.py                            # smoke (~20 s): guards + unit + 4 quick scenarios
+py tests/run.py unit                       # guards + the unit checks only (~3 s): odds, storage, helpers
+py tests/run.py full                       # unit + every mocked scenario + screenshot diff (~2 min)
 py tests/run.py stress                     # the stress suite (~1 min); `all` = full + stress
-py tests/run.py full podium phone          # only scenarios whose name contains a word
+py tests/run.py full podium phone          # only scenarios and unit checks whose name contains a word
 py tests/run.py --accept                   # make the current screenshots the baseline
 py tests/test_mocked.py -j 1               # a suite directly, one scenario at a time
 py tests/run.py live                       # sparingly: ~2-4 API calls + ~15-25 images per game
@@ -217,6 +220,7 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 | HTML shell (`shell.html`) | Header (tabs, mute), `#games`, `#setbtn`, `#stage`, footer, modals `#zoom` `#picker` `#confirm`, `<canvas id="fx">` |
 | Utilities (`utils.js`) | `$`, `$$`, `wait`, **`esc`**, `hash`, `rng`, `natcmp`, `localDate`, `reduced`, and **`html`** (see *Templates* below): `raw(s)`, `Raw` |
 | Hooks (`hooks.js`) | `on(name, fn)`, `emit(name, …)`, `allowed(name, …)` (any listener can veto), `act({name: fn})` (button handlers), `onInput(selector, fn)`, `panel(where, {order, html})`, `panels(where, …)`. See *Hooks* below. |
+| Dev switches (`dev.js`) | `DEV`, `force(o)` (`__bps.force({god: 1, wallet: 300, date: '2027-01-01', seed: 42})`, or `window.__bpsDev` before load), `devTake(k)` (uses up one forced god pack), `seedRandom(n)`. Features read `DEV` or listen to `dev:force`. |
 | Config (`config.js`) | The numbers to tweak: `DEFAULT_GAME`, `PRICE` (per game), `WALLET`, `BACKUP_EVERY`, `TEAR`/`TEAR_END`, `SUSPENSE`, `O10`, `R10`, `RIP` (21 rip-sound keys). The odds stay in `TPL`/`GOD`. |
 | Storage (`storage.js`) | `LS` (prefix `bps.`), `isObj`/`obj`, **`SCHEMA`**, `STEPS` (numbered migrations), `cleanData(raw)` (validate + migrate; used at load and on restore), `COL`, `STATS`, `prefs`, `money`, `priceC(game, sk, type)`, `keyPrice(key)`, `getCache`/`putCache` |
 | Image cache (`imagecache.js`) | `IMG` (IndexedDB `bps-img`; queue of 3 at once, ≥110 ms apart; `noCors` hosts), `IMG.src(url)`, `IMG.prefetch`, `hydrate(root)` (turns `img[data-src]` into loaded images) |
@@ -237,7 +241,7 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 | Modals (`modals.js`) | `bindTilt`, `zoom`, `zoomBest`, `openPicker`, `drawPicker`, `ask` |
 | Events (`events.js`) | One delegated click handler (`data-act` → the `act` handlers; it zooms anything with `data-k`), the `change` handler for `onInput`, `keydown`, `visibilitychange`, and the test hook |
 | Start (`start.js`) | Prunes saved set data from an older `DV`, then picks the game and set |
-| Test hook | `window.__bps = {GOD, canGod, chaosCards, packHTMLFor, UNK, cleanData, buildPack, expected, expectedMix, packTypes, packType, cardChance, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll}`. **Keep it**: the tests use it. |
+| Test hook | `window.__bps = {GOD, canGod, chaosCards, packHTMLFor, UNK, cleanData, buildPack, expected, expectedMix, packTypes, packType, cardChance, TPL, OSET, tierPkmn, tierMtg, tierYgo, GAMES, st, byTier, zoom, packArt, renderPack, S, FX, revealAll, force, DEV, html, raw, on, emit, allowed, panel, panels, setCol, priceC, localDate, prefs, TIERS, packSize}`. **Keep it**: the tests use it. (`COL` and `STATS` are left out on purpose: resets replace them.) |
 
 **Open 10 state** (all on `st`):
 - `mode` is `'bulk'` during Open 10, and `bulk` holds the 10 packs.
@@ -284,11 +288,11 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 - After changing a pref, `setPref(key, value)` saves it and redraws.
 
 **Adding a game:**
-1. Create `src/js/games/<id>.js`: its tier function, and `GAMES.<id> = {short, g, sets(), cards()}` plus the optional fields listed above `GAMES` in `sources.js` (`wrapper()` draws its pack front, `art()` picks the featured art, `back` a real card back…).
+1. Create `src/js/games/<id>.js`: its tier function, and `GAMES.<id> = {short, g, tier, sets(), cards()}` plus the optional fields listed above `GAMES` in `sources.js` (`wrapper()` draws its pack front, `art()` picks the featured art, `back` a real card back…).
 2. Add a `TPL.<id>` entry in `odds.js` (a list of pack types; at least one without `pick`) and a `PRICE.<id>` in `config.js`.
 3. Create `src/css/games/<id>.css`: `body[data-game=<id>]` colors, the `.g-<id>` wrapper front, and its back.
 4. Add both files to `build.py` (`'games/<id>'`, after the other games).
-5. Add mocks in `tests/helpers.py` (`handle`), a scenario in `test_mocked.py`, and its keys to `s_card_keys`.
+5. Add mocks in `tests/helpers.py` (`handle`), a scenario in `tests/scenarios/games.py`, and its keys to `u_card_keys`. `u_games` checks the descriptor, odds, price and wrapper by itself.
 
 ---
 

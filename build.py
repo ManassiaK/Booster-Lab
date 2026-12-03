@@ -14,7 +14,7 @@ OUT = ROOT / 'booster-pack-simulator.html'
 
 CSS = ['base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'tear', 'cards', 'open10', 'chase',
        'extras', 'binder', 'stats', 'modals', 'responsive']
-JS = ['utils', 'hooks', 'config', 'storage', 'imagecache', 'sound', 'particles', 'odds', 'sources',
+JS = ['utils', 'hooks', 'dev', 'config', 'storage', 'imagecache', 'sound', 'particles', 'odds', 'sources',
       'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'state',
       'views', 'pack', 'reveal', 'open10', 'chase', 'extras', 'binder', 'stats', 'saved', 'modals', 'a11y', 'events', 'start']
 MARKERS = {'<!-- build:css -->': ('css', CSS), '<!-- build:js -->': ('js', JS)}

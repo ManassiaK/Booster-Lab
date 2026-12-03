@@ -701,7 +701,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const natcmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
-const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const localDate=()=>{if(DEV.date)return DEV.date;const d=new Date();   /* DEV: dev.js */
+return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Safe HTML templates. html`<b>${name}</b>` escapes every value; html`` results and raw(s) are markup already and go in
 as they are, so templates nest. Arrays are joined; null, undefined and false print nothing. Templates can spread over
@@ -733,6 +734,27 @@ const onInput=(sel,fn)=>INPUTS.push([sel,fn]);
 const PANELS={};
 const panel=(where,p)=>{const L=PANELS[where]||(PANELS[where]=[]);L.push(p);L.sort((a,b)=>a.order-b.order)};
 const panels=(where,...a)=>html`${(PANELS[where]||[]).map(p=>p.html(...a))}`;
+/* ---------- dev switches (tests, the console) ----------
+__bps.force({god:1, wallet:300, date:'2027-01-01', seed:42}), or the same object in window.__bpsDev before the page
+loads (a test's init script): start.js applies it before anything else runs.
+god: n     the next n packs are god packs (true = 1), in sets that can have one
+wallet: c  the play-money balance in cents, starting the wallet if it's off (false turns it off)
+date: 'YYYY-MM-DD'  pretend today is this day (wallet allowance, chase, fun facts); null = the real date
+seed: n    Math.random becomes a seeded generator, so packs repeat
+Features read DEV, or listen to 'dev:force' (the wallet does). */
+const DEV={};
+function force(o){
+o=Object.assign({},o);
+if('seed' in o){seedRandom(o.seed);delete o.seed}
+Object.assign(DEV,o);
+emit('dev:force',o);
+}
+/* uses up one of a counted switch (true counts as 1): true while there was one left */
+function devTake(k){const v=DEV[k];if(!v)return false;DEV[k]=v===true?0:v-1;return true}
+function seedRandom(seed){
+let s=seed|0;
+Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+}
 /* ---------- config: the numbers to tweak ----------
 Prices, the wallet, timings and the rip sound live here, so a change like "make the daily allowance $5" is one edit.
 The odds are not here: they live in TPL and GOD (odds.js). */
@@ -1222,7 +1244,7 @@ const GOD=1/500,GODW={4:50,5:35,6:15};
 /* only where a whole pack of different Epic-or-better cards exists */
 const canGod=(set,type)=>{const by=byTier(set);return[4,5,6].reduce((a,t)=>a+((by[t]||[]).length),0)>=packSize(type)};
 const godType=type=>type._god||(type._god={id:type.id+'-god',name:type.name,slots:[{n:packSize(type),w:GODW,foil:1}]});
-function buildPack(set,type=packType(set),god=Math.random()<GOD&&canGod(set,type)){
+function buildPack(set,type=packType(set),god=(devTake('god')||Math.random()<GOD)&&canGod(set,type)){
 const by=byTier(set),used=new Set(),out=[];if(god)type=godType(type);
 for(const s of type.slots){const d=slotDist(s.w,by);
 for(let i=0;i<s.n;i++){let t=roll(d);if(!t)continue;let pool=by[t],fresh=pool.filter(c=>!used.has(c.k));
@@ -1288,6 +1310,7 @@ ygCards:name=>'https://db.ygoprodeck.com/api/v7/cardinfo.php?cardset='+encodeURI
 /* The games, one file each in games/ (the game chips follow the build order). A game is
 {short, g:[two chip colors], sets(), cards(set,prog,check)}
 plus, as needed:
+tier(rarity)               the real games' rarity name -> tier (1-6)
 prefer(set), check(firstPage), ok(cards)  how autoPick chooses its default set (state.js)
 fixed:{id,name}, local()   one built-in set: no set picker, nothing downloaded (Noctara, Chaos)
 art(card), artAny          the featured art on the pack wrapper (no art(): the wrapper has its own design)
@@ -1433,6 +1456,7 @@ if(/ultra|illustration|\bex\b|\bgx\b|\bv\b|vmax|vstar|lv\.x|legend|prime|break|a
 if(r.includes('double')||r.includes('holo'))return 4;
 if(r!=='rare')unk('pkmn',r);return 3}
 GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
+tier:tierPkmn,   /* rarity name -> tier */
 /* Data comes from the pokemontcg.io team's own data files on GitHub (the API is built from them).
 Their API rejects every request from a file:// page (Origin: null) with a 5xx, so it's only a fallback. */
 async sets(){let L;
@@ -1469,6 +1493,7 @@ wrapper:(set,f,art,T,n)=>html`
 /* rarity -> tier */
 function tierMtg(r){const t={common:1,uncommon:2,rare:3,mythic:5,special:6,bonus:6}[r];if(!t)unk('mtg',String(r));return t||1}
 GAMES.mtg={short:'Magic',g:['#c97a34','#2e1c3d'],
+tier:tierMtg,   /* rarity name -> tier */
 /* Default set: a regular expansion, not Universes Beyond (crossovers like Star Trek). /sets has no UB flag,
 but every UB card has promo_types "universesbeyond" (checked live 2026-12-02; security_stamp doesn't tell them apart). */
 prefer:s=>s.sub==='expansion',
@@ -1517,6 +1542,7 @@ if(/starlight|ghost|quarter century|secret|collector|ultimate|platinum|prismatic
 if(/ultra|gold/.test(r))return 5;if(/super|shatterfoil|starfoil|mosaic/.test(r))return 4;
 if(/rare/.test(r)){if(r!=='rare')unk('ygo',r);return 3}if(r&&r!=='common')unk('ygo',r);return 1}
 GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
+tier:tierYgo,   /* rarity name -> tier */
 /* Default set: a core booster with Commons. Premium sets (e.g. Magnificent Maestros: Ultra and up only) make every pack all hits. */
 prefer:s=>!YGO_SPECIAL.test(s.name),
 ok:cs=>cs.some(c=>c.tier===1),
@@ -2375,6 +2401,11 @@ prefs.wallet.daily=isNaN(n)?0:Math.round(Math.min(999,Math.max(0,n))*100);
 i.value=(prefs.wallet.daily/100).toFixed(2);
 savePrefs();
 });
+/* dev switch: force({wallet: cents}) sets the balance (starting the wallet); force({wallet: false}) turns it off */
+on('dev:force',o=>{
+if(!('wallet' in o))return;
+setPref('wallet',o.wallet===false?null:Object.assign({daily:WALLET.daily,last:localDate()},prefs.wallet,{bal:o.wallet}));
+});
 /* god packs: counted, then celebrated when the pack is shown (single) or its row's turn comes (Open 10) */
 on('pack:recorded',(E,{ss})=>{if(E.god){STATS.god=(STATS.god||0)+1;ss.god=(ss.god||0)+1}});
 on('pack:shown',E=>{if(E.god)godFanfare()});
@@ -2881,7 +2912,8 @@ if((e.key==='Enter'||e.key===' ')&&(e.target.matches('.slot,.bc[data-k]')||e.tar
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.mode==='bulk'&&!st.bulkDone)finishBulk(st.packId,true)});
 window.__bps={
 GOD,canGod,chaosCards,packHTMLFor:set=>packHTML(set,null,1,false),UNK,cleanData,buildPack,expected,expectedMix,packTypes,packType,
-cardChance,TPL,OSET,tierPkmn,tierMtg,tierYgo,GAMES,st,byTier,zoom,packArt,renderPack,S,FX,revealAll
+cardChance,TPL,OSET,tierPkmn,tierMtg,tierYgo,GAMES,st,byTier,zoom,packArt,renderPack,S,FX,revealAll,
+force,DEV,html,raw,on,emit,allowed,panel,panels,setCol,priceC,localDate,prefs,TIERS,packSize
 };
 
 /* ---------- start ---------- */
@@ -2898,6 +2930,7 @@ st.flash='Backup restored.';
 $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='stats'))
 }
 }catch{}
+if(window.__bpsDev)force(window.__bpsDev);   /* dev switches set before the page loaded (tests) */
 FX.init();updateMute();walletTick();renderControls();chooseGame(st.game);
 }
 </script>

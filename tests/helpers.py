@@ -1,8 +1,10 @@
-"""Shared test code: the mocked card sources, a browser context per scenario, and the scenario runner.
+"""Shared test code: the mocked card sources, a browser context per scenario, fake sets, and the runners.
 
-A scenario is `async def s_<name>(b)` in a test file: it opens its own context with `async with Ctx(b) as x`,
-checks things with check()/assert, and returns x.errors (page errors and unexpected console errors/warnings).
-run_scenarios() runs them in parallel (SERIAL ones alone, for timing checks) and prints one PASS/FAIL line each.
+The tests live in tests/scenarios/<feature>.py, found automatically (load_scenarios). A file can hold:
+- `async def s_<name>(b)`: a browser scenario. It opens its own context with `async with Ctx(b) as x`, checks things
+  with check()/assert, and returns x.errors (page errors and unexpected console errors/warnings). test_mocked.py runs
+  them in parallel; names in the file's SERIAL set run alone (timing checks).
+- `async def u_<name>(p)`: a unit check of pure logic. test_unit.py runs them all in ONE loaded page (p), no clicking.
 """
 import asyncio, json, os, struct, sys, time, traceback, zlib
 from pathlib import Path
@@ -157,6 +159,7 @@ async def launch(p):
 SEED_JS = """(() => { const base = %d; let s = base, n = 0; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   for (const ev of ['click', 'keydown']) addEventListener(ev, () => { s = base + (++n) * 7919; }, true); })();"""
+DEV_JS = 'window.__bpsDev = Object.assign(window.__bpsDev || {}, %s);'   # read by start.js
 PHONE = dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
 
 class Ctx:
@@ -173,10 +176,18 @@ class Ctx:
         self.p.on('console', lambda m: self.errors.append(f'console {m.type}: {m.text}') if m.type in ('error', 'warning') and not any(x in m.text for x in EXPECTED) else None)
         await self.p.route('**/*', lambda r: handle(r, self.calls, self.fail) if not r.request.url.startswith('file:') else r.continue_())
         return self
-    async def go(self, init_js=None, wait='#pack'):
+    async def go(self, init_js=None, wait='#pack', dev=None):
+        """Opens the page. init_js runs before the page's own scripts; dev = dev switches set before load (see force)."""
         if init_js: await self.p.add_init_script(init_js)
+        if dev: await self.p.add_init_script(DEV_JS % json.dumps(dev))
         await self.p.goto(PAGE)
         if wait: await self.p.wait_for_selector(wait, timeout=15000)
+    async def force(self, o, reload=False):
+        """Dev switches (src/js/dev.js): {'god': 1, 'wallet': 300, 'date': '2027-01-01', 'seed': 42}.
+        reload=True sets them before the page loads instead (they stay on for later reloads of this context), then reloads."""
+        if not reload: return await self.p.evaluate('o => window.__bps.force(o)', o)
+        await self.p.add_init_script(DEV_JS % json.dumps(o))
+        await self.p.reload(); await self.p.wait_for_selector('#pack', timeout=15000)
     async def shot(self, name, el=None, full=False):
         """Saves tests/shots/<name>.png: the page (full=True: whole page) or one element (a selector)."""
         path = str(SHOTS / f'{name}.png')
@@ -219,11 +230,55 @@ async def finish_open10(p):
 
 LS = lambda key: f'JSON.parse(localStorage.getItem("bps.{key}"))'
 
+def fake_set(game='orig', tiers=None, rarities=None, **extra):
+    """A made-up set, as a JS expression for page.evaluate code (B = window.__bps there).
+    tiers={1: 60, 2: 30}: that many cards of each tier, named by TIERS. rarities=['Common', ...]: each name goes through
+    the game's own tier function (GAMES[game].tier). Extra fields (date='2025-01-01') go on the set.
+    Cards look like normalized ones: k = game + index, name 'c' + index."""
+    if tiers is not None:
+        items, rar, tier = [t for t, n in sorted(tiers.items()) for _ in range(n)], 'B.TIERS[r]', 'r'
+    else:
+        items, rar, tier = list(rarities), 'r', f'B.GAMES[{json.dumps(game)}].tier(r)'
+    head = json.dumps({'game': game, 'id': 'x', 'name': 'x', **extra})[1:-1]
+    return (f'((B, L) => ({{{head}, cards: L.map((r, i) => ({{k: {json.dumps(game)} + i, name: "c" + i, num: i, rarity: {rar}, tier: {tier}}}))}}))'
+            f'(window.__bps, {json.dumps(items)})')
+
+def days_from_today(n):
+    """The local date n days from today, 'YYYY-MM-DD' (for the date dev switch)."""
+    import datetime
+    return (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
+
+# ---------------- shared checks ----------------
+PODIUM = '''() => ({ranks: [...document.querySelectorAll(".podium .pc")].map(p => +p.dataset.rank), up: [...document.querySelectorAll(".podium .pc.up")].map(p => +p.dataset.rank),
+  keys: document.querySelectorAll(".podium .pc[data-k]").length, best1: document.querySelector(".pc.p1").classList.contains("bestcard"),
+  distinct: new Set([...document.querySelectorAll(".podium .pc")].map(p => p.dataset.k || p.dataset.kq)).size,
+  tiers: [...document.querySelectorAll(".podium .pc")].map(p => +p.className.match(/\\bt(\\d)/)[1])})'''
+
+ctr = lambda b: (b['x'] + b['width'] / 2, b['y'] + b['height'] * 0.4)
+
+async def pack_check(x, tag):
+    """The foil wrapper: both pieces, the face, the crinkle texture; then a mid-hover close-up of the pack."""
+    p = x.p
+    info = await p.evaluate('''() => { const b = document.querySelector('.pbody .pf'), t = document.querySelector('.ptop .pf');
+      const art = b && b.querySelector('.art img');
+      return {face: b ? b.className : '', both: !!(b && t),
+              clip: [document.querySelector('.pbody').style.clipPath.slice(0, 8), document.querySelector('.ptop').style.clipPath.slice(0, 8)],
+              crinkle: getComputedStyle(document.documentElement).getPropertyValue('--crinkle').trim().slice(0, 21),
+              art: art ? (art.dataset.u || art.dataset.src || '') : '', cards: document.querySelectorAll('.pbase .pcard .back').length} }''')
+    bb = await p.locator('#pack').bounding_box()
+    await p.mouse.move(bb['x'] + bb['width'] * .75, bb['y'] + bb['height'] * .3, steps=5); await p.wait_for_timeout(500)
+    await x.shot(f'{tag}_pack_hover', el='.packbox')
+    await p.mouse.move(5, 5); await p.wait_for_timeout(350)
+    assert info['both'] and info['clip'] == ['polygon(', 'polygon('] and info['crinkle'] == 'url(data:image/png;ba' and info['cards'] == 3, info
+    return info
+
 # ---------------- runner ----------------
 def _where(e):
-    """file:line of the deepest frame inside tests/ (the failing check)."""
-    fr = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).parent == HERE and Path(f.filename).name != 'helpers.py']         or [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).parent == HERE]
-    return f'{Path(fr[-1].filename).name}:{fr[-1].lineno}' if fr else ''
+    """file:line of the deepest frame in a test file (the failing check), e.g. scenarios/chase.py:41."""
+    runners = {'helpers.py', 'test_unit.py', 'test_mocked.py'}
+    fr = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).resolve().is_relative_to(HERE)]
+    fr = [f for f in fr if Path(f.filename).name not in runners] or fr
+    return Path(fr[-1].filename).resolve().relative_to(HERE).as_posix() + f':{fr[-1].lineno}' if fr else ''
 
 async def run_scenarios(module_globals, words=(), jobs=4, serial=()):
     """Runs every s_<name> in module_globals whose name contains one of `words` (all if none).
@@ -252,6 +307,22 @@ async def run_scenarios(module_globals, words=(), jobs=4, serial=()):
     bad = [n for n, ok in results if not ok]
     print(f'\n{len(results) - len(bad)} of {len(results)} scenarios passed' + (f'; failed: {", ".join(bad)}' if bad else ''))
     return 1 if bad else 0
+
+def load_scenarios():
+    """Imports every tests/scenarios/*.py. Returns ({s_name: fn}, {u_name: fn}, SERIAL names), in file order."""
+    import importlib.util
+    scen, units, serial = {}, {}, set()
+    for f in sorted((HERE / 'scenarios').glob('*.py')):
+        if f.name.startswith('_'): continue
+        spec = importlib.util.spec_from_file_location(f'scenarios.{f.stem}', f)
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        serial |= set(getattr(m, 'SERIAL', ()))
+        for n, fn in vars(m).items():
+            if n[:2] in ('s_', 'u_') and callable(fn) and fn.__module__ == m.__name__:
+                d = scen if n[0] == 's' else units
+                if n in d: raise SystemExit(f'{n} is defined twice (second time in tests/scenarios/{f.name})')
+                d[n] = fn
+    return scen, units, serial
 
 def cli(module_globals, serial=()):
     """`py test_x.py [words] [-j N]`: run the matching scenarios."""

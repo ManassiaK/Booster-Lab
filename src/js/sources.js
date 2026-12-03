@@ -36,6 +36,7 @@ const API={
 /* The games, one file each in games/ (the game chips follow the build order). A game is
      {short, g:[two chip colors], sets(), cards(set,prog,check)}
    plus, as needed:
+     tier(rarity)               the real games' rarity name -> tier (1-6)
      prefer(set), check(firstPage), ok(cards)  how autoPick chooses its default set (state.js)
      fixed:{id,name}, local()   one built-in set: no set picker, nothing downloaded (Noctara, Chaos)
      art(card), artAny          the featured art on the pack wrapper (no art(): the wrapper has its own design)

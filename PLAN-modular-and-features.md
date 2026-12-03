@@ -146,7 +146,7 @@ Measured on the current source (181 KB in 33 files).
 - **Nothing moves in your saved data:** the same fields stay in the same places. So there's no schema bump and no migration.
 - Migrations (`STEPS`) stay in one place.
 
-### M5. Tests per feature and dev switches (M)
+### M5. Tests per feature and dev switches (M)  **(built 2026-12-03, except the optional dev panel)**
 
 1. **Split `test_mocked.py`** into `tests/scenarios/<feature>.py`, found automatically.
    - `py tests/run.py full chase` still works.

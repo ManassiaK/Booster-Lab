@@ -1,7 +1,8 @@
 """One command for every test. Prints only what matters; full output goes to tests/logs/<suite>.log.
 
-    py tests/run.py                 smoke: guards + 6 quick scenarios (~20 s). After every change.
-    py tests/run.py full            guards + every mocked scenario + screenshot diff. Before saying "done".
+    py tests/run.py                 smoke: guards + unit + 4 quick scenarios (~20 s). After every change.
+    py tests/run.py unit            guards + the unit checks only (a few seconds): odds, storage, helpers.
+    py tests/run.py full            guards + unit + every mocked scenario + screenshot diff. Before saying "done".
     py tests/run.py stress          the stress suite. After changes to flows, timers or saved data.
     py tests/run.py all             full + stress.
     py tests/run.py live [args]     real APIs (sparingly): passes args on, e.g. --games pkmn
@@ -20,7 +21,7 @@ ROOT = HERE.parent
 LOGS = HERE / 'logs'; LOGS.mkdir(exist_ok=True)
 SHOTS, BASE, DIFF = HERE / 'shots', HERE / 'baseline', LOGS / 'diff'
 PY = sys.executable
-SMOKE = ['odds', 'card_keys', 'single_pack', 'legacy_saves', 'phone_swipe', 'instant_images']
+SMOKE = ['single_pack', 'legacy_saves', 'phone_swipe', 'instant_images']   # the odds and card keys are unit checks now
 PIXEL, SHARE = 48, 0.004   # a pixel "changed" if a channel moves > PIXEL; a shot "changed" if > SHARE of its pixels did
 # shots taken mid-animation (tear, live reveal, podium turning): timing moves them a little every run
 TIMING = ('06a_', '06b_', '06c_', '06e_', '19_m', '19a_', '02b_', '01b_', '_pack_hover'); TIMING_SHARE = 0.08
@@ -48,7 +49,7 @@ def suite(name, script, args=()):
         r = subprocess.run([PY, str(HERE / script), *args], cwd=HERE, stdout=f, stderr=subprocess.STDOUT,
                            env={**__import__('os').environ, 'PYTHONIOENCODING': 'utf-8'})
     lines = log.read_text(encoding='utf-8', errors='replace').splitlines()
-    keep = [l for l in lines if l.startswith(('PASS', 'FAIL', '      ', 'guards:', 'STOP')) or 'scenarios passed' in l or 'Traceback' in l or 'Error' in l[:40]]
+    keep = [l for l in lines if l.startswith(('PASS', 'FAIL', '      ', 'guards:', 'STOP')) or 'scenarios passed' in l or 'checks passed' in l or 'Traceback' in l or 'Error' in l[:40]]
     for l in keep: print('  ' + l[:400])
     print(f'{"OK  " if r.returncode == 0 else "BAD "} {name} ({time.time() - t0:.0f}s, log: tests/logs/{log.name})')
     return r.returncode == 0
@@ -99,12 +100,14 @@ def accept():
 
 def main(args):
     if '--accept' in args: accept(); return 0
-    tier = args[0] if args and args[0] in ('smoke', 'full', 'stress', 'all', 'live', 'diff') else 'smoke'
+    tier = args[0] if args and args[0] in ('smoke', 'unit', 'full', 'stress', 'all', 'live', 'diff') else 'smoke'
     words = [a for a in args if a != tier]
     if tier == 'diff': diff_shots(); return 0
     if not build(): return 1
     if tier == 'live': return 0 if suite('live', 'test_live.py', words) else 1
     ok = suite('guards', 'test_guards.py')
+    if tier in ('smoke', 'unit', 'full', 'all'):
+        ok &= suite('unit', 'test_unit.py', words)
     if tier in ('smoke', 'full', 'all'):
         ok &= suite('mocked', 'test_mocked.py', words or (SMOKE if tier == 'smoke' else []))
     if tier in ('stress', 'all'):

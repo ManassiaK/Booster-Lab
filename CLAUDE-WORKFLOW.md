@@ -40,8 +40,9 @@ py tests/map.py               # the whole map (~180 lines)
 ## 4. Testing
 
 ```bash
-py tests/run.py                 # smoke: after every edit (~15 s)
-py tests/run.py full            # before saying "done": every scenario + screenshot diff (~90 s)
+py tests/run.py                 # smoke: after every edit (~20 s)
+py tests/run.py unit            # odds, storage, helpers only (~3 s): try odds and saved-data changes here first
+py tests/run.py full            # before saying "done": unit + every scenario + screenshot diff (~2 min)
 py tests/run.py stress          # flows, timers, saved data (~1 min)
 py tests/run.py full podium     # only matching scenarios (any tier)
 py tests/run.py --accept        # after checking changed shots: make them the baseline
@@ -54,8 +55,12 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
 - **The visual lab** shows one state without a test run: `py tests/lab.py rarities | zoom 6 | pack mtg | open10-live | podium | binder | stats` (add `--phone`). It writes `tests/shots/lab_*.png`.
 
 **Writing tests** (helpers in `tests/helpers.py`):
+- **Where tests live:** `tests/scenarios/<feature>.py`, found automatically. A new feature gets its own file; nothing to register.
+- **A unit check** is `async def u_<name>(p)`: pure logic on the one shared page (`window.__bps` holds the functions), checked with `check()`. Use it whenever no clicking is needed: it costs milliseconds instead of seconds. Leave the page as you found it (undo pref changes).
+- **Made-up sets:** `fake_set('pkmn', rarities=PK_RAR)` or `fake_set(tiers={1: 60, 2: 30, 6: 5})` gives a JS expression for a set to use inside `p.evaluate`.
+- **Dev switches:** `await x.force({'god': 1})` (the next pack is a god pack), `{'wallet': 300}` (cents), `{'date': days_from_today(3)}`, `{'seed': 42}`. `reload=True` sets them before the page loads (needed for the date, which the wallet reads at startup). `x.go(dev={...})` does the same on the first load.
 - **A scenario** is `async def s_<name>(b)` that opens `async with Ctx(b) as x`, then `await x.go()`, checks things, and returns `x.errors`. The runner picks it up automatically.
-- **Timing-sensitive scenarios** go in `SERIAL`, so they run alone and not alongside the parallel ones.
+- **Timing-sensitive scenarios** go in their file's `SERIAL` set, so they run alone and not alongside the parallel ones.
 - **`x.calls`** is that context's request log. Use it, not the global `CALLS`. Each context gets its own one-time Scryfall 503.
 - **Seeded packs:** the mocked tests seed `Math.random`, and every click or key press reseeds it, so packs repeat run to run. The stress tests use `seed=None`, so their packs are random.
 - **Fake time:** `await p.clock.install()` before `x.go()`, then `await p.clock.run_for(ms)` to skip waits (see `s_many_packs`). Only use it where the timing isn't what's being tested, because CSS animations still run in real time.

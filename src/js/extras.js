@@ -74,6 +74,11 @@ onInput('[data-wallet]',i=>{
   i.value=(prefs.wallet.daily/100).toFixed(2);
   savePrefs();
 });
+/* dev switch: force({wallet: cents}) sets the balance (starting the wallet); force({wallet: false}) turns it off */
+on('dev:force',o=>{
+  if(!('wallet' in o))return;
+  setPref('wallet',o.wallet===false?null:Object.assign({daily:WALLET.daily,last:localDate()},prefs.wallet,{bal:o.wallet}));
+});
 /* god packs: counted, then celebrated when the pack is shown (single) or its row's turn comes (Open 10) */
 on('pack:recorded',(E,{ss})=>{if(E.god){STATS.god=(STATS.god||0)+1;ss.god=(ss.god||0)+1}});
 on('pack:shown',E=>{if(E.god)godFanfare()});

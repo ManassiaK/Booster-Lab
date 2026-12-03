@@ -10,6 +10,7 @@ function tierYgo(r){r=(r||'').toLowerCase();if(/short print/.test(r))return 1;
   if(/ultra|gold/.test(r))return 5;if(/super|shatterfoil|starfoil|mosaic/.test(r))return 4;
   if(/rare/.test(r)){if(r!=='rare')unk('ygo',r);return 3}if(r&&r!=='common')unk('ygo',r);return 1}
 GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
+  tier:tierYgo,   /* rarity name -> tier */
   /* Default set: a core booster with Commons. Premium sets (e.g. Magnificent Maestros: Ultra and up only) make every pack all hits. */
   prefer:s=>!YGO_SPECIAL.test(s.name),
   ok:cs=>cs.some(c=>c.tier===1),

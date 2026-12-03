@@ -24,7 +24,7 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
   - Respect the limits: YGOPRODeck bans your IP for an hour above 20 requests/second, and Scryfall allows 2 searches/second.
 - **Code:**
   - Odds live in `TPL`.
-  - Keep the `window.__bps` test hook.
+  - Keep the `window.__bps` test hook and the dev switches (`dev.js`, `__bps.force`).
   - Bump `DV` when card normalization changes. Never change how card keys `k` are built.
   - Use `/* */` comments in the JS, not `//`.
 - **Ask the owner** before building anything on the "ask before building" list in `HISTORY.md`.
@@ -32,10 +32,11 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
 
 ## Test
 ```bash
-py tests/run.py               # smoke (~15 s): guards + 6 quick scenarios. After every change.
-py tests/run.py full          # all mocked scenarios + screenshot diff (~90 s). Before saying "done".
+py tests/run.py               # smoke (~20 s): guards + unit + 4 quick scenarios. After every change.
+py tests/run.py unit          # unit checks only (~3 s): odds, saved data, helpers. Try these first.
+py tests/run.py full          # unit + all mocked scenarios + screenshot diff (~2 min). Before saying "done".
 py tests/run.py stress        # after changes to flows, timers or saved data (~1 min)
-py tests/run.py full podium   # only the scenarios whose name matches
+py tests/run.py full podium   # only the scenarios whose name matches (tests are in tests/scenarios/<feature>.py)
 py tests/run.py live          # real APIs, sparingly (--games pkmn|mtg|ygo, --profile <dir>)
 ```
 Pass means `ALL PASS`. After each change, follow `CLAUDE-WORKFLOW.md` section 5: tests, changed screenshots only, docs if behavior changed, and a short "what to try" for the owner.

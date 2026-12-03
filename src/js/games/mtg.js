@@ -2,6 +2,7 @@
 /* rarity -> tier */
 function tierMtg(r){const t={common:1,uncommon:2,rare:3,mythic:5,special:6,bonus:6}[r];if(!t)unk('mtg',String(r));return t||1}
 GAMES.mtg={short:'Magic',g:['#c97a34','#2e1c3d'],
+  tier:tierMtg,   /* rarity name -> tier */
   /* Default set: a regular expansion, not Universes Beyond (crossovers like Star Trek). /sets has no UB flag,
      but every UB card has promo_types "universesbeyond" (checked live 2026-12-02; security_stamp doesn't tell them apart). */
   prefer:s=>s.sub==='expansion',

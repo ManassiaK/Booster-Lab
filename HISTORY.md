@@ -6,6 +6,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **M5 approved** ("Start m5"): tests per feature, a unit tier, fake sets, dev switches. The hidden `#dev` panel (item 5) waits for the owner's call. |
+| 2026-12-03 | **Commit after each phase** of multi-phase work (the owner's request after M1–M3 landed as one commit). |
 | 2026-12-03 | **Modular refactor M1–M3 approved** ("Start with m1, then m2, then m3", from `PLAN-modular-and-features.md`): pure refactors, nothing visible changes. M4–M6 and the Part 2 ideas wait for the owner. |
 | 2026-12-03 | **Phase D approved** ("Start phase d"), including **backup files** (export/import, formerly a P3 item). The backup hint shows on Stats only. |
 | 2026-12-03 | **One session for everything:** the owner keeps all work in this one session. Don't suggest new chats or sessions per feature. |
@@ -37,6 +39,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 ## Changes after v2 (all 2026-12-03)
 
+- **M5, tests per feature:** `test_mocked.py` split into `tests/scenarios/<feature>.py` (found automatically); a unit tier (`py tests/run.py unit`, 15 checks in ~3 s, also part of smoke and full) took over the odds, card keys, god-pack, pack-type and saved-data logic, plus new checks of the html helper, hooks, game descriptors, prices and migrations; `fake_set()`; dev switches `__bps.force({god, wallet, date, seed})` (`dev.js`) replace the test-only Math.random and localStorage tricks. Each real game's descriptor now has `tier`. No visible change.
 - **Modular refactor M1–M3** (zero screenshot changes; full, stress and guards pass):
   - **M1:** `html` tagged templates that escape every value; config numbers in `config.js`; `refresh`, `setPref` and `keep` helpers; `build.py` strips indentation; lines ≤160 characters (guarded).
   - **M2:** `hooks.js`: events (`pack:recorded`, `card:revealed`, `bulk:done`…), vetoes (`pack:canOpen`), `act()` button handlers (guarded), `onInput`, and panels. Chase, wallet, god packs, stats bookkeeping and screen-reader lines now listen instead of being called from the core; the Stats page and the zoom are lists of panels.
