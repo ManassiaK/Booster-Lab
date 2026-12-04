@@ -108,11 +108,11 @@ async function runBulk(id){
     row.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
     for(let ci=0;ci<P[pi].length;ci++){
       const sp=O10[o10()];if(!sp)return finishBulk(id);if(!live())return;
-      const e=P[pi][ci],m=ms[ci],pause=sp.pause[e.t]||0,loud=!e.hush;   /* hush: see TPL quiet */
-      if(pause&&!reduced){m.classList.add('charging');if(loud)S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
-      m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;if(loud)S.tick();
+      const e=P[pi][ci],m=ms[ci],pause=sp.pause[e.t]||0;
+      if(pause&&!reduced){m.classList.add('charging');S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
+      m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;S.tick();
       tally[e.t]=(tally[e.t]||0)+1;if(e.isNew)nNew++;const tl=$('#btally');if(tl)tl.innerHTML=tallyChips(tally);prog(pi);
-      if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);if(loud)S.chimeQ(e.t)}
+      if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);S.chimeQ(e.t)}
       if(e.t>=6){shake();S.boom()}
       emit('card:revealed',m,e,'bulk');
       await wait(sp.card);
@@ -154,13 +154,12 @@ function finishBulk(id,quiet){
    (Secret: shake + boom). Reduced motion renders it face-up, so only the best card's burst plays. */
 function bulkFinale(id){
   const ok=()=>id===st.packId&&st.tab==='open'&&st.mode==='bulk'&&st.bulkDone,pc=r=>$(`.pc[data-rank="${r}"]`,stage),tier=p=>+p.className.match(/\bt(\d)/)[1];
-  const quiet=(st.bulk[0]||{}).quiet||0,loud=p=>tier(p)>=quiet;   /* TPL quiet: only cards from that tier up make a sound */
   const fx=(p,big)=>{
     if(!p.isConnected)return;
     const t=tier(p),r=p.querySelector('.inner').getBoundingClientRect();
     if(t>=3){
       FX.burst(r.left+r.width/2,r.top+r.height/2,t,big?1:.35);
-      if(loud(p))big?S.chime(t):S.chimeQ(t)
+      big?S.chime(t):S.chimeQ(t)
     }if(big&&t>=6){
       shake();
       S.boom()
@@ -173,7 +172,7 @@ function bulkFinale(id){
     p.classList.add('up');
     p.dataset.k=p.dataset.kq;
     delete p.dataset.kq;
-    if(loud(p))S.flip(big?1:.7);
+    S.flip(big?1:.7);
     setTimeout(()=>ok()&&fx(p,big),220)
   };
   const b=pc(1);if(!b)return;
@@ -185,7 +184,7 @@ function bulkFinale(id){
     if(!ok()||!b||b.classList.contains('up'))return;
     if(t>=3){
       b.classList.add('charging');
-      if(loud(b))S.charge(t,hold)
+      S.charge(t,hold)
     }setTimeout(()=>turn(1,1),hold)
   },1450);
 }
