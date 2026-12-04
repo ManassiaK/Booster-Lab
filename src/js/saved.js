@@ -93,3 +93,4 @@ panel('stats',{order:70,html:()=>html`
 on('view:stats',showSaved);
 /* prefs.backup: when the last backup was made */
 savedPref('backup',objPref);
+achievement({g:'Fun',id:'backup',icon:'💾',name:'Safe keeping',desc:'Save a backup file.',test:()=>!!prefs.backup});

@@ -87,3 +87,4 @@ savedPref('chase',ch=>{
   }
   return ch;
 });
+achievement({g:'Fun',id:'chase',icon:'🎯',name:'Got it!',desc:'Pull your chase card.',test:()=>Object.values(prefs.chase||{}).some(c=>c.got)});

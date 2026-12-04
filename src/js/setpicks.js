@@ -3,17 +3,18 @@
    (Favorites and Recent above the full list, when not searching).
    - prefs.fav: set keys ('game:id') starred in the picker.
    - prefs.recent: set keys, the latest first (the last RECENT_MAX opened by hand or auto-picked).
-   - prefs.sizes: {setKey: card count}, kept when a set opens, so completion matches the Binder before the set loads again. */
+   - prefs.sizes: {setKey: card count}, kept when any set opens (Noctara too), so completion matches the Binder before the
+     set loads again; the achievements read it too. */
 const RECENT_MAX=15,RECENT_SHOW=5;
 const keyList=v=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'))]:undefined;
 savedPref('fav',keyList);
 savedPref('recent',v=>{const L=keyList(v);return L&&L.slice(0,RECENT_MAX)});
 savedPref('sizes',v=>{if(!isObj(v))return;for(const k in v)if(!(Number.isInteger(v[k])&&v[k]>0))delete v[k];return v});
 on('set:selected',set=>{
-  if(GAMES[set.game].fixed)return;
+  if(set.cards.some(c=>c.sk))return;   /* Chaos: its cards count in their own sets */
   const sk=setKey(set);
-  prefs.recent=[sk].concat((prefs.recent||[]).filter(k=>k!==sk)).slice(0,RECENT_MAX);
-  (prefs.sizes||(prefs.sizes={}))[sk]=set.cards.length;
+  (prefs.sizes||(prefs.sizes={}))[sk]=set.cards.length;   /* every set, Noctara too: the achievements read it */
+  if(!GAMES[set.game].fixed)prefs.recent=[sk].concat((prefs.recent||[]).filter(k=>k!==sk)).slice(0,RECENT_MAX);
   savePrefs();
 });
 /* percent of the set owned, or null before the first pull */

@@ -46,3 +46,13 @@ table.odds{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
 .lbar{position:relative;height:8px;margin:6px 0 4px;border-radius:99px;background:linear-gradient(90deg,#d6485a,#8a93ad 50%,#ffc83d)}
 .lbar i{position:absolute;top:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;transform:translateY(-50%);
   background:#fff;box-shadow:0 0 0 3px var(--panel),0 2px 6px rgba(0,0,0,.5)}
+/* achievements (achievements.js) */
+.abar{width:100%;margin:2px 0 12px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.alatest{margin-bottom:10px}
+.at{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);opacity:.55}
+.at .ai{font-size:22px;width:30px;text-align:center;filter:grayscale(1)}
+.at div{display:flex;flex-direction:column;min-width:0}.at b{font-size:13px}.at em{font-style:normal;font-size:11px;color:var(--dim)}
+.at.on{opacity:1;border-color:rgba(255,207,74,.45)}.at.on .ai{filter:none}
+.achd summary{cursor:pointer;color:var(--dim);font-size:13px;font-weight:600;padding:4px 0}
+.ag{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}

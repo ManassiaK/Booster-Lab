@@ -108,3 +108,4 @@ savedPref('wallet',w=>{
   if(typeof w.last!=='string')w.last='';
   return w;
 });
+achievement({g:'Fun',id:'god',icon:'👑',name:'Blessed',desc:'Open a god pack.',test:X=>(X.S.god||0)>0});

@@ -33,3 +33,4 @@ GAMES.chaos={short:'Chaos',g:['#ff5a36','#7a45e0'],
     <div class="cswirl"></div><div class="cq">?</div><div class="pname">${set.name}</div><div class="psub">${n} CARD MIXED PACK</div>`
 };
 panel('pack:below',{order:10,html:set=>set.game==='chaos'?chaosInfo(set):''});
+achievement({g:'Games',id:'chaos',icon:'🌀',name:'Into the chaos',desc:'Open a Chaos pack.',test:X=>((X.S.sets['chaos:mix']||{}).packs||0)>0});

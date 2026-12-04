@@ -27,3 +27,5 @@ details.wallet{margin-top:10px}
 .msline{margin:6px 0 0}.msline b{color:var(--ink)}
 .msfoil{color:#ffd24a!important}
 .pkpct.done{color:#ffd24a}
+#ctoast.ach{color:#fff;background:linear-gradient(135deg,#3a2f74,#5a46b0)}
+#ctoast .aico{font-size:24px}

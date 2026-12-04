@@ -119,3 +119,5 @@ GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
 /* when a real game's set won't load, offer Noctara: it needs no connection */
 panel('error:actions',{order:10,html:g=>g==='orig'?'':html`<button class="btn" data-act="goorig">Play Noctara (offline)</button>`});
 act({goorig(){chooseGame('orig')}});
+achievement({g:'Collection',id:'element',o:60,icon:'🔥',name:'Elemental',desc:'Own all 25 Noctara cards of one element.',
+  test:()=>{const c=COL['orig:gloam']||{};return Object.keys(ELEM).some(el=>OSET.cards.filter(x=>x.el===el).every(x=>c[x.k]))}});

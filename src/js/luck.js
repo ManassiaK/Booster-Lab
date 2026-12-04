@@ -44,8 +44,7 @@ function luckTile(label,L,since){
       <em>luckier than ${p<50?'only ':''}${p}% of openers · ${L.h} Epic+ vs ${L.mu.toFixed(1)} expected in ${L.n} packs${since}</em></div>`;
 }
 function luckHTML(set,ss){
-  const all={n:0,mu:0,v:0,h:0};
-  for(const s of Object.values(STATS.sets))if(s.luck)for(const k in all)all[k]+=s.luck[k]||0;
+  const all=overallLuck();
   const since=all.n&&all.n<STATS.packs?' (since the luck meter arrived)':'';
   return html`
     <div class="money luck" id="luck"><div class="mtop"><div><b>Luck meter</b></div></div>
@@ -58,3 +57,9 @@ on('pack:recorded',(E,{set,ss,type})=>{
   L.n++;L.mu+=s.mu;L.v+=s.v;L.h+=E.filter(e=>e.t>=HIT).length;
 });
 expose({hitStats,normCdf,setLuck,luckPct});
+/* overall luck, as the meter shows it */
+function overallLuck(){const all={n:0,mu:0,v:0,h:0};for(const s of Object.values(STATS.sets))if(s.luck)for(const k in all)all[k]+=s.luck[k]||0;return all}
+achievement({g:'Fun',id:'lucky',icon:'🍀',name:'Born lucky',desc:'Be luckier than 90% of openers over 50+ packs.',
+  test:()=>{const L=overallLuck();return L.n>=50&&luckPct(L)>=90}});
+achievement({g:'Fun',id:'unlucky',icon:'🌧️',name:'Character building',desc:'Be unluckier than 90% of openers over 50+ packs.',
+  test:()=>{const L=overallLuck();return L.n>=50&&luckPct(L)<=10}});

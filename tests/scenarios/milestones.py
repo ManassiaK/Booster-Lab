@@ -1,10 +1,5 @@
 """Set completion milestones (25/50/75/100%, after the cards are shown) and the master set (every foil-able card as a foil)."""
-from helpers import Ctx, check
-
-# every toast, in order, as text
-WATCH = '''() => { window.toasts = []; new MutationObserver(() => { const t = document.querySelector('#ctoast');
-  if (t && t.classList.contains('show')) { const s = t.innerText.replace(/\\s+/g, ' '); if (window.toasts.at(-1) !== s) window.toasts.push(s) } })
-  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['class']}) }'''
+from helpers import WATCH_TOASTS, Ctx, check
 
 
 async def u_milestones(p):
@@ -25,7 +20,7 @@ async def s_milestones(b):
     the pack that completes the set says "complete!"; the Binder then shows the gold Complete mark and the master set line."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
-        await p.evaluate(WATCH)
+        await p.evaluate(WATCH_TOASTS)
         await p.evaluate('location.hash = "#dev"'); await p.wait_for_selector('#devpanel')
         await p.click('[data-act=devset][data-val=small]'); await p.wait_for_function('window.__bps.st.set.id === "dev-small"')
         async def pack(first):

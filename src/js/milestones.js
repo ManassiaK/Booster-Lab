@@ -54,3 +54,5 @@ panel('binder:head',{order:10,html:(set,col)=>{
 }});
 panel('zoom:info',{order:30,html:c=>foilsOf(c.sk||setKey(st.set))[c.k]?html`<span class="zm msfoil">✦ Pulled as a foil</span>`:''});
 expose({msOf,foilTiers,masterOf});
+achievement({g:'Collection',id:'master',o:50,icon:'✦',name:'Master',desc:'Complete a master set: every foil-able card as a foil.',
+  test:()=>{const s=st.set;if(!s||mixed(s))return false;const M=masterOf(s);return M.n>0&&M.got===M.n}});

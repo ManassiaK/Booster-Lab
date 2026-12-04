@@ -205,3 +205,4 @@ panel('settings',{order:20,html:()=>setRow('Open 10 speed',
   selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10||'normal'),
   'Instant goes straight to the results')});
 onInput('[data-o10]',i=>{prefs.o10=i.value;savePrefs();$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10))});
+achievement({g:'Fun',id:'open10',icon:'🔟',name:'Ten at once',desc:'Finish an Open 10.',test:X=>!!X.bulk});

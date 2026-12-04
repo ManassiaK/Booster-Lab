@@ -577,6 +577,8 @@ background:linear-gradient(135deg,#fff4c8,#ffcf4a 55%,#e8a92c)}
 .msline{margin:6px 0 0}.msline b{color:var(--ink)}
 .msfoil{color:#ffd24a!important}
 .pkpct.done{color:#ffd24a}
+#ctoast.ach{color:#fff;background:linear-gradient(135deg,#3a2f74,#5a46b0)}
+#ctoast .aico{font-size:24px}
 /* binder */
 .bhead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;padding:20px 0 14px}
 .bt h2{margin:0;font-size:26px;line-height:1.1}.bt p{margin:4px 0 8px;color:var(--dim)}
@@ -650,6 +652,16 @@ border:1px solid rgba(255,200,61,.35);color:#ffe2a0;font-size:13px;text-align:ce
 .lbar{position:relative;height:8px;margin:6px 0 4px;border-radius:99px;background:linear-gradient(90deg,#d6485a,#8a93ad 50%,#ffc83d)}
 .lbar i{position:absolute;top:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;transform:translateY(-50%);
 background:#fff;box-shadow:0 0 0 3px var(--panel),0 2px 6px rgba(0,0,0,.5)}
+/* achievements (achievements.js) */
+.abar{width:100%;margin:2px 0 12px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.alatest{margin-bottom:10px}
+.at{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);opacity:.55}
+.at .ai{font-size:22px;width:30px;text-align:center;filter:grayscale(1)}
+.at div{display:flex;flex-direction:column;min-width:0}.at b{font-size:13px}.at em{font-style:normal;font-size:11px;color:var(--dim)}
+.at.on{opacity:1;border-color:rgba(255,207,74,.45)}.at.on .ai{filter:none}
+.achd summary{cursor:pointer;color:var(--dim);font-size:13px;font-weight:600;padding:4px 0}
+.ag{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 /* modals */
 .modal{position:fixed;inset:0;z-index:40;background:rgba(5,6,12,.74);-webkit-backdrop-filter:blur(6px);
 backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -786,6 +798,7 @@ is the build order (build.py). allowed(name, ...args) asks them all: false if an
 - onInput(selector, fn, live) runs fn(input) when a matching input changes; with live, on every keystroke instead.
 - panel(where, {order, html(...args)}) adds a block to a screen, and panels(where, ...args) draws them, by order.
 - shortcut(key, label, run) adds a keyboard shortcut (one key, lower case); run() returns false when it doesn't apply.
+- achievement({id, g, icon, name, desc, test(X)}) adds a badge; achievements.js checks it and lists it.
 The events, the panel slots and their arguments are listed in DEV-GUIDE section 4. */
 const HOOKS={};
 const on=(name,fn)=>{(HOOKS[name]||(HOOKS[name]=[])).push(fn)};
@@ -800,6 +813,8 @@ const panel=(where,p)=>{const L=PANELS[where]||(PANELS[where]=[]);L.push(p);L.so
 const panels=(where,...a)=>html`${(PANELS[where]||[]).map(p=>p.html(...a))}`;
 const KEYS=[];
 const shortcut=(key,label,run)=>KEYS.push({key,label,run});   /* run by shortcuts.js, which also lists them (?) */
+const ACHS=[];
+const achievement=a=>ACHS.push(a);   /* checked and shown by achievements.js */
 /* Test hook: a feature adds its own functions to window.__bps with expose({name}) (events.js builds __bps) */
 const TEST={};
 const expose=o=>Object.assign(TEST,o);
@@ -1516,6 +1531,8 @@ return html`
 /* when a real game's set won't load, offer Noctara: it needs no connection */
 panel('error:actions',{order:10,html:g=>g==='orig'?'':html`<button class="btn" data-act="goorig">Play Noctara (offline)</button>`});
 act({goorig(){chooseGame('orig')}});
+achievement({g:'Collection',id:'element',o:60,icon:'🔥',name:'Elemental',desc:'Own all 25 Noctara cards of one element.',
+test:()=>{const c=COL['orig:gloam']||{};return Object.keys(ELEM).some(el=>OSET.cards.filter(x=>x.el===el).every(x=>c[x.k]))}});
 /* ---------- Pokémon ---------- */
 /* rarity name -> tier (1 Common ... 6 Secret) */
 function tierPkmn(r){r=(r||'').toLowerCase();if(!r||r==='promo')return 1;
@@ -1672,6 +1689,7 @@ wrapper:(set,f,art,T,n)=>html`
 <div class="cswirl"></div><div class="cq">?</div><div class="pname">${set.name}</div><div class="psub">${n} CARD MIXED PACK</div>`
 };
 panel('pack:below',{order:10,html:set=>set.game==='chaos'?chaosInfo(set):''});
+achievement({g:'Games',id:'chaos',icon:'🌀',name:'Into the chaos',desc:'Open a Chaos pack.',test:X=>((X.S.sets['chaos:mix']||{}).packs||0)>0});
 /* ---------- state ---------- */
 const st={
 game:GAMES[prefs.game]?prefs.game:DEFAULT_GAME,set:null,tab:'open',mode:'pack',pack:null,bulk:null,loading:false,err:null,token:0,packId:0,
@@ -2338,6 +2356,7 @@ panel('settings',{order:20,html:()=>setRow('Open 10 speed',
 selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10||'normal'),
 'Instant goes straight to the results')});
 onInput('[data-o10]',i=>{prefs.o10=i.value;savePrefs();$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10))});
+achievement({g:'Fun',id:'open10',icon:'🔟',name:'Ten at once',desc:'Finish an Open 10.',test:X=>!!X.bulk});
 /* ---------- chase card ----------
 One card per set the player is hunting for: prefs.chase[setKey] = {k, n, got?}. n counts the packs opened in that set
 since it was pinned (record() adds them, up to and including the pack that pulls it); got is the date it was pulled.
@@ -2427,6 +2446,7 @@ if(c.got!=null&&typeof c.got!=='string')delete c.got
 }
 return ch;
 });
+achievement({g:'Fun',id:'chase',icon:'🎯',name:'Got it!',desc:'Pull your chase card.',test:()=>Object.values(prefs.chase||{}).some(c=>c.got)});
 /* ---------- extras: god packs, the play-money wallet, chaos packs ---------- */
 
 /* A short message at the top of the screen (also read out: it's a status region). kind: '' gold, 'warn' red. */
@@ -2537,6 +2557,7 @@ if(!int(w.daily))w.daily=0;
 if(typeof w.last!=='string')w.last='';
 return w;
 });
+achievement({g:'Fun',id:'god',icon:'👑',name:'Blessed',desc:'Open a god pack.',test:X=>(X.S.god||0)>0});
 /* ---------- undo for resets ----------
 undoable(what, fn) copies the collection and stats, runs fn (a reset), then shows a toast with an Undo button for
 UNDO_MS. Undo puts the copy back. Opening a pack in the meantime ends the chance: the copy would erase that pack. */
@@ -2895,8 +2916,7 @@ return html`
 <em>luckier than ${p<50?'only ':''}${p}% of openers · ${L.h} Epic+ vs ${L.mu.toFixed(1)} expected in ${L.n} packs${since}</em></div>`;
 }
 function luckHTML(set,ss){
-const all={n:0,mu:0,v:0,h:0};
-for(const s of Object.values(STATS.sets))if(s.luck)for(const k in all)all[k]+=s.luck[k]||0;
+const all=overallLuck();
 const since=all.n&&all.n<STATS.packs?' (since the luck meter arrived)':'';
 return html`
 <div class="money luck" id="luck"><div class="mtop"><div><b>Luck meter</b></div></div>
@@ -2909,6 +2929,12 @@ const s=hitStats(set,type),L=ss.luck||(ss.luck={n:0,mu:0,v:0,h:0});
 L.n++;L.mu+=s.mu;L.v+=s.v;L.h+=E.filter(e=>e.t>=HIT).length;
 });
 expose({hitStats,normCdf,setLuck,luckPct});
+/* overall luck, as the meter shows it */
+function overallLuck(){const all={n:0,mu:0,v:0,h:0};for(const s of Object.values(STATS.sets))if(s.luck)for(const k in all)all[k]+=s.luck[k]||0;return all}
+achievement({g:'Fun',id:'lucky',icon:'🍀',name:'Born lucky',desc:'Be luckier than 90% of openers over 50+ packs.',
+test:()=>{const L=overallLuck();return L.n>=50&&luckPct(L)>=90}});
+achievement({g:'Fun',id:'unlucky',icon:'🌧️',name:'Character building',desc:'Be unluckier than 90% of openers over 50+ packs.',
+test:()=>{const L=overallLuck();return L.n>=50&&luckPct(L)<=10}});
 /* ---------- completion forecast (Stats) ----------
 How many more packs, and dollars, you'd likely need: to finish this set, and to pull your chase card. Each missing
 card has its own chance per pack (cardChance, for the pack type in use). Treating the cards as independent, the
@@ -3043,22 +3069,24 @@ panel('stats',{order:70,html:()=>html`
 on('view:stats',showSaved);
 /* prefs.backup: when the last backup was made */
 savedPref('backup',objPref);
+achievement({g:'Fun',id:'backup',icon:'💾',name:'Safe keeping',desc:'Save a backup file.',test:()=>!!prefs.backup});
 /* ---------- set picker extras: completion, favorites, recent sets ----------
 Plugs into the picker through its panel slots: 'picker:row' (each set's completion and star) and 'picker:top'
 (Favorites and Recent above the full list, when not searching).
 - prefs.fav: set keys ('game:id') starred in the picker.
 - prefs.recent: set keys, the latest first (the last RECENT_MAX opened by hand or auto-picked).
-- prefs.sizes: {setKey: card count}, kept when a set opens, so completion matches the Binder before the set loads again. */
+- prefs.sizes: {setKey: card count}, kept when any set opens (Noctara too), so completion matches the Binder before the
+set loads again; the achievements read it too. */
 const RECENT_MAX=15,RECENT_SHOW=5;
 const keyList=v=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'))]:undefined;
 savedPref('fav',keyList);
 savedPref('recent',v=>{const L=keyList(v);return L&&L.slice(0,RECENT_MAX)});
 savedPref('sizes',v=>{if(!isObj(v))return;for(const k in v)if(!(Number.isInteger(v[k])&&v[k]>0))delete v[k];return v});
 on('set:selected',set=>{
-if(GAMES[set.game].fixed)return;
+if(set.cards.some(c=>c.sk))return;   /* Chaos: its cards count in their own sets */
 const sk=setKey(set);
-prefs.recent=[sk].concat((prefs.recent||[]).filter(k=>k!==sk)).slice(0,RECENT_MAX);
-(prefs.sizes||(prefs.sizes={}))[sk]=set.cards.length;
+(prefs.sizes||(prefs.sizes={}))[sk]=set.cards.length;   /* every set, Noctara too: the achievements read it */
+if(!GAMES[set.game].fixed)prefs.recent=[sk].concat((prefs.recent||[]).filter(k=>k!==sk)).slice(0,RECENT_MAX);
 savePrefs();
 });
 /* percent of the set owned, or null before the first pull */
@@ -3184,6 +3212,93 @@ ${M&&M.n?html`<p class="small dim msline" title="Every card that can come as a f
 }});
 panel('zoom:info',{order:30,html:c=>foilsOf(c.sk||setKey(st.set))[c.k]?html`<span class="zm msfoil">✦ Pulled as a foil</span>`:''});
 expose({msOf,foilTiers,masterOf});
+achievement({g:'Collection',id:'master',o:50,icon:'✦',name:'Master',desc:'Complete a master set: every foil-able card as a foil.',
+test:()=>{const s=st.set;if(!s||mixed(s))return false;const M=masterOf(s);return M.n>0&&M.got===M.n}});
+/* ---------- achievements ----------
+Badges are registered with achievement({id, g, icon, name, desc, test(X), o?}) (hooks.js; o orders a group, default 50): the general ones here, the
+rest next to their feature (chase.js, saved.js, extras.js, open10.js, luck.js, milestones.js, games/). test(X) gets
+the numbers below and returns true once it's earned. Earned badges are STATS.ach = {id: 'YYYY-MM-DD'}, or '' when
+earned before achievements arrived (found quietly at load), so Reset everything clears them and Undo brings them back.
+A badge earned by a pack is announced once its cards are shown (toastLater); the wall is on Stats. */
+const ACH_G=['Packs','Pulls','Collection','Games','Money','Time','Fun'];
+const achs=()=>isObj(STATS.ach)?STATS.ach:(STATS.ach={});
+/* what the tests read: X.S (STATS), X.E (the pack just opened, or null), X.tier(t) (pulls of a tier, every set),
+X.pcts (each set's share owned, 0-1), X.runs (dayRuns: n days, best streak, top day), X.bulk (an Open 10 just ended) */
+function achCtx(E,extra){
+const tier={},sizes=prefs.sizes||{},pcts=[];
+for(const s of Object.values(STATS.sets))for(const t in s.tiers||{})tier[t]=(tier[t]||0)+s.tiers[t];
+for(const sk in COL)if(sizes[sk])pcts.push(Object.keys(COL[sk]).length/sizes[sk]);
+return Object.assign({S:STATS,E:E||null,tier:t=>tier[t]||0,pcts,runs:dayRuns(STATS.days||{}),sets:Object.values(STATS.sets)},extra);
+}
+/* checks every badge not yet earned; quiet: earned before now (no toast, no date). Returns the new ones. */
+function checkAch(E,extra,quiet){
+const A=achs(),X=achCtx(E,extra),got=[];
+for(const a of ACHS){
+if(a.id in A)continue;
+let ok=false;try{ok=!!a.test(X)}catch{}
+if(ok){A[a.id]=quiet?'':localDate();got.push(a)}
+}
+if(got.length&&!quiet){
+const one=got.length===1,a=got[0];
+toastLater(one?html`<span class="aico">${a.icon}</span><div><b>Achievement: ${a.name}</b><span>${a.desc}</span></div>`
+:html`<span class="aico">${a.icon}</span><div><b>${got.length} achievements!</b><span>${got.map(a=>a.name).join(' · ')}</span></div>`,
+'ach',()=>S.chime(4));
+say(one?'Achievement unlocked: '+a.name:got.length+' achievements unlocked: '+got.map(a=>a.name).join(', '));
+}
+return got;
+}
+on('pack:recorded',E=>{checkAch(E)});   /* last in build order, so every feature's bookkeeping is done; record() saves */
+on('bulk:done',()=>{if(checkAch(null,{bulk:1}).length)save()});
+on('set:selected',()=>{if(checkAch(null,{},true).length)save()});   /* a set's size is known now: older progress counts quietly */
+on('view:stats',()=>{if(checkAch(null).length)save()});
+/* the general badges */
+const A_=(g,id,icon,name,desc,test,o)=>achievement({g,id,icon,name,desc,test,o});
+[[1,'First pack'],[10,'Ten down'],[100,'Centurion'],[500,'Pack rat'],[1000,'A thousand rips']].forEach(([n,name])=>
+A_('Packs','p'+n,n<100?'📦':n<1000?'🎁':'🏔️',name,n===1?'Open your first pack.':`Open ${n.toLocaleString('en-US')} packs.`,X=>X.S.packs>=n));
+A_('Pulls','epic','✨','Shiny!','Pull an Epic.',X=>X.tier(4)>0);
+A_('Pulls','ultra','💫','Ultra!','Pull an Ultra.',X=>X.tier(5)>0);
+A_('Pulls','secret','🌟','Secret found','Pull a Secret.',X=>X.tier(6)>0);
+A_('Pulls','secret10','🏆','Secret keeper','Pull 10 Secrets.',X=>X.tier(6)>=10);
+A_('Pulls','double','✌️','Double Secret','Two Secrets in one pack.',X=>X.E&&X.E.filter(e=>e.t>=6).length>=2);
+A_('Pulls','triple','🎆','Triple threat','Three Ultra-or-better cards in one pack.',X=>X.E&&X.E.filter(e=>e.t>=5).length>=3);
+A_('Collection','c25','📘','Getting started','Own a quarter of a set.',X=>X.pcts.some(p=>p>=.25),10);
+A_('Collection','c50','📗','Half full','Own half of a set.',X=>X.pcts.some(p=>p>=.5),20);
+A_('Collection','c100','🥇','Completionist','Complete a set.',X=>X.pcts.some(p=>p>=1),30);
+A_('Collection','c3','🏛️','Curator','Complete 3 sets.',X=>X.pcts.filter(p=>p>=1).length>=3,40);
+A_('Collection','hoard','🐉','Hoarder','Own 5 copies of one card.',()=>Object.values(COL).some(c=>Object.values(c).some(n=>n>=5)),70);
+A_('Games','games','🌍','Globetrotter','Open a pack in every game.',X=>new Set(X.sets.map(s=>s.game)).size>=Object.keys(GAMES).length);
+A_('Games','picked','💎','High roller','Open a Collector pack.',X=>X.sets.some(s=>isObj(s.pt)&&Object.keys(s.pt).length));
+A_('Money','m100','💵','Big spender','Spend $100 (for fun) on packs.',X=>(X.S.cents||0)>=10000);
+A_('Money','m1000','💰','Whale','Spend $1,000 (for fun) on packs.',X=>(X.S.cents||0)>=100000);
+A_('Time','streak7','📅','Week streak','Open packs 7 days in a row.',X=>X.runs.best>=7);
+A_('Time','days30','🗓️','Regular','Open packs on 30 different days.',X=>X.runs.n>=30);
+A_('Time','day50','⚡','Marathon','Open 50 packs in one day.',X=>X.runs.top>=50);
+A_('Time','night','🦉','Night owl','Open a pack between midnight and 4 a.m.',X=>X.E&&new Date().getHours()<4);
+A_('Time','dry','🏜️','Dry spell','Go 20 packs in a row without a Secret.',X=>(X.S.longest||0)>=20);
+/* badges earned from saved data before achievements arrived */
+if(checkAch(null,{},true).length)save();
+/* the wall (Stats) */
+function achTile(a,d){
+const on=d!==undefined;
+return html`
+<div class="at${on?' on':''}" title="${a.desc}"><span class="ai" aria-hidden="true">${a.icon}</span>
+<div><b>${a.name}</b><em>${a.desc}${on?(d?' · '+d:' · earned earlier'):''}</em></div></div>`;
+}
+function achHTML(){
+const A=achs(),n=ACHS.filter(a=>a.id in A).length,pct=Math.round(n/ACHS.length*100);
+const latest=ACHS.filter(a=>A[a.id]).sort((a,b)=>A[b.id].localeCompare(A[a.id])).slice(0,3);
+return html`
+<div class="money achwall" id="ach"><div class="mtop"><div><b>Achievements</b></div><span class="small dim">${n} of ${ACHS.length}</span></div>
+<div class="bar abar"><i style="width:${pct}%"></i></div>
+${latest.length?html`<div class="agrid alatest">${latest.map(a=>achTile(a,A[a.id]))}</div>`:''}
+<details class="achd"${keep('ach')}><summary>All achievements</summary>
+${ACH_G.map(g=>{const L=ACHS.filter(a=>a.g===g);return L.length?html`
+<h4 class="ag">${g}</h4><div class="agrid">${L.sort((a,b)=>(a.o||50)-(b.o||50)).map(a=>achTile(a,A[a.id]))}</div>`:''})}
+</details>
+</div>`;
+}
+panel('stats',{order:47,html:()=>achHTML()});
+expose({ACHS,checkAch,achCtx});
 /* ---------- zoom, tilt, picker, confirm ---------- */
 function bindTilt(el){
 const tg=$('.tilt',el)||el;

@@ -339,3 +339,8 @@ SEED_STATS = '''if (!localStorage.getItem("bps.seeded")) { localStorage.setItem(
       luck: {n: 8, mu: 4.9, v: 4.1, h: 9}}}}));
   localStorage.setItem("bps.col", JSON.stringify({"orig:gloam": {o1: 2, o2: 1, o3: 1}}));
   localStorage.setItem("bps.prefs", JSON.stringify({game: "orig", set: {}, chase: {"orig:gloam": {k: "o150", n: 4}}})); }'''
+
+# For the toast scenarios (milestones, achievements): records every toast, in order, as text
+WATCH_TOASTS = '''() => { window.toasts = []; new MutationObserver(() => { const t = document.querySelector('#ctoast');
+  if (t && t.classList.contains('show')) { const s = t.innerText.replace(/\\s+/g, ' '); if (window.toasts.at(-1) !== s) window.toasts.push(s) } })
+  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['class']}) }'''
