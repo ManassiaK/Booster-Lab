@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Feedback round on the second batch** (owner's words): the achievement popup "stays on screen too long, and is a bit too big" (now 2.6 s and smaller); "the stats page would be better if all the sets were collated together, makes no sense to swap between the sets on the stats page" (Stats now covers every set; per-set detail moved into each set's row, nothing removed); "the default open 10 speed should be normal" and "the normal open 10 speed should be 10% slower" (the bar's speed buttons now last for the visit only; Settings holds the default); "I want the collector pack feature removed from" Noctara; "for mtg the collector pack feature can stay, but make it so that only the ultra and secret rare cards make a sound, it's too much otherwise". |
 | 2026-12-03 | **Second batch picked by the owner** ("do Achievements wall (17), Set completion milestones (2), The rare tell (7), and Settings panel (24)"). The rare tell was a "your call" item: it's on by default, with an off switch in Settings. |
 | 2026-12-03 | **First Part 2 batch approved** ("Sounds good, implement the suggested batch. Make the features modular when needed."): luck meter (15), completion forecast (16), Binder search and filters (1), set picker upgrades (3), keyboard shortcuts (20), undo for resets (21). |
 | 2026-12-03 | **M5 approved** ("Start m5"): tests per feature, a unit tier, fake sets, dev switches. |
@@ -42,6 +43,13 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Feedback round on the second batch** (one commit per change; full, stress and guards pass; new shot `50`, baselines refreshed):
+  - **Achievement popup:** 2.6 s instead of 4.5 s, and smaller (padding, icon and text). `toastLater` takes a duration; queued toasts follow each other 300 ms after the last one ends.
+  - **Open 10 speed:** Normal is 10% slower (132 ms per card, 385 ms between packs, pauses 220/440/770 ms). The saved speed had been set by the bar's buttons, so it stuck at Fast or Instant once clicked. Now the bar sets the speed for the visit only (`st.o10`), Settings sets the default (`prefs.o10d`, Normal), and the old `prefs.o10` is dropped at load.
+  - **Noctara's Collector pack removed.** Its template stays as `gone: 1` so packs already opened with it keep their own odds in the luck meter and the odds table; a saved pick of it is dropped. The pack-type tests now use Magic's Collector Booster.
+  - **Quieter Magic Collector Booster:** `quiet: 5` on the template marks cards below Ultra (`e.hush`). They make no flip, tick, charge or chime sound, in the single pack, Open 10 and the podium. The sparks and pauses stay.
+  - **Stats across every set:** **Your sets** lists each set opened with packs, owned, Epic+, spend and luck. A row opens to the set's luck, most-pulled card, what's missing, forecast, odds table, own price and Reset; the detail is built when the row opens. `setFor(sk)` gets a set's cards from `st.set`, a fixed set or the card cache, with no network. Totals, fun facts and the luck meter (now with luckiest and unluckiest set) are global, and the odds table adds every set together. New panel hooks `stats:set` and `stats:setTiles`; luck and forecast plug into them. `ss.date` keeps a Pokémon set's era for when it isn't loaded. The row class is `setr` (`srow` was taken by Settings).
 
 - **Second Part 2 batch** (one commit per feature; full, stress and guards pass; new shots `45`–`48`):
   - **Settings panel** (`settings.js`): a gear in the header (or `,`). Rows come from each feature through `panel('settings')`: volume (`prefs.vol`), Open 10 speed, motion (`prefs.motion`; the reduced-motion CSS moved from a media query to `body.reduce` so it can be overridden either way), the rare tell, and the starting game (`prefs.start`).

@@ -36,6 +36,8 @@ py tests/map.py               # the whole map (~180 lines)
 - **When card normalization changes,** bump `DV`. The `card_keys` scenario fails if a key changes.
 - **When the saved-data shape changes,** bump `SCHEMA` and add a `STEPS[n]` in `storage.js`, plus an old-save fixture in the tests.
 - **A new color-mix** needs a plain fallback of the same property right before it (the guards check).
+- **Names are global** across the whole page: grep `src/` before naming a top-level function or a CSS class. A duplicate function stops the page loading ("Identifier already declared"); a duplicate class quietly mixes styles (`.srow` is the Settings row, so Your sets uses `.setr`).
+- **When the page won't load in the tests** (every scenario times out on `#pack`), print its errors: launch Chrome with `channel='chrome'`, listen to `pageerror`, open the built file.
 
 ## 4. Testing
 
@@ -71,7 +73,8 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
 - **Touch:**
   - Never start a swipe near the screen edge: emulated Chrome treats it as the back gesture.
   - Only cards on screen can be hit.
-- **Sound:** render it with an `OfflineAudioContext` (see `s_pack_hover`). `RIP` must have 21 keys.
+- **Sound:** render it with an `OfflineAudioContext` (see `s_pack_hover`). `RIP` must have 21 keys. To count sounds, wrap `__bps.S` methods (see `s_pack_types`); end that `p.evaluate` string with `0`, because Playwright calls a string whose value is a function.
+- **`<details>` filled on open** (Your sets rows): the `toggle` event comes after the click, so wait for the content (`.setr .sbody > *`), not a fixed time.
 
 ## 5. After every change
 
