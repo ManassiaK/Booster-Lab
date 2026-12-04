@@ -660,6 +660,30 @@ background:#fff;box-shadow:0 0 0 3px var(--panel),0 2px 6px rgba(0,0,0,.5)}
 .at.on{opacity:1;border-color:rgba(255,207,74,.45)}.at.on .ai{filter:none}
 .achd summary{cursor:pointer;color:var(--dim);font-size:13px;font-weight:600;padding:4px 0}
 .ag{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+/* Your sets (stats.js): one row per set, opening to its detail */
+.shead,.setr>summary{display:grid;grid-template-columns:minmax(0,2.4fr) .7fr 1.6fr .7fr 1fr .7fr;gap:10px;align-items:center}
+.shead{margin-top:14px;padding:0 12px 6px;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line)}
+.shead .n,.setr>summary .n{text-align:right;font-variant-numeric:tabular-nums}
+.setr{border-bottom:1px solid var(--line)}
+.setr>summary{list-style:none;cursor:pointer;padding:10px 12px;border-radius:10px;font-size:14px}
+.setr>summary::-webkit-details-marker{display:none}
+.setr>summary:hover{background:var(--panel2)}.setr[open]>summary{background:var(--panel2)}
+.setr .sn{display:flex;flex-direction:column;min-width:0}.setr .sn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setr .sn em{font-style:normal;font-size:12px;color:var(--dim)}.setr.cur .sn em{color:var(--acc)}
+.sown{display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;font-size:13px}
+.sbar{display:block;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.sbody{padding:4px 12px 16px}.sbody .mgrid{margin-top:10px}
+.sh{margin:18px 0 0;font-size:14px}.sh span{font-weight:400;font-size:12px;color:var(--dim);margin-left:6px}
+.sact{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:14px}.sact .pgrid{margin:0;min-width:180px}
+@media (max-width:640px){
+.shead{display:none}
+.setr>summary{grid-template-columns:repeat(4,1fr);row-gap:6px}
+.setr>summary .sn{grid-column:1/-1}
+.setr>summary .sown{grid-column:1/-1;order:9}
+.setr>summary [data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--dim);text-align:left}
+.setr>summary .n{text-align:left}
+}
 /* modals */
 .modal{position:fixed;inset:0;z-index:40;background:rgba(5,6,12,.74);-webkit-backdrop-filter:blur(6px);
 backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -2687,7 +2711,10 @@ onInput('[data-bsel]',i=>{const F=bfl(st.set),k=i.dataset.bsel;if(k)F.f[k]=i.val
 onInput('[data-bdup]',i=>{bfl(st.set).d=i.checked;drawGrid()});
 expose({binderCards,rarities,facetsOf,renderBinder,setKey});
 shortcut('/','Search the Binder',()=>{if(st.tab!=='binder')setTab('binder');const q=$('#bq');if(!q)return false;q.focus();q.select()});
-/* Fun facts for the Stats tab. Counts that started with this update (new cards, foils) say so when older packs exist. */
+/* Fun facts for the Stats tab. Counts that started with this update (new cards, foils) say so when older packs exist.
+Since 2026-12-03 Stats covers every set at once (owner: "makes no sense to swap between the sets on the stats page"):
+the totals are global, and "Your sets" lists each set opened; a row opens to that set's own detail (odds, forecast,
+price, Reset this set), built from panels('stats:set') and the tiles from panels('stats:setTiles'). */
 function dayRuns(days){
 const ds=Object.keys(days||{}).sort(),D=d=>Date.parse(d+'T12:00:00');let best=0,run=0,prev=null;
 for(const d of ds){const t=D(d);run=prev!=null&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t}
@@ -2697,42 +2724,63 @@ return{n:ds.length,best,cur,top:ds.length?Math.max(...ds.map(d=>days[d])):0,toda
 /* one tile of a stats grid: a label, a big value and a note */
 const mi=(l,v,n)=>html`<div class="mi"><span>${l}</span><b>${v}</b><em>${n}</em></div>`;
 const tierB=t=>html`<b class="t${t}" style="color:var(--tc)">${TIERS[t]}</b>`;
-function factsHTML(set,ss,col,ex,uniq){
-const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+/* A set's full data without loading it: the set in use, a fixed set (Noctara, Chaos) or one whose cards are saved in
+this browser (the card cache). null when they aren't saved any more. Reads the cache directly: no network, no LRU touch. */
+function setFor(sk){
+if(st.set&&setKey(st.set)===sk)return st.set;
+const i=sk.indexOf(':'),g=sk.slice(0,i),id=sk.slice(i+1),G=GAMES[g],ss=STATS.sets[sk]||{};if(!G)return null;
+const r=prefs.set[g]&&prefs.set[g].id===id?prefs.set[g]:null;
+if(G.fixed&&G.fixed.id!==id)return null;
+const cards=G.fixed?G.local():LS.get(cacheKey(g,id),null);
+if(!Array.isArray(cards)||!cards.length)return null;
+return{game:g,id,name:G.fixed?G.fixed.name:ss.name||(r&&r.name)||id,logo:'',date:ss.date||(r&&r.date)||'',cards};
+}
+/* the sets opened, most packs first: [{sk, ss, set (or null)}] */
+function openedSets(){
+return Object.entries(STATS.sets).filter(([,s])=>s&&s.packs).sort((a,b)=>b[1].packs-a[1].packs)
+.map(([sk,ss])=>({sk,ss,set:setFor(sk)}));
+}
+const ownsOwn=set=>!GAMES[set.game].col;   /* Chaos cards are owned in their own sets, so it isn't counted twice */
+function factsHTML(L,uniq){
 const all=Object.values(STATS.sets),sum=k=>all.reduce((a,o)=>a+(o[k]||0),0),trk=sum('trk'),trkC=sum('trkCards');
 const since=trk&&trk<STATS.packs?' (since stats update)':'';
-const hitsE=[4,5,6].reduce((a,t)=>a+(ex[t]||0),0),hitsY=ss.packs?[4,5,6].reduce((a,t)=>a+((ss.tiers||{})[t]||0),0)/ss.packs:0;
-const luck=ss.packs>=5&&hitsE?Math.round((hitsY/hitsE-1)*100):null;
-const luckV=luck==null?'–':luck>=0?'+'+luck+'%':luck+'%';
-const luckN=luck==null?'open '+(5-Math.min(ss.packs,5))+' more here to see':(luck>=0?'luckier':'unluckier')+' than average at Epic or better';
 /* best pack ever: "2× Ultra + Epic" */
 const BP=STATS.bestPack,bpG=BP?BP.tiers.reduce((o,t)=>(o[t]=(o[t]||0)+1,o),{}):{};
 const bpV=BP?Object.keys(bpG).sort((a,b)=>b-a).map((t,i)=>html`${i?' + ':''}${bpG[t]>1?bpG[t]+'× ':''}${tierB(+t)}`):'–';
 const bpN=BP?BP.set+' · '+new Date(BP.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'an Epic or better sets the bar';
-let top=null;for(const c of set.cards){const n=col[c.k]||0;if(n>1&&(!top||n>top.n||(n===top.n&&c.tier>top.c.tier)))top={c,n}}
-const miss=[6,5,4,3].map(t=>{const m=set.cards.filter(c=>c.tier===t&&!col[c.k]).length;return m?m+' '+TIERS[t]:''}).filter(Boolean);
+/* most copies of one card, and the Rare-or-better cards still missing, across every set whose cards are saved */
+let top=null;const miss={};
+for(const{set}of L){
+if(!set||!ownsOwn(set))continue;const col=setCol(set);
+for(const c of set.cards){
+const n=col[c.k]||0;
+if(n>1&&(!top||n>top.n||(n===top.n&&c.tier>top.c.tier)))top={c,n,set};
+if(!n&&c.tier>=3)miss[c.tier]=(miss[c.tier]||0)+1
+}
+}
+const missT=[6,5,4,3].filter(t=>miss[t]),missN=missT.reduce((a,t)=>a+miss[t],0);
 const R=dayRuns(STATS.days),dry=Math.max(STATS.longest||0,(STATS.dry||{}).packs||0),dup=Math.max(0,STATS.cards-uniq);
 const foils=sum('foils'),newC=sum('newC');
 return html`
 <div class="money facts" id="facts"><div class="mtop"><div><b>Fun facts</b></div></div>
 <div class="mgrid">
-${mi('Luck in '+set.name,luckV,luckN)}
 ${mi('Best pack ever',bpV,bpN)}
-${mi('New cards',trkC?Math.round(newC/trkC*100)+'%':'–',trkC?pl(newC,'new card')+' of '+trkC+since:'none tracked yet')}
+${mi('New cards',trkC?Math.round(newC/trkC*100)+'%':'–',trkC?plural(newC,'new card')+' of '+trkC+since:'none tracked yet')}
 ${mi('Foils pulled',foils,foils?'1 in '+Math.round(trkC/foils)+' cards'+since:'none yet'+since)}
 ${mi('Duplicates',dup,dup?'extra copies across all sets':'every pull was new')}
-${mi('Most pulled here',top?'×'+top.n:'–',top?top.c.name:'no doubles yet')}
-${mi('Longest Secret drought',pl(dry,'pack'),'in a row without a Secret')}
-${mi('Still missing here',miss.length?miss.reduce((a,m)=>a+(+m.split(' ')[0]),0):0,miss.length?miss.join(' · '):'every Rare or better owned!')}
-${mi('Packs today',R.today,R.n?'best day: '+pl(R.top,'pack'):'')}
+${mi('Most pulled',top?'×'+top.n:'–',top?top.c.name+' · '+top.set.name:'no doubles yet')}
+${mi('Longest Secret drought',plural(dry,'pack'),'in a row without a Secret')}
+${mi('Still missing',missN,missN?missT.map(t=>miss[t]+' '+TIERS[t]).join(' · ')+' in your sets':'every Rare or better owned!')}
+${mi('Packs today',R.today,R.n?'best day: '+plural(R.top,'pack'):'')}
 ${mi('God packs',STATS.god||0,STATS.god?'every card Epic or better':'about 1 in 500 packs')}
-${mi('Days opening',R.n,R.n?'streak: '+pl(R.cur,'day')+' · best '+pl(R.best,'day'):'')}
+${mi('Days opening',R.n,R.n?'streak: '+plural(R.cur,'day')+' · best '+plural(R.best,'day'):'')}
 </div>
 </div>`;
 }
-/* Money spent (for fun), with the price editor and the wallet */
-function moneyHTML(set,ss){
-const sk=setKey(set),byG={};let ultra=0,sec=0;
+/* Money spent (for fun), with the price editor and the wallet. Each set's own price is in its row of Your sets. */
+function moneyHTML(){
+const byG={};let ultra=0,sec=0;
 for(const[k,s]of Object.entries(STATS.sets)){
 const g=s.game||k.split(':')[0],o=byG[g]||(byG[g]={packs:0,cents:0}),tt=s.tiers||{};
 o.packs+=s.packs||0;
@@ -2740,32 +2788,31 @@ o.cents+=s.cents||0;
 ultra+=(tt[5]||0)+(tt[6]||0);
 sec+=tt[6]||0
 }
-const d=STATS.dry||{packs:0,cents:0},pl=n=>n+' pack'+(n===1?'':'s'),sp=(prefs.setPrice||{})[sk];
-const pin=(attr,val,ph,label)=>html`
-<label>${label}<span class="pin">$<input type="number" inputmode="decimal" min="0" max="999" step="0.01" ${raw(attr)}
-value="${val}"${ph?html` placeholder="${ph}"`:''}></span></label>`;
+const d=STATS.dry||{packs:0,cents:0},pl=n=>plural(n,'pack');
 const gs=Object.keys(GAMES).filter(g=>byG[g]&&byG[g].packs);
 const prices=Object.keys(GAMES).map(g=>[
-pin(`data-price="${g}"`,(priceC(g,'')/100).toFixed(2),'',GAMES[g].short),
-picks(g).map(t=>pin(`data-price="${g}-${esc(t.id)}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+t.name.split(' ')[0]))]);
+priceIn(`data-price="${g}"`,(priceC(g,'')/100).toFixed(2),'',GAMES[g].short),
+picks(g).map(t=>priceIn(`data-price="${g}-${esc(t.id)}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+t.name.split(' ')[0]))]);
 return html`
 <div class="money" id="money">
 <div class="mtop"><div><b id="spent">${money(STATS.cents)}</b><span>spent, if these were real packs</span></div>
 <p class="small dim">Just for fun: a pack costs about what it does in a store.</p></div>
-<div class="mgrid">${gs.length>1?gs.map(g=>mi(GAMES[g].short,money(byG[g].cents),pl(byG[g].packs))):''}
-${mi('This set',money(ss.cents),set.name+' · '+pl(ss.packs))}
+<div class="mgrid">${gs.map(g=>mi(GAMES[g].short,money(byG[g].cents),pl(byG[g].packs)))}
 ${mi('Per Ultra or better',ultra?money(STATS.cents/ultra):'–',ultra?ultra+' pulled':'none yet')}
 ${mi('Per Secret',sec?money(STATS.cents/sec):'–',sec?sec+' pulled':'none yet after '+money(STATS.cents))}
 ${mi('Current drought',money(d.cents),pl(d.packs)+(d.unk?' since spend tracking began':' since your last Secret'))}
 </div>
 <details class="prices"${keep('prices')}><summary>Edit prices</summary>
-<div class="pgrid">${prices}${pin('data-setprice="1"',sp!=null?sp.toFixed(2):'',(priceC(set.game,'')/100).toFixed(2),'Only '+set.name)}</div>
-<p class="small dim">New prices apply to packs you open from now on. Leave "Only ${set.name}" empty to use the ${GAMES[set.game].short} price.
+<div class="pgrid">${prices}</div>
+<p class="small dim">New prices apply to packs you open from now on. A single set's price is in its row of Your sets.
 <span id="psaved"></span></p>
 <button class="btn" data-act="resetprices">Reset to defaults</button>
-</details>${panels('stats:money',set)}
+</details>${panels('stats:money')}
 </div>`;
 }
+const priceIn=(attr,val,ph,label)=>html`
+<label>${label}<span class="pin">$<input type="number" inputmode="decimal" min="0" max="999" step="0.01" ${raw(attr)}
+value="${val}"${ph?html` placeholder="${ph}"`:''}></span></label>`;
 function bestHTML(){
 const B=STATS.best;
 if(!B)return html`<p class="dim" style="margin:0">Your best pull ever will show up here.</p>`;
@@ -2774,12 +2821,12 @@ return html`
 <div class="bf t${B.t}" data-best="1">${oc?oFace(oc):html`<img class="ci" alt="${B.name}" data-src="${B.img}">`}</div>
 <div><p>Best pull ever</p><b class="t${B.t}" style="color:var(--tc)">${B.name}</b><p>${oc?oc.rarity:B.rarity} · ${B.set}</p></div>`;
 }
-/* Expected vs yours, per rarity */
-function oddsTable(set,ss,col,ex){
-const rows=[1,2,3,4,5,6].filter(t=>ex[t]||ss.tiers[t]).map(t=>{const e=ex[t]||0,y=ss.packs?(ss.tiers[t]||0)/ss.packs:0;return{t,e,y,n:ss.tiers[t]||0}});
-const mx=Math.max(.0001,...rows.map(r=>Math.max(r.e,r.y))),mixed=Object.values(ss.pt||{}).some(Boolean);
+/* Expected vs yours, per rarity. O: {ex (expected per pack), tiers (pulled), packs, owned(t) -> 'a / b' or '', note} */
+function oddsTable(O){
+const tiers=O.tiers||{},rows=[1,2,3,4,5,6].filter(t=>O.ex[t]||tiers[t]).map(t=>{
+const e=O.ex[t]||0,y=O.packs?(tiers[t]||0)/O.packs:0;return{t,e,y,n:tiers[t]||0}});
+const mx=Math.max(.0001,...rows.map(r=>Math.max(r.e,r.y)));
 const f=v=>v>=1?v.toFixed(2):v>=.01?v.toFixed(3):v>0?v.toFixed(4):'0';
-const owned=t=>{const a=set.cards.filter(c=>c.tier===t);return a.filter(c=>col[c.k]).length+' / '+a.length};
 return html`
 <table class="odds">
 <thead><tr><th>Rarity</th><th>Expected vs yours</th><th class="n">Expected / pack</th><th class="n">Yours / pack</th><th class="n">Pulled</th>
@@ -2787,43 +2834,124 @@ return html`
 <tbody>${rows.map(r=>html`
 <tr class="t${r.t}"><td class="r">${TIERS[r.t]}</td>
 <td><div class="bars"><i class="e" style="width:${(r.e/mx*100).toFixed(1)}%"></i><i style="width:${(r.y/mx*100).toFixed(1)}%"></i></div></td>
-<td class="n">${f(r.e)}</td><td class="n">${ss.packs?f(r.y):'–'}</td><td class="n">${r.n}</td><td class="n">${owned(r.t)}</td>
+<td class="n">${f(r.e)}</td><td class="n">${O.packs?f(r.y):'–'}</td><td class="n">${r.n}</td><td class="n">${O.owned(r.t)||'–'}</td>
 </tr>`)}
 </tbody>
 </table>
 <div class="legend"><span class="e">Expected</span><span>Yours</span></div>
-${mixed?html`<p class="small dim">Expected is averaged over the pack types you opened here.</p>`:''}`;
+${O.note?html`<p class="small dim">${O.note}</p>`:''}`;
 }
-/* The Stats page is a list of panels (order: 10 the totals, 20 money, 30 fun facts, 40 best pull, 50 this set's odds,
-60 backup, 70 saved data, 80 the reset buttons); features can add their own. */
+const ownedOf=(set,col)=>t=>{const a=set.cards.filter(c=>c.tier===t);return a.filter(c=>col[c.k]).length+' / '+a.length};
+/* every set together: expected weighted by each set's packs (sets whose cards are saved here) */
+function allOddsHTML(L){
+const ex={},tiers={},own={},size={};let packs=0,skipped=0;
+for(const{ss,set}of L){
+if(!set){skipped++;continue}
+const e=expectedMix(set,ss),n=ss.packs,col=setCol(set);packs+=n;
+for(const t in e)ex[t]=(ex[t]||0)+e[t]*n;
+for(const t in ss.tiers||{})tiers[t]=(tiers[t]||0)+ss.tiers[t];
+if(ownsOwn(set))for(const c of set.cards){size[c.tier]=(size[c.tier]||0)+1;if(col[c.k])own[c.tier]=(own[c.tier]||0)+1}
+}
+if(!packs)return'';
+for(const t in ex)ex[t]/=packs;
+const note=(L.length-skipped>1?'Expected is weighted by the packs you opened in each set.':'')+
+(skipped?` ${plural(skipped,'set')} left out: its cards aren't saved in this browser any more.`:'');
+return html`
+<h3>All sets</h3><p>${plural(packs,'pack')} · expected vs what you pulled, per rarity</p>
+${oddsTable({ex,tiers,packs,owned:t=>size[t]?(own[t]||0)+' / '+size[t]:'',note:note.trim()})}`;
+}
+/* Your sets: one row per set opened; a row opens to its detail (built when first opened) */
+function setsHTML(L){
+const cur=st.set&&setKey(st.set);
+if(!L.length)return html`
+<div class="money sets" id="sets"><div class="mtop"><div><b>Your sets</b></div></div>
+<p class="small dim">Every set you open shows up here.</p></div>`;
+return html`
+<div class="money sets" id="sets"><div class="mtop"><div><b>Your sets</b></div>
+<span class="small dim">${plural(L.length,'set')} · open one for its odds, forecast and price</span></div>
+<div class="shead" aria-hidden="true"><span>Set</span><span class="n">Packs</span><span>Owned</span><span class="n">Epic+</span>
+<span class="n">Spent</span><span class="n">Luck</span></div>
+${L.map(o=>setLine(o,o.sk===cur))}
+</div>`;
+}
+function setLine({sk,ss,set},cur){
+const g=ss.game||sk.split(':')[0],G=GAMES[g]||{short:g},tt=ss.tiers||{},hits=(tt[4]||0)+(tt[5]||0)+(tt[6]||0);
+const size=set?set.cards.length:(prefs.sizes||{})[sk]||0,own=Object.keys(COL[sk]||{}).length,pct=size?Math.min(100,Math.floor(own/size*100)):0;
+const lp=luckPct(set?setLuck(set,ss):ss.luck||{n:0});
+const owned=G.col?html`<span class="dim">in their sets</span>`
+:size?html`${own} / ${size}<i class="sbar"><i style="width:${pct}%"></i></i>`:plural(own,'card');
+return html`
+<details class="setr${cur?' cur':''}" data-sk="${sk}"${keep('set:'+sk)}>
+<summary><span class="sn"><b>${ss.name||(set&&set.name)||sk}</b><em>${G.short}${cur?' · open now':''}</em></span>
+<span class="n" data-l="Packs">${ss.packs}</span><span class="sown" data-l="Owned">${owned}</span>
+<span class="n" data-l="Epic+">${hits}</span><span class="n" data-l="Spent">${money(ss.cents||0)}</span>
+<span class="n" data-l="Luck">${lp==null?'–':lp+'%'}</span></summary>
+<div class="sbody">${st.keep['set:'+sk]?setDetail(sk):''}</div>
+</details>`;
+}
+function setDetail(sk){
+const ss=STATS.sets[sk]||{packs:0,cards:0,tiers:{}},set=setFor(sk);
+if(!set)return html`
+<p class="small dim">This set's cards aren't saved in this browser any more: open it again to see its odds and forecast.</p>
+${setActions(sk,null)}`;
+const col=setCol(set),ex=expectedMix(set,ss),c={set,sk,ss,col,ex};
+return html`${panels('stats:set',c)}${setActions(sk,set)}`;
+}
+/* the set's own price and its Reset button */
+function setActions(sk,set){
+const g=sk.split(':')[0],sp=(prefs.setPrice||{})[sk],name=(STATS.sets[sk]||{}).name||(set&&set.name)||sk;
+return html`
+<div class="sact">${GAMES[g]?html`<div class="pgrid">${priceIn(`data-setprice="${esc(sk)}"`,sp!=null?sp.toFixed(2):'',
+(priceC(g,'')/100).toFixed(2),'Price for '+name)}</div>`:''}
+<button class="btn" data-act="resetset" data-sk="${sk}">Reset ${name}</button></div>`;
+}
+/* fill a row's detail the first time it opens */
+document.addEventListener('toggle',e=>{
+const d=e.target;if(!d.classList||!d.classList.contains('setr')||!d.open)return;
+const b=$('.sbody',d);if(b&&!b.childElementCount){b.innerHTML=setDetail(d.dataset.sk);hydrate(b)}
+},true);
+/* a set's detail: its tiles (luck here, most pulled, still missing), then its forecast (forecast.js) and odds */
+panel('stats:set',{order:10,html:c=>{
+const{set,col}=c;let top=null;
+for(const x of set.cards){const n=col[x.k]||0;if(n>1&&(!top||n>top.n||(n===top.n&&x.tier>top.c.tier)))top={c:x,n}}
+const miss=[6,5,4,3].map(t=>{const m=set.cards.filter(x=>x.tier===t&&!col[x.k]).length;return m?m+' '+TIERS[t]:''}).filter(Boolean);
+return html`<div class="mgrid">${panels('stats:setTiles',c)}
+${mi('Most pulled here',top?'×'+top.n:'–',top?top.c.name:'no doubles yet')}
+${ownsOwn(set)?mi('Still missing here',miss.reduce((a,m)=>a+(+m.split(' ')[0]),0),miss.length?miss.join(' · '):'every Rare or better owned!'):''}
+</div>`}});
+panel('stats:set',{order:40,html:({set,ss,col,ex})=>oddsTable({ex,tiers:ss.tiers,packs:ss.packs,owned:ownsOwn(set)?ownedOf(set,col):()=>'',
+note:Object.values(ss.pt||{}).some(Boolean)?'Expected is averaged over the pack types you opened here.':''})});
+/* The Stats page is a list of panels (order: 10 the totals, 15 your sets, 20 money, 30 fun facts, 40 best pull, 50 every
+set's odds, 60 backup, 70 saved data, 80 Reset everything); features can add their own. */
 function renderStats(){
-const set=st.set,sk=setKey(set),col=setCol(set),ss=STATS.sets[sk]||{packs:0,cards:0,tiers:{}};
-const own=set.cards.filter(c=>col[c.k]).length,pct=set.cards.length?Math.round(own/set.cards.length*1000)/10:0;
-const uniq=Object.values(COL).reduce((a,o)=>a+Object.keys(o).length,0),ex=expectedMix(set,ss);
-stage.innerHTML=html`<section class="stats">${panels('stats',{set,sk,col,ss,own,pct,uniq,ex})}</section>`;
+const L=openedSets(),uniq=Object.values(COL).reduce((a,o)=>a+Object.keys(o).length,0);
+stage.innerHTML=html`<section class="stats">${panels('stats',{L,uniq})}</section>`;
 hydrate(stage);emit('view:stats');
 }
-panel('stats',{order:10,html:({set,pct,uniq})=>html`
+panel('stats',{order:10,html:({L,uniq})=>{
+const done=L.filter(({sk,set})=>set&&ownsOwn(set)&&Object.keys(COL[sk]||{}).length>=set.cards.length).length;
+return html`
 <div class="kpis">
 <div class="kpi"><b>${STATS.packs}</b><span>packs opened</span></div><div class="kpi"><b>${STATS.cards}</b><span>cards pulled</span></div>
-<div class="kpi"><b>${uniq}</b><span>unique cards owned</span></div><div class="kpi"><b>${pct}%</b><span>${set.name} complete</span></div>
-</div>`});
-panel('stats',{order:20,html:({set,ss})=>moneyHTML(set,ss)});
-panel('stats',{order:30,html:({set,ss,col,ex,uniq})=>factsHTML(set,ss,col,ex,uniq)});
+<div class="kpi"><b>${uniq}</b><span>unique cards owned</span></div>
+<div class="kpi"><b>${L.length}</b><span>${L.length===1?'set':'sets'} opened${done?' · '+done+' complete':''}</span></div>
+</div>`}});
+panel('stats',{order:15,html:({L})=>setsHTML(L)});
+panel('stats',{order:20,html:()=>moneyHTML()});
+panel('stats',{order:30,html:({L,uniq})=>factsHTML(L,uniq)});
 panel('stats',{order:40,html:()=>html`<div class="bestever">${bestHTML()}</div>`});
-panel('stats',{order:50,html:({set,ss,col,ex,own})=>html`
-<h3>${set.name}</h3><p>${ss.packs} pack${ss.packs===1?'':'s'} opened here · ${own} of ${set.cards.length} cards</p>
-${oddsTable(set,ss,col,ex)}`});
+panel('stats',{order:50,html:({L})=>allOddsHTML(L)});
 panel('stats',{order:80,html:()=>html`
-<div class="danger"><button class="btn" data-act="resetset">Reset this set</button><button class="btn" data-act="resetall">Reset everything</button></div>`});
+<div class="danger"><button class="btn" data-act="resetall">Reset everything</button></div>`});
 act({
 resetprices(){st.keep.prices=true;delete prefs.setPrice;setPref('prices',null)},
-async resetset(){
-if(!await ask('Reset this set?',
-GAMES[st.set.game].resetText||`This clears your ${st.set.name} collection and its stats. Card data stays saved.`,
+async resetset(b){   /* a row's button (data-sk), else the set in use */
+const sk=(b&&b.dataset.sk)||(st.set&&setKey(st.set));if(!sk)return;
+const g=sk.split(':')[0],ss=STATS.sets[sk],name=(ss&&ss.name)||(st.set&&setKey(st.set)===sk?st.set.name:sk);
+if(!await ask('Reset '+name+'?',
+(GAMES[g]||{}).resetText||'This clears your '+name+' collection and its stats. Card data stays saved.',
 'Reset set'))return;
-const sk=setKey(st.set),ss=STATS.sets[sk];
-undoable(st.set.name+' was reset',()=>{   /* undo.js */
+undoable(name+' was reset',()=>{   /* undo.js */
 if(ss){
 STATS.packs=Math.max(0,STATS.packs-ss.packs);
 STATS.cards=Math.max(0,STATS.cards-(ss.cards||0));
@@ -2843,21 +2971,22 @@ if(!await ask('Reset everything?',
 undoable('Everything was reset',()=>{COL={};STATS=freshStats();save()});
 st.pack=null;st.bulk=null;st.mode='pack';st.packId++;st.busy=0;renderStage()}
 });
-/* Price editor (Stats): saves on change; empty means "use the default" (game) or "use the game price" (this set) */
+/* Price editor (Stats): saves on change; empty means "use the default" (game) or "use the game price" (a set's own) */
 onInput('[data-price],[data-setprice]',i=>{
 const n=parseFloat(i.value),v=i.value.trim()===''||isNaN(n)?null:Math.min(999,Math.max(0,Math.round(n*100)/100));
 if(i.dataset.price){
 const g=i.dataset.price,p=prefs.prices||(prefs.prices={});if(v==null)delete p[g];else p[g]=v;i.value=(keyPrice(g)/100).toFixed(2);
-const si=$('[data-setprice]');if(si&&st.set&&st.set.game===g)si.placeholder=i.value;
-}else if(st.set){
-const s=prefs.setPrice||(prefs.setPrice={}),sk=setKey(st.set);if(v==null)delete s[sk];else s[sk]=v;i.value=v==null?'':v.toFixed(2);
+for(const si of $$('[data-setprice]'))if(si.dataset.setprice.split(':')[0]===g)si.placeholder=i.value;
+}else{
+const s=prefs.setPrice||(prefs.setPrice={}),sk=i.dataset.setprice;if(v==null)delete s[sk];else s[sk]=v;i.value=v==null?'':v.toFixed(2);
 }
 savePrefs();const m=$('#psaved');if(m)m.textContent='Saved.';
 });
 /* For every pack opened: spend, the Secret drought, and the fun-facts counts (per set, so Reset this set stays
-consistent, and per day) */
+consistent, and per day). ss.date keeps a Pokémon set's release date for its era odds when it isn't loaded. */
 on('pack:recorded',(entries,{set,sk,ss,cents})=>{
 const d=STATS.dry||(STATS.dry={packs:0,cents:0});
+if(set.date)ss.date=set.date;
 ss.cents=(ss.cents||0)+cents;
 STATS.cents=(STATS.cents||0)+cents;
 if(entries.some(e=>e.t>=6))STATS.dry={packs:0,cents:0};else{d.packs++;d.cents+=cents}
@@ -2879,13 +3008,15 @@ t:best.t,name:best.c.name,rarity:best.c.rarity,set:best.c.sn||set.name,sk,k:best
 /* prefs.prices: {game or 'game-type': dollars}; prefs.setPrice: {setKey: dollars} */
 savedPref('prices',objPref);
 savedPref('setPrice',objPref);
+expose({setFor,openedSets});
 /* ---------- luck meter (Stats) ----------
 How your Epic-or-better pulls compare with chance, as a percentile: "luckier than 78% of openers". The number of
 hits in N packs is close to normal (every slot rolls on its own), so the percentile is Φ((hits − mean) / sd), from
 the exact mean and variance of each pack type, god packs included.
-- This set: every pack opened here, from its rarity counts and the pack types opened (like expectedMix).
+- A set (its row in Your sets, and its Luck column): every pack opened there, from its rarity counts and the pack
+types opened (like expectedMix); ss.luck when its cards aren't saved any more.
 - Overall: packs counted since the luck meter arrived (ss.luck = {n, mu, v, h} per set, added on 'pack:recorded'),
-so Reset this set takes its packs out too. */
+so Reset this set takes its packs out too. The meter also names your luckiest and unluckiest set. */
 const HIT=4;   /* Epic or better */
 /* mean and variance of the hits in one pack of this type */
 function hitStats(set,type){
@@ -2924,15 +3055,18 @@ return html`
 <div class="lbar" role="img" aria-label="${p}th percentile"><i style="left:${p}%"></i></div>
 <em>luckier than ${p<50?'only ':''}${p}% of openers · ${L.h} Epic+ vs ${L.mu.toFixed(1)} expected in ${L.n} packs${since}</em></div>`;
 }
-function luckHTML(set,ss){
+function luckHTML(L){
 const all=overallLuck();
 const since=all.n&&all.n<STATS.packs?' (since the luck meter arrived)':'';
+const per=L.map(o=>({o,p:luckPct(o.set?setLuck(o.set,o.ss):o.ss.luck||{n:0})})).filter(x=>x.p!=null).sort((a,b)=>b.p-a.p);
+const tile=(l,x)=>mi(l,x.p+'%',(x.o.ss.name||x.o.sk)+' · luckier than '+(x.p<50?'only ':'')+x.p+'% of openers');
 return html`
 <div class="money luck" id="luck"><div class="mtop"><div><b>Luck meter</b></div></div>
-<div class="mgrid">${luckTile('In '+set.name,setLuck(set,ss))}${luckTile('Overall',all,since)}</div>
+<div class="mgrid">${luckTile('Overall',all,since)}${per.length>1?[tile('Luckiest set',per[0]),tile('Unluckiest set',per[per.length-1])]:''}</div>
 </div>`;
 }
-panel('stats',{order:35,html:({set,ss})=>luckHTML(set,ss)});
+panel('stats',{order:35,html:({L})=>luckHTML(L)});
+panel('stats:setTiles',{order:10,html:({set,ss})=>luckTile('Luck here',setLuck(set,ss))});
 on('pack:recorded',(E,{set,ss,type})=>{
 const s=hitStats(set,type),L=ss.luck||(ss.luck={n:0,mu:0,v:0,h:0});
 L.n++;L.mu+=s.mu;L.v+=s.v;L.h+=E.filter(e=>e.t>=HIT).length;
@@ -2945,7 +3079,8 @@ test:()=>{const L=overallLuck();return L.n>=50&&luckPct(L)>=90}});
 achievement({g:'Fun',id:'unlucky',icon:'🌧️',name:'Character building',desc:'Be unluckier than 90% of openers over 50+ packs.',
 test:()=>{const L=overallLuck();return L.n>=50&&luckPct(L)<=10}});
 /* ---------- completion forecast (Stats) ----------
-How many more packs, and dollars, you'd likely need: to finish this set, and to pull your chase card. Each missing
+How many more packs, and dollars, you'd likely need: to finish a set, and to pull its chase card (in the set's row
+of Your sets). Each missing
 card has its own chance per pack (cardChance, for the pack type in use). Treating the cards as independent, the
 chance of owning them all after k packs is the product of 1 − (1 − p)^k; we show k for a 50% and a 90% chance. */
 function packsFor(ps,q){   /* the fewest packs k with P(all) >= q: 0 if nothing is missing, Infinity if a card can't drop */
@@ -2976,12 +3111,11 @@ chase=c50===Infinity?tile('Chase card','–',cc.name+' never drops in a '+T.name
 }
 const next=tile('New card next pack',ps.length?Math.round(anyNew*100)+'%':'–',ps.length?'chance of at least one you don’t own':'nothing left to find');
 return html`
-<div class="money forecast" id="forecast"><div class="mtop"><div><b>Forecast</b></div>
-<span class="small dim">${T.name}s at ${money(cost)}</span></div>
+<div class="forecast"><h4 class="sh">Forecast <span>${T.name}s at ${money(cost)}</span></h4>
 <div class="mgrid">${fin}${chase}${next}</div>
 </div>`;
 }
-panel('stats',{order:45,html:({set,col})=>forecastHTML(set,col)});
+panel('stats:set',{order:30,html:({set,col})=>forecastHTML(set,col)});
 expose({packsFor});
 /* ---------- saved data (storage management) ---------- */
 const setKeys=()=>{

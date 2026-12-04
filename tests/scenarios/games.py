@@ -136,8 +136,8 @@ async def s_yugioh_saved_data(b):
         await x.shot('15b_saved_data', full=True)
         s = await p.evaluate(LS('stats'))
         assert s['cents'] == 449 and s['sets']['ygo:Phantom Test']['cents'] == 449, s
-        # a per-set price applies to that set only; the price editor stays open across renders
-        await p.click('.prices summary')
+        # a per-set price (in the set's row of Your sets) applies to that set only; the price editor stays open across renders
+        await p.click('.prices summary'); await p.click('.setr[data-sk="ygo:Phantom Test"] summary')
         await p.fill('[data-setprice]', '7'); await p.press('[data-setprice]', 'Tab'); await p.wait_for_timeout(100)
         assert (await p.evaluate(LS('prefs')))['setPrice'] == {'ygo:Phantom Test': 7}
         await p.click('[data-tab=open]'); await p.click('[data-act=another]'); await p.wait_for_selector('#pack')
@@ -145,7 +145,7 @@ async def s_yugioh_saved_data(b):
         s = await p.evaluate(LS('stats'))
         assert s['cents'] == 449 + 700 and s['sets']['ygo:Phantom Test']['cents'] == 449 + 700, s
         await p.click('[data-tab=stats]'); await p.wait_for_timeout(300)
-        assert await p.locator('.prices[open]').count() == 1, 'the price editor should stay open across renders'
+        assert await p.locator('.prices[open]').count() == 1 and await p.locator('.setr[open]').count() == 1, 'the price editor and the row stay open'
         await p.click('[data-act=resetprices]'); await p.wait_for_timeout(100)
         pr = await p.evaluate(LS('prefs'))
         assert 'prices' not in pr and 'setPrice' not in pr and await p.input_value('[data-price=orig]') == '3.99' and await p.input_value('[data-setprice]') == '', pr
@@ -154,7 +154,7 @@ async def s_yugioh_saved_data(b):
         await p.click('#confirm [data-r="1"]'); await p.wait_for_timeout(800)
         saved = await p.locator('#saved').inner_text(); print('after clearing images:', saved)
         assert ' 0 saved images' in saved, saved
-        # reset this set, with the in-page confirm
+        # reset this set (its row's button), with the in-page confirm
         await p.click('[data-act=resetset]'); await p.wait_for_selector('#confirm:not([hidden])')
         await x.shot('16_confirm')
         await p.click('#confirm [data-r="1"]'); await p.wait_for_timeout(300)

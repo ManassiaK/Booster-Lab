@@ -1,5 +1,6 @@
 /* ---------- completion forecast (Stats) ----------
-   How many more packs, and dollars, you'd likely need: to finish this set, and to pull your chase card. Each missing
+   How many more packs, and dollars, you'd likely need: to finish a set, and to pull its chase card (in the set's row
+   of Your sets). Each missing
    card has its own chance per pack (cardChance, for the pack type in use). Treating the cards as independent, the
    chance of owning them all after k packs is the product of 1 − (1 − p)^k; we show k for a 50% and a 90% chance. */
 function packsFor(ps,q){   /* the fewest packs k with P(all) >= q: 0 if nothing is missing, Infinity if a card can't drop */
@@ -30,10 +31,9 @@ function forecastHTML(set,col){
   }
   const next=tile('New card next pack',ps.length?Math.round(anyNew*100)+'%':'–',ps.length?'chance of at least one you don’t own':'nothing left to find');
   return html`
-    <div class="money forecast" id="forecast"><div class="mtop"><div><b>Forecast</b></div>
-      <span class="small dim">${T.name}s at ${money(cost)}</span></div>
+    <div class="forecast"><h4 class="sh">Forecast <span>${T.name}s at ${money(cost)}</span></h4>
       <div class="mgrid">${fin}${chase}${next}</div>
     </div>`;
 }
-panel('stats',{order:45,html:({set,col})=>forecastHTML(set,col)});
+panel('stats:set',{order:30,html:({set,col})=>forecastHTML(set,col)});
 expose({packsFor});

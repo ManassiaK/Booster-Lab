@@ -31,16 +31,18 @@ async def u_forecast_math(p):
 
 
 async def s_luck_forecast(b):
-    """Stats shows the luck meter (this set and overall) and the forecast (finish, chase card, a new card next pack);
-    opening a pack adds to the luck meter's count."""
+    """Stats shows the luck meter (overall); a set's row in Your sets shows its own luck and the forecast (finish, chase
+    card, a new card next pack); opening a pack adds to the luck meter's count."""
     async with Ctx(b) as x:
         await x.go(SEED_STATS); p = x.p
         await p.click('[data-tab=stats]'); await p.wait_for_selector('#luck')
-        luck = await p.inner_text('#luck'); fc = await p.inner_text('#forecast')
+        await p.click('.setr[data-sk="orig:gloam"] summary'); await p.wait_for_selector('.setr[open] .forecast')
+        luck = await p.inner_text('#luck'); row = await p.inner_text('.setr[data-sk="orig:gloam"] .sbody'); fc = await p.inner_text('.setr[open] .forecast')
         print('luck:', ascii(luck.replace('\n', ' | '))); print('forecast:', ascii(fc.replace('\n', ' | ')))
-        check('In Noctara' in luck and 'Epic+ vs' in luck and 'in 20 packs' in luck and '(since the luck meter arrived)' in luck and 'in 8 packs' in luck, luck)
+        check('Overall' in luck and 'Epic+ vs' in luck and '(since the luck meter arrived)' in luck and 'in 8 packs' in luck, luck)
+        check('Luck here' in row and 'in 20 packs' in row and 'Most pulled here' in row and 'Expected / pack' in row, row)
         check('Finish Noctara' in fc and '90% sure by' in fc and 'Chase card' in fc and 'Crown of First Light' in fc and 'New card next pack' in fc, fc)
-        await x.shot('39_luck', el='#luck'); await x.shot('40_forecast', el='#forecast')
+        await x.shot('39_luck', el='#luck'); await x.shot('40_forecast', el='.setr[open] .forecast')
         await p.click('[data-tab=open]'); await p.click('[data-act=open]'); await p.wait_for_selector('.slot')
         n = (await p.evaluate(LS('stats')))['sets']['orig:gloam']['luck']['n']
         check(n == 9, f'one more pack counted by the luck meter: {n}')

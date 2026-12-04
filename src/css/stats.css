@@ -56,3 +56,27 @@ table.odds{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
 .at.on{opacity:1;border-color:rgba(255,207,74,.45)}.at.on .ai{filter:none}
 .achd summary{cursor:pointer;color:var(--dim);font-size:13px;font-weight:600;padding:4px 0}
 .ag{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+/* Your sets (stats.js): one row per set, opening to its detail */
+.shead,.setr>summary{display:grid;grid-template-columns:minmax(0,2.4fr) .7fr 1.6fr .7fr 1fr .7fr;gap:10px;align-items:center}
+.shead{margin-top:14px;padding:0 12px 6px;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line)}
+.shead .n,.setr>summary .n{text-align:right;font-variant-numeric:tabular-nums}
+.setr{border-bottom:1px solid var(--line)}
+.setr>summary{list-style:none;cursor:pointer;padding:10px 12px;border-radius:10px;font-size:14px}
+.setr>summary::-webkit-details-marker{display:none}
+.setr>summary:hover{background:var(--panel2)}.setr[open]>summary{background:var(--panel2)}
+.setr .sn{display:flex;flex-direction:column;min-width:0}.setr .sn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setr .sn em{font-style:normal;font-size:12px;color:var(--dim)}.setr.cur .sn em{color:var(--acc)}
+.sown{display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;font-size:13px}
+.sbar{display:block;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.sbody{padding:4px 12px 16px}.sbody .mgrid{margin-top:10px}
+.sh{margin:18px 0 0;font-size:14px}.sh span{font-weight:400;font-size:12px;color:var(--dim);margin-left:6px}
+.sact{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:14px}.sact .pgrid{margin:0;min-width:180px}
+@media (max-width:640px){
+  .shead{display:none}
+  .setr>summary{grid-template-columns:repeat(4,1fr);row-gap:6px}
+  .setr>summary .sn{grid-column:1/-1}
+  .setr>summary .sown{grid-column:1/-1;order:9}
+  .setr>summary [data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--dim);text-align:left}
+  .setr>summary .n{text-align:left}
+}

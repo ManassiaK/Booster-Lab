@@ -2,9 +2,10 @@
    How your Epic-or-better pulls compare with chance, as a percentile: "luckier than 78% of openers". The number of
    hits in N packs is close to normal (every slot rolls on its own), so the percentile is Φ((hits − mean) / sd), from
    the exact mean and variance of each pack type, god packs included.
-   - This set: every pack opened here, from its rarity counts and the pack types opened (like expectedMix).
+   - A set (its row in Your sets, and its Luck column): every pack opened there, from its rarity counts and the pack
+     types opened (like expectedMix); ss.luck when its cards aren't saved any more.
    - Overall: packs counted since the luck meter arrived (ss.luck = {n, mu, v, h} per set, added on 'pack:recorded'),
-     so Reset this set takes its packs out too. */
+     so Reset this set takes its packs out too. The meter also names your luckiest and unluckiest set. */
 const HIT=4;   /* Epic or better */
 /* mean and variance of the hits in one pack of this type */
 function hitStats(set,type){
@@ -43,15 +44,18 @@ function luckTile(label,L,since){
       <div class="lbar" role="img" aria-label="${p}th percentile"><i style="left:${p}%"></i></div>
       <em>luckier than ${p<50?'only ':''}${p}% of openers · ${L.h} Epic+ vs ${L.mu.toFixed(1)} expected in ${L.n} packs${since}</em></div>`;
 }
-function luckHTML(set,ss){
+function luckHTML(L){
   const all=overallLuck();
   const since=all.n&&all.n<STATS.packs?' (since the luck meter arrived)':'';
+  const per=L.map(o=>({o,p:luckPct(o.set?setLuck(o.set,o.ss):o.ss.luck||{n:0})})).filter(x=>x.p!=null).sort((a,b)=>b.p-a.p);
+  const tile=(l,x)=>mi(l,x.p+'%',(x.o.ss.name||x.o.sk)+' · luckier than '+(x.p<50?'only ':'')+x.p+'% of openers');
   return html`
     <div class="money luck" id="luck"><div class="mtop"><div><b>Luck meter</b></div></div>
-      <div class="mgrid">${luckTile('In '+set.name,setLuck(set,ss))}${luckTile('Overall',all,since)}</div>
+      <div class="mgrid">${luckTile('Overall',all,since)}${per.length>1?[tile('Luckiest set',per[0]),tile('Unluckiest set',per[per.length-1])]:''}</div>
     </div>`;
 }
-panel('stats',{order:35,html:({set,ss})=>luckHTML(set,ss)});
+panel('stats',{order:35,html:({L})=>luckHTML(L)});
+panel('stats:setTiles',{order:10,html:({set,ss})=>luckTile('Luck here',setLuck(set,ss))});
 on('pack:recorded',(E,{set,ss,type})=>{
   const s=hitStats(set,type),L=ss.luck||(ss.luck={n:0,mu:0,v:0,h:0});
   L.n++;L.mu+=s.mu;L.v+=s.v;L.h+=E.filter(e=>e.t>=HIT).length;

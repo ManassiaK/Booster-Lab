@@ -24,7 +24,8 @@ async def s_chase(b):
         z = await p.evaluate('({odds: document.querySelector(".zo").textContent, miss: !!document.querySelector(".zcard.zmiss"), btn: document.querySelector("[data-act=chase]").textContent})')
         exp = await p.evaluate(f'(() => {{ const B = window.__bps, c = B.OSET.cards.find(c => c.k === "{k}"); return Math.round(1 / B.cardChance(B.OSET, c)) }})()')
         print('zoom:', z, 'expected 1 in', exp)
-        check(z == {'odds': f'1 in {exp} packs (Booster)', 'miss': True, 'btn': 'Chase this card'}, z)
+        check(z == {'odds': f'1 in {exp} packs',   # one pack type: no type named
+               'miss': True, 'btn': 'Chase this card'}, z)
         await p.click('[data-act=chase]'); await p.wait_for_timeout(150)
         check(await p.evaluate('document.querySelector("[data-act=chase]").textContent') == 'Stop chasing', 'the button flips to Stop chasing')
         check((await p.evaluate(LS('prefs')))['chase'] == {'orig:gloam': {'k': k, 'n': 0}}, 'saved per set')

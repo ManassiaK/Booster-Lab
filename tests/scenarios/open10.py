@@ -73,7 +73,7 @@ async def s_open10_flow(b):
             today: Object.values(s.days || {}).reduce((a, b) => a + b, 0), trk: g.trk, trkCards: g.trkCards, newOK: g.newC > 0 && g.newC <= g.trkCards,
             best: !!s.bestPack, luck: document.querySelector("#facts .mi b").textContent} }''')
         print('fun facts:', ff)
-        assert ff['tiles'] == 11 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 110 and ff['newOK'] and ff['luck'] != '', ff
+        assert ff['tiles'] == 10 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 110 and ff['newOK'] and ff['luck'] != '', ff
         # money: 1 single pack + Open 10 = 11 Noctara packs at $3.99
         s = await p.evaluate(LS('stats'))
         shown = await p.locator('#spent').inner_text()
@@ -85,6 +85,7 @@ async def s_open10_flow(b):
         await p.fill('[data-price=orig]', '10'); await p.press('[data-price=orig]', 'Tab'); await p.wait_for_timeout(100)
         pr = await p.evaluate(LS('prefs'))
         assert pr['prices'] == {'orig': 10} and (await p.evaluate(LS('stats')))['cents'] == 4389, 'price edit must not change past spend'
+        await p.click('.setr[data-sk="orig:gloam"] summary')
         assert await p.input_value('[data-price=orig]') == '10.00' and await p.get_attribute('[data-setprice]', 'placeholder') == '10.00'
         await x.shot('08b_money_prices', el='#money')
         # tab back restores the bulk view without replaying
