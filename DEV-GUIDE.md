@@ -95,7 +95,7 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 - **Rarity notice:** shown when ≥10% of a set's cards have no rarity data.
 - **Pack types** (section 7):
   - **Automatic layouts:** Pokémon sets use their era's pack (vintage 11 cards, EX 9, later eras 10), picked by release date. A Yu-Gi-Oh! set with no Commons opens 5-card premium packs.
-  - **Collector packs:** Magic only (Collector Booster, 15 cards, $24.99). A switch under the Open buttons shows each type's price, remembered per game. The wrapper gets a gold COLLECTOR tag and gold-flecked foil. Only its Ultra and Secret cards make a sound when they turn (single pack, Open 10 and the podium). Noctara's Collector pack was removed on 2026-12-03 (owner); packs already opened with it still count at its own odds.
+  - **Collector packs:** Magic only (Collector Booster, 15 cards, $24.99). A switch under the Open buttons shows each type's price, remembered per game. The wrapper gets a gold COLLECTOR tag and gold-flecked foil. Noctara's Collector pack was removed on 2026-12-03 (owner); packs already opened with it still count at its own odds.
   - A line under the switch says the layout and card count ("Scarlet & Violet era pack · 10 cards per pack").
 - **Chase card** (one per set):
   - **Pick it** from zoom: any card, including a **missing binder card** (it opens in grey). Zoom shows every card's odds for the pack type in use ("1 in 48 packs").
@@ -315,7 +315,6 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 - **Test names:** `expose({fn})` puts a feature's functions on `window.__bps`.
 - **Achievements:** `achievement({g, id, icon, name, desc, test: X => …, o?})` next to the feature; `g` is one of `ACH_G`, `o` orders it in its group. `X` is `achCtx` (STATS, the pack just opened, tier totals, each set's share owned, day runs, `bulk`).
 - **Toasts that would spoil a pack:** `toastLater(html, kind, fx, ms)` instead of `toast()`.
-- **A quieter pack type:** `quiet: t` on a `TPL` entry hushes its cards below tier `t` (`e.hush`; the pack array's `.quiet` for the podium). The Magic Collector Booster uses `quiet: 5`.
 - **Removing a pack type:** mark it `gone: 1` rather than deleting it: it stops being offered, but packs already opened with it keep their odds.
 - **A game's own Binder filters:** `facets: [{key, label, of: card => value}]` in its descriptor.
 - After changing a pref, `setPref(key, value)` saves it and redraws.
@@ -393,7 +392,7 @@ Invented, approximate odds (official rates mostly aren't published). Each game h
 | | EX era (2003-06-18 on) | 9 | 5×C · 2×U · reverse foil (C55/U30/R15) · rare (R65/Epic25/Ultra9/Secret1) |
 | | Vintage (before that) | 11 | 7×C · 3×U · rare (R66/Epic32/Ultra1/Secret1) |
 | Magic | Play Booster | 12 | 6×C · 3×U · wildcard (C40/U35/R20/Mythic4/Special1) · foil (C60/U25/R11/M3/S1) · rare (R86/Mythic13/Special1) |
-| | Collector Booster (pick, $24.99, `quiet: 5`) | 15 | 4×foil C · 3×foil U · 3×wildcard (U40/R50/M8/S2) · 2×rare (R86/M13/S1) · 2×foil rare (R80/M17/S3) · foil rare (R78/M18/S4) |
+| | Collector Booster (pick, $24.99) | 15 | 4×foil C · 3×foil U · 3×wildcard (U40/R50/M8/S2) · 2×rare (R86/M13/S1) · 2×foil rare (R80/M17/S3) · foil rare (R78/M18/S4) |
 | Yu-Gi-Oh! | Premium (no Commons in the set) | 5 | 4×foil (Super55/Ultra45) · foil (Ultra30/Secret70) |
 | | Booster | 9 | 7×C · 1×Rare · foil (Super70/Ultra20/Secret10) |
 | Noctara | Booster | 10 | 5×C · 3×U · foil (U40/R40/Epic20) · rare (R58/Epic24/Ultra14/Secret4) |

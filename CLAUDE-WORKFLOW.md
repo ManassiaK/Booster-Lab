@@ -73,7 +73,7 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
 - **Touch:**
   - Never start a swipe near the screen edge: emulated Chrome treats it as the back gesture.
   - Only cards on screen can be hit.
-- **Sound:** render it with an `OfflineAudioContext` (see `s_pack_hover`). `RIP` must have 21 keys. To count sounds, wrap `__bps.S` methods (see `s_pack_types`); end that `p.evaluate` string with `0`, because Playwright calls a string whose value is a function.
+- **Sound:** render it with an `OfflineAudioContext` (see `s_pack_hover`). `RIP` must have 21 keys. To count sounds, wrap `__bps.S` methods; end that `p.evaluate` string with `0`, because Playwright calls a string whose value is a function.
 - **`<details>` filled on open** (Your sets rows): the `toggle` event comes after the click, so wait for the content (`.setr .sbody > *`), not a fixed time.
 
 ## 5. After every change

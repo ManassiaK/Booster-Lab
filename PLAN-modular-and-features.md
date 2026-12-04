@@ -301,7 +301,7 @@ Measured on the current source (181 KB in 33 files).
    - Keyboard shortcuts (20)
    - Undo for resets (21)
 3. Do **M5** (tests per feature, unit tier) and **M6** (generated docs) alongside the first batch, because each new feature gets its own test file anyway.
-4. **Second batch** (the owner picked achievements, milestones, the rare tell and Settings; built 2026-12-03, then a feedback round: shorter achievement popup, Stats across every set, Open 10 Normal by default and 10% slower, Noctara's Collector pack removed, a quieter Magic Collector Booster):
+4. **Second batch** (the owner picked achievements, milestones, the rare tell and Settings; built 2026-12-03, then a feedback round: shorter achievement popup, Stats across every set, Open 10 Normal by default and 10% slower, Noctara's Collector pack removed):
    - Achievements (17)
    - Completion milestones (2)
    - Noctara expansion (12)
