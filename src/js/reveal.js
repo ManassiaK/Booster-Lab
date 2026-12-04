@@ -7,8 +7,8 @@ function rarityNotice(set){
 }
 /* Counts a pack into the collection and the pack counts. Features do their own bookkeeping on 'pack:recorded' (the chase
    count, spend and the Secret drought, the wallet, god packs, fun facts). later: the caller saves once (Open 10 records
-   10 packs, then saves). */
-function record(entries,later,type=packType(st.set)){
+   10 packs, then saves). cents: what this pack cost, when not its usual price (a booster box's packs). */
+function record(entries,later,type=packType(st.set),cents){
   const set=st.set,sk=setKey(set),ss=STATS.sets[sk]||(STATS.sets[sk]={packs:0,cards:0,tiers:{},name:set.name,game:set.game});
   for(const e of entries){   /* a chaos card counts in its own set */
     const ck=e.c.sk||sk,col=COL[ck]||(COL[ck]={});
@@ -18,7 +18,7 @@ function record(entries,later,type=packType(st.set)){
   }
   ss.packs++;ss.cards+=entries.length;STATS.packs++;STATS.cards+=entries.length;
   if(type.pick){const pt=ss.pt||(ss.pt={});pt[type.id]=(pt[type.id]||0)+1}   /* picked pack types per set, for expectedMix */
-  emit('pack:recorded',entries,{set,sk,ss,type,cents:priceC(set.game,sk,type)});
+  emit('pack:recorded',entries,{set,sk,ss,type,cents:cents??priceC(set.game,sk,type)});
   if(!later)save();
 }
 /* The tear plays in phases (TEAR in config.js), each one telling the sound engine. */

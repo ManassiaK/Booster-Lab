@@ -1,0 +1,4 @@
+/* booster boxes (box.js): the button's size and price, the summary under the podium */
+.boxbtn span{font-weight:500;font-size:12px;opacity:.75;margin-left:4px}
+.boxsum{margin:2px auto 16px;align-items:flex-start}
+.boxsum>div{min-width:0}.boxsum p+p{margin-top:4px}

@@ -92,7 +92,7 @@ function renderPack(){
       <p class="hint">Click the pack to tear it open</p>${panels('pack:above',set)}
       <div class="actions">
         <button class="btn primary" data-act="open"${allowed('pack:canAfford',1)?'':raw(' disabled')}>Open pack</button>
-        <button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>
+        <button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>${panels('pack:actions',set)}
       </div>
       ${panels('pack:below',set)}
     </div>`;

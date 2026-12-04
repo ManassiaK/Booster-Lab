@@ -504,6 +504,10 @@ border:1px solid var(--line);border-radius:14px}
 .bulkbar .chips{margin-top:8px;min-height:24px}.bbctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @keyframes fade{from{opacity:0}}
 
+/* booster boxes (box.js): the button's size and price, the summary under the podium */
+.boxbtn span{font-weight:500;font-size:12px;opacity:.75;margin-left:4px}
+.boxsum{margin:2px auto 16px;align-items:flex-start}
+.boxsum>div{min-width:0}.boxsum p+p{margin-top:4px}
 /* Chase card: the pin on the pack screen, the marker in the binder, zoom odds, the celebration ring and toast */
 .tgt{flex:none;vertical-align:-3px}
 .chasepick{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;min-height:38px;border-radius:999px;
@@ -881,6 +885,9 @@ const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
 /* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
 const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
 /* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier); Instant has no entry. */
+/* Booster boxes (box.js): a box costs `discount` of its packs bought one by one; it guarantees at least `guar` of the
+Ultra-or-better cards expected in it; `size` packs when a pack type doesn't say (TPL box). */
+const BOX={discount:.85,guar:.75,size:24};
 const O10={normal:{card:132,gap:385,pause:{4:220,5:440,6:770}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
 /* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
 const R10={start:650,step:40,flash:1750,end:1950};
@@ -1316,26 +1323,27 @@ const UNK={},unk=(g,r)=>{const m=UNK[g]||(UNK[g]={});m[r]=(m[r]||0)+1};   /* tie
 Each game has a list of pack types. Templates without `pick` are chosen automatically: the first whose `test(set)`
 passes (Pokémon by the set's release date, Yu-Gi-Oh! premium by its rarities); one without a test is the fallback.
 Templates with `pick:1` are extra choices the player can switch to (Collector packs), remembered per game in
-prefs.ptype, each with its own default price. `gone:1` marks a removed type: no longer offered, but packs already opened
+prefs.ptype, each with its own default price.
+`box`: packs in a booster box of this type (box.js; BOX.size if unset). `gone:1` marks a removed type: no longer offered, but packs already opened
 with it still count at its own odds (expectedMix). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
 const TPL={
 pkmn:[   /* newest era first; a set with no date counts as the newest */
-{id:'sv',name:'Booster',era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
+{id:'sv',name:'Booster',box:36,era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
 slots:[{n:4,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:50,2:35,3:15},foil:1},{n:1,w:{1:40,2:30,3:14,5:11,6:5},foil:1},{n:1,w:{3:66,4:22,5:9,6:3}}]},
-{id:'swsh',name:'Booster',era:'Sun & Moon to Sword & Shield era',test:s=>s.date>='2017-02-03',
+{id:'swsh',name:'Booster',box:36,era:'Sun & Moon to Sword & Shield era',test:s=>s.date>='2017-02-03',
 slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:50,2:35,3:15},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},
-{id:'dpxy',name:'Booster',era:'Diamond & Pearl to XY era',test:s=>s.date>='2007-05-23',
+{id:'dpxy',name:'Booster',box:36,era:'Diamond & Pearl to XY era',test:s=>s.date>='2007-05-23',
 slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:55,2:30,3:15},foil:1},{n:1,w:{3:62,4:26,5:10,6:2}}]},
-{id:'ex',name:'Booster',era:'EX era',test:s=>s.date>='2003-06-18',
+{id:'ex',name:'Booster',box:36,era:'EX era',test:s=>s.date>='2003-06-18',
 slots:[{n:5,w:{1:1}},{n:2,w:{2:1}},{n:1,w:{1:55,2:30,3:15},foil:1},{n:1,w:{3:65,4:25,5:9,6:1}}]},
-{id:'wotc',name:'Booster',era:'Vintage era (1999–2003)',
+{id:'wotc',name:'Booster',box:36,era:'Vintage era (1999–2003)',
 slots:[{n:7,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{3:66,4:32,5:1,6:1}}]}],
 mtg:[
 {
-id:'play',name:'Play Booster',slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,
+id:'play',name:'Play Booster',box:36,slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,
 6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}]
 },
-{id:'collector',name:'Collector Booster',pick:1,price:24.99,
+{id:'collector',name:'Collector Booster',pick:1,price:24.99,box:12,
 slots:[{n:4,w:{1:1},foil:1},{n:3,w:{2:1},foil:1},{n:3,w:{2:40,3:50,5:8,6:2}},{n:2,w:{3:86,5:13,6:1}},{n:2,w:{3:80,5:17,6:3},
 foil:1},{n:1,w:{3:78,5:18,6:4},foil:1}]}],   /* 15 cards: ~5.6 rares, ~1 mythic */
 ygo:[   /* premium sets (Ultra and up only, e.g. Battles of Legend): 4 hits and a Secret slot */
@@ -1999,7 +2007,7 @@ stage.innerHTML=html`
 <p class="hint">Click the pack to tear it open</p>${panels('pack:above',set)}
 <div class="actions">
 <button class="btn primary" data-act="open"${allowed('pack:canAfford',1)?'':raw(' disabled')}>Open pack</button>
-<button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>
+<button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>${panels('pack:actions',set)}
 </div>
 ${panels('pack:below',set)}
 </div>`;
@@ -2055,8 +2063,8 @@ so they count as Common and packs won't have the usual hits. An older set will f
 }
 /* Counts a pack into the collection and the pack counts. Features do their own bookkeeping on 'pack:recorded' (the chase
 count, spend and the Secret drought, the wallet, god packs, fun facts). later: the caller saves once (Open 10 records
-10 packs, then saves). */
-function record(entries,later,type=packType(st.set)){
+10 packs, then saves). cents: what this pack cost, when not its usual price (a booster box's packs). */
+function record(entries,later,type=packType(st.set),cents){
 const set=st.set,sk=setKey(set),ss=STATS.sets[sk]||(STATS.sets[sk]={packs:0,cards:0,tiers:{},name:set.name,game:set.game});
 for(const e of entries){   /* a chaos card counts in its own set */
 const ck=e.c.sk||sk,col=COL[ck]||(COL[ck]={});
@@ -2066,7 +2074,7 @@ ss.tiers[e.t]=(ss.tiers[e.t]||0)+1
 }
 ss.packs++;ss.cards+=entries.length;STATS.packs++;STATS.cards+=entries.length;
 if(type.pick){const pt=ss.pt||(ss.pt={});pt[type.id]=(pt[type.id]||0)+1}   /* picked pack types per set, for expectedMix */
-emit('pack:recorded',entries,{set,sk,ss,type,cents:priceC(set.game,sk,type)});
+emit('pack:recorded',entries,{set,sk,ss,type,cents:cents??priceC(set.game,sk,type)});
 if(!later)save();
 }
 /* The tear plays in phases (TEAR in config.js), each one telling the sound engine. */
@@ -2208,14 +2216,24 @@ const rowSum=E=>{
 const b=Math.max(...E.map(e=>e.t)),n=E.filter(e=>e.isNew).length;
 return html`<span class="rsum t${b}">${n} new · best: <b>${TIERS[b]}</b></span>`;
 };
+/* What kind of bulk opening is on screen (st.kind): Open 10, or a feature's own (box.js) with the same fields: its
+titles while opening and when done, its "again" button, whether it has the tear scene, and its own speed (speed: set
+for a kind that doesn't use the Open 10 speed; the bar's buttons change it). */
+const OPEN10={busy:n=>'Opening '+n+' packs…',done:n=>n+' packs opened',rip:true,
+again:()=>html`<button class="btn primary" data-act="open10">Open 10 more</button>`};
 function open10(){
 if(!st.set||!allowed('pack:canOpen',10))return;S.init();const P=[];
 const T=packType(st.set);for(let i=0;i<10;i++){const E=buildPack(st.set,T);record(E,true,T);P.push(E)}save();
+startBulk(P,OPEN10);
+}
+/* show packs already drawn and recorded, pack by pack */
+function startBulk(P,kind){
+st.kind=kind;
 st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[o10()];
 if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
 const id=st.packId;st.artN++;scrollTo({top:0});
 IMG.prefetch(P.flat().map(e=>e.c.img).filter(Boolean));   /* all of them, in reveal order */
-if(!reduced&&!instant)return rip10(id);
+if(!reduced&&!instant&&kind.rip)return rip10(id);
 renderBulk(false);S.tear();flash();setTimeout(()=>S.slide(),250);
 if(instant)finishBulk(id);else setTimeout(()=>runBulk(id),650);   /* Instant: face-down until the images are in, then all at once */
 }
@@ -2251,7 +2269,7 @@ S.slide();setTimeout(()=>runBulk(id),650);
 function renderBulk(restore){
 st.rip10=0;   /* any render of the reveal ends the tearing scene */
 if(restore)st.bulkDone=true;   /* re-rendered (e.g. back from another tab) mid-reveal: show it finished */
-const P=st.bulk,done=st.bulkDone,all=P.flat(),nNew=all.filter(e=>e.isNew).length,counts={},best=bestOf(all);
+const P=st.bulk,K=st.kind||OPEN10,done=st.bulkDone,all=P.flat(),nNew=all.filter(e=>e.isNew).length,counts={},best=bestOf(all);
 all.forEach(e=>counts[e.t]=(counts[e.t]||0)+1);
 const sp=o10(),speeds=html`
 <div class="seg" role="group" aria-label="Reveal speed for Open 10">${['normal','fast','instant'].map(v=>html`
@@ -2271,13 +2289,13 @@ ${r===1?html`<span class="crown">Best pull</span>`:''}
 const gods=P.filter(E=>E.god).length;
 const head=done?html`
 <div class="bulkhead"><div class="podium">${pc(top[1],2)}${pc(top[0],1)}${pc(top[2],3)}</div>
-<div><h2>10 packs opened</h2>
+<div><h2>${K.done(P.length)}</h2>
 <p>${all.length} cards · <b>${nNew}</b> new · best pull:
 <b class="t${best.t}" style="color:var(--tc)">${best.c.name}</b> (${best.c.rarity})</p>
 <div class="chips">${gods?html`<span class="chip godchip">God pack${gods>1?' ×'+gods:''}</span>`:''}${tallyChips(counts)}</div>
 </div>
-</div>`:html`
-<div class="bulkbar"><div><h2>Opening 10 packs…</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div>
+</div>${panels('bulk:summary',P,K)}`:html`
+<div class="bulkbar"><div><h2>${K.busy(P.length)}</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div>
 <div class="bbctl">${speeds}<button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div>`;
 const mini=e=>html`
 <div class="mini t${e.t}${done&&e.chase?' chasehit':''}" ${kAttr(done,e.c.k)} data-foil="${e.foil?1:''}"
@@ -2295,7 +2313,7 @@ stage.innerHTML=html`
 ${head}
 <div class="brows ${done?'static':'live'}">${P.map(row)}</div>
 <div class="actions">
-<button class="btn primary" data-act="open10">Open 10 more</button><button class="btn" data-act="another">Back to single packs</button>${done?speeds:''}
+${K.again()}<button class="btn" data-act="another">Back to single packs</button>${done?speeds:''}
 </div>`;
 hydrate(stage);
 }
@@ -2394,13 +2412,14 @@ open10,
 skip10(){finishBulk(st.packId)},
 skiprip(){if(performance.now()-(st.rip10At||0)>400)endRip10(st.rip10)},   /* not the 2nd click of the double-click that started it */
 o10speed(b){   /* this visit only: the next visit starts at the Settings speed again */
-st.o10=b.dataset.val;speedButtons();
-if(!O10[st.o10])finishBulk(st.packId)
+if(st.kind&&st.kind.speed)st.kind.speed=b.dataset.val;else st.o10=b.dataset.val;
+speedButtons();
+if(!O10[o10()])finishBulk(st.packId)
 },
 });
 /* The speed: prefs.o10d is the default (Settings, saved; Normal if unset). The buttons on the Open 10 bar set st.o10 for
 this visit only. The old saved prefs.o10 (set by those buttons) is dropped: the owner wants Normal by default. */
-const o10=()=>st.o10||prefs.o10d||'normal';
+const o10=()=>st.kind&&st.kind.speed||st.o10||prefs.o10d||'normal';
 const speedButtons=()=>$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===o10()));
 savedPref('o10',()=>undefined);
 savedPref('o10d',v=>['normal','fast','instant'].includes(v)?v:undefined);
@@ -2409,6 +2428,65 @@ selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['ins
 'Where Open 10 starts each visit. Instant goes straight to the results')});
 onInput('[data-o10]',i=>{prefs.o10d=i.value;st.o10=0;savePrefs();speedButtons()});
 achievement({g:'Fun',id:'open10',icon:'🔟',name:'Ten at once',desc:'Finish an Open 10.',test:X=>!!X.bulk});
+/* ---------- booster boxes ----------
+"Open a box" (next to Open 10, or X) opens a whole box of the pack type in use: TPL `box` packs (36 Pokémon boosters or
+Magic Play Boosters, 12 Magic Collector Boosters, BOX.size otherwise). It runs on the Open 10 engine (startBulk) at
+Fast speed, without the tear scene; the bar's speed buttons change the speed for this box only.
+- Price: BOX.discount of the packs bought one by one (each pack is recorded at the discounted price).
+- Guarantee, like real boxes: at least BOX.guar of the Ultra-or-better cards expected in the box. While it's short, a
+pack without one is drawn again (drawBox), before anything is recorded.
+- The finished box adds a summary under the podium: the cost and saving, the guarantee, and the box's top 10 cards. */
+const boxSize=T=>T.box||BOX.size;
+function boxCost(set,T){const one=priceC(set.game,setKey(set),T);return{one,each:Math.round(one*BOX.discount)}}
+/* how many Ultra-or-better cards a box of n packs guarantees (0 when the set has none) */
+function boxGuar(set,T,n){const ex=expected(set,T);return Math.floor(((ex[5]||0)+(ex[6]||0))*n*BOX.guar)}
+const boxHits=E=>E.filter(e=>e.t>=5).length;
+/* n packs that meet the guarantee: while short, the first pack without an Ultra-or-better is drawn again (500 at most) */
+function drawBox(set,T,n){
+const P=Array.from({length:n},()=>buildPack(set,T)),need=boxGuar(set,T,n);let redraws=0;
+while(P.reduce((a,E)=>a+boxHits(E),0)<need&&redraws<500){
+const i=P.findIndex(E=>!boxHits(E));if(i<0)break;
+P[i]=buildPack(set,T);redraws++
+}
+return{P,need,redraws};
+}
+function openBox(){
+const set=st.set;if(!set||st.busy)return;
+const T=packType(set),n=boxSize(T),c=boxCost(set,T);
+if(!allowed('pack:canOpen',n,n*c.each))return;S.init();
+const{P,need,redraws}=drawBox(set,T,n);for(const E of P)record(E,true,T,c.each);save();
+startBulk(P,{busy:k=>'Opening a box of '+k+' packs…',done:k=>'Box opened: '+k+' packs',rip:false,speed:'fast',
+again:()=>html`<button class="btn primary" data-act="openbox">Open another box</button>`,
+box:{n,name:T.name,need,redraws,cost:n*c.each,full:n*c.one}});
+}
+/* the button on the pack screen: how many packs, and the price */
+panel('pack:actions',{order:10,html:set=>{
+const T=packType(set),n=boxSize(T),c=boxCost(set,T);
+return html`<button class="btn boxbtn" data-act="openbox"${allowed('pack:canAfford',n,n*c.each)?'':raw(' disabled')}
+title="A box of ${n} ${T.name}s for ${money(n*c.each)}">Open a box <span>${n} packs · ${money(n*c.each)}</span></button>`}});
+/* the summary of a finished box */
+function boxSummary(P,B){
+const all=P.flat(),got=all.filter(e=>e.t>=5).length,seen=new Set();
+const top=[...all].sort((a,b)=>b.t-a.t||(b.foil?1:0)-(a.foil?1:0)).filter(e=>!seen.has(e.c.k)&&seen.add(e.c.k)).slice(0,10);
+const guar=B.need?html`Guarantee: at least <b>${B.need}</b> Ultra or better · you got <b>${got}</b>${B.redraws?' (the box topped itself up)':''}`
+:'No Ultra-or-better guarantee: this set has none.';
+return html`
+<div class="sum boxsum" id="boxsum">
+<div><h3>Box summary</h3>
+<p><b>${money(B.cost)}</b> for ${B.n} ${B.name}s · ${money(B.full-B.cost)} less than buying them one by one</p>
+<p class="small">${guar}</p></div>
+<div><h3>Top 10 of the box</h3><div class="thumbs">${top.map(e=>html`
+<div class="th t${e.t}" data-k="${e.c.k}" data-foil="${e.foil?1:''}" title="${e.c.name} · ${e.c.rarity}">
+<div class="tf">${face(e.c,'thumb')}</div>${e.isNew?html`<span class="newb">NEW</span>`:''}</div>`)}</div></div>
+</div>`;
+}
+panel('bulk:summary',{order:10,html:(P,K)=>K.box?boxSummary(P,K.box):''});
+act({openbox:openBox});
+shortcut('x','Open a booster box',()=>pressAct('openbox'));
+/* the badge: X.box is set when a box finishes (achievements.js runs its own check on bulk:done too) */
+achievement({g:'Packs',id:'box',icon:'🗃️',name:'Box breaker',desc:'Open a whole booster box.',o:60,test:X=>!!X.box});
+on('bulk:done',()=>{if(st.kind&&st.kind.box&&checkAch(null,{bulk:1,box:1}).length)save()});
+expose({boxSize,boxCost,boxGuar,drawBox,openBox});
 /* ---------- chase card ----------
 One card per set the player is hunting for: prefs.chase[setKey] = {k, n, got?}. n counts the packs opened in that set
 since it was pinned (record() adds them, up to and including the pack that pulls it); got is the date it was pulled.
@@ -2544,11 +2622,12 @@ if(w.last&&w.last<t&&w.daily){const d=Math.min(30,Math.round((Date.parse(t+'T12:
 if(w.last!==t){w.last=t;savePrefs()}
 }
 const packCost=()=>priceC(st.set.game,setKey(st.set),packType(st.set));
-const affords=n=>!prefs.wallet||prefs.wallet.bal>=n*packCost();
-/* Called before a pack is bought: false (with a message) if the wallet can't pay for n packs. */
-function canPay(n){
-if(affords(n))return true;
-const cost=n>1?n+' packs cost '+money(n*packCost()):'This pack costs '+money(packCost());
+const affords=(n,c)=>!prefs.wallet||prefs.wallet.bal>=(c??n*packCost());
+/* Called before a pack is bought: false (with a message) if the wallet can't pay for n packs (c: their total, if not
+n times the pack price, like a booster box). */
+function canPay(n,c){
+if(affords(n,c))return true;
+const cost=c!=null?n+' packs cost '+money(c):n>1?n+' packs cost '+money(n*packCost()):'This pack costs '+money(packCost());
 toast(html`<div><b>Not enough play money</b><span>${cost} · you have ${money(prefs.wallet.bal)}. Top up in Stats.</span></div>`,'warn');
 return false;
 }
@@ -2597,8 +2676,8 @@ on('pack:recorded',(E,{ss})=>{if(E.god){STATS.god=(STATS.god||0)+1;ss.god=(ss.go
 on('pack:shown',E=>{if(E.god)godFanfare()});
 on('bulk:row',(row,E)=>{if(E.god){row.classList.add('god');godFanfare(true)}});
 /* the wallet: pays for each pack, and can refuse one */
-on('pack:canOpen',n=>canPay(n));
-on('pack:canAfford',n=>affords(n));
+on('pack:canOpen',(n,c)=>canPay(n,c));
+on('pack:canAfford',(n,c)=>affords(n,c));
 on('pack:recorded',(E,{cents})=>{if(prefs.wallet){prefs.wallet.bal=Math.max(0,prefs.wallet.bal-cents);savePrefs()}});
 panel('pack:above',{order:20,html:()=>walletHTML()});
 panel('stats:money',{order:10,html:()=>walletPanel()});

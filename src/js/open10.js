@@ -7,14 +7,24 @@ const rowSum=E=>{
   const b=Math.max(...E.map(e=>e.t)),n=E.filter(e=>e.isNew).length;
   return html`<span class="rsum t${b}">${n} new · best: <b>${TIERS[b]}</b></span>`;
 };
+/* What kind of bulk opening is on screen (st.kind): Open 10, or a feature's own (box.js) with the same fields: its
+   titles while opening and when done, its "again" button, whether it has the tear scene, and its own speed (speed: set
+   for a kind that doesn't use the Open 10 speed; the bar's buttons change it). */
+const OPEN10={busy:n=>'Opening '+n+' packs…',done:n=>n+' packs opened',rip:true,
+  again:()=>html`<button class="btn primary" data-act="open10">Open 10 more</button>`};
 function open10(){
   if(!st.set||!allowed('pack:canOpen',10))return;S.init();const P=[];
   const T=packType(st.set);for(let i=0;i<10;i++){const E=buildPack(st.set,T);record(E,true,T);P.push(E)}save();
+  startBulk(P,OPEN10);
+}
+/* show packs already drawn and recorded, pack by pack */
+function startBulk(P,kind){
+  st.kind=kind;
   st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[o10()];
   if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
   const id=st.packId;st.artN++;scrollTo({top:0});
   IMG.prefetch(P.flat().map(e=>e.c.img).filter(Boolean));   /* all of them, in reveal order */
-  if(!reduced&&!instant)return rip10(id);
+  if(!reduced&&!instant&&kind.rip)return rip10(id);
   renderBulk(false);S.tear();flash();setTimeout(()=>S.slide(),250);
   if(instant)finishBulk(id);else setTimeout(()=>runBulk(id),650);   /* Instant: face-down until the images are in, then all at once */
 }
@@ -50,7 +60,7 @@ function endRip10(id){
 function renderBulk(restore){
   st.rip10=0;   /* any render of the reveal ends the tearing scene */
   if(restore)st.bulkDone=true;   /* re-rendered (e.g. back from another tab) mid-reveal: show it finished */
-  const P=st.bulk,done=st.bulkDone,all=P.flat(),nNew=all.filter(e=>e.isNew).length,counts={},best=bestOf(all);
+  const P=st.bulk,K=st.kind||OPEN10,done=st.bulkDone,all=P.flat(),nNew=all.filter(e=>e.isNew).length,counts={},best=bestOf(all);
   all.forEach(e=>counts[e.t]=(counts[e.t]||0)+1);
   const sp=o10(),speeds=html`
     <div class="seg" role="group" aria-label="Reveal speed for Open 10">${['normal','fast','instant'].map(v=>html`
@@ -70,13 +80,13 @@ function renderBulk(restore){
   const gods=P.filter(E=>E.god).length;
   const head=done?html`
     <div class="bulkhead"><div class="podium">${pc(top[1],2)}${pc(top[0],1)}${pc(top[2],3)}</div>
-      <div><h2>10 packs opened</h2>
+      <div><h2>${K.done(P.length)}</h2>
         <p>${all.length} cards · <b>${nNew}</b> new · best pull:
           <b class="t${best.t}" style="color:var(--tc)">${best.c.name}</b> (${best.c.rarity})</p>
         <div class="chips">${gods?html`<span class="chip godchip">God pack${gods>1?' ×'+gods:''}</span>`:''}${tallyChips(counts)}</div>
       </div>
-    </div>`:html`
-    <div class="bulkbar"><div><h2>Opening 10 packs…</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div>
+    </div>${panels('bulk:summary',P,K)}`:html`
+    <div class="bulkbar"><div><h2>${K.busy(P.length)}</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div>
       <div class="bbctl">${speeds}<button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div>`;
   const mini=e=>html`
     <div class="mini t${e.t}${done&&e.chase?' chasehit':''}" ${kAttr(done,e.c.k)} data-foil="${e.foil?1:''}"
@@ -94,7 +104,7 @@ function renderBulk(restore){
     ${head}
     <div class="brows ${done?'static':'live'}">${P.map(row)}</div>
     <div class="actions">
-      <button class="btn primary" data-act="open10">Open 10 more</button><button class="btn" data-act="another">Back to single packs</button>${done?speeds:''}
+      ${K.again()}<button class="btn" data-act="another">Back to single packs</button>${done?speeds:''}
     </div>`;
   hydrate(stage);
 }
@@ -193,13 +203,14 @@ act({
   skip10(){finishBulk(st.packId)},
   skiprip(){if(performance.now()-(st.rip10At||0)>400)endRip10(st.rip10)},   /* not the 2nd click of the double-click that started it */
   o10speed(b){   /* this visit only: the next visit starts at the Settings speed again */
-    st.o10=b.dataset.val;speedButtons();
-    if(!O10[st.o10])finishBulk(st.packId)
+    if(st.kind&&st.kind.speed)st.kind.speed=b.dataset.val;else st.o10=b.dataset.val;
+    speedButtons();
+    if(!O10[o10()])finishBulk(st.packId)
   },
 });
 /* The speed: prefs.o10d is the default (Settings, saved; Normal if unset). The buttons on the Open 10 bar set st.o10 for
    this visit only. The old saved prefs.o10 (set by those buttons) is dropped: the owner wants Normal by default. */
-const o10=()=>st.o10||prefs.o10d||'normal';
+const o10=()=>st.kind&&st.kind.speed||st.o10||prefs.o10d||'normal';
 const speedButtons=()=>$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===o10()));
 savedPref('o10',()=>undefined);
 savedPref('o10d',v=>['normal','fast','instant'].includes(v)?v:undefined);

@@ -43,11 +43,12 @@ function walletTick(){
   if(w.last!==t){w.last=t;savePrefs()}
 }
 const packCost=()=>priceC(st.set.game,setKey(st.set),packType(st.set));
-const affords=n=>!prefs.wallet||prefs.wallet.bal>=n*packCost();
-/* Called before a pack is bought: false (with a message) if the wallet can't pay for n packs. */
-function canPay(n){
-  if(affords(n))return true;
-  const cost=n>1?n+' packs cost '+money(n*packCost()):'This pack costs '+money(packCost());
+const affords=(n,c)=>!prefs.wallet||prefs.wallet.bal>=(c??n*packCost());
+/* Called before a pack is bought: false (with a message) if the wallet can't pay for n packs (c: their total, if not
+   n times the pack price, like a booster box). */
+function canPay(n,c){
+  if(affords(n,c))return true;
+  const cost=c!=null?n+' packs cost '+money(c):n>1?n+' packs cost '+money(n*packCost()):'This pack costs '+money(packCost());
   toast(html`<div><b>Not enough play money</b><span>${cost} · you have ${money(prefs.wallet.bal)}. Top up in Stats.</span></div>`,'warn');
   return false;
 }
@@ -96,8 +97,8 @@ on('pack:recorded',(E,{ss})=>{if(E.god){STATS.god=(STATS.god||0)+1;ss.god=(ss.go
 on('pack:shown',E=>{if(E.god)godFanfare()});
 on('bulk:row',(row,E)=>{if(E.god){row.classList.add('god');godFanfare(true)}});
 /* the wallet: pays for each pack, and can refuse one */
-on('pack:canOpen',n=>canPay(n));
-on('pack:canAfford',n=>affords(n));
+on('pack:canOpen',(n,c)=>canPay(n,c));
+on('pack:canAfford',(n,c)=>affords(n,c));
 on('pack:recorded',(E,{cents})=>{if(prefs.wallet){prefs.wallet.bal=Math.max(0,prefs.wallet.bal-cents);savePrefs()}});
 panel('pack:above',{order:20,html:()=>walletHTML()});
 panel('stats:money',{order:10,html:()=>walletPanel()});

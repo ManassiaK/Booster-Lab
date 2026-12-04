@@ -9,26 +9,27 @@ const UNK={},unk=(g,r)=>{const m=UNK[g]||(UNK[g]={});m[r]=(m[r]||0)+1};   /* tie
    Each game has a list of pack types. Templates without `pick` are chosen automatically: the first whose `test(set)`
    passes (Pokémon by the set's release date, Yu-Gi-Oh! premium by its rarities); one without a test is the fallback.
    Templates with `pick:1` are extra choices the player can switch to (Collector packs), remembered per game in
-   prefs.ptype, each with its own default price. `gone:1` marks a removed type: no longer offered, but packs already opened
+   prefs.ptype, each with its own default price.
+   `box`: packs in a booster box of this type (box.js; BOX.size if unset). `gone:1` marks a removed type: no longer offered, but packs already opened
    with it still count at its own odds (expectedMix). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
 const TPL={
   pkmn:[   /* newest era first; a set with no date counts as the newest */
-    {id:'sv',name:'Booster',era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
+    {id:'sv',name:'Booster',box:36,era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
       slots:[{n:4,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:50,2:35,3:15},foil:1},{n:1,w:{1:40,2:30,3:14,5:11,6:5},foil:1},{n:1,w:{3:66,4:22,5:9,6:3}}]},
-    {id:'swsh',name:'Booster',era:'Sun & Moon to Sword & Shield era',test:s=>s.date>='2017-02-03',
+    {id:'swsh',name:'Booster',box:36,era:'Sun & Moon to Sword & Shield era',test:s=>s.date>='2017-02-03',
       slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:50,2:35,3:15},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},
-    {id:'dpxy',name:'Booster',era:'Diamond & Pearl to XY era',test:s=>s.date>='2007-05-23',
+    {id:'dpxy',name:'Booster',box:36,era:'Diamond & Pearl to XY era',test:s=>s.date>='2007-05-23',
       slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:55,2:30,3:15},foil:1},{n:1,w:{3:62,4:26,5:10,6:2}}]},
-    {id:'ex',name:'Booster',era:'EX era',test:s=>s.date>='2003-06-18',
+    {id:'ex',name:'Booster',box:36,era:'EX era',test:s=>s.date>='2003-06-18',
       slots:[{n:5,w:{1:1}},{n:2,w:{2:1}},{n:1,w:{1:55,2:30,3:15},foil:1},{n:1,w:{3:65,4:25,5:9,6:1}}]},
-    {id:'wotc',name:'Booster',era:'Vintage era (1999–2003)',
+    {id:'wotc',name:'Booster',box:36,era:'Vintage era (1999–2003)',
       slots:[{n:7,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{3:66,4:32,5:1,6:1}}]}],
   mtg:[
     {
-      id:'play',name:'Play Booster',slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,
+      id:'play',name:'Play Booster',box:36,slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,
           6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}]
     },
-    {id:'collector',name:'Collector Booster',pick:1,price:24.99,
+    {id:'collector',name:'Collector Booster',pick:1,price:24.99,box:12,
       slots:[{n:4,w:{1:1},foil:1},{n:3,w:{2:1},foil:1},{n:3,w:{2:40,3:50,5:8,6:2}},{n:2,w:{3:86,5:13,6:1}},{n:2,w:{3:80,5:17,6:3},
           foil:1},{n:1,w:{3:78,5:18,6:4},foil:1}]}],   /* 15 cards: ~5.6 rares, ~1 mythic */
   ygo:[   /* premium sets (Ultra and up only, e.g. Battles of Legend): 4 hits and a Secret slot */
