@@ -191,8 +191,12 @@ class Ctx:
     async def shot(self, name, el=None, full=False):
         """Saves tests/shots/<name>.png: the page (full=True: whole page) or one element (a selector)."""
         path = str(SHOTS / f'{name}.png')
+        # queued milestone/achievement toasts arrive on their own timing: keep them out of other shots
+        hide = el != '#ctoast' and await self.p.evaluate('''() => { const s = document.createElement('style'); s.id = 'shothide';
+            s.textContent = '#ctoast.ach,#ctoast.ms{visibility:hidden!important}'; document.head.appendChild(s); return true }''')
         if el: await self.p.locator(el).first.screenshot(path=path)
         else: await self.p.screenshot(path=path, full_page=full)
+        if hide: await self.p.evaluate('() => { const s = document.getElementById("shothide"); if (s) s.remove() }')
     async def touch(self, pts, steps=4, after=150):
         """One finger along pts (real touch events through CDP, so touch-action is honoured)."""
         if not self._cdp: self._cdp = await self.c.new_cdp_session(self.p)

@@ -45,7 +45,9 @@ async def s_chase(b):
         t = await p.evaluate('({toast: document.querySelector("#ctoast").textContent, ring: document.querySelectorAll(".slot.chasehit").length, thumb: document.querySelectorAll(".th.chasehit").length, role: document.querySelector("#ctoast").getAttribute("role")})')
         print('single-pack celebration:', t)
         check(t['toast'].startswith('Chase card pulled!') and t['ring'] == 1 and t['thumb'] == 1 and t['role'] == 'status', t)
-        await p.wait_for_timeout(5000); check(await p.locator('#ctoast.show').count() == 0, 'the toast goes away')
+        await p.wait_for_timeout(5000)   # an achievement toast may follow it (the first pack), so check that this one went away
+        check(not await p.evaluate('!!document.querySelector("#ctoast.show") && document.querySelector("#ctoast").textContent.startsWith("Chase card")'),
+              'the toast goes away')
         # Open 10 (instant) until the real chase card comes up: it's ringed, toasted, and the count stops there
         if not had:
             await p.click('[data-act=open10]'); await p.click('[data-act=o10speed][data-val=instant]')
