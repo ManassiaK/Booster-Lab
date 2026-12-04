@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **First Part 2 batch approved** ("Sounds good, implement the suggested batch. Make the features modular when needed."): luck meter (15), completion forecast (16), Binder search and filters (1), set picker upgrades (3), keyboard shortcuts (20), undo for resets (21). |
 | 2026-12-03 | **M5 approved** ("Start m5"): tests per feature, a unit tier, fake sets, dev switches. |
 | 2026-12-03 | **Size budget raised to 500 KB** ("Raise it to 500kb for more room"; it was 200 KB, an arbitrary tripwire against embedded images). |
 | 2026-12-03 | **Hidden dev panel approved** ("Sure, i bet that would also make your testing easier"): only with `#dev` in the address. |
@@ -41,6 +42,16 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 ## Changes after v2 (all 2026-12-03)
 
+- **First Part 2 batch** (one commit per feature; full, stress and guards pass; new shots `39`–`44`):
+  - **Luck meter** (`luck.js`, Stats): Epic-or-better pulls against chance as a percentile, for this set and overall. The math is exact per pack type (mean and variance per slot, god packs mixed in) with a normal approximation. "Overall" can't be rebuilt for past packs in other sets, so it counts from now (`stats.sets[sk].luck`) and says so.
+  - **Completion forecast** (`forecast.js`, Stats): packs and dollars for an even chance and for 90% to finish the set, the same for the chase card, and the chance of a new card next pack. It's computed exactly from each missing card's chance per pack (`cardChance`), treating cards as independent, instead of simulating, so it's instant.
+  - **Binder search and filters:** name or number search that narrows as you type, rarity, duplicates only, and per-game facets declared in the descriptor (`facets`: Noctara element and type, Chaos source set). `onInput` gained a live mode.
+  - **Set picker:** completion % per set, favorite stars, and Favorites and Recent sections (`setpicks.js`, through the new `picker:row` and `picker:top` panels; `set:selected` event). Recent is per game, because the picker shows one game's sets; it lists the last 5 opened there.
+  - **Keyboard shortcuts:** a registry (`shortcut()` in `hooks.js`); each feature registers its keys in its own file, and `shortcuts.js` runs them and lists them on **?**. The plan's A (open another) is folded into O, which opens the next pack from the cards screen. Added P (Open tab), / (Binder search), C (choose a set) and U (undo). There's no key for Reveal all, which stays removed.
+  - **Undo for resets** (`undo.js`): `undoable()` copies the collection and stats before Reset this set or Reset everything and offers Undo in a toast for 15 s; `toast()` took a duration. A pack opened meanwhile cancels it.
+  - **M4, saved prefs per feature:** `savedPref(key, check)` in `storage.js`; wallet, ptype, chase, prices, setPrice, backup, o10, fav, recent and sizes each declare their check in their own file, and `cleanData` loops over them. Saved data didn't move (no schema bump).
+  - **Test plumbing:** `expose()` lets a feature add names to `window.__bps`; `SEED_STATS` in `helpers.py`.
+  - The Binder filters use 16px text on phones, so iPhone Safari doesn't zoom in when you tap them.
 - **Dev panel** (`#dev`): god pack next, wallet balance, +1 day / real date, seed, and two Noctara test sets (small, hits only). Built on the dev switches and hooks; `selectSet` accepts `meta.cards`; `localDate(date)` formats any day. Scenario `dev_panel`, shot `38_dev_panel`.
 - **M5, tests per feature:** `test_mocked.py` split into `tests/scenarios/<feature>.py` (found automatically); a unit tier (`py tests/run.py unit`, 15 checks in ~3 s, also part of smoke and full) took over the odds, card keys, god-pack, pack-type and saved-data logic, plus new checks of the html helper, hooks, game descriptors, prices and migrations; `fake_set()`; dev switches `__bps.force({god, wallet, date, seed})` (`dev.js`) replace the test-only Math.random and localStorage tricks. Each real game's descriptor now has `tier`. No visible change.
 - **Modular refactor M1–M3** (zero screenshot changes; full, stress and guards pass):

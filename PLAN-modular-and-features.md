@@ -139,7 +139,7 @@ Measured on the current source (181 KB in 33 files).
 
 **The payoff:** a new game (Part 2, idea 13) becomes one JS file and one CSS file.
 
-### M4. Saved data per feature (S–M)
+### M4. Saved data per feature (S–M)  **(built 2026-12-03, as `savedPref(key, check)` for prefs)**
 
 - Each feature declares its own saved piece, its default and its check, next to its code: `data('wallet', {in:'prefs', clean(v){…}})`.
 - `cleanData` just loops over the declared pieces.
@@ -188,7 +188,7 @@ Measured on the current source (181 KB in 33 files).
 
 ### A. Collection and Binder
 
-1. ★ **Binder search and more filters** (S)
+1. ★ **Binder search and more filters** (S)  **(built 2026-12-03)**
    - Search by name.
    - Filter by rarity, duplicates only, or Noctara element.
    - These sit next to the current All / Owned / Missing and sort buttons.
@@ -196,7 +196,7 @@ Measured on the current source (181 KB in 33 files).
    - A small celebration at 25, 50, 75 and 100%.
    - Completed sets get a gold mark in the picker.
    - An optional "master set" goal: every card also pulled as a foil.
-3. ★ **Set picker upgrades** (S)
+3. ★ **Set picker upgrades** (S)  **(built 2026-12-03; recent sets are per game, since the picker shows one game)**
    - Your completion % next to each set.
    - A **recent sets** row at the top: your last 5 sets across all games.
    - Optional stars for favorite sets.
@@ -244,11 +244,11 @@ Measured on the current source (181 KB in 33 files).
 
 ### D. Stats and odds
 
-15. ★ **Luck meter** (S)
+15. ★ **Luck meter** (S)  **(built 2026-12-03)**
     - Your rare pulls compared with what was expected, as a percentile: "luckier than 78% of openers".
     - Shown per set and overall.
     - It's pure math on the stats you already have.
-16. ★ **Completion forecast** (S–M)
+16. ★ **Completion forecast** (S–M)  **(built 2026-12-03; computed exactly instead of simulated)**
     - How many more packs, and dollars, you'd likely need to finish the set or pull your chase card.
     - Simulated from your current collection.
 17. **An achievements wall** (M, after M2, where it's one listener)
@@ -264,10 +264,10 @@ Measured on the current source (181 KB in 33 files).
 
 ### E. QOL
 
-20. ★ **Keyboard shortcuts** (S)
+20. ★ **Keyboard shortcuts** (S)  **(built 2026-12-03; A folded into O, plus P, /, C, U)**
     - O open, T Open 10, A open another, B/S Binder and Stats, M mute.
     - **?** shows the list.
-21. ★ **Undo for resets** (S)
+21. ★ **Undo for resets** (S)  **(built 2026-12-03)**
     - Reset this set and Reset everything show an Undo toast for 15 seconds.
 22. **Automatic local snapshots** (S–M)
     - A daily copy of your collection, keeping the last 7, that you can restore from Saved data.
@@ -279,7 +279,7 @@ Measured on the current source (181 KB in 33 files).
     - One place for volume, Open 10 speed, a reduced-motion override and the default game.
 25. **Faster big binders** (S)
     - Sets with 400+ cards render only what's on screen.
-26. **Favorite sets** (S)
+26. **Favorite sets** (S)  **(built with idea 3)**
     - Covered by idea 3 if you want it there.
 
 ### F. Checks
@@ -292,7 +292,7 @@ Measured on the current source (181 KB in 33 files).
 ## 4. Suggested order
 
 1. **M1** (readable source and helpers), then **M2** (hooks), then **M3** (game files). Each lands with zero screenshot changes.
-2. **First feature batch:** cheap and fun, and each one exercises the new hooks.
+2. **First feature batch** **(built 2026-12-03)**: cheap and fun, and each one exercises the new hooks.
    - Luck meter (15)
    - Completion forecast (16)
    - Binder search and filters (1)

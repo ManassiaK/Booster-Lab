@@ -44,6 +44,7 @@ const API={
      back                       a real card back, loaded at runtime
      col(set)                   the collection a set counts in (Chaos merges its sources)
      resetText                  what "Reset this set" says
+     facets:[{key,label,of}]    extra Binder filters: of(card) gives the value (Noctara's element, Chaos's source set)
    Its odds are TPL[id] (odds.js), its price PRICE[id] (config.js), its look src/css/games/<id>.css. */
 const GAMES={};
 async function getSets(g){

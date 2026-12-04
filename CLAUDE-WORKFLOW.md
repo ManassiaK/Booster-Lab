@@ -30,7 +30,7 @@ py tests/map.py               # the whole map (~180 lines)
 - **Backslashes:**
   - Use raw strings (`r"""…"""`) for JS that contains regex backslashes.
   - In the tests, JS inside a Python string needs `\\b` and `\\d`.
-- **A new feature** usually needs no core edits (DEV-GUIDE section 4, *Hooks*): put it in its own file, listen with `on('pack:recorded', …)` and friends, add markup with `panel('stats', {order, html})`, buttons with `act({...})`, inputs with `onInput`, and write markup with `html` templates. Numbers to tweak go in `config.js`.
+- **A new feature** usually needs no core edits (DEV-GUIDE section 4, *Hooks*): put it in its own file, listen with `on('pack:recorded', …)` and friends, add markup with `panel('stats', {order, html})`, buttons with `act({...})`, inputs with `onInput`, keys with `shortcut()`, saved prefs with `savedPref()`, test names with `expose()`, and write markup with `html` templates. A game-specific option goes in the game's descriptor (like `facets`), never as a game-name check. Numbers to tweak go in `config.js`.
 - **New source file:** add its name to `CSS` or `JS` in `build.py`, in page order (a game's: `'games/<id>'`). A top-level `const` must come before any code that uses it at load time; functions hoist.
 - **The guards catch these** (`tests/test_guards.py`): `//` comments, unescaped `${x.name}`-style API text in plain templates, embedded base64 images, CSS `url()` to a remote host, a missing hook, the size budget, lines over 160 characters, a `data-act` without a handler (or a handler without a button), and a game name outside `games/`. If a flagged `${…}` is really safe, add it to `ESC_OK` with the reason.
 - **When card normalization changes,** bump `DV`. The `card_keys` scenario fails if a key changes.
