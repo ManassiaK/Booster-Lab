@@ -797,6 +797,12 @@ height, and dealt cards sized by fitGrid() in reveal.js (.grid.fit). */
 .grid.fit{gap:8px;padding:10px 0 2px}.grid.fit .tag{font-size:clamp(9px,var(--cw)*.115,12px);margin-top:3px}
 .grid.fit .newb{font-size:clamp(8px,var(--cw)*.1,11px);padding:1px 5px}
 .swipetip{font-size:12px}
+/* while a pack's cards are on screen (owner, 2026-12-04): the Open/Binder/Stats row goes away and the game and set
+buttons shrink, so the cards get the room. They come back with "Open another". */
+body:has(#stage>.grid) .top{display:none}
+body:has(#stage>.grid) .controls{padding-top:8px;gap:5px}
+body:has(#stage>.grid) .gchip{min-height:30px;padding:3px 8px;font-size:12px}
+body:has(#stage>.grid) .setbtn{min-height:30px;padding:3px 12px;font-size:13px}
 .bulkhead{text-align:center}.chips{justify-content:center}
 .brows,.bulkbar{width:calc(100vw - 16px)}
 .brow{scroll-margin-top:120px;padding:8px 8px 10px}.minis{grid-template-columns:repeat(var(--mc),minmax(0,1fr));gap:6px}
@@ -2358,7 +2364,7 @@ const top=g.getBoundingClientRect().top+scrollY,below=Math.min(FIT.below,stage.g
 const H=(window.visualViewport?visualViewport.height:innerHeight)-top-below-parseFloat(getComputedStyle(g).paddingTop)-10;
 let best=null;
 for(let c=2;c<=6;c++){
-const rows=Math.ceil(n/c),w=Math.floor(Math.min((W-(c-1)*FIT.gx)/c,((H-(rows-1)*FIT.gy)/rows-ex)/ar,W*.3));
+const rows=Math.ceil(n/c),w=Math.floor(Math.min((W-(c-1)*FIT.gx)/c,((H-(rows-1)*FIT.gy)/rows-ex)/ar,W*.34));
 if(!best||w>best.w)best={w,c,rows};
 }
 if(best.w<FIT.min){best.w=FIT.min;best.c=Math.max(2,Math.min(6,Math.floor((W+FIT.gx)/(FIT.min+FIT.gx))))}

@@ -65,7 +65,7 @@ function fitGrid(){
   const H=(window.visualViewport?visualViewport.height:innerHeight)-top-below-parseFloat(getComputedStyle(g).paddingTop)-10;
   let best=null;
   for(let c=2;c<=6;c++){
-    const rows=Math.ceil(n/c),w=Math.floor(Math.min((W-(c-1)*FIT.gx)/c,((H-(rows-1)*FIT.gy)/rows-ex)/ar,W*.3));
+    const rows=Math.ceil(n/c),w=Math.floor(Math.min((W-(c-1)*FIT.gx)/c,((H-(rows-1)*FIT.gy)/rows-ex)/ar,W*.34));
     if(!best||w>best.w)best={w,c,rows};
   }
   if(best.w<FIT.min){best.w=FIT.min;best.c=Math.max(2,Math.min(6,Math.floor((W+FIT.gx)/(FIT.min+FIT.gx))))}

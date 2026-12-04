@@ -21,6 +21,12 @@
   .grid.fit{gap:8px;padding:10px 0 2px}.grid.fit .tag{font-size:clamp(9px,var(--cw)*.115,12px);margin-top:3px}
   .grid.fit .newb{font-size:clamp(8px,var(--cw)*.1,11px);padding:1px 5px}
   .swipetip{font-size:12px}
+  /* while a pack's cards are on screen (owner, 2026-12-04): the Open/Binder/Stats row goes away and the game and set
+     buttons shrink, so the cards get the room. They come back with "Open another". */
+  body:has(#stage>.grid) .top{display:none}
+  body:has(#stage>.grid) .controls{padding-top:8px;gap:5px}
+  body:has(#stage>.grid) .gchip{min-height:30px;padding:3px 8px;font-size:12px}
+  body:has(#stage>.grid) .setbtn{min-height:30px;padding:3px 12px;font-size:13px}
   .bulkhead{text-align:center}.chips{justify-content:center}
   .brows,.bulkbar{width:calc(100vw - 16px)}
   .brow{scroll-margin-top:120px;padding:8px 8px 10px}.minis{grid-template-columns:repeat(var(--mc),minmax(0,1fr));gap:6px}
