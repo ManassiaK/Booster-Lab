@@ -425,6 +425,15 @@ background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,25
 mix-blend-mode:soft-light}
 @keyframes holo{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 
+/* the rare tell (tell.js): a faint band of light rising up the back of a face-down Ultra or Secret.
+It's the back's ::before: ::after draws the back's own emblem, and the box-shadow is its frame, so both stay. */
+.slot.tell[data-state=down] .back::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+background:linear-gradient(0deg,transparent 35%,rgba(255,236,190,.1) 47%,rgba(255,248,225,.2) 50%,rgba(255,236,190,.1) 53%,transparent 65%),
+linear-gradient(0deg,rgba(255,220,150,.12),transparent 20%);
+background-size:100% 300%,100% 100%;animation:tellrise 3.2s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes tellrise{0%{background-position:0 0%,0 0}100%{background-position:0 100%,0 0}}
+/* less motion: a still glow at the bottom edge instead of the moving band */
+body.reduce .slot.tell[data-state=down] .back::before{animation:none;background:linear-gradient(0deg,rgba(255,236,190,.22),transparent 40%)}
 /* summary */
 .sum{max-width:1060px;margin:4px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;
 padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;animation:up .4s both}
@@ -2021,6 +2030,7 @@ ${all?'':html`
 <div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div>
 <div id="summary"></div>`;
 hydrate(stage);$$('.slot',stage).forEach(bindTilt);bindSwipe($('.grid',stage));
+emit('reveal:drawn',E,restore);   /* the rare tell marks its cards */
 if(all)renderSummary(true);
 }
 /* mode: false = a click, true = Reveal all, 'swipe' = drag-to-flip (shorter suspense that doesn't block the drag, throttled sound) */
@@ -3064,6 +3074,38 @@ const y=$('#pkl').scrollTop;drawPicker();$('#pkl').scrollTop=y;
 const nb=$(`[data-act=favset][data-sk="${CSS.escape(sk)}"]`);if(nb)nb.focus();
 }});
 expose({setPct,setsFor});
+/* ---------- the rare tell ----------
+In a single pack, a face-down Ultra or Secret gives a subtle sign before you flip it: a faint light rising up its back
+(tell.css) and a low hum when you point at it or focus it. Flipping the card ends it. On by default; Settings turns it
+off (prefs.tell = false). Open 10 has no tell: its cards turn by themselves. */
+const TELL_TIER=5;
+savedPref('tell',v=>v===false?false:undefined);
+S.hum=function(){
+if(!this.ok())return;
+const t=this.ctx.currentTime;
+this.tone(t,64,.9,'sine',.09,58);
+this.tone(t,128,.7,'triangle',.025,118);   /* the overtone, for small speakers that can't play the low note */
+};
+function markTells(E){
+if(prefs.tell===false)return;
+for(const s of $$('.slot',stage)){
+const e=E[+s.dataset.i];
+if(!e||e.t<TELL_TIER||s.dataset.state!=='down')continue;
+s.classList.add('tell');
+const hum=()=>{if(s.dataset.state==='down'&&s.classList.contains('tell')){S.init();S.hum()}};
+s.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hum()});
+s.addEventListener('focus',hum);
+}
+}
+on('reveal:drawn',E=>markTells(E));
+panel('settings',{order:40,html:()=>setRow('Rare tell',
+html`<input type="checkbox" data-tell aria-label="Rare tell" ${prefs.tell===false?'':'checked'}>`,
+'a face-down Ultra or Secret shimmers and hums before you flip it')});
+onInput('[data-tell]',i=>{
+if(i.checked)delete prefs.tell;else prefs.tell=false;savePrefs();
+if(st.pack&&st.mode==='reveal'){if(i.checked)markTells(st.pack);else $$('.slot.tell',stage).forEach(s=>s.classList.remove('tell'))}
+});
+expose({markTells});
 /* ---------- zoom, tilt, picker, confirm ---------- */
 function bindTilt(el){
 const tg=$('.tilt',el)||el;

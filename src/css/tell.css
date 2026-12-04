@@ -1,0 +1,9 @@
+/* the rare tell (tell.js): a faint band of light rising up the back of a face-down Ultra or Secret.
+   It's the back's ::before: ::after draws the back's own emblem, and the box-shadow is its frame, so both stay. */
+.slot.tell[data-state=down] .back::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(0deg,transparent 35%,rgba(255,236,190,.1) 47%,rgba(255,248,225,.2) 50%,rgba(255,236,190,.1) 53%,transparent 65%),
+    linear-gradient(0deg,rgba(255,220,150,.12),transparent 20%);
+  background-size:100% 300%,100% 100%;animation:tellrise 3.2s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes tellrise{0%{background-position:0 0%,0 0}100%{background-position:0 100%,0 0}}
+/* less motion: a still glow at the bottom edge instead of the moving band */
+body.reduce .slot.tell[data-state=down] .back::before{animation:none;background:linear-gradient(0deg,rgba(255,236,190,.22),transparent 40%)}

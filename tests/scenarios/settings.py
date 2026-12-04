@@ -5,9 +5,9 @@ from helpers import Ctx, LS, check
 async def u_settings_prefs(p):
     """vol, motion, start and tell survive cleanData when valid and are dropped when not."""
     r = await p.evaluate('''() => { const B = window.__bps, c = o => B.cleanData({v: 1, prefs: o}).prefs;
-      const ok = c({vol: .4, motion: 'reduce', start: 'mtg'}), bad = c({vol: 2, motion: 'wild', start: 'nope'});
-      return {ok: [ok.vol, ok.motion, ok.start], bad: ['vol', 'motion', 'start'].filter(k => k in bad)} }''')
-    check(r == {'ok': [0.4, 'reduce', 'mtg'], 'bad': []}, r)
+      const ok = c({vol: .4, motion: 'reduce', start: 'mtg', tell: false}), bad = c({vol: 2, motion: 'wild', start: 'nope', tell: 'x'});
+      return {ok: [ok.vol, ok.motion, ok.start, ok.tell], bad: ['vol', 'motion', 'start', 'tell'].filter(k => k in bad)} }''')
+    check(r == {'ok': [0.4, 'reduce', 'mtg', False], 'bad': []}, r)
 
 
 async def set_input(p, sel, value):
@@ -22,7 +22,7 @@ async def s_settings(b):
         await x.go(); p = x.p
         await p.click('#setsbtn'); await p.wait_for_selector('#settings')
         labels = await p.locator('#settings .slab b').all_inner_texts()
-        check(labels == ['Volume', 'Open 10 speed', 'Motion', 'Start with'], labels)
+        check(labels == ['Volume', 'Open 10 speed', 'Motion', 'Rare tell', 'Start with'], labels)
         await x.shot('45_settings', el='#settings')
         await set_input(p, '[data-vol]', '40')
         await p.select_option('[data-o10]', 'fast')

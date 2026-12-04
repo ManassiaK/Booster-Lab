@@ -58,6 +58,7 @@ function renderReveal(restore){
     <div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div>
     <div id="summary"></div>`;
   hydrate(stage);$$('.slot',stage).forEach(bindTilt);bindSwipe($('.grid',stage));
+  emit('reveal:drawn',E,restore);   /* the rare tell marks its cards */
   if(all)renderSummary(true);
 }
 /* mode: false = a click, true = Reveal all, 'swipe' = drag-to-flip (shorter suspense that doesn't block the drag, throttled sound) */
