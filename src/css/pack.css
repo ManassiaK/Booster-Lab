@@ -61,3 +61,6 @@
 .pf.flat .pperf{opacity:.28}.pf.flat .pfine{display:none}
 /* the game's logo (pack.js brandImg), placed by each game's CSS where a real pack has it */
 .pbrand img{object-fit:contain;filter:drop-shadow(0 .7cqw 1.2cqw rgba(0,0,0,.55))}
+/* the set's real pack photo (pack.js packImg) covers the drawn front; the count badge and Collector tag are in the photo */
+.pphoto{inset:0;overflow:hidden}.pphoto img.crop{position:absolute;max-width:none;object-fit:fill}.pphoto:not(:empty){background:#0c0e15}
+.pphoto:not(:empty)~.pbadge,.pf:has(.pphoto:not(:empty)) .pcol,.pf:has(.pphoto:not(:empty)) .pcolf{display:none}

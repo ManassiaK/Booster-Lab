@@ -34,6 +34,7 @@ GAMES.mtg={short:'Magic',g:['#c97a34','#2e1c3d'],
   /* the real card back: Scryfall's standard back (the card_back_id on nearly every card), loaded at runtime */
   back:'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg',
   art:c=>c.art||'',   /* the art crop */
+  photo2:1,   /* PACKIMG has two photos per set: [Play or Draft, Collector] */
   flat:1,brand:'https://upload.wikimedia.org/wikipedia/commons/a/ad/Magic_the_Gathering_2017.svg',   /* Wikimedia Commons */
   /* like a real pack: a matte wrapper in one color taken from the art, the count top left, the set symbol in a disc top
      right, the art in the middle fading into the wrapper, the set's name and a band with the pack type */

@@ -47,6 +47,22 @@ function packCut(seed,flat){
    descriptor's `brand` is an image address, loaded at runtime like the card backs and never embedded in this file.
    If it can't load the image is dropped (data-nofb) and the wrapper just has no logo. */
 function brandImg(g){const u=GAMES[g].brand;return u?html`<img alt="" data-nofb data-src="${u}">`:''}
+/* A set's real pack photo (owner, 2026-12-04: "directly use 1 to 1 the same pack art an irl pack uses for each set"):
+   TCGplayer's product image, tightly cropped to the pack, printed over the drawn wrapper. PACKIMG (games/packimg.js,
+   rebuilt by `py packart.py`) has the product number per set; a picked pack type (Collector) uses its own photo or none.
+   No number, or the photo can't load (offline): the drawn wrapper shows instead. Never embedded in this file. */
+const PACKCDN='https://tcgplayer-cdn.tcgplayer.com/product/';
+function packImg(set,T){
+  const G=GAMES[set.game];let v=(PACKIMG[set.game]||{})[set.id];
+  if(G.photo2)v=Array.isArray(v)?v[T.pick?1:0]:0;else if(T.pick)v=0;   /* photo2: [the first pack type, the picked one] */
+  if(!v)return'';
+  const[id,l,t,r,b]=[].concat(v),u=PACKCDN+id+'_in_1000x1000.jpg';
+  if(l==null)return html`<img alt="" data-nofb data-src="${u}">`;
+  /* a photo with a margin: enlarged and shifted so the pack's own box fills the wrapper */
+  const w=r-l,h=b-t,pc=n=>n.toFixed(1)+'%';
+  return html`<img alt="" class="crop" style="width:${pc(1e4/w)};height:${pc(1e4/h)};left:${pc(-100*l/w)};top:${pc(-100*t/h)}"
+    data-nofb data-src="${u}">`;
+}
 function wrinkles(r){
   const g=[];for(let i=0;i<7;i++){const p=4+r()*88,w=.5+r()*1.2,a=(90+(r()-.5)*26).toFixed(1);
     const at=k=>(p+w*k).toFixed(1)+'%';
@@ -55,13 +71,14 @@ function wrinkles(r){
 }
 function packFace(set,f){
   const g=set.game,G=GAMES[g],T=packType(set),n=packSize(T),art=f&&f.u?html`<div class="art"><img alt="" data-nofb data-src="${f.u}"></div>`:'';
-  const h=G.wrapper(set,f,art,T,n);   /* the game's own front */
+  const h=G.wrapper(set,f,art,T,n),ph=packImg(set,T);   /* the game's own front; the real pack's photo over it */
   /* a picked pack type (Collector) gets a gold tag and a gold-flecked foil; the wrapper is otherwise the game's own */
   const ct=T.pick?html`<div class="pcolf"></div><div class="pcol">${T.name.split(' ')[0].toUpperCase()}</div>`:'';
   /* long set names ("The Lord of the Rings: Tales of Middle-earth") get a smaller type size so they fit the wrapper */
   const nl=set.name.length,nm=nl>34?' nm-xl':nl>20?' nm-l':'';
   return html`
     <div class="pf g-${g}${G.flat?' flat':''}${nm}${T.pick?' pt-'+T.id:''}${G.packClass?G.packClass(set):''}">${h}${ct}
+      <div class="pphoto">${ph}</div>
       <div class="ppil"></div><div class="pwr t"></div><div class="pwr b"></div><div class="pcr"></div>
       <div class="pseal t"></div><div class="pseal b"></div><div class="pperf"></div><div class="pbadge">${n} CARDS</div>
       <div class="pfine"></div><div class="pedge"></div><div class="pshine"></div><div class="pglare"></div>
