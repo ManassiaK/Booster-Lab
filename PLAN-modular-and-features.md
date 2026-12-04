@@ -192,7 +192,7 @@ Measured on the current source (181 KB in 33 files).
    - Search by name.
    - Filter by rarity, duplicates only, or Noctara element.
    - These sit next to the current All / Owned / Missing and sort buttons.
-2. ★ **Set completion milestones** (S–M)
+2. ★ **Set completion milestones** (S–M)  **(built 2026-12-03, with the master set)**
    - A small celebration at 25, 50, 75 and 100%.
    - Completed sets get a gold mark in the picker.
    - An optional "master set" goal: every card also pulled as a foil.
@@ -210,7 +210,7 @@ Measured on the current source (181 KB in 33 files).
 
 ### B. Opening experience (only additions; nothing removed)
 
-7. ★ **The rare tell** (S–M)
+7. ★ **The rare tell** (S–M)  **(built 2026-12-03; on by default, off switch in Settings)**
    - When a slot holds an Ultra or Secret, its back gives a subtle sign before you flip it: a faint rising shimmer and a low hum.
    - It would have an off switch.
    - **Your call:** it changes the feel of opening.
@@ -251,7 +251,7 @@ Measured on the current source (181 KB in 33 files).
 16. ★ **Completion forecast** (S–M)  **(built 2026-12-03; computed exactly instead of simulated)**
     - How many more packs, and dollars, you'd likely need to finish the set or pull your chase card.
     - Simulated from your current collection.
-17. **An achievements wall** (M, after M2, where it's one listener)
+17. **An achievements wall** (M, after M2, where it's one listener)  **(built 2026-12-03: 34 badges)**
     - About 30 badges, such as: first Secret, 3 sets complete, a god pack, $100 spent, a 20-pack dry streak survived.
     - A toast when you unlock one.
 18. **Charts** (S–M)
@@ -275,7 +275,7 @@ Measured on the current source (181 KB in 33 files).
 23. **Save a set for offline** (M)
     - Downloads all of a set's card images in the background, with a progress bar and polite pacing.
     - After that, opening works with no connection.
-24. **A settings panel** (S–M)
+24. **A settings panel** (S–M)  **(built 2026-12-03)**
     - One place for volume, Open 10 speed, a reduced-motion override and the default game.
 25. **Faster big binders** (S)
     - Sets with 400+ cards render only what's on screen.

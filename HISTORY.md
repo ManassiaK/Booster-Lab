@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Second batch picked by the owner** ("do Achievements wall (17), Set completion milestones (2), The rare tell (7), and Settings panel (24)"). The rare tell was a "your call" item: it's on by default, with an off switch in Settings. |
 | 2026-12-03 | **First Part 2 batch approved** ("Sounds good, implement the suggested batch. Make the features modular when needed."): luck meter (15), completion forecast (16), Binder search and filters (1), set picker upgrades (3), keyboard shortcuts (20), undo for resets (21). |
 | 2026-12-03 | **M5 approved** ("Start m5"): tests per feature, a unit tier, fake sets, dev switches. |
 | 2026-12-03 | **Size budget raised to 500 KB** ("Raise it to 500kb for more room"; it was 200 KB, an arbitrary tripwire against embedded images). |
@@ -42,6 +43,13 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 ## Changes after v2 (all 2026-12-03)
 
+- **Second Part 2 batch** (one commit per feature; full, stress and guards pass; new shots `45`–`48`):
+  - **Settings panel** (`settings.js`): a gear in the header (or `,`). Rows come from each feature through `panel('settings')`: volume (`prefs.vol`), Open 10 speed, motion (`prefs.motion`; the reduced-motion CSS moved from a media query to `body.reduce` so it can be overridden either way), the rare tell, and the starting game (`prefs.start`).
+  - **The rare tell** (`tell.js`): a faint rising light on the back of a face-down Ultra or Secret in a single pack, and a low hum on hover or focus. It uses the back's `::before`, because `::after` is the back's own emblem (the first try covered it). New event `reveal:drawn`.
+  - **Milestones** (`milestones.js`): 25/50/75/100% celebrations after the reveal, found by comparing the owned count before and after a pack, so nothing is stored. **Master set**: foils tracked from now on in `STATS.fo`, counting only cards whose rarity can come as a foil in the set's pack types. Gold marks for complete sets in the Binder and picker. New panel `binder:head`, event `set:reset`.
+  - **Achievements** (`achievements.js`): 34 badges; `achievement()` is a hooks registry, so chase, backup, god pack, Open 10, luck, master set, Noctara and Chaos register their own. `STATS.ach` (cleared by Reset everything, restored by Undo). Older progress unlocks quietly at load.
+  - **`toastLater()`:** milestone and achievement toasts wait until the pack's cards are shown, and until the toast showing (like the chase card's) has had its time.
+  - `onInput` now allows both a live and a change handler on the same selector. `prefs.sizes` covers Noctara too.
 - **First Part 2 batch** (one commit per feature; full, stress and guards pass; new shots `39`–`44`):
   - **Luck meter** (`luck.js`, Stats): Epic-or-better pulls against chance as a percentile, for this set and overall. The math is exact per pack type (mean and variance per slot, god packs mixed in) with a normal approximation. "Overall" can't be rebuilt for past packs in other sets, so it counts from now (`stats.sets[sk].luck`) and says so.
   - **Completion forecast** (`forecast.js`, Stats): packs and dollars for an even chance and for 90% to finish the set, the same for the chase card, and the chance of a new card next pack. It's computed exactly from each missing card's chance per pack (`cardChance`), treating cards as independent, instead of simulating, so it's instant.
