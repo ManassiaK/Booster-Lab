@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Hats softened** ("Now the high hats shimmer and stand out a little too much"): about a third quieter, and their bright path tops out at 6 kHz instead of 9 kHz, so they shimmer less. |
 | 2026-12-03 | **Music retuned** ("Make the default music volume at about 20%... The 'kick' is way too warm and bassy, the high hats are too quiet. also... it should have just a bit more 'lofi' distortion"): 20% default volume; the kick is half as long and higher (165 to 62 Hz) with a click; the hats are ~2.5x louder on their own bright path (the warm low-pass was eating them); a soft tanh tape saturation over the mix. |
 | 2026-12-03 | **Turbo replaced Instant** ("replace the 'instant speed' with a turbo speed. Make it about twice as fast as rapid speed"): Open 10 and boxes offer Normal, Fast and Turbo (22 ms a card, 60 ms between packs, half of Fast). Skip and Space still show everything at once. |
 | 2026-12-03 | **A booster box tears every pack at the start** ("I DO want so see all 24 or 36 packs being ripped at the start when i pick the booster box option"). All of them on screen at once, sized to fit, then the Fast reveal as before. |
@@ -50,6 +51,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Hats softened:** hat gains .08/.045 (were .12/.07), hat high-pass 6.5 kHz, `MUSIC.air` 6000. High-to-low energy 0.10: between the first loop (0.043, hats too quiet) and the retune (0.18, too bright).
 
 - **Music retune:** measured offline (scratch render, same volume): high-band to low-band energy went from 0.043 to 0.18 (about 4x brighter), the kick's sub boom is gone. Old saved music volumes stay as they were; only the default changed.
 

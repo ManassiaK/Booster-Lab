@@ -1287,7 +1287,7 @@ prefs.music = false turns it off.
 - It ducks under an Ultra or Secret (card:revealed), so the chimes stand out, then comes back.
 - A look-ahead scheduler (every MUSIC.tick ms, MUSIC.ahead s ahead) on the Web Audio clock; it stops while the page
 is hidden (timers slow down there) and starts again when it's back. */
-const MUSIC={bpm:78,swing:.6,level:.6,vol:.2,tick:100,ahead:.35,lp:2400,air:9000,drive:2.2,duck:.22};
+const MUSIC={bpm:78,swing:.6,level:.6,vol:.2,tick:100,ahead:.35,lp:2400,air:6000,drive:2.2,duck:.22};
 const MU={on:false,step:0,next:0,timer:0,bus:null,tone:null,air:null,notes:0};
 const MU_CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];   /* Fmaj7 Em7 Dm7 Cmaj7 (MIDI) */
 const MU_PENTA=[72,74,76,79,81,84];
@@ -1328,7 +1328,7 @@ muVoice(t,mhz(ch[0]-12),beat*1.7,'sine',.16,.02);
 if(e===5)muVoice(t,mhz(ch[0]-12+7),beat*.9,'sine',.11,.02);   /* the bass walks to the fifth */
 if(e===0||e===5){muVoice(t,165,.16,'sine',.34,.002,62);muNoise(t,.014,'highpass',2600,.09,MU.air)}   /* kick: short, with a click */
 if(e===2||e===6){muNoise(t,.18,'bandpass',1800,.16);muVoice(t,190,.09,'triangle',.06,.003,140)}   /* snare */
-muNoise(t,e%2?.035:.055,'highpass',7500,e%2?.07:.12,MU.air);   /* hats, softer on the off-beats */
+muNoise(t,e%2?.03:.05,'highpass',6500,e%2?.045:.08,MU.air);   /* hats, softer on the off-beats */
 if(Math.random()<.16)muVoice(t,mhz(MU_PENTA[Math.random()*MU_PENTA.length|0]),beat*1.5,'sine',.035,.01);
 if(Math.random()<.3)muNoise(t+Math.random()*beat/2,.015,'highpass',3000,.03,MU.air);   /* vinyl crackle */
 }
