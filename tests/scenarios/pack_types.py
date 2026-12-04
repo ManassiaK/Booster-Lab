@@ -24,7 +24,13 @@ async def s_pack_types(b):
         n = await p.locator('.slot').count(); check(n == 15, f'a Collector Booster has 15 cards, got {n}')
         s = await p.evaluate(LS('stats')); sk = await p.evaluate('window.__bps.setKey(window.__bps.st.set)'); ss = s['sets'][sk]
         check(s['cents'] == 2499 and ss['pt'] == {'collector': 1}, f'Collector: $24.99, counted per type: {s["cents"]} {ss}')
-        await reveal_all(p); await x.shot('31_collector_reveal', el='.grid')
+        # only Ultra and Secret make a sound in a Collector Booster (TPL quiet:5)
+        await p.evaluate("""window.snd = []; const S = window.__bps.S;
+          for (const f of ['flip', 'flipT', 'chime', 'chimeQ', 'charge']) { const o = S[f]; S[f] = function (...a) { window.snd.push(f); return o.apply(this, a) } } 0""")
+        q = await p.evaluate('({quiet: window.__bps.st.pack.quiet, hush: window.__bps.st.pack.every(e => !!e.hush === e.t < 5), loud: window.__bps.st.pack.filter(e => e.t >= 5).length})')
+        await reveal_all(p); snd = await p.evaluate('window.snd')   # before the High roller badge's chime (700 ms after); print('collector sounds:', q, snd)
+        check(q['quiet'] == 5 and q['hush'] and snd.count('flip') == q['loud'] and snd.count('chime') == q['loud'], (q, snd))
+        await x.shot('31_collector_reveal', el='.grid')
         # Open 10 uses the type too; then back to the Booster
         await p.evaluate('window.__bps.st.o10 = "instant"'); await p.click('[data-act=open10]'); await finish_open10(p)
         m = await p.evaluate('[...document.querySelectorAll(".brow")].map(r => r.querySelectorAll(".mini").length)')
@@ -69,7 +75,8 @@ async def u_pack_types(p):
       B.OSET._by = null; const b = B.expected(B.OSET, B.TPL.orig[0]), c = B.expected(B.OSET, B.TPL.orig[1]), m = B.expectedMix(B.OSET, {packs: 4, pt: {collector: 1}});
       const mixOk = [1,2,3,4,5,6].every(t => Math.abs((m[t] || 0) - (.75 * (b[t] || 0) + .25 * (c[t] || 0))) < 1e-9);
       const plain = B.expectedMix(B.OSET, {packs: 0}), plainOk = [1,2,3,4,5,6].every(t => (plain[t] || 0) === (b[t] || 0));
-      return {res, eras, types, mixOk, plainOk} }""" % (fake_set('pkmn', rarities=PK_RAR, date='2025-01-01'), fake_set('mtg', rarities=MT_RAR),
+      const cq = B.buildPack(sets.mtg, B.TPL.mtg[1]), quiet = [cq.quiet, cq.every(e => !!e.hush === e.t < 5), B.buildPack(sets.mtg, B.TPL.mtg[0]).some(e => e.hush)];
+      return {res, eras, types, mixOk, plainOk, quiet} }""" % (fake_set('pkmn', rarities=PK_RAR, date='2025-01-01'), fake_set('mtg', rarities=MT_RAR),
                                                      fake_set('ygo', rarities=YG_RAR), fake_set('ygo', rarities=['Ultra Rare', 'Secret Rare', 'Ultra Rare', 'Starlight Rare', 'Super Rare'])))
     print('PACK TYPES (cards per pack by tier, 6k packs each):', json.dumps(sim['res']))
     for k, r in sim['res'].items():
@@ -81,6 +88,7 @@ async def u_pack_types(p):
                           '2020-01-01': 'swsh', '2023-03-31': 'sv', '2025-01-01': 'sv', '': 'sv'}, sim['eras'])
     check(sim['types'] == {'premium': ['premium'], 'core': ['core'], 'orig': ['booster'], 'mtg': ['play', 'collector']}, sim['types'])
     check(sim['mixOk'] and sim['plainOk'], 'expectedMix weights the pack types by packs opened')
+    check(sim['quiet'] == [5, True, False], f'Collector Booster: cards below Ultra are hushed, Play Booster none: {sim["quiet"]}')
 
 
 async def u_clean_prefs(p):

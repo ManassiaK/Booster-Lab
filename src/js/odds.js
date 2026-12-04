@@ -10,7 +10,8 @@ const UNK={},unk=(g,r)=>{const m=UNK[g]||(UNK[g]={});m[r]=(m[r]||0)+1};   /* tie
    passes (Pokémon by the set's release date, Yu-Gi-Oh! premium by its rarities); one without a test is the fallback.
    Templates with `pick:1` are extra choices the player can switch to (Collector packs), remembered per game in
    prefs.ptype, each with its own default price. `gone:1` marks a removed type: no longer offered, but packs already opened
-   with it still count at its own odds (expectedMix). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
+   with it still count at its own odds (expectedMix). `quiet:t`: cards below tier t make no sound when they turn (the
+   e.hush flag; the pack array carries .quiet for the Open 10 podium). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
 const TPL={
   pkmn:[   /* newest era first; a set with no date counts as the newest */
     {id:'sv',name:'Booster',era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
@@ -28,7 +29,7 @@ const TPL={
       id:'play',name:'Play Booster',slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,
           6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}]
     },
-    {id:'collector',name:'Collector Booster',pick:1,price:24.99,
+    {id:'collector',name:'Collector Booster',pick:1,price:24.99,quiet:5,   /* only Ultra and Secret make a sound (owner) */
       slots:[{n:4,w:{1:1},foil:1},{n:3,w:{2:1},foil:1},{n:3,w:{2:40,3:50,5:8,6:2}},{n:2,w:{3:86,5:13,6:1}},{n:2,w:{3:80,5:17,6:3},
           foil:1},{n:1,w:{3:78,5:18,6:4},foil:1}]}],   /* 15 cards: ~5.6 rares, ~1 mythic */
   ygo:[   /* premium sets (Ultra and up only, e.g. Battles of Legend): 4 hits and a Secret slot */
@@ -68,14 +69,16 @@ const GOD=1/500,GODW={4:50,5:35,6:15};
 const canGod=(set,type)=>{const by=byTier(set);return[4,5,6].reduce((a,t)=>a+((by[t]||[]).length),0)>=packSize(type)};
 const godType=type=>type._god||(type._god={id:type.id+'-god',name:type.name,slots:[{n:packSize(type),w:GODW,foil:1}]});
 function buildPack(set,type=packType(set),god=(devTake('god')||Math.random()<GOD)&&canGod(set,type)){
-  const by=byTier(set),used=new Set(),out=[];if(god)type=godType(type);
+  const by=byTier(set),used=new Set(),out=[],quiet=type.quiet||0;if(god)type=godType(type);
   for(const s of type.slots){const d=slotDist(s.w,by);
     for(let i=0;i<s.n;i++){let t=roll(d);if(!t)continue;let pool=by[t],fresh=pool.filter(c=>!used.has(c.k));
       if(!fresh.length){   /* this rarity ran out: roll again among the slot's rarities that still have unused cards */
         const left={};let tot=0;for(const r in d)if(by[r].some(c=>!used.has(c.k))){left[r]=d[r];tot+=d[r]}
         if(tot){for(const r in left)left[r]/=tot;t=roll(left);pool=by[t];fresh=pool.filter(c=>!used.has(c.k))}else fresh=pool}
       const c=fresh[Math.random()*fresh.length|0];used.add(c.k);out.push({c,t,foil:!!s.foil||t>=4,i:out.length})}}
-  out.sort((a,b)=>a.t-b.t||(a.foil-b.foil)||a.i-b.i);if(god)out.god=true;return out;
+  out.sort((a,b)=>a.t-b.t||(a.foil-b.foil)||a.i-b.i);if(god)out.god=true;
+  if(quiet){out.quiet=quiet;for(const e of out)if(e.t<quiet)e.hush=1}
+  return out;
 }
 function expSlots(set,slots){const by=byTier(set),e={};for(const s of slots){const d=slotDist(s.w,by);for(const t in d)e[t]=(e[t]||0)+d[t]*s.n}return e}
 function expected(set,type=packType(set)){

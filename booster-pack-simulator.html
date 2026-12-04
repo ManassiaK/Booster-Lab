@@ -1269,7 +1269,8 @@ Each game has a list of pack types. Templates without `pick` are chosen automati
 passes (Pokémon by the set's release date, Yu-Gi-Oh! premium by its rarities); one without a test is the fallback.
 Templates with `pick:1` are extra choices the player can switch to (Collector packs), remembered per game in
 prefs.ptype, each with its own default price. `gone:1` marks a removed type: no longer offered, but packs already opened
-with it still count at its own odds (expectedMix). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
+with it still count at its own odds (expectedMix). `quiet:t`: cards below tier t make no sound when they turn (the
+e.hush flag; the pack array carries .quiet for the Open 10 podium). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
 const TPL={
 pkmn:[   /* newest era first; a set with no date counts as the newest */
 {id:'sv',name:'Booster',era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
@@ -1287,7 +1288,7 @@ mtg:[
 id:'play',name:'Play Booster',slots:[{n:6,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{1:40,2:35,3:20,5:4,6:1}},{n:1,w:{1:60,2:25,3:11,5:3,
 6:1},foil:1},{n:1,w:{3:86,5:13,6:1}}]
 },
-{id:'collector',name:'Collector Booster',pick:1,price:24.99,
+{id:'collector',name:'Collector Booster',pick:1,price:24.99,quiet:5,   /* only Ultra and Secret make a sound (owner) */
 slots:[{n:4,w:{1:1},foil:1},{n:3,w:{2:1},foil:1},{n:3,w:{2:40,3:50,5:8,6:2}},{n:2,w:{3:86,5:13,6:1}},{n:2,w:{3:80,5:17,6:3},
 foil:1},{n:1,w:{3:78,5:18,6:4},foil:1}]}],   /* 15 cards: ~5.6 rares, ~1 mythic */
 ygo:[   /* premium sets (Ultra and up only, e.g. Battles of Legend): 4 hits and a Secret slot */
@@ -1327,14 +1328,16 @@ const GOD=1/500,GODW={4:50,5:35,6:15};
 const canGod=(set,type)=>{const by=byTier(set);return[4,5,6].reduce((a,t)=>a+((by[t]||[]).length),0)>=packSize(type)};
 const godType=type=>type._god||(type._god={id:type.id+'-god',name:type.name,slots:[{n:packSize(type),w:GODW,foil:1}]});
 function buildPack(set,type=packType(set),god=(devTake('god')||Math.random()<GOD)&&canGod(set,type)){
-const by=byTier(set),used=new Set(),out=[];if(god)type=godType(type);
+const by=byTier(set),used=new Set(),out=[],quiet=type.quiet||0;if(god)type=godType(type);
 for(const s of type.slots){const d=slotDist(s.w,by);
 for(let i=0;i<s.n;i++){let t=roll(d);if(!t)continue;let pool=by[t],fresh=pool.filter(c=>!used.has(c.k));
 if(!fresh.length){   /* this rarity ran out: roll again among the slot's rarities that still have unused cards */
 const left={};let tot=0;for(const r in d)if(by[r].some(c=>!used.has(c.k))){left[r]=d[r];tot+=d[r]}
 if(tot){for(const r in left)left[r]/=tot;t=roll(left);pool=by[t];fresh=pool.filter(c=>!used.has(c.k))}else fresh=pool}
 const c=fresh[Math.random()*fresh.length|0];used.add(c.k);out.push({c,t,foil:!!s.foil||t>=4,i:out.length})}}
-out.sort((a,b)=>a.t-b.t||(a.foil-b.foil)||a.i-b.i);if(god)out.god=true;return out;
+out.sort((a,b)=>a.t-b.t||(a.foil-b.foil)||a.i-b.i);if(god)out.god=true;
+if(quiet){out.quiet=quiet;for(const e of out)if(e.t<quiet)e.hush=1}
+return out;
 }
 function expSlots(set,slots){const by=byTier(set),e={};for(const s of slots){const d=slotDist(s.w,by);for(const t in d)e[t]=(e[t]||0)+d[t]*s.n}return e}
 function expected(set,type=packType(set)){
@@ -2063,13 +2066,13 @@ if(all)renderSummary(true);
 /* mode: false = a click, true = Reveal all, 'swipe' = drag-to-flip (shorter suspense that doesn't block the drag, throttled sound) */
 async function flipSlot(s,e,mode){
 if(!s||s.dataset.state!=='down')return;s.dataset.state='busy';
-const t=e.t,sw=mode==='swipe',pause=(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t];
-if(pause&&!reduced){s.classList.add('charging');S.charge(t,pause);await wait(pause);s.classList.remove('charging')}
+const t=e.t,sw=mode==='swipe',pause=(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t],loud=!e.hush;   /* hush: see TPL quiet */
+if(pause&&!reduced){s.classList.add('charging');if(loud)S.charge(t,pause);await wait(pause);s.classList.remove('charging')}
 if(!s.isConnected)return;
-s.classList.add('flipped');sw?S.flipT():S.flip();await wait(260);
+s.classList.add('flipped');if(loud)sw?S.flipT():S.flip();await wait(260);
 e.up=true;if(!s.isConnected)return;   /* re-rendered meanwhile: the new view already shows it face-up */
 s.classList.add('up');s.dataset.state='up';s.setAttribute('aria-label',pullText(e));
-if(t>=3){const r=$('.inner',s).getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,t);sw?S.chimeQ(t):S.chime(t)}
+if(t>=3){const r=$('.inner',s).getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,t);if(loud)sw?S.chimeQ(t):S.chime(t)}
 if(t>=6){shake();S.boom()}
 emit('card:revealed',s,e,sw?'swipe':mode?'all':'click');
 if(st.pack&&st.pack.every(x=>x.up)){const tip=$('#swipetip');if(tip)tip.remove();renderSummary(false)}
@@ -2260,11 +2263,11 @@ emit('bulk:row',row,P[pi],pi);
 row.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
 for(let ci=0;ci<P[pi].length;ci++){
 const sp=O10[o10()];if(!sp)return finishBulk(id);if(!live())return;
-const e=P[pi][ci],m=ms[ci],pause=sp.pause[e.t]||0;
-if(pause&&!reduced){m.classList.add('charging');S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
-m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;S.tick();
+const e=P[pi][ci],m=ms[ci],pause=sp.pause[e.t]||0,loud=!e.hush;   /* hush: see TPL quiet */
+if(pause&&!reduced){m.classList.add('charging');if(loud)S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
+m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;if(loud)S.tick();
 tally[e.t]=(tally[e.t]||0)+1;if(e.isNew)nNew++;const tl=$('#btally');if(tl)tl.innerHTML=tallyChips(tally);prog(pi);
-if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);S.chimeQ(e.t)}
+if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);if(loud)S.chimeQ(e.t)}
 if(e.t>=6){shake();S.boom()}
 emit('card:revealed',m,e,'bulk');
 await wait(sp.card);
@@ -2306,12 +2309,13 @@ emit('bulk:done',st.bulk,id);
 (Secret: shake + boom). Reduced motion renders it face-up, so only the best card's burst plays. */
 function bulkFinale(id){
 const ok=()=>id===st.packId&&st.tab==='open'&&st.mode==='bulk'&&st.bulkDone,pc=r=>$(`.pc[data-rank="${r}"]`,stage),tier=p=>+p.className.match(/\bt(\d)/)[1];
+const quiet=(st.bulk[0]||{}).quiet||0,loud=p=>tier(p)>=quiet;   /* TPL quiet: only cards from that tier up make a sound */
 const fx=(p,big)=>{
 if(!p.isConnected)return;
 const t=tier(p),r=p.querySelector('.inner').getBoundingClientRect();
 if(t>=3){
 FX.burst(r.left+r.width/2,r.top+r.height/2,t,big?1:.35);
-big?S.chime(t):S.chimeQ(t)
+if(loud(p))big?S.chime(t):S.chimeQ(t)
 }if(big&&t>=6){
 shake();
 S.boom()
@@ -2324,7 +2328,7 @@ p.classList.remove('charging');
 p.classList.add('up');
 p.dataset.k=p.dataset.kq;
 delete p.dataset.kq;
-S.flip(big?1:.7);
+if(loud(p))S.flip(big?1:.7);
 setTimeout(()=>ok()&&fx(p,big),220)
 };
 const b=pc(1);if(!b)return;
@@ -2336,7 +2340,7 @@ const b=pc(1);
 if(!ok()||!b||b.classList.contains('up'))return;
 if(t>=3){
 b.classList.add('charging');
-S.charge(t,hold)
+if(loud(b))S.charge(t,hold)
 }setTimeout(()=>turn(1,1),hold)
 },1450);
 }
