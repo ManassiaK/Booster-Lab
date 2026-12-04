@@ -59,5 +59,14 @@ async def u_web_files(p):
     for i in m['icons']: check((root / i['src']).exists(), i)
     sw = (root / 'sw.js').read_text(encoding='utf-8')
     check("'booster-pack-simulator.html'" in sw and all((root / f).exists() for f in ('index.html', 'web/preview.png', 'web/icon-180.png')), 'sw.js and the files')
+    # the home page and the changelog it reads: versions newest first, each with a date and at least one line
+    import re
+    log = (root / 'CHANGELOG.md').read_text(encoding='utf-8')
+    vs = re.findall(r'(?m)^## (v[\d.]+) \((\d{4}-\d\d-\d\d)\)$', log)
+    key = lambda v: [int(n) for n in v[0][1:].split('.')]
+    check(vs and vs == sorted(vs, key=key, reverse=True) and len(vs) == len(re.findall(r'(?m)^## ', log)), f'CHANGELOG.md headings: {vs}')
+    check(all(re.search(r'(?m)^- ', sec) for sec in re.split(r'(?m)^## .*$', log)[1:]), 'every version has lines')
+    home = (root / 'index.html').read_text(encoding='utf-8')
+    check("fetch('CHANGELOG.md'" in home and 'releases/latest/download/booster-pack-simulator.html' in home and "location.replace('booster-pack-simulator.html'+location.search)" in home, 'the home page')
     h = (root / 'booster-pack-simulator.html').read_text(encoding='utf-8')
     check('rel="manifest"' in h and 'og:image' in h and "register('sw.js')" in h, 'the page links them')

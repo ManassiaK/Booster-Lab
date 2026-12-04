@@ -2,6 +2,8 @@
 
 ## ▶ [Play it here](https://manassiak.github.io/Booster-Lab/booster-pack-simulator.html)
 
+**[Home page](https://manassiak.github.io/Booster-Lab/):** install steps, what's new, and every version to download.
+
 A booster pack opening simulator that runs in your browser. Tear open packs, flip the cards and fill your binder.
 
 ## Games

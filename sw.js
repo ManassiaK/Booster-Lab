@@ -3,8 +3,8 @@
    - the page and its few files: the network first, so every push shows up at once; the saved copy when offline;
    - the two web fonts: the saved copy first.
    Card data and card images are not handled here: the page saves those itself (localStorage and IndexedDB). */
-const CACHE = 'booster-lab-v1';
-const SHELL = ['./', 'booster-pack-simulator.html', 'manifest.webmanifest', 'web/icon-192.png', 'web/icon-512.png'];
+const CACHE = 'booster-lab-v2';
+const SHELL = ['./', 'booster-pack-simulator.html', 'manifest.webmanifest', 'CHANGELOG.md', 'web/icon-192.png', 'web/icon-512.png'];
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-04 | **A home page** ("a page to point people at. Install steps, the changelog and the download live at one link, and old versions stay downloadable if a release turns out bad", modelled on the owner's Time Tracker page). `index.html` at the short address; "What's new" and the per-version downloads come from `CHANGELOG.md`; each release keeps its own copy of the game file. Released as v3.1. |
 | 2026-12-04 | **Website features** ("implement the New because it's a website stuff"): share links for a set and for a pull, link previews, and an installable app that starts offline. The site needs a few small files next to the HTML (`manifest.webmanifest`, `sw.js`, `index.html`, `web/`); the HTML alone still works from a double-click, as before. The Pokémon live API was tested again from the site's address and still fails (HTTP 5xx), so Pokémon stays on the GitHub data files. |
 | 2026-12-04 | **No experiment branches** ("Not a fan of the experimental features being on a separate branch, because it make testing it on my phone a lot more annoying. Please remove"). All work goes straight to `main` and the live site. |
 | 2026-12-04 | **The project is on GitHub** (`ManassiaK/Booster-Lab`, public, with GitHub Pages as the live site). Push after every commit. Then: "implement the new because it's on GitHub features": tests run on every push, a `v*` tag makes a release, and the owner can log ideas and bugs as issues (CLAUDE-WORKFLOW section 7). |

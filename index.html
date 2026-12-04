@@ -1,17 +1,243 @@
 <!DOCTYPE html>
-<!-- The short address (…/Booster-Lab/) sends you to the game, keeping a share link's ?g=…&s=… part. -->
+<!-- Booster Lab's home page (hand-written, not built): play, install steps, what's new and every version to download.
+     "What's new" and "Versions" are drawn from CHANGELOG.md. A share link sent to this address (?g=...) goes straight
+     to the game. Pictures: web/ (redraw with "py tests/webassets.py"). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Booster Lab</title>
-<meta name="description" content="Tear open Pokémon, Magic, Yu-Gi-Oh! and original Noctara booster packs in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booster Lab: open booster packs in your browser</title>
+<script>if(/[?&]g=/.test(location.search))location.replace('booster-pack-simulator.html'+location.search);</script>
+<meta name="description" content="Tear open Pokémon, Magic, Yu-Gi-Oh! and original Noctara booster packs in your browser. Free, no account, works on your phone.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Booster Lab">
 <meta property="og:description" content="Tear open booster packs in your browser. Flip the cards and fill your binder.">
+<meta property="og:url" content="https://manassiak.github.io/Booster-Lab/">
 <meta property="og:image" content="https://manassiak.github.io/Booster-Lab/web/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace('booster-pack-simulator.html' + location.search);</script>
-<noscript><meta http-equiv="refresh" content="0; url=booster-pack-simulator.html"></noscript>
+<meta name="theme-color" content="#151a27">
+<link rel="icon" href="web/icon-192.png">
+<link rel="apple-touch-icon" href="web/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#151a27;--panel:#1c2234;--panel2:#242a40;--ink:#eef1f8;--dim:#a1aabf;--line:#30374f;--acc:#ffcf4a;
+  --t1:#a3abbd;--t2:#4fd18b;--t3:#4aa8ff;--t4:#b67cff;--t5:#ffc83d;--t6:#ff5fd2;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sora,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-image:radial-gradient(1100px 620px at 50% -10%,#24415a 0%,transparent 62%);background-repeat:no-repeat}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}
+.brand img{width:30px;height:30px;border-radius:8px}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--dim);text-decoration:none;font-size:14px;font-weight:600}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+/* the six rarity colors, Common to Secret */
+.rar{display:grid;grid-template-columns:40fr 26fr 16fr 9fr 6fr 3fr;gap:4px;height:5px}
+.rar i{border-radius:3px}
+.rar i:nth-child(1){background:var(--t1)}.rar i:nth-child(2){background:var(--t2)}.rar i:nth-child(3){background:var(--t3)}
+.rar i:nth-child(4){background:var(--t4)}.rar i:nth-child(5){background:var(--t5)}.rar i:nth-child(6){background:var(--t6)}
+.hero{padding:64px 0 34px;max-width:760px}
+h1{font-size:clamp(38px,6.4vw,62px);line-height:1.06;margin:0 0 20px;font-weight:800;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--acc)}
+.lede{font-size:19px;color:var(--dim);margin:0 0 30px;max-width:640px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:999px;font-weight:800;
+  text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px}
+.btn.primary{background:var(--acc);color:#1a1300;border-color:transparent;box-shadow:0 10px 30px -10px rgba(255,207,74,.6)}
+.btn:hover{filter:brightness(1.08)}
+.btn.sm{min-height:40px;padding:6px 16px;font-size:14px;font-weight:600}
+.note{color:var(--dim);font-size:14px;margin:16px 0 0}
+.shot{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(0,0,0,.8)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding:46px 0 10px}
+.three h3,.row h2{margin:0 0 8px}
+.three h3{font-size:17px;display:flex;align-items:center;gap:9px}
+.three h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.three p,.row p,.row li{color:var(--dim)}
+.three p{margin:0}
+section{padding:58px 0;border-top:1px solid var(--line);margin-top:48px}
+h2{font-size:clamp(26px,3.6vw,34px);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0 0 28px;max-width:640px}
+.row{display:grid;grid-template-columns:1fr 1.15fr;gap:44px;align-items:center;padding:26px 0}
+.row.flip>:first-child{order:2}
+.row ul{margin:14px 0 0;padding-left:20px}
+.row li{margin:4px 0}
+.phone{max-width:300px;justify-self:center;border-radius:30px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .who{color:var(--acc);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.card ol{margin:10px 0 0;padding-left:20px;color:var(--dim);font-size:15px}
+.card li{margin:5px 0}
+.card b{color:var(--ink)}
+.ver{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 14px}
+.ver header{padding:0;flex-wrap:wrap;gap:10px}
+.ver h3{margin:0;font-size:20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ver time{color:var(--dim);font-size:14px;font-weight:400}
+.tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--t2);color:#06210f;padding:2px 9px;border-radius:999px;
+  align-self:center}
+.ver ul{margin:12px 0 0;padding-left:20px;color:var(--dim)}
+.ver li{margin:5px 0}
+.ver b{color:var(--ink)}
+.ver.old ul{display:none}
+.ver.old.open ul{display:block}
+.more{background:none;border:0;color:var(--dim);font:inherit;font-size:14px;cursor:pointer;padding:6px 0 0;text-decoration:underline}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--acc);font-weight:800}
+details[open] summary::after{content:"–"}
+details p{color:var(--dim);margin:10px 0 0;max-width:760px}
+footer{color:var(--dim);font-size:13px;padding:40px 0 60px;border-top:1px solid var(--line);margin-top:58px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+@media(max-width:860px){
+  .three{grid-template-columns:1fr;gap:22px}
+  .row,.row.flip{grid-template-columns:1fr;gap:22px}
+  .row.flip>:first-child{order:0}
+  .cards{grid-template-columns:1fr 1fr}
+  .hero{padding-top:40px}
+  nav{gap:14px}
+}
+@media(max-width:520px){.cards{grid-template-columns:1fr}.wrap{padding:0 18px}nav a.opt{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
-<body><a href="booster-pack-simulator.html">Open Booster Lab</a></body>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="web/icon-192.png" alt="">Booster Lab</a>
+    <nav>
+      <a href="#features" class="opt">Features</a><a href="#install">Install</a><a href="#new">What's new</a>
+      <a href="#questions" class="opt">Questions</a><a href="https://github.com/ManassiaK/Booster-Lab">GitHub</a>
+    </nav>
+  </header>
+  <div class="rar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div class="hero">
+    <h1>Tear open booster packs. <em>Keep your money.</em></h1>
+    <p class="lede">Booster Lab is a pack-opening simulator for Pokémon, Magic, Yu-Gi-Oh! and its own original set, Noctara.
+      Rip the wrapper, flip the cards and fill your binder, right in your browser.</p>
+    <div class="cta">
+      <a class="btn primary" href="booster-pack-simulator.html">Play now</a>
+      <a class="btn" href="#install">Install it</a>
+    </div>
+    <p class="note">Free. No account, no ads, nothing to buy. Works on phones, tablets and computers.</p>
+  </div>
+
+  <img class="shot" src="web/preview.png" width="1200" height="630" alt="A freshly opened Noctara pack in Booster Lab: ten cards face up, from Common to Rare.">
+
+  <div class="three">
+    <div style="--c:var(--t3)"><h3>Real sets, real odds</h3>
+      <p>Current Pokémon, Magic and Yu-Gi-Oh! sets with their real card lists, and pull rates modelled on real packs.</p></div>
+    <div style="--c:var(--t2)"><h3>Yours, on your device</h3>
+      <p>Your collection is saved in your own browser. Nothing is uploaded, and there is no account to make.</p></div>
+    <div style="--c:var(--t6)"><h3>The good part, on repeat</h3>
+      <p>The tear, the slow flip, the chime on a big pull. All the fun of a pack, as many times as you like.</p></div>
+  </div>
+
+  <section id="features">
+    <div class="row">
+      <div><h2>Open one, ten, or a whole box</h2>
+        <p>Tear a single pack and flip each card yourself, rip ten at once, or crack a full booster box and watch every pack go.</p>
+        <ul><li>Pack summary and a podium for your best pulls</li><li>Normal, Fast and Turbo speeds</li>
+          <li>Rare surprises: god packs, and a chase card you pick</li></ul></div>
+      <img class="shot" src="web/shot-pack.png" width="1200" height="760" loading="lazy" alt="A sealed Noctara booster pack with the buttons Open pack, Open 10 and Open a box.">
+    </div>
+    <div class="row flip">
+      <div><h2>A binder for every set</h2>
+        <p>Every card you pull lands in its set's binder. See what you're missing, search and filter, and chase a full set.</p>
+        <ul><li>Stats for your luck, your spending in play money, and your best pull</li>
+          <li>Achievements, milestones and a master set of foils</li><li>Shards from duplicates, to make a card you're missing</li></ul></div>
+      <img class="shot" src="web/shot-binder.png" width="1200" height="760" loading="lazy" alt="The Noctara binder: 175 of 250 cards collected, with empty numbered pockets for the missing ones.">
+    </div>
+    <div class="row">
+      <div><h2>Made for your phone too</h2>
+        <p>Swipe across the cards to flip them. Add Booster Lab to your home screen and it opens like an app, even with no signal.</p>
+        <ul><li>Share a pull you're proud of with one link</li><li>Back up your collection to a file and restore it anywhere</li>
+          <li>Generated sounds and calm ambient music</li></ul></div>
+      <img class="shot phone" src="web/shot-phone.png" width="780" height="1560" loading="lazy" alt="Booster Lab on a phone, showing an opened pack.">
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Play it anywhere</h2>
+    <p class="sub">There is nothing you have to install: <a href="booster-pack-simulator.html">open the game</a> and play. To keep it handy like an app, pick your device.</p>
+    <div class="cards">
+      <div class="card"><span class="who">iPhone and iPad</span><h3>Safari</h3>
+        <ol><li>Open the game in <b>Safari</b>.</li><li>Tap <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>.</li></ol></div>
+      <div class="card"><span class="who">Android</span><h3>Chrome</h3>
+        <ol><li>Open the game in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol></div>
+      <div class="card"><span class="who">Windows and Mac</span><h3>Chrome or Edge</h3>
+        <ol><li>Open the game.</li><li>Click the <b>install icon</b> in the address bar.</li><li>Click <b>Install</b>.</li></ol></div>
+      <div class="card"><span class="who">Offline copy</span><h3>One file</h3>
+        <ol><li><a id="dl" href="https://github.com/ManassiaK/Booster-Lab/releases/latest/download/booster-pack-simulator.html">Download the game</a>.</li>
+          <li>Double-click the file.</li><li>It opens in your browser. That's all.</li></ol></div>
+    </div>
+    <p class="note">An installed app and a downloaded file each keep their own collection. Move one with Stats → Back up, then Restore.</p>
+  </section>
+
+  <section id="new">
+    <h2>What's new</h2>
+    <p class="sub">The website always runs the newest version. Every version stays here to download, so if a new one ever misbehaves you can go back to an older one.</p>
+    <div id="versions">
+      <p class="note">The list of versions is on <a href="https://github.com/ManassiaK/Booster-Lab/releases">the releases page</a>.</p>
+    </div>
+  </section>
+
+  <section id="questions">
+    <h2>Questions</h2>
+    <details><summary>Is it really free? Do I get real cards?</summary>
+      <p>It's free, and it's only a simulator. The prices and the wallet are play money. Nothing is bought, and no real cards are sent to anyone.</p></details>
+    <details><summary>Where is my collection saved?</summary>
+      <p>In the browser you play in, on your own device. Nothing is uploaded. Clearing that browser's site data clears the collection, so use Stats → Back up now and then.</p></details>
+    <details><summary>Does it work offline?</summary>
+      <p>Yes, once you've opened it online at least once. Noctara works fully offline. The other games work offline for the sets and card pictures you've already loaded.</p></details>
+    <details><summary>How do updates work?</summary>
+      <p>The website and the installed app update by themselves the next time you open them online. A downloaded file never changes: download the newest one from this page when you want it.</p></details>
+    <details><summary>A new version broke something. What now?</summary>
+      <p>Download an older version from <a href="#new">What's new</a> and play that file, and please <a href="https://github.com/ManassiaK/Booster-Lab/issues">report the problem</a>. Back up your collection first if you want to carry it over.</p></details>
+    <details><summary>Where do the cards come from?</summary>
+      <p>Card lists and pictures load from public card databases: the Pokémon TCG data project, Scryfall, YGOPRODeck and Yugipedia. Noctara is an original set drawn in code for this game.</p></details>
+  </section>
+
+  <footer>Booster Lab is a fan project. It is not affiliated with or endorsed by any card game publisher. The screenshots show Noctara, the game's own set.</footer>
+</div>
+<script>
+/* "What's new" and "Versions" from CHANGELOG.md: a "## vX.Y (date)" heading per version, then "- " lines. */
+(async () => {
+  const REL = 'https://github.com/ManassiaK/Booster-Lab/releases/';
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const line = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  let text;
+  try { const r = await fetch('CHANGELOG.md', {cache: 'no-cache'}); if (!r.ok) return; text = await r.text(); } catch { return; }
+  const vers = [];
+  for (const l of text.split(/\r?\n/)) {
+    const h = l.match(/^## (v[\w.]+)(?: \((\d{4}-\d\d-\d\d)\))?\s*$/);
+    if (h) vers.push({v: h[1], date: h[2] || '', items: []});
+    else if (vers.length && l.startsWith('- ')) vers[vers.length - 1].items.push(l.slice(2));
+  }
+  if (!vers.length) return;
+  const date = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'}) : '';
+  document.getElementById('versions').innerHTML = vers.map((x, i) => `
+    <div class="ver${i ? ' old' : ''}">
+      <header>
+        <h3>${esc(x.v)} <time datetime="${esc(x.date)}">${esc(date(x.date))}</time>${i ? '' : '<span class="tag">Newest</span>'}</h3>
+        <a class="btn sm" href="${REL}download/${esc(x.v)}/booster-pack-simulator.html">Download ${esc(x.v)}</a>
+      </header>
+      <ul>${x.items.map(t => `<li>${line(t)}</li>`).join('')}</ul>
+      ${i ? '<button class="more" type="button" aria-expanded="false">Show what changed</button>' : ''}
+    </div>`).join('');
+  document.getElementById('versions').addEventListener('click', e => {
+    const b = e.target.closest('.more'); if (!b) return;
+    const open = b.parentElement.classList.toggle('open');
+    b.textContent = open ? 'Hide' : 'Show what changed'; b.setAttribute('aria-expanded', open);
+  });
+})();
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
 </html>

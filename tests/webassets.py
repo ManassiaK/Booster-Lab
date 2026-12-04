@@ -29,6 +29,19 @@ async def main():
             await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await reveal_all(p); await p.wait_for_timeout(900)
             await p.evaluate('document.querySelector("#summary").remove(); document.querySelectorAll("#ctoast").forEach(t => t.remove()); scrollTo(0, 0)')
             await p.screenshot(path=str(WEB / 'preview.png'))
+        # the landing page's pictures (index.html): the pack, the binder, and a pack on a phone
+        own = '''localStorage.setItem("bps.col", JSON.stringify({"orig:gloam": Object.fromEntries(
+            Array.from({length: 250}, (_, i) => i + 1).filter(i => i * 7919 % 10 < 7).map(i => ["o" + i, 1 + i % 3]))}))'''
+        async with Ctx(b, viewport={'width': 1200, 'height': 760}) as x:
+            await x.go(own); p = x.p
+            await p.wait_for_timeout(600); await p.screenshot(path=str(WEB / 'shot-pack.png'))
+            await p.click('[data-tab=binder]'); await p.wait_for_selector('#bgrid'); await p.wait_for_timeout(900)
+            await p.screenshot(path=str(WEB / 'shot-binder.png'))
+        async with Ctx(b, viewport={'width': 390, 'height': 780}, device_scale_factor=2, has_touch=True, is_mobile=True) as x:
+            await x.go(); p = x.p
+            await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await reveal_all(p); await p.wait_for_timeout(900)
+            await p.evaluate('document.querySelectorAll("#ctoast").forEach(t => t.remove()); scrollTo(0, 0)')
+            await p.screenshot(path=str(WEB / 'shot-phone.png'))
         await b.close()
     for f in sorted(WEB.glob('*.png')): print(f.name, f.stat().st_size // 1024, 'KB')
 
