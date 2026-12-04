@@ -134,21 +134,24 @@ act({
         GAMES[st.set.game].resetText||`This clears your ${st.set.name} collection and its stats. Card data stays saved.`,
         'Reset set'))return;
     const sk=setKey(st.set),ss=STATS.sets[sk];
-    if(ss){
-      STATS.packs=Math.max(0,STATS.packs-ss.packs);
-      STATS.cards=Math.max(0,STATS.cards-(ss.cards||0));
-      STATS.cents=Math.max(0,(STATS.cents||0)-(ss.cents||0))
-    }
-    delete COL[sk];
-    delete STATS.sets[sk];
-    if(STATS.best&&STATS.best.sk===sk)STATS.best=null;
-    if(STATS.bestPack&&STATS.bestPack.sk===sk)STATS.bestPack=null;
-    save();
+    undoable(st.set.name+' was reset',()=>{   /* undo.js */
+      if(ss){
+        STATS.packs=Math.max(0,STATS.packs-ss.packs);
+        STATS.cards=Math.max(0,STATS.cards-(ss.cards||0));
+        STATS.cents=Math.max(0,(STATS.cents||0)-(ss.cents||0))
+      }
+      delete COL[sk];
+      delete STATS.sets[sk];
+      if(STATS.best&&STATS.best.sk===sk)STATS.best=null;
+      if(STATS.bestPack&&STATS.bestPack.sk===sk)STATS.bestPack=null;
+      save();
+    });
     renderStage()},
   async resetall(){
     if(!await ask('Reset everything?',
         'This clears every collection, all stats and your best pull. Saved card data and images stay, so sets still load fast.','Reset everything'))return;
-    COL={};STATS=freshStats();save();st.pack=null;st.bulk=null;st.mode='pack';st.packId++;st.busy=0;renderStage()}
+    undoable('Everything was reset',()=>{COL={};STATS=freshStats();save()});
+    st.pack=null;st.bulk=null;st.mode='pack';st.packId++;st.busy=0;renderStage()}
 });
 /* Price editor (Stats): saves on change; empty means "use the default" (game) or "use the game price" (this set) */
 onInput('[data-price],[data-setprice]',i=>{

@@ -536,6 +536,9 @@ background:linear-gradient(135deg,#fff4c8,#ffcf4a 55%,#e8a92c);box-shadow:0 14px
 transform:translate(-50%,-140%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),opacity .3s;
 pointer-events:none}
 #ctoast.show{transform:translate(-50%,0);opacity:1}
+#ctoast.undo{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+#ctoast.undo.show{pointer-events:auto}   /* its Undo button can be clicked */
+#ctoast .btn{min-height:36px;padding:6px 14px;background:var(--acc);color:#1a1300;border-color:transparent}
 #ctoast .tgt{width:26px;height:26px}
 #ctoast div{display:flex;flex-direction:column}#ctoast b{font-size:16px}#ctoast span{font-size:13px;font-weight:600}
 /* Extras: god packs, the play-money wallet, warning toasts */
@@ -2384,10 +2387,10 @@ return ch;
 /* ---------- extras: god packs, the play-money wallet, chaos packs ---------- */
 
 /* A short message at the top of the screen (also read out: it's a status region). kind: '' gold, 'warn' red. */
-function toast(h,kind){
+function toast(h,kind,ms=4500){
 let t=$('#ctoast');if(!t){t=document.createElement('div');t.id='ctoast';t.setAttribute('role','status');document.body.appendChild(t)}
 t.innerHTML=h;t.className=kind||'';void t.offsetWidth;t.classList.add('show');
-clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),4500);
+clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),ms);
 }
 
 /* God pack (odds in odds.js): a banner over the single-pack grid, a golden flash, a charge and a chime. */
@@ -2481,6 +2484,32 @@ if(!int(w.daily))w.daily=0;
 if(typeof w.last!=='string')w.last='';
 return w;
 });
+/* ---------- undo for resets ----------
+undoable(what, fn) copies the collection and stats, runs fn (a reset), then shows a toast with an Undo button for
+UNDO_MS. Undo puts the copy back. Opening a pack in the meantime ends the chance: the copy would erase that pack. */
+const UNDO_MS=15000;
+let undoSnap=null;
+function undoable(what,fn){
+const snap={col:JSON.stringify(COL),stats:JSON.stringify(STATS)};
+fn();
+undoSnap=snap;
+toast(html`<div><b>${what}</b><span>Changed your mind?</span></div><button class="btn" data-act="undo">Undo</button>`,'undo',UNDO_MS);
+clearTimeout(undoable.to);undoable.to=setTimeout(()=>{undoSnap=null},UNDO_MS);
+}
+function dropUndo(){
+if(!undoSnap)return;
+undoSnap=null;
+const t=$('#ctoast');if(t&&t.classList.contains('undo'))t.classList.remove('show');
+}
+on('pack:recorded',dropUndo);
+act({undo(){
+if(!undoSnap)return;
+COL=JSON.parse(undoSnap.col);STATS=JSON.parse(undoSnap.stats);undoSnap=null;save();
+renderStage();
+toast(html`<div><b>Restored</b><span>Everything is back as it was.</span></div>`);
+}});
+shortcut('u','Undo a reset (for 15 seconds)',()=>{if(!undoSnap)return false;ACT.undo()});
+expose({undoable,UNDO_MS});
 function seg(key,val,label){return html`<button class="${st[key]===val?'on':''}" data-act="seg" data-key="${key}" data-val="${val}">${label}</button>`}
 /* one binder pocket: an owned card (with its count), or a missing one (its number and rarity) */
 function pocket(c,col,ck){
@@ -2711,6 +2740,7 @@ if(!await ask('Reset this set?',
 GAMES[st.set.game].resetText||`This clears your ${st.set.name} collection and its stats. Card data stays saved.`,
 'Reset set'))return;
 const sk=setKey(st.set),ss=STATS.sets[sk];
+undoable(st.set.name+' was reset',()=>{   /* undo.js */
 if(ss){
 STATS.packs=Math.max(0,STATS.packs-ss.packs);
 STATS.cards=Math.max(0,STATS.cards-(ss.cards||0));
@@ -2721,11 +2751,13 @@ delete STATS.sets[sk];
 if(STATS.best&&STATS.best.sk===sk)STATS.best=null;
 if(STATS.bestPack&&STATS.bestPack.sk===sk)STATS.bestPack=null;
 save();
+});
 renderStage()},
 async resetall(){
 if(!await ask('Reset everything?',
 'This clears every collection, all stats and your best pull. Saved card data and images stay, so sets still load fast.','Reset everything'))return;
-COL={};STATS=freshStats();save();st.pack=null;st.bulk=null;st.mode='pack';st.packId++;st.busy=0;renderStage()}
+undoable('Everything was reset',()=>{COL={};STATS=freshStats();save()});
+st.pack=null;st.bulk=null;st.mode='pack';st.packId++;st.busy=0;renderStage()}
 });
 /* Price editor (Stats): saves on change; empty means "use the default" (game) or "use the game price" (this set) */
 onInput('[data-price],[data-setprice]',i=>{
@@ -3122,7 +3154,7 @@ for(const s of KEYS)if(s.key===k&&s.run(e)!==false){e.preventDefault();return tr
 return false;
 }
 /* the list's order (keys not named here go after them), then the built-in keys */
-const KEYS_ORDER='otpbs/cm?';
+const KEYS_ORDER='otpbs/cmu?';
 const KEYS_FIXED=[['Space','Finish Open 10 at once'],['← ↑ → ↓','Move between cards'],['Enter','Flip or zoom the focused card'],['Esc','Close a dialog']];
 const keysSorted=()=>KEYS.slice().sort((a,b)=>(KEYS_ORDER.indexOf(a.key)+1||99)-(KEYS_ORDER.indexOf(b.key)+1||99));
 function showKeys(){

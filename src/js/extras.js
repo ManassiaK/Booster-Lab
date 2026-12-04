@@ -1,10 +1,10 @@
 /* ---------- extras: god packs, the play-money wallet, chaos packs ---------- */
 
 /* A short message at the top of the screen (also read out: it's a status region). kind: '' gold, 'warn' red. */
-function toast(h,kind){
+function toast(h,kind,ms=4500){
   let t=$('#ctoast');if(!t){t=document.createElement('div');t.id='ctoast';t.setAttribute('role','status');document.body.appendChild(t)}
   t.innerHTML=h;t.className=kind||'';void t.offsetWidth;t.classList.add('show');
-  clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),4500);
+  clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),ms);
 }
 
 /* God pack (odds in odds.js): a banner over the single-pack grid, a golden flash, a charge and a chime. */

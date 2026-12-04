@@ -35,5 +35,8 @@
   transform:translate(-50%,-140%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),opacity .3s;
   pointer-events:none}
 #ctoast.show{transform:translate(-50%,0);opacity:1}
+#ctoast.undo{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+#ctoast.undo.show{pointer-events:auto}   /* its Undo button can be clicked */
+#ctoast .btn{min-height:36px;padding:6px 14px;background:var(--acc);color:#1a1300;border-color:transparent}
 #ctoast .tgt{width:26px;height:26px}
 #ctoast div{display:flex;flex-direction:column}#ctoast b{font-size:16px}#ctoast span{font-size:13px;font-weight:600}

@@ -1,13 +1,5 @@
 """The luck meter and the completion forecast on the Stats page."""
-from helpers import Ctx, LS, check, fake_set
-
-# 20 Noctara packs with a lucky run of hits, tracked by the luck meter for 8 of them, and a chase card
-SEED_STATS = '''if (!localStorage.getItem("bps.seeded")) { localStorage.setItem("bps.seeded", "1");
-  localStorage.setItem("bps.stats", JSON.stringify({packs: 20, cards: 200, cents: 7980, best: null, bestPack: null, days: {}, longest: 0, dry: {packs: 0, cents: 0},
-    sets: {"orig:gloam": {packs: 20, cards: 200, cents: 7980, name: "Noctara", game: "orig", tiers: {1: 100, 2: 64, 3: 16, 4: 12, 5: 6, 6: 2},
-      luck: {n: 8, mu: 4.9, v: 4.1, h: 9}}}}));
-  localStorage.setItem("bps.col", JSON.stringify({"orig:gloam": {o1: 2, o2: 1, o3: 1}}));
-  localStorage.setItem("bps.prefs", JSON.stringify({game: "orig", set: {}, chase: {"orig:gloam": {k: "o150", n: 4}}})); }'''
+from helpers import Ctx, LS, SEED_STATS, check, fake_set
 
 
 async def u_luck_math(p):

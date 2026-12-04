@@ -18,7 +18,7 @@ function runShortcut(e){
   return false;
 }
 /* the list's order (keys not named here go after them), then the built-in keys */
-const KEYS_ORDER='otpbs/cm?';
+const KEYS_ORDER='otpbs/cmu?';
 const KEYS_FIXED=[['Space','Finish Open 10 at once'],['← ↑ → ↓','Move between cards'],['Enter','Flip or zoom the focused card'],['Esc','Close a dialog']];
 const keysSorted=()=>KEYS.slice().sort((a,b)=>(KEYS_ORDER.indexOf(a.key)+1||99)-(KEYS_ORDER.indexOf(b.key)+1||99));
 function showKeys(){
