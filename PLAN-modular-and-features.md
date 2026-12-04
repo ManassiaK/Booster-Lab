@@ -200,7 +200,7 @@ Measured on the current source (181 KB in 33 files).
    - Your completion % next to each set.
    - A **recent sets** row at the top: your last 5 sets across all games.
    - Optional stars for favorite sets.
-4. **Duplicates into shards** (M, after M2)
+4. **Duplicates into shards** (M, after M2)  **(built 2026-12-03; off by default, on in Settings)**
    - Each duplicate gives shards by rarity, and you spend shards to make a missing card. Digital card games use this as their pity system.
    - **Your call:** it changes how collecting works. It would be off by default.
 5. **A binder page view** (M)
@@ -214,7 +214,7 @@ Measured on the current source (181 KB in 33 files).
    - When a slot holds an Ultra or Secret, its back gives a subtle sign before you flip it: a faint rising shimmer and a low hum.
    - It would have an off switch.
    - **Your call:** it changes the feel of opening.
-8. **Booster box mode** (M–L)
+8. **Booster box mode** (M–L)  **(built 2026-12-03: 36/12/24 packs, 85% price, a 75% Ultra-or-better guarantee)**
    - Open a 24- or 36-pack box with a box summary: the top 10 cards, rarity counts, and cost versus value.
    - Box guarantees like real boxes, for example at least N cards of Epic or better.
    - It runs on the Open 10 engine at fast speed. The Open 10 layout itself stays as it is.
@@ -222,7 +222,7 @@ Measured on the current source (181 KB in 33 files).
    - From zoom, send a card to "grading" and get a weighted grade from 1 to 10.
    - The card shows in an original slab frame labelled "Lab Grade", with no real grading company's look.
    - Your best grades appear in Stats.
-10. **A volume slider** (S), and an optional generated background loop (M)
+10. **A volume slider** (S), and an optional generated background loop (M)  **(built 2026-12-03: the slider with Settings, then a lo-fi loop, on by default)**
     - Today there's only mute.
 11. **A share image** (M)
     - Save a PNG of a pack summary or your best pull, drawn on a canvas from the saved card images.
@@ -278,7 +278,7 @@ Measured on the current source (181 KB in 33 files).
     - After that, opening works with no connection.
 24. **A settings panel** (S–M)  **(built 2026-12-03)**
     - One place for volume, Open 10 speed, a reduced-motion override and the default game.
-25. **Faster big binders** (S)
+25. **Faster big binders** (S)  **(built 2026-12-03: chunks of 120 from 400 cards)**
     - Sets with 400+ cards render only what's on screen.
 26. **Favorite sets** (S)  **(built with idea 3)**
     - Covered by idea 3 if you want it there.
@@ -306,13 +306,14 @@ Measured on the current source (181 KB in 33 files).
    - Completion milestones (2)
    - Noctara expansion (12)
    - Booster box (8)
-5. **Later:**
+5. **Third batch** (the owner picked big binders (25), booster boxes (8), music (10) and shards (4); built 2026-12-03).
+6. **Later:**
    - Card values (19)
    - Grading (9)
    - Shards (4)
    - New games (13)
    - Share image (11)
-6. Do **M4** (saved data per feature) when the next feature that saves data comes along.
+7. Do **M4** (saved data per feature) when the next feature that saves data comes along.
 
 ---
 

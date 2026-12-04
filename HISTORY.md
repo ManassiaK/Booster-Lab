@@ -6,6 +6,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Third batch picked by the owner** ("do 25, 8, 10, and 4. Make each feature you add modular, commit after each one. ask me about 10 when you get to it"). For the music (10) the owner chose a **lo-fi beat**, **on by default**, that **ducks under big pulls**, with **its own volume slider**. Shards (4) were a "your call" item: built off by default, on in Settings. |
+| 2026-12-03 | **The Magic Collector sound change was undone** ("undue the sound changes you did to the mtg collector pack"): every card makes its usual sound again. |
 | 2026-12-03 | **Feedback round on the second batch** (owner's words): the achievement popup "stays on screen too long, and is a bit too big" (now 2.6 s and smaller); "the stats page would be better if all the sets were collated together, makes no sense to swap between the sets on the stats page" (Stats now covers every set; per-set detail moved into each set's row, nothing removed); "the default open 10 speed should be normal" and "the normal open 10 speed should be 10% slower" (the bar's speed buttons now last for the visit only; Settings holds the default); "I want the collector pack feature removed from" Noctara; "for mtg the collector pack feature can stay, but make it so that only the ultra and secret rare cards make a sound, it's too much otherwise". That sound change was then undone at the owner's request ("undue the sound changes you did to the mtg collector pack"): every card in a Magic Collector Booster makes its usual sound again. |
 | 2026-12-03 | **Second batch picked by the owner** ("do Achievements wall (17), Set completion milestones (2), The rare tell (7), and Settings panel (24)"). The rare tell was a "your call" item: it's on by default, with an off switch in Settings. |
 | 2026-12-03 | **First Part 2 batch approved** ("Sounds good, implement the suggested batch. Make the features modular when needed."): luck meter (15), completion forecast (16), Binder search and filters (1), set picker upgrades (3), keyboard shortcuts (20), undo for resets (21). |
@@ -43,6 +45,12 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Third batch** (one commit per feature; full, stress and guards pass; new shots `51`–`53`):
+  - **Faster big binders** (`lazylist.js`): a list of 400+ cards draws 120 at a time when its end comes within 1200 px of the screen, and only those images load. The first try only drew one chunk because an IntersectionObserver doesn't report again while its target stays in range; observing it again after each chunk fixes that.
+  - **Booster box** (`box.js`): sizes on the TPL entries (`box`), `BOX` in config. Open 10 became one kind of bulk opening: `startBulk(P, kind)` takes packs already recorded, and a kind sets the titles, the again button, the tear scene and its own speed. `record()` and the wallet take an optional price, for the box discount. New panels `pack:actions` and `bulk:summary`.
+  - **Background music** (`music.js`): a look-ahead scheduler on the Web Audio clock (every 100 ms, 0.35 s ahead) on its own bus straight to the speakers, so its volume is separate from the effects. A test renders 4 s offline and checks it's audible and not clipping; the first level was too quiet next to the effects and was nearly doubled.
+  - **Shards** (`shards.js`): one pool in `STATS.shards`; a pack's shards ride on the pack (`E.shards`) for its summary. Making a card closes zoom, redraws, toasts and checks achievements.
 
 - **Feedback round on the second batch** (one commit per change; full, stress and guards pass; new shot `50`, baselines refreshed):
   - **Achievement popup:** 2.6 s instead of 4.5 s, and smaller (padding, icon and text). `toastLater` takes a duration; queued toasts follow each other 300 ms after the last one ends.
