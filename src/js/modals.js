@@ -7,7 +7,8 @@ function bindTilt(el){
     if(!cl.contains('ztilt')&&(!live||cl.contains('charging')||document.body.classList.contains('swiping')))return;
     const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
     tg.style.transform=`rotateX(${((.5-y)*18).toFixed(1)}deg) rotateY(${((x-.5)*22).toFixed(1)}deg) scale(1.04)`;
-    el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');el.classList.add('hov');
+    el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
+    el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));el.classList.add('hov');   /* depth.css: the shadow slides */
   });
   el.addEventListener('pointerleave',()=>{tg.style.transform='';el.classList.remove('hov')});
 }

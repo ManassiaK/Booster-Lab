@@ -1,0 +1,38 @@
+/* ---------- depth: thick cards, light that follows the angle, a table (owner, 2026-12-04: "the graphic side") ----------
+   Still plain page elements, so every card picture works; no canvas. Single-pack cards only (.slot). */
+/* 1. thickness: the back and the front sit half a card apart, with two paper-colored layers between them, so a
+      tilted or turning card shows an edge. --ct is the thickness (exaggerated: a real card is a third of a millimeter) */
+.slot{--ct:max(2px,calc(var(--cw)*.014))}
+.slot .back{transform:translateZ(calc(var(--ct)/2))}
+.slot .front{transform:rotateY(180deg) translateZ(calc(var(--ct)/2))}
+.slot.fu .front,.slot.fd .front{transform:rotateX(180deg) translateZ(calc(var(--ct)/2))}
+.slot .inner::before,.slot .inner::after{content:"";position:absolute;inset:0;border-radius:6%/4.3%;background:#cfd4dc;pointer-events:none}
+.slot .inner::before{transform:translateZ(calc(var(--ct)/5))}.slot .inner::after{transform:translateZ(calc(var(--ct)/-5))}
+/* 2. light: .lit lies on each face. A soft highlight sits where the card leans toward the light and a shade on the
+      far side; --mx/--my (bindTilt) move them with the tilt. The shadow on the table slides the other way. */
+.lit{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .25s;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.3),transparent 52%),
+      radial-gradient(circle at calc(100% - var(--mx,50%)) calc(100% - var(--my,30%)),rgba(0,0,0,.34),transparent 62%)}
+.slot.hov .lit{opacity:1}
+.slot.hov::before{transform:translate(calc(var(--tx,0)*-22px),calc(9px + var(--ty,0)*-12px)) scale(1.12)}
+/* a band of light crosses the face as the card turns over */
+.slot.flipped:not(.nodeal) .front .lit::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.2) 56%,transparent 70%) 0 0/300% 100%;
+  animation:litsweep .7s .12s ease-out both}
+@keyframes litsweep{from{background-position:130% 0;opacity:1}to{background-position:-60% 0;opacity:0}}
+/* the pile's top card sways a little when nothing points at it (a phone has no cursor), so its edge and light show */
+body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .tilt{animation:sway 6s ease-in-out infinite}
+body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .lit{opacity:.85;background-size:160% 160%;animation:swaylit 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateX(2.5deg) rotateY(-5deg)}50%{transform:rotateX(-2deg) rotateY(5deg)}}
+@keyframes swaylit{0%,100%{background-position:100% 20%,0 80%}50%{background-position:0 60%,100% 40%}}
+/* 3. a table: a playmat in the game's color under the dealt cards, drawn behind them (it takes no room) */
+.grid{position:relative;isolation:isolate}
+.grid::before{content:"";position:absolute;inset:4px -22px -6px;z-index:-1;border-radius:26px;pointer-events:none;
+  background:linear-gradient(180deg,#181e2d,#0f131e);
+  background:radial-gradient(110% 80% at 50% 0,rgba(255,255,255,.07),transparent 62%),
+      linear-gradient(180deg,color-mix(in srgb,var(--g1) 13%,#161c2b),color-mix(in srgb,var(--g2) 10%,#0f131e));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 0 7px rgba(0,0,0,.18),inset 0 0 0 8px rgba(255,255,255,.05),
+      inset 0 0 70px rgba(0,0,0,.45),0 22px 40px -22px rgba(0,0,0,.85)}
+.grid.stack::before{inset:-12px auto -4px 50%;width:calc(var(--cw) + 96px);transform:translateX(-50%)}
+@media(max-width:600px){.grid::before{inset:2px -8px -4px;border-radius:18px}.grid.stack::before{inset:-8px auto -2px 50%;width:calc(var(--cw) + 64px)}}
+@media(prefers-reduced-motion:reduce){.lit::after{animation:none!important;opacity:0}}

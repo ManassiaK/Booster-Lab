@@ -22,6 +22,7 @@ async def s_stack_reveal(b):
         await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur')
         s = await p.evaluate(ST)
         check(s['stack'] == 1 and s['n'] == 8 and s['up'] == 0 and s['cur'] == 0 and s['fits'] and s['w'] >= 300 and s['hint'] == 'Card 1 of 8', s)
+        await p.evaluate('document.body.classList.add("reduce")')   # the top card sways: the still version, for steady screenshots
         await p.wait_for_timeout(700); await x.shot('57_stack_down')
         await turn(p); s = await p.evaluate(ST)
         check(s['up'] == 1 and s['gone'] == 0 and s['dots'] == 1 and s['cur'] == 0, s)
@@ -69,5 +70,5 @@ async def s_stack_phone(b):
             {bubbles: true, isPrimary: true, pointerType: 'touch', clientX: px, clientY: y})); ev('pointerdown', x); ev('pointerup', x - 90) }''', [cx, cy])
         await p.wait_for_selector('.slot.cur[data-i="1"][data-state=up]', timeout=8000)
         s = await p.evaluate(ST); check(s['gone'] == 1 and s['up'] == 2 and s['fits'], s)
-        await p.wait_for_timeout(500); await x.shot('59_stack_phone')
+        await p.evaluate('document.body.classList.add("reduce")'); await p.wait_for_timeout(500); await x.shot('59_stack_phone')
         check(not x.errors, x.errors)

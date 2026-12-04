@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'booster-pack-simulator.html'
 
-CSS = ['fonts', 'base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'tear', 'cards', 'stack', 'tell', 'open10', 'box', 'chase',
+CSS = ['fonts', 'base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'tear', 'cards', 'stack', 'depth', 'tell', 'open10', 'box', 'chase',
        'extras', 'binder', 'stats', 'modals', 'settings', 'devpanel', 'responsive']
 JS = ['utils', 'hooks', 'dev', 'config', 'storage', 'imagecache', 'lazylist', 'sound', 'music', 'particles', 'odds', 'sources',
       'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'games/packimg', 'state',
