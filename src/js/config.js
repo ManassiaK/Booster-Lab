@@ -19,6 +19,8 @@ const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,
 /* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier); Instant has no entry. */
 /* Booster boxes (box.js): a box costs `discount` of its packs bought one by one; it guarantees at least `guar` of the
    Ultra-or-better cards expected in it; `size` packs when a pack type doesn't say (TPL box). */
+/* Shards (shards.js, opt-in): what a duplicate gives, and what making a missing card costs, by rarity tier */
+const SHARDS={give:{1:1,2:2,3:5,4:10,5:25,6:50},cost:{1:8,2:16,3:40,4:80,5:200,6:400}};
 const BOX={discount:.85,guar:.75,size:24};
 const O10={normal:{card:132,gap:385,pause:{4:220,5:440,6:770}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
 /* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
