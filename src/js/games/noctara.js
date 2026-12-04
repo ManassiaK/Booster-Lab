@@ -101,6 +101,7 @@ function oFace(c){const E=ELEM[c.el];
     </div>`}
 GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
   fixed:{id:'gloam',name:'Noctara'},local:()=>OSET.cards,
+  facets:[{key:'el',label:'Element',of:c=>c.el},{key:'type',label:'Type',of:c=>c.type}],   /* Binder filters */
   async sets(){return[{id:'gloam',name:'Noctara',total:150,sub:'Original set'}]},
   async cards(){return OSET.cards},
   art:()=>'',artAny:true,   /* the wrapper draws one of the set's cards itself, so any card will do */

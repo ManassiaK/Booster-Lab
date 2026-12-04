@@ -22,6 +22,7 @@ function chaosInfo(set){
 }
 GAMES.chaos={short:'Chaos',g:['#ff5a36','#7a45e0'],
   fixed:{id:'mix',name:'Chaos'},local:chaosCards,
+  facets:[{key:'sn',label:'Set',of:c=>c.sn}],   /* Binder filter: one source set */
   async sets(){return[{id:'mix',name:'Chaos',total:0,sub:'Mixed'}]},
   async cards(){return chaosCards()},
   /* its cards count in their own sets: the collection is all of its sources merged (card keys don't collide across games) */

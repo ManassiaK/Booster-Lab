@@ -16,4 +16,10 @@
 .mn{font-weight:800;font-size:12px;overflow-wrap:anywhere}.mr{font-size:10px}
 .cnt{position:absolute;bottom:-6px;right:-6px;background:var(--ink);color:#0b0d14;
   font:800 11px/1 Sora,system-ui,sans-serif;padding:4px 6px;border-radius:7px;z-index:3}
-
+/* binder filters */
+.bfilt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px}
+.bfilt input[type=search],.bfilt select{min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font:13px Sora,sans-serif}
+.bfilt input[type=search]{flex:1 1 200px;max-width:320px}
+.bdup{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);cursor:pointer}
+.bclear{min-height:34px;padding:5px 12px;font-size:13px}

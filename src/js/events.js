@@ -1,10 +1,12 @@
 /* ---------- events ---------- */
 /* One listener per kind of event for the whole page. Button actions come from act({...}) in each feature's file, and
    input handlers from onInput(...) (hooks.js). */
-document.addEventListener('change',e=>{
+const runInput=live=>e=>{   /* 'change' runs the plain handlers, 'input' (every keystroke) the live ones */
   const i=e.target;if(!i.matches)return;
-  for(const[sel,fn]of INPUTS)if(i.matches(sel)){fn(i);return}
-});
+  for(const[sel,fn,lv]of INPUTS)if(i.matches(sel)){if(lv===live)fn(i);return}
+};
+document.addEventListener('change',runInput(false));
+document.addEventListener('input',runInput(true));
 document.addEventListener('click',e=>{
   const z=$('#zoom'),p=$('#picker');
   if(e.target===z){z.hidden=true;return}
