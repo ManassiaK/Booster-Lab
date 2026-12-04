@@ -7,13 +7,14 @@ function toast(h,kind,ms=4500){
   clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),ms);toast.until=Date.now()+ms;
 }
 /* Toasts that would spoil a pack (a milestone, an achievement) wait until its cards are all shown: the single pack's
-   summary ('pack:done'), the Open 10 podium ('bulk:done') or Stats. Then they play one after another, each with fx(). */
+   summary ('pack:done'), the Open 10 podium ('bulk:done') or Stats. Then they play one after another, each with fx(),
+   for ms each (default 4500) and 300 ms apart. */
 const LATER=[];
-function toastLater(h,kind,fx){LATER.push([h,kind,fx])}
+function toastLater(h,kind,fx,ms=4500){LATER.push([h,kind,fx,ms])}
 function flushLater(){   /* after the other listeners, so what they queue joins in, and after a toast already showing */
   setTimeout(()=>{
-    const wait=Math.max(0,(toast.until||0)-Date.now());
-    LATER.splice(0).forEach(([h,kind,fx],i)=>setTimeout(()=>{toast(h,kind);if(fx)fx()},wait+i*3200));
+    let at=Math.max(0,(toast.until||0)-Date.now());
+    LATER.splice(0).forEach(([h,kind,fx,ms])=>{setTimeout(()=>{toast(h,kind,ms);if(fx)fx()},at);at+=ms+300});
   },700);
 }
 on('pack:done',flushLater);on('bulk:done',flushLater);on('view:stats',flushLater);

@@ -26,7 +26,7 @@ function checkAch(E,extra,quiet){
     const one=got.length===1,a=got[0];
     toastLater(one?html`<span class="aico">${a.icon}</span><div><b>Achievement: ${a.name}</b><span>${a.desc}</span></div>`
       :html`<span class="aico">${a.icon}</span><div><b>${got.length} achievements!</b><span>${got.map(a=>a.name).join(' · ')}</span></div>`,
-      'ach',()=>S.chime(4));
+      'ach',()=>S.chime(4),2600);   /* short: the owner found it stayed too long */
     say(one?'Achievement unlocked: '+a.name:got.length+' achievements unlocked: '+got.map(a=>a.name).join(', '));
   }
   return got;
