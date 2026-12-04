@@ -8,7 +8,7 @@
 .seg button{padding:6px 12px;min-height:38px;border-radius:999px;color:var(--dim);font-size:13px;font-weight:600}
 .seg button.on{background:var(--panel2);color:var(--ink)}
 .binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px 10px}
-.bc{position:relative;aspect-ratio:63/88;cursor:zoom-in}
+.bc{position:relative;aspect-ratio:var(--ar,63/88);cursor:zoom-in}
 .lazysen{grid-column:1/-1;height:1px}   /* lazylist.js: where the next chunk of a big binder starts */
 .bface{position:absolute;inset:0;border-radius:6%/4.3%;overflow:hidden;background:#151a28;box-shadow:0 0 0 1.5px var(--tc),0 10px 18px -4px rgba(0,0,0,.7)}
 .bc.miss{cursor:default;border-radius:6%/4.3%;

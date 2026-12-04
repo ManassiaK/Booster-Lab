@@ -12,7 +12,7 @@
 .grid.six{--cw:clamp(96px,13.6vw,170px)}
 @keyframes deal{from{opacity:0;transform:translateY(-140px) scale(.7) rotate(-9deg)}}
 .tilt{transform-style:preserve-3d;transition:transform .18s ease-out}
-.inner{position:relative;width:100%;aspect-ratio:63/88;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.inner{position:relative;width:100%;aspect-ratio:var(--ar,63/88);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
 .slot.flipped .inner{transform:rotateY(180deg)}
 /* drag-to-flip turns the card in the drag direction: right = default, .fl left, .fu up, .fd down (the face is pre-turned on X so it isn't upside down) */
 .slot.fl.flipped .inner{transform:rotateY(-180deg)}

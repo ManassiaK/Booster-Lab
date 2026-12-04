@@ -15,8 +15,14 @@ function renderControls(){
   $('#setbtn').title=$('#setname').textContent;   /* the full name when it's cut short */
   $('#setbtn').disabled=!!GAMES[st.game].fixed;
   document.body.dataset.game=st.game;
+  document.body.style.setProperty('--ar',GAMES[st.game].ar||AR);   /* every card frame's shape (CSS aspect-ratio) */
   if(applyBack.g!==st.game){applyBack.g=st.game;applyBack(st.game)}
 }
+/* Card shape: width/height as CSS, 63/88 unless the game's descriptor has its own `ar`. A Chaos card keeps the shape
+   of the game it comes from (arOf: an extra inline style for its frame). */
+const AR='63/88';
+function arNum(){const a=(GAMES[st.game].ar||AR).split('/');return a[0]/a[1]}
+function arOf(c){const g=c&&c.sk&&GAMES[String(c.sk).split(':')[0]];return g&&g.ar?';--ar:'+g.ar:''}
 /* Real card backs (a game's `back`), loaded at runtime from the card sources, never embedded in this file. Until one
    loads (or offline) the game's original CSS back shows (games/*.css); Noctara and Chaos keep the default back. */
 function applyBack(g){

@@ -39,7 +39,8 @@ function openPack(){
 function slotHTML(e,i,restore){
   const up=e.up?' flipped up':'',ch=e.chase&&e.up?' chasehit':'';
   return html`
-    <div class="slot t${e.t}${up}${ch}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}" tabindex="0" role="button"
+    <div class="slot t${e.t}${up}${ch}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}${arOf(e.c)}"
+        tabindex="0" role="button"
         aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class="newb">NEW</span>`:''}
       <div class="tilt"><div class="inner"><div class="back"></div>
         <div class="front">${face(e.c,'grid')}${e.foil?html`<div class="holo"></div>`:''}</div>

@@ -4,7 +4,7 @@
 .modal[hidden]{display:none}
 .zwrap{display:flex;flex-wrap:wrap;gap:20px 30px;align-items:center;justify-content:center;max-width:900px}
 .zcard{width:min(82vw,380px,56vh);perspective:1200px}
-.zface{position:relative;aspect-ratio:63/88;border-radius:5%/3.6%;overflow:hidden;background:#151a28;
+.zface{position:relative;aspect-ratio:var(--ar,63/88);border-radius:5%/3.6%;overflow:hidden;background:#151a28;
   box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 2px var(--tc),0 0 40px var(--tc)}
 .zcard.t1 .zface,.zcard.t2 .zface{box-shadow:0 30px 60px rgba(0,0,0,.6)}
 .zinfo{display:flex;flex-direction:column;gap:6px;max-width:360px;align-items:flex-start}

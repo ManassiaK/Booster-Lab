@@ -32,6 +32,7 @@ GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
   /* the real card back (owner, 2026-12-03): Yugipedia's 927x1353 TCG back, loaded at runtime, never embedded
      (YGOPRODeck's back_high.jpg was too blurry). The original CSS back in games/ygo.css shows until it loads, or if it can't. */
   back:'https://img.yugipedia.com/e/e5/Back-EN.png',
+  ar:'59/86',   /* its cards are the narrower Japanese size (59 x 86 mm, not 63 x 88): the art fits the frame uncut (owner, 2026-12-04) */
   art:c=>c.art||'',   /* the cropped art */
   packClass:set=>set.logo?' printed':'',   /* the set's own image printed on the wrapper */
   wrapper:(set,f,art)=>html`

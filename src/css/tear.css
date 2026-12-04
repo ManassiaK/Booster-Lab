@@ -1,7 +1,7 @@
 /* the staged tear (openPack): pinch, rip (a bright jagged line runs left to right while the strip lifts and curls off), peek, drop */
 .pinside{position:absolute;left:2%;right:2%;top:8.4%;height:4.4%;border-radius:50%/45%;
   background:radial-gradient(ellipse at 50% 70%,#05060a 30%,#2a2e36 70%,#b9c0ca)}
-.pcard{position:absolute;top:12%;width:70%;aspect-ratio:63/88;transform:translateY(0);transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+.pcard{position:absolute;top:12%;width:70%;aspect-ratio:var(--ar,63/88);transform:translateY(0);transition:transform .18s cubic-bezier(.2,.8,.3,1)}
 .pcard:nth-child(1){left:9%;rotate:-4deg}.pcard:nth-child(2){left:15%}.pcard:nth-child(3){left:21%;rotate:4deg}
 .prip{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:visible}
 .prip polyline{fill:none;stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #fff)}

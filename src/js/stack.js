@@ -18,8 +18,8 @@ function fitStack(){
   const g=stackGrid();if(!g)return;
   const below=stage.getBoundingClientRect().bottom-g.getBoundingClientRect().bottom,sum=$('#summary',stage);
   const H=innerHeight-(g.getBoundingClientRect().top+scrollY)-(below-(sum?sum.offsetHeight:0))-STACK.tag-STACK.pad;
-  const w=Math.round(Math.max(STACK.min,Math.min(STACK.max,stage.clientWidth*STACK.wide,H*63/88)));
-  g.style.setProperty('--cw',w+'px');g.style.setProperty('--sh',Math.round(w*88/63+STACK.tag)+'px');
+  const w=Math.round(Math.max(STACK.min,Math.min(STACK.max,stage.clientWidth*STACK.wide,H*arNum())));
+  g.style.setProperty('--cw',w+'px');g.style.setProperty('--sh',Math.round(w/arNum()+STACK.tag)+'px');
 }
 function stackDraw(g){
   const L=$$('.slot',g),E=st.pack,cur=L.find(s=>!s.classList.contains('gone')),ci=cur?+cur.dataset.i:L.length;

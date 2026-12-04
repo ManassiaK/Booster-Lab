@@ -321,7 +321,7 @@ body.reduce .g-chaos .cswirl{animation:none!important}
 /* the staged tear (openPack): pinch, rip (a bright jagged line runs left to right while the strip lifts and curls off), peek, drop */
 .pinside{position:absolute;left:2%;right:2%;top:8.4%;height:4.4%;border-radius:50%/45%;
 background:radial-gradient(ellipse at 50% 70%,#05060a 30%,#2a2e36 70%,#b9c0ca)}
-.pcard{position:absolute;top:12%;width:70%;aspect-ratio:63/88;transform:translateY(0);transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+.pcard{position:absolute;top:12%;width:70%;aspect-ratio:var(--ar,63/88);transform:translateY(0);transition:transform .18s cubic-bezier(.2,.8,.3,1)}
 .pcard:nth-child(1){left:9%;rotate:-4deg}.pcard:nth-child(2){left:15%}.pcard:nth-child(3){left:21%;rotate:4deg}
 .prip{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:visible}
 .prip polyline{fill:none;stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #fff)}
@@ -384,7 +384,7 @@ transition:transform .25s ease-out,opacity .25s,filter .25s;pointer-events:none}
 .grid.six{--cw:clamp(96px,13.6vw,170px)}
 @keyframes deal{from{opacity:0;transform:translateY(-140px) scale(.7) rotate(-9deg)}}
 .tilt{transform-style:preserve-3d;transition:transform .18s ease-out}
-.inner{position:relative;width:100%;aspect-ratio:63/88;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.inner{position:relative;width:100%;aspect-ratio:var(--ar,63/88);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
 .slot.flipped .inner{transform:rotateY(180deg)}
 /* drag-to-flip turns the card in the drag direction: right = default, .fl left, .fu up, .fd down (the face is pre-turned on X so it isn't upside down) */
 .slot.fl.flipped .inner{transform:rotateY(-180deg)}
@@ -481,7 +481,7 @@ padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;a
 .sum .sharebtn{display:block;margin-top:8px;min-height:32px;padding:4px 14px;font-size:13px}
 .sum.shared .thumbs{justify-content:center;gap:12px;margin-top:12px}.sum.shared .th{width:clamp(64px,17vw,118px)}
 .th{position:relative;width:54px;cursor:zoom-in}
-.tf{position:relative;aspect-ratio:63/88;border-radius:6%/4.3%;overflow:hidden;box-shadow:0 0 0 2px var(--tc);background:#151a28}
+.tf{position:relative;aspect-ratio:var(--ar,63/88);border-radius:6%/4.3%;overflow:hidden;box-shadow:0 0 0 2px var(--tc);background:#151a28}
 
 /* bulk */
 .bulkhead{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:center;padding:20px 0 10px}
@@ -508,7 +508,8 @@ transition:opacity .7s;pointer-events:none;z-index:-1}
 border-radius:99px;background:var(--acc);color:#1a1300;font:800 11px/1 Sora,system-ui,sans-serif;letter-spacing:.06em;
 text-transform:uppercase;white-space:nowrap;transition:transform .35s cubic-bezier(.3,1.6,.5,1) .3s,opacity .3s .3s}
 .pc.up .crown{transform:translateX(-50%);opacity:1}
-.bf{position:relative;aspect-ratio:63/88;border-radius:6%/4.3%;overflow:hidden;background:#151a28;box-shadow:0 0 0 2px var(--tc),0 0 30px 4px var(--tc)}
+.bf{position:relative;aspect-ratio:var(--ar,63/88);border-radius:6%/4.3%;overflow:hidden;background:#151a28;
+box-shadow:0 0 0 2px var(--tc),0 0 30px 4px var(--tc)}
 @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-6deg)}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--tc);background:transparent;
@@ -636,7 +637,7 @@ background:linear-gradient(135deg,#fff4c8,#ffcf4a 55%,#e8a92c)}
 .seg button{padding:6px 12px;min-height:38px;border-radius:999px;color:var(--dim);font-size:13px;font-weight:600}
 .seg button.on{background:var(--panel2);color:var(--ink)}
 .binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px 10px}
-.bc{position:relative;aspect-ratio:63/88;cursor:zoom-in}
+.bc{position:relative;aspect-ratio:var(--ar,63/88);cursor:zoom-in}
 .lazysen{grid-column:1/-1;height:1px}   /* lazylist.js: where the next chunk of a big binder starts */
 .bface{position:absolute;inset:0;border-radius:6%/4.3%;overflow:hidden;background:#151a28;box-shadow:0 0 0 1.5px var(--tc),0 10px 18px -4px rgba(0,0,0,.7)}
 .bc.miss{cursor:default;border-radius:6%/4.3%;
@@ -740,7 +741,7 @@ backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center
 .modal[hidden]{display:none}
 .zwrap{display:flex;flex-wrap:wrap;gap:20px 30px;align-items:center;justify-content:center;max-width:900px}
 .zcard{width:min(82vw,380px,56vh);perspective:1200px}
-.zface{position:relative;aspect-ratio:63/88;border-radius:5%/3.6%;overflow:hidden;background:#151a28;
+.zface{position:relative;aspect-ratio:var(--ar,63/88);border-radius:5%/3.6%;overflow:hidden;background:#151a28;
 box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 2px var(--tc),0 0 40px var(--tc)}
 .zcard.t1 .zface,.zcard.t2 .zface{box-shadow:0 30px 60px rgba(0,0,0,.6)}
 .zinfo{display:flex;flex-direction:column;gap:6px;max-width:360px;align-items:flex-start}
@@ -1963,6 +1964,7 @@ prog(out.length,out.length);return out},
 /* the real card back (owner, 2026-12-03): Yugipedia's 927x1353 TCG back, loaded at runtime, never embedded
 (YGOPRODeck's back_high.jpg was too blurry). The original CSS back in games/ygo.css shows until it loads, or if it can't. */
 back:'https://img.yugipedia.com/e/e5/Back-EN.png',
+ar:'59/86',   /* its cards are the narrower Japanese size (59 x 86 mm, not 63 x 88): the art fits the frame uncut (owner, 2026-12-04) */
 art:c=>c.art||'',   /* the cropped art */
 packClass:set=>set.logo?' printed':'',   /* the set's own image printed on the wrapper */
 wrapper:(set,f,art)=>html`
@@ -2023,8 +2025,14 @@ $('#setname').textContent=st.set?st.set.name:(st.pending||'Choose a set');
 $('#setbtn').title=$('#setname').textContent;   /* the full name when it's cut short */
 $('#setbtn').disabled=!!GAMES[st.game].fixed;
 document.body.dataset.game=st.game;
+document.body.style.setProperty('--ar',GAMES[st.game].ar||AR);   /* every card frame's shape (CSS aspect-ratio) */
 if(applyBack.g!==st.game){applyBack.g=st.game;applyBack(st.game)}
 }
+/* Card shape: width/height as CSS, 63/88 unless the game's descriptor has its own `ar`. A Chaos card keeps the shape
+of the game it comes from (arOf: an extra inline style for its frame). */
+const AR='63/88';
+function arNum(){const a=(GAMES[st.game].ar||AR).split('/');return a[0]/a[1]}
+function arOf(c){const g=c&&c.sk&&GAMES[String(c.sk).split(':')[0]];return g&&g.ar?';--ar:'+g.ar:''}
 /* Real card backs (a game's `back`), loaded at runtime from the card sources, never embedded in this file. Until one
 loads (or offline) the game's original CSS back shows (games/*.css); Noctara and Chaos keep the default back. */
 function applyBack(g){
@@ -2358,7 +2366,8 @@ st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:sh
 function slotHTML(e,i,restore){
 const up=e.up?' flipped up':'',ch=e.chase&&e.up?' chasehit':'';
 return html`
-<div class="slot t${e.t}${up}${ch}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}" tabindex="0" role="button"
+<div class="slot t${e.t}${up}${ch}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}${arOf(e.c)}"
+tabindex="0" role="button"
 aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class="newb">NEW</span>`:''}
 <div class="tilt"><div class="inner"><div class="back"></div>
 <div class="front">${face(e.c,'grid')}${e.foil?html`<div class="holo"></div>`:''}</div>
@@ -2521,8 +2530,8 @@ function fitStack(){
 const g=stackGrid();if(!g)return;
 const below=stage.getBoundingClientRect().bottom-g.getBoundingClientRect().bottom,sum=$('#summary',stage);
 const H=innerHeight-(g.getBoundingClientRect().top+scrollY)-(below-(sum?sum.offsetHeight:0))-STACK.tag-STACK.pad;
-const w=Math.round(Math.max(STACK.min,Math.min(STACK.max,stage.clientWidth*STACK.wide,H*63/88)));
-g.style.setProperty('--cw',w+'px');g.style.setProperty('--sh',Math.round(w*88/63+STACK.tag)+'px');
+const w=Math.round(Math.max(STACK.min,Math.min(STACK.max,stage.clientWidth*STACK.wide,H*arNum())));
+g.style.setProperty('--cw',w+'px');g.style.setProperty('--sh',Math.round(w/arNum()+STACK.tag)+'px');
 }
 function stackDraw(g){
 const L=$$('.slot',g),E=st.pack,cur=L.find(s=>!s.classList.contains('gone')),ci=cur?+cur.dataset.i:L.length;
@@ -4009,7 +4018,7 @@ const own=setCol(st.set)[c.k]||0,z=$('#zoom');
 z.innerHTML=html`
 <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
 <div class="zcard ztilt t${c.tier}${own||$('.sum.shared')?'':' zmiss'}"><div class="tilt">
-<div class="zface">${face(c,'zoom')}${foil?html`<div class="holo"></div>`:''}</div>
+<div class="zface" style="${arOf(c).slice(1)}">${face(c,'zoom')}${foil?html`<div class="holo"></div>`:''}</div>
 </div></div>
 <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}${foil&&c.tier<4?' · Foil':''}</span>
 <span class="zm">${c.sn||st.set.name} · #${c.num} · you own ${own}</span>${panels('zoom:info',c,foil)}
