@@ -14,8 +14,8 @@ body[data-game=ygo]{--g1:#7a45e0;--g2:#10204a}
   color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.9))}
 .g-ygo.printed .pbadge,.g-ygo.printed .pname{display:none}
 .pf.g-ygo.nm-xl .pname{font-size:4.6cqw}
-/* Yu-Gi-Oh!: an original back in Yu-Gi-Oh!-like colors (near-black, ember orange, bronze frame); sharp at any size.
-   YGOPRODeck's back image is only 428x614 and blurry. */
+/* Yu-Gi-Oh!: the fallback until the real back loads (games/ygo.js `back`): an original back in Yu-Gi-Oh!-like colors
+   (near-black, ember orange, bronze frame). */
 body[data-game=ygo] .back{background:
   radial-gradient(ellipse at 50% 50%,#000 0 14%,transparent 30%),
   repeating-radial-gradient(ellipse at 50% 50%,rgba(255,140,40,.0) 0 5%,rgba(255,150,50,.38) 5.6% 6.3%,rgba(255,140,40,0) 7% 9%),

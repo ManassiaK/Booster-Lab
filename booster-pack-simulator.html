@@ -225,7 +225,8 @@ color:#1d2a4a}
 position:relative;left:auto;right:auto;font-size:6.5cqw;text-shadow:none}
 .g-pkmn .pbadge{display:none}
 .g-pkmn.nm-l .pband .pname{font-size:5cqw}.g-pkmn.nm-xl .pband .pname{font-size:4.2cqw}
-/* Pokémon: an original back in Pokémon-like colors (deep blue, sky-blue glow, gold sparkle). Deliberately no ball, logo or swirl from the real back. */
+/* Pokémon: the fallback until the real back loads (games/pkmn.js `back`).
+An original back in Pokémon-like colors (deep blue, sky-blue glow, gold sparkle). Deliberately no ball, logo or swirl from the real back. */
 body[data-game=pkmn] .back{background:
 radial-gradient(circle at 50% 50%,rgba(255,236,140,.55) 0 7%,transparent 16%),
 repeating-conic-gradient(from 7deg at 50% 50%,rgba(255,255,255,.075) 0 7deg,transparent 7deg 20deg),
@@ -274,8 +275,8 @@ background:linear-gradient(180deg,#fff7d6,#e3b552 55%,#9c6a1f);-webkit-backgroun
 color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.9))}
 .g-ygo.printed .pbadge,.g-ygo.printed .pname{display:none}
 .pf.g-ygo.nm-xl .pname{font-size:4.6cqw}
-/* Yu-Gi-Oh!: an original back in Yu-Gi-Oh!-like colors (near-black, ember orange, bronze frame); sharp at any size.
-YGOPRODeck's back image is only 428x614 and blurry. */
+/* Yu-Gi-Oh!: the fallback until the real back loads (games/ygo.js `back`): an original back in Yu-Gi-Oh!-like colors
+(near-black, ember orange, bronze frame). */
 body[data-game=ygo] .back{background:
 radial-gradient(ellipse at 50% 50%,#000 0 14%,transparent 30%),
 repeating-radial-gradient(ellipse at 50% 50%,rgba(255,140,40,.0) 0 5%,rgba(255,150,50,.38) 5.6% 6.3%,rgba(255,140,40,0) 7% 9%),
@@ -392,8 +393,9 @@ repeating-conic-gradient(from 0deg,var(--g2) 0 15deg,color-mix(in srgb,var(--g1)
 box-shadow:inset 0 0 0 5px #0c0e16,inset 0 0 0 7px rgba(255,255,255,.25),0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)
 }
 .back::after{content:"";position:absolute;inset:34% 30%;border:2px solid rgba(255,255,255,.65);transform:rotate(45deg);border-radius:14%}
-body.realback .back{background:var(--backimg) center/cover no-repeat,#111;box-shadow:0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
-body.realback .back::after{display:none}
+/* [data-game] so a real back beats the games' own CSS backs (games/*.css), which stay as the fallback */
+body.realback[data-game] .back{background:var(--backimg) center/cover no-repeat,#111;box-shadow:0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+body.realback[data-game] .back::after{display:none}
 .ci{display:block;width:100%;height:100%;object-fit:cover}
 .ci.fb{display:grid;place-items:center;padding:10%;text-align:center;font-weight:600;font-size:13px;color:var(--dim);background:#151a28}
 .t1{--tc:var(--t1)}.t2{--tc:var(--t2)}.t3{--tc:var(--t3)}.t4{--tc:var(--t4)}.t5{--tc:var(--t5)}.t6{--tc:var(--t6)}
@@ -1805,6 +1807,10 @@ k:c.id,id:c.id,name:c.name,num:c.number,rarity:c.rarity||'Common',tier:tierPkmn(
 if(!c.rarity)o.nr=1;
 return o
 })},
+/* the real card back (owner, 2026-12-03), loaded at runtime, never embedded: the card image host serves its clean
+640x892 back for any image it doesn't have (with a 404 status, which the <img> still shows). Bulbagarden's scan is
+sharper but refuses requests from other pages. The original CSS back in games/pkmn.css shows until it loads. */
+back:'https://images.pokemontcg.io/back.png',
 art:c=>c.img,   /* the pack wrapper shows a whole card */
 wrapper:(set,f,art,T,n)=>html`
 <div class="burst"></div><div class="dia"></div>${art}
@@ -1889,7 +1895,9 @@ k,id:c.id,name:c.name,num:p.set_code||'',rarity:p.set_rarity||'Common',tier:tier
 imgL:im.image_url,art:im.image_url_cropped||''
 })}}
 prog(out.length,out.length);return out},
-/* no back: YGOPRODeck's back_high.jpg was too blurry, so Yu-Gi-Oh! uses an original CSS back */
+/* the real card back (owner, 2026-12-03): Yugipedia's 927x1353 TCG back, loaded at runtime, never embedded
+(YGOPRODeck's back_high.jpg was too blurry). The original CSS back in games/ygo.css shows until it loads, or if it can't. */
+back:'https://img.yugipedia.com/e/e5/Back-EN.png',
 art:c=>c.art||'',   /* the cropped art */
 packClass:set=>set.logo?' printed':'',   /* the set's own image printed on the wrapper */
 wrapper:(set,f,art)=>html`
@@ -1952,8 +1960,8 @@ $('#setbtn').disabled=!!GAMES[st.game].fixed;
 document.body.dataset.game=st.game;
 if(applyBack.g!==st.game){applyBack.g=st.game;applyBack(st.game)}
 }
-/* Real card backs (a game's `back`), loaded at runtime from the card sources, never embedded in this file. The other
-games use original CSS backs in their colors (games/*.css); Noctara keeps the default back. */
+/* Real card backs (a game's `back`), loaded at runtime from the card sources, never embedded in this file. Until one
+loads (or offline) the game's original CSS back shows (games/*.css); Noctara and Chaos keep the default back. */
 function applyBack(g){
 const b=document.body,u=GAMES[g].back;b.classList.remove('realback');if(!u)return;
 IMG.src(u).then(s=>{if(!s||st.game!==g)return;const im=new Image();

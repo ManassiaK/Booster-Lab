@@ -17,8 +17,8 @@ function renderControls(){
   document.body.dataset.game=st.game;
   if(applyBack.g!==st.game){applyBack.g=st.game;applyBack(st.game)}
 }
-/* Real card backs (a game's `back`), loaded at runtime from the card sources, never embedded in this file. The other
-   games use original CSS backs in their colors (games/*.css); Noctara keeps the default back. */
+/* Real card backs (a game's `back`), loaded at runtime from the card sources, never embedded in this file. Until one
+   loads (or offline) the game's original CSS back shows (games/*.css); Noctara and Chaos keep the default back. */
 function applyBack(g){
   const b=document.body,u=GAMES[g].back;b.classList.remove('realback');if(!u)return;
   IMG.src(u).then(s=>{if(!s||st.game!==g)return;const im=new Image();

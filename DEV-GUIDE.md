@@ -115,8 +115,12 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
   - **Secret:** full art with a rainbow frame and a rainbow tint.
   - The footer rarity symbol takes the rarity color. Under revealed cards, the Epic, Ultra and Secret labels are bold, glowing capitals.
 - **Card backs:**
-  - Magic shows the real back, loaded from Scryfall.
-  - Pokémon and Yu-Gi-Oh! have original CSS backs in their colors.
+  - Magic, Pokémon and Yu-Gi-Oh! show their real backs, loaded at runtime and never embedded (each game's `back`):
+    - Magic from Scryfall.
+    - Pokémon from `images.pokemontcg.io/back.png`, 640×892. The card image host serves its back for any image it doesn't have, with a 404 status that the `<img>` still shows. Bulbagarden's 745×1040 scan refuses requests from other pages.
+    - Yu-Gi-Oh! from Yugipedia (`img.yugipedia.com/e/e5/Back-EN.png`, 927×1353; YGOPRODeck's back is blurry).
+  - Pokémon and Yu-Gi-Oh! keep original CSS backs in their colors, which show until the real back loads, or offline.
+    `body.realback[data-game] .back` outranks them.
   - Noctara uses the default back.
 - **Flipping:**
   - **Click or tap to flip** (3D).

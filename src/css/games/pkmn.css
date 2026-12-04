@@ -23,7 +23,8 @@ body[data-game=pkmn]{--g1:#ff5a36;--g2:#ffb92e}
   position:relative;left:auto;right:auto;font-size:6.5cqw;text-shadow:none}
 .g-pkmn .pbadge{display:none}
 .g-pkmn.nm-l .pband .pname{font-size:5cqw}.g-pkmn.nm-xl .pband .pname{font-size:4.2cqw}
-/* Pokémon: an original back in Pokémon-like colors (deep blue, sky-blue glow, gold sparkle). Deliberately no ball, logo or swirl from the real back. */
+/* Pokémon: the fallback until the real back loads (games/pkmn.js `back`).
+   An original back in Pokémon-like colors (deep blue, sky-blue glow, gold sparkle). Deliberately no ball, logo or swirl from the real back. */
 body[data-game=pkmn] .back{background:
   radial-gradient(circle at 50% 50%,rgba(255,236,140,.55) 0 7%,transparent 16%),
   repeating-conic-gradient(from 7deg at 50% 50%,rgba(255,255,255,.075) 0 7deg,transparent 7deg 20deg),

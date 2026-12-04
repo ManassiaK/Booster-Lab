@@ -29,7 +29,9 @@ GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
               imgL:im.image_url,art:im.image_url_cropped||''
         })}}
     prog(out.length,out.length);return out},
-  /* no back: YGOPRODeck's back_high.jpg was too blurry, so Yu-Gi-Oh! uses an original CSS back */
+  /* the real card back (owner, 2026-12-03): Yugipedia's 927x1353 TCG back, loaded at runtime, never embedded
+     (YGOPRODeck's back_high.jpg was too blurry). The original CSS back in games/ygo.css shows until it loads, or if it can't. */
+  back:'https://img.yugipedia.com/e/e5/Back-EN.png',
   art:c=>c.art||'',   /* the cropped art */
   packClass:set=>set.logo?' printed':'',   /* the set's own image printed on the wrapper */
   wrapper:(set,f,art)=>html`

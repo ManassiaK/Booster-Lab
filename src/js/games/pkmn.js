@@ -28,6 +28,10 @@ GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
       if(!c.rarity)o.nr=1;
       return o
     })},
+  /* the real card back (owner, 2026-12-03), loaded at runtime, never embedded: the card image host serves its clean
+     640x892 back for any image it doesn't have (with a 404 status, which the <img> still shows). Bulbagarden's scan is
+     sharper but refuses requests from other pages. The original CSS back in games/pkmn.css shows until it loads. */
+  back:'https://images.pokemontcg.io/back.png',
   art:c=>c.img,   /* the pack wrapper shows a whole card */
   wrapper:(set,f,art,T,n)=>html`
     <div class="burst"></div><div class="dia"></div>${art}

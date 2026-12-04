@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Real Pokémon and Yu-Gi-Oh! card backs** ("find a high quality image of a pokemon cardback, and a yugioh card back ... replace the current cardbacks"). Loaded at runtime like Magic's, never embedded (the 2026-12-02 rule): Pokémon from the pokemontcg.io image host (640×892), Yu-Gi-Oh! from Yugipedia (927×1353). The original CSS backs stay as the fallback while loading or offline. |
 | 2026-12-03 | **Noctara has 250 cards** ("expand noctara set to be 250 different cards"). 100 new original cards in the same six elements and rarity mix (Ember, Tide, Grove, Storm 42 each; Umbra, Lumen 41). The pack odds by rarity are unchanged, so each single card is rarer. The Elemental badge now means owning every card of one element (badges already earned stay). |
 | 2026-12-03 | **Turbo got its own sounds** ("the sound effects, like the basic flips and the rarity chimes dont sound satisfying in turbo mode"): a light paper flick for every card over a soft riffle per pack (the normal flip's thud blurred into a buzz at 22 ms a card, and its 40 ms limit dropped every other one), and full-length chimes that play right on their card, each fading out the one before (the halved chimes sounded clipped). Normal and Fast are unchanged. |
 | 2026-12-03 | **Chime spacing put back** ("the chimes sound really bad now on fast mode, they don't play at the same time as the card reveals"): chimes queue 150 ms apart again at every speed, so they stay in time with the cards. Only Turbo's quicker chimes stay. |
@@ -56,6 +57,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Real Pokémon and Yu-Gi-Oh! backs:** `back` on `GAMES.pkmn` (`images.pokemontcg.io/back.png`) and `GAMES.ygo` (`img.yugipedia.com/e/e5/Back-EN.png`); `body.realback[data-game]` so the real back beats the games' CSS backs. Bulbagarden's sharper scan was tried first: it answers other pages with 403. Tests: the mocks serve `img.yugipedia.com`; the Yu-Gi-Oh! scenario now expects `realback`; shots 09b and 14b re-accepted.
 
 - **Noctara 150 → 250 cards:** keys `o151`–`o250` (old keys untouched, so collections are safe); `OTIER` extended to 42 places; the set's total comes from the card count. Tests: `u_noctara_set` checks o150/o151/o250 and 42/42/42/42/41/41; the big-binder test builds its 600 cards from the first 150.
 

@@ -124,7 +124,7 @@ async def s_yugioh_saved_data(b):
         yi = await pack_check(x, '14a_ygo'); print('ygo pack:', yi)
         assert 'g-ygo' in yi['face'] and 'printed' in yi['face'] and 'cropped' in yi['art'], yi
         await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await p.wait_for_timeout(1400)
-        assert not await p.evaluate('document.body.classList.contains("realback")'), 'ygo uses its original CSS back'
+        assert await p.evaluate('document.body.classList.contains("realback")'), 'ygo uses the real card back (Yugipedia)'
         await x.shot('14b_ygo_dealt_backs')
         await reveal_all(p); await p.wait_for_timeout(400)
         imgs = await p.evaluate('[...document.querySelectorAll(".slot img")].map(i=>i.src.slice(0,30))')
