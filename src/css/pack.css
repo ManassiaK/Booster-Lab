@@ -52,3 +52,10 @@
   clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
   animation:twk 2.4s ease-in-out infinite;filter:drop-shadow(0 0 1.5cqw #fff)}
 @keyframes twk{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+/* a game with `flat` (the three real games; owner, 2026-12-04: "pay close attention to the tops and bottoms"): real packs
+   have straight-cut crimps pressed with fine vertical ridges, no zigzag teeth, no dashed line and no fine print */
+.pf.flat .pseal{
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 .45cqw,rgba(0,0,0,.26) .45cqw 1cqw,transparent 1cqw 1.45cqw),
+      linear-gradient(180deg,rgba(0,0,0,.3),rgba(255,255,255,.14) 40%,rgba(255,255,255,.04) 60%,rgba(0,0,0,.34))}
+.pf.flat .pseal.t{height:6.6%;box-shadow:0 .5cqw .8cqw rgba(0,0,0,.4)}.pf.flat .pseal.b{height:6.6%;box-shadow:0 -.5cqw .8cqw rgba(0,0,0,.4)}
+.pf.flat .pperf{opacity:.28}.pf.flat .pfine{display:none}

@@ -1,19 +1,28 @@
 /* ---------- Yu-Gi-Oh!: theme colors, pack wrapper, card back ---------- */
 body[data-game=ygo]{--g1:#7a45e0;--g2:#10204a}
-/* Yu-Gi-Oh!: the real pack front (YGOPRODeck's set_image) printed on the wrapper with a holographic sheen; otherwise card art in a dark-metal angular frame */
-.pf.g-ygo{--gl:.9;--cr:.38;background:linear-gradient(160deg,#2c3140,#0c0e15 70%)}
+/* Yu-Gi-Oh!: the real pack front (YGOPRODeck's set_image) printed on the wrapper with a holographic sheen. Under it,
+   and when there is none: full-bleed art over rays, an edition box, the set's name and the count. The crimps are bare
+   silver foil, as on a real pack, and sit on top of the print. */
+.pf.g-ygo{--gl:.9;--cr:.38;background:radial-gradient(90% 60% at 50% 40%,#ffbe3d,#d6521c 46%,#2a0d0b 100%)}
+.g-ygo .rays{inset:0;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,240,170,.24) 0 4deg,transparent 4deg 11deg)}
+.g-ygo .art{inset:6.6% 0}.g-ygo .art img{object-position:50% 40%}
+.g-ygo .shade{inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),transparent 20%,transparent 56%,rgba(22,6,4,.9) 84%)}
+.g-ygo .ped{right:5%;top:12.6%;padding:1.3cqw 2.4cqw;border:.4cqw solid #f1d59c;border-radius:1.3cqw;
+  background:linear-gradient(180deg,#e2382c,#8c130f);font:700 3.5cqw/1 Georgia,serif;letter-spacing:.02em;box-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.5)}
+.g-ygo .p1st{right:6%;top:19.4%;font:700 4.1cqw/1 Georgia,serif;text-shadow:0 .3cqw .8cqw #000,0 0 .4cqw #000}
+.g-ygo .pname{left:4%;right:4%;bottom:17%;font-size:8.2cqw;line-height:1;text-transform:uppercase;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff7d6,#ffc24d 50%,#e2661c);-webkit-background-clip:text;background-clip:text;
+  color:transparent;text-shadow:none;filter:drop-shadow(0 0 1.6cqw rgba(255,150,40,.8)) drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.9))}
+.pf.g-ygo.nm-l .pname{font-size:6.2cqw}.pf.g-ygo.nm-xl .pname{font-size:4.8cqw}
+.g-ygo .pper{left:6%;bottom:8.6%;text-align:left;font:700 3.7cqw/1.12 Georgia,serif;font-variant:small-caps;text-shadow:0 .3cqw .6cqw #000}
+.g-ygo .pbadge{display:none}
 .g-ygo .print{inset:0}.g-ygo .print img{object-position:50% 50%}
 .g-ygo .holo2{inset:0;mix-blend-mode:color-dodge;opacity:.8;
   background:linear-gradient(125deg,transparent 28%,rgba(110,200,255,.24) 40%,rgba(255,110,230,.22) 50%,rgba(255,236,120,.2) 60%,transparent 72%) 0 0/220% 220%;
   background-position:var(--lx) var(--ly)}
-.g-ygo .trim,.g-ygo .art{left:7%;right:7%;top:15%;height:50%;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
-.g-ygo .trim{background:linear-gradient(150deg,#fff1b8,#c8922f 35%,#6b4512 55%,#e9c06a 80%)}
-.g-ygo .art{left:8.6%;right:8.6%;top:16%;height:48%}
-.g-ygo .pname{bottom:15%;font-size:7.4cqw;text-transform:uppercase;letter-spacing:.03em;
-  background:linear-gradient(180deg,#fff7d6,#e3b552 55%,#9c6a1f);-webkit-background-clip:text;background-clip:text;
-  color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.9))}
-.g-ygo.printed .pbadge,.g-ygo.printed .pname{display:none}
-.pf.g-ygo.nm-xl .pname{font-size:4.6cqw}
+.g-ygo.flat .pseal{
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 .45cqw,rgba(0,0,0,.2) .45cqw 1cqw,transparent 1cqw 1.45cqw),
+      linear-gradient(100deg,#f4f6f8,#aab0ba 14%,#fdfdfd 30%,#8d949f 47%,#eef0f3 62%,#a1a7b1 80%,#f7f8fa)}
 /* Yu-Gi-Oh!: the fallback until the real back loads (games/ygo.js `back`): an original back in Yu-Gi-Oh!-like colors
    (near-black, ember orange, bronze frame). */
 body[data-game=ygo] .back{background:

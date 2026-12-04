@@ -1,24 +1,26 @@
 /* ---------- Magic: theme colors, pack wrapper (the card back is a real image: body.realback in cards.css) ---------- */
 body[data-game=mtg]{--g1:#c97a34;--g2:#2e1c3d}
-/* Magic: painted and premium. Full-bleed art, dark vignette, bevelled bronze frame, gold-foil set symbol in a medallion */
-.pf.g-mtg{--gl:.45;--cr:.3;background:#1a120e}
-.g-mtg .art{inset:5% 0 6%}.g-mtg .art img{object-position:50% 30%}
-.g-mtg .vig{inset:0;
-  background:radial-gradient(ellipse 85% 70% at 50% 40%,transparent 38%,rgba(0,0,0,.7) 100%),linear-gradient(180deg,
-      rgba(0,0,0,.45),transparent 22%,transparent 50%,rgba(14,8,5,.94) 80%)
-}
-.g-mtg .pframe{inset:8.5% 5.5% 8%;border:1.5cqw solid transparent;
-  border-image:linear-gradient(160deg,#f6e2b0,#9a6a2e 28%,#4e3214 50%,#c99a52 72%,#f3d9a4) 1;
-  box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.55),inset 0 0 0 .9cqw rgba(255,226,170,.25),inset 0 0 6cqw rgba(0,0,0,.45)}
-.g-mtg .pmed{left:50%;bottom:17%;width:23cqw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(circle at 38% 32%,#4a3622,#130c07 70%);
-  box-shadow:0 0 0 1.1cqw #c09048,0 0 0 1.8cqw #3b2610,0 0 0 2.2cqw rgba(255,222,160,.35),0 2cqw 5cqw rgba(0,0,0,.7)}
-.g-mtg .picon{position:absolute;inset:22%;opacity:0;
-  background:linear-gradient(150deg,#fff6cf,#e7b85e 38%,#9a6820 64%,#f7dc90);
+/* Magic: a matte wrapper. Its color is the art itself, hugely enlarged and darkened (.tint); the art sits in the middle
+   and fades into it. Count top left, set symbol in a pale disc top right, the set's name, then the pack-type band. */
+.pf.g-mtg{--gl:.3;--cr:.2;background:#1b2740}
+.g-mtg .tint{inset:0;overflow:hidden}.g-mtg .tint img{transform:scale(8);filter:saturate(1.25) brightness(.62)}
+.g-mtg .vig{inset:0;background:linear-gradient(180deg,rgba(6,9,20,.62),rgba(6,9,20,.3) 26%,rgba(6,9,20,.34) 68%,rgba(6,9,20,.74))}
+.g-mtg .art{left:0;right:0;top:20%;height:46%;
+  -webkit-mask:radial-gradient(ellipse 62% 50% at 50% 50%,#000 50%,transparent 100%);
+  mask:radial-gradient(ellipse 62% 50% at 50% 50%,#000 50%,transparent 100%)}
+.g-mtg .art img{object-position:50% 30%}
+.g-mtg .pbadge{left:8%;right:auto;top:13.4%;padding:0;border:0;border-radius:0;background:none;font:600 3.7cqw/1 Sora,system-ui,sans-serif;letter-spacing:.13em}
+.g-mtg .pmed{right:7%;top:12.4%;width:8.6cqw;aspect-ratio:1;border-radius:50%;background:#e8ebf1;box-shadow:0 .4cqw 1cqw rgba(0,0,0,.4)}
+.g-mtg .picon{position:absolute;inset:17%;opacity:0;background:#1d2a45;
   -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:opacity .4s}
 .g-mtg .picon.on{opacity:1}
-.g-mtg .pname{bottom:9.5%;font:700 6.8cqw/1.1 Cinzel,Georgia,serif;letter-spacing:.04em;
-  background:linear-gradient(180deg,#fff3cc,#d9a64f 60%,#a8752c);-webkit-background-clip:text;background-clip:text;
-  color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
-.pf.g-mtg.pt-collector{background:#0d0a08}
-.g-mtg.pt-collector .pframe{border-image:linear-gradient(160deg,#fff4cf,#e0b25a 25%,#6b4a14 50%,#f0cc78 75%,#fff1c4) 1}
+.g-mtg .pname{bottom:21%;font:700 8.4cqw/1.04 Cinzel,Georgia,serif;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff,#cfdcf2 55%,#8fa6cc);-webkit-background-clip:text;background-clip:text;
+  color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.85))}
+.pf.g-mtg.nm-l .pname{font-size:6.4cqw}.pf.g-mtg.nm-xl .pname{font-size:5cqw}
+.g-mtg .ptype{left:0;right:0;bottom:12%;height:6.4%;display:grid;place-items:center;background:rgba(160,188,240,.4);
+  font:700 4.9cqw/1 Sora,system-ui,sans-serif;letter-spacing:.1em;box-shadow:inset 0 .3cqw 0 rgba(255,255,255,.25)}
+/* a Collector Booster: black and gold, and its band says so (the shared gold tag would cover the count) */
+.g-mtg.pt-collector .vig{background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.5) 26%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.88))}
+.g-mtg.pt-collector .ptype{background:linear-gradient(100deg,#f6e2a6,#c8962f 45%,#f3d27a);color:#1c1305;font-size:4.2cqw}
+.g-mtg.pt-collector .pcol{display:none}

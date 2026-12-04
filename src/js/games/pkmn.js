@@ -33,14 +33,16 @@ GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
      sharper but refuses requests from other pages. The original CSS back in games/pkmn.css shows until it loads. */
   back:'https://images.pokemontcg.io/back.png',
   art:c=>c.img,   /* the pack wrapper shows a whole card */
+  flat:1,
+  /* like a real pack: art over a bright burst, curved color bands in the corners running into the crimps, a white arch
+     at the top, the set's logo low down and a black band with the card count */
   wrapper:(set,f,art,T,n)=>html`
-    <div class="burst"></div><div class="dia"></div>${art}
+    <div class="burst"></div>${art}<div class="psw"></div><div class="parch"></div>
     <i class="spk" style="left:13%;top:19%"></i>
     <i class="spk" style="left:79%;top:16%;animation-delay:-.8s"></i>
     <i class="spk" style="left:84%;top:52%;width:3.5cqw;animation-delay:-1.6s"></i>
     <i class="spk" style="left:9%;top:58%;width:3.5cqw;animation-delay:-1.1s"></i>
-    <div class="pband">
-      <div class="plogo">${set.logo?html`<img alt="${set.name}" data-nofb data-src="${set.logo}">`:''}</div>
-      <div class="pname">${set.name}</div><b>${n} CARDS</b>
-    </div>`
+    <div class="plogo">${set.logo?html`<img alt="${set.name}" data-nofb data-src="${set.logo}">`:''}</div>
+    <div class="pname">${set.name}</div>
+    <div class="pband"><b>${n}</b><span>GAME CARDS</span><i></i></div>`
 };

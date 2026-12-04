@@ -26,13 +26,20 @@ function packArt(set){
   while(out.length<4&&pool.length)out.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
   const v=out.map(c=>({c,u:src(c)}));PACKART.set(set,v);return v;
 }
-/* The two pieces of the wrapper: crimped teeth on the outer edges, a tear notch on the left, and one jagged tear line
+/* The two pieces of the wrapper: crimped teeth on the outer edges (a game with `flat` has
+   straight-cut crimps instead), a tear notch on the left, and one jagged tear line
    (shared, so the pieces meet; the body's copy sits a hair higher, under the strip, so no seam shows). */
-function packCut(seed){
+function packCut(seed,flat){
   const r=rng(seed),P=a=>`polygon(${a.map(p=>p[0].toFixed(2)+'% '+p[1].toFixed(2)+'%').join(',')})`,Y=10.4;
   const top=[],bot=[],tear=[[2.8,Y]];
   for(let i=0;i<=25;i++){top.push([i*4,i%2?0:1.4]);bot.push([100-i*4,i%2?100:98.6])}
   for(let x=2.8;x<96;){x+=1.4+r()*2.6;tear.push([Math.min(x,99),Y+(r()-.5)*1.3])}tear.push([100,Y+(r()-.5)*.6]);
+  if(flat){   /* a modern pack: straight-cut crimps a little wider than the body, which pinches in under them */
+    const C=6.6,S=8.6,I=1.3,T=tear.map(p=>[Math.min(p[0],100-I),p[1]]);
+    return{top:P([[0,0],[100,0],[100,C],[100-I,S],...T.slice().reverse(),[I,Y-1],[I,S],[0,C]]),
+      body:P([[I,Y+1],...T.map(p=>[p[0],p[1]-.35]),[100-I,100-S],[100,100-C],[100,100],[0,100],[0,100-C],[I,100-S]]),
+      line:T.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
+  }
   return{top:P([...top,...tear.slice().reverse(),[0,Y-1]]),body:P([[0,Y+1],...tear.map(p=>[p[0],p[1]-.35]),...bot]),
     line:tear.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
 }
@@ -50,7 +57,7 @@ function packFace(set,f){
   /* long set names ("The Lord of the Rings: Tales of Middle-earth") get a smaller type size so they fit the wrapper */
   const nl=set.name.length,nm=nl>34?' nm-xl':nl>20?' nm-l':'';
   return html`
-    <div class="pf g-${g}${nm}${T.pick?' pt-'+T.id:''}${G.packClass?G.packClass(set):''}">${h}${ct}
+    <div class="pf g-${g}${G.flat?' flat':''}${nm}${T.pick?' pt-'+T.id:''}${G.packClass?G.packClass(set):''}">${h}${ct}
       <div class="ppil"></div><div class="pwr t"></div><div class="pwr b"></div><div class="pcr"></div>
       <div class="pseal t"></div><div class="pseal b"></div><div class="pperf"></div><div class="pbadge">${n} CARDS</div>
       <div class="pfine"></div><div class="pedge"></div><div class="pshine"></div><div class="pglare"></div>
@@ -59,7 +66,7 @@ function packFace(set,f){
 /* One pack's markup: `main` is the clickable #pack on the pack screen; Open 10's packs are plain copies. Each seed gives
    its own tear line and wrinkles. */
 function packHTML(set,f,seed,main){
-  const g=set.game,cut=packCut(seed),r=rng(seed+3),face=packFace(set,f);crinkle();
+  const g=set.game,cut=packCut(seed,GAMES[g].flat),r=rng(seed+3),face=packFace(set,f);crinkle();
   const wt=wrinkles(r),wb=wrinkles(r),card=html`<div class="pcard"><div class="back"></div></div>`;
   return html`
     <div class="packbox" style="--wt:${wt};--wb:${wb}">
