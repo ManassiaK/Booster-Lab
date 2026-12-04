@@ -47,6 +47,31 @@ function slotHTML(e,i,restore){
       <div class="tag">${e.c.rarity}${e.foil&&e.t<4?' · Foil':''}</div>
     </div>`;
 }
+/* Phones: size the dealt cards so the whole pack and its buttons fit on the screen with no scrolling (owner,
+   2026-12-04). Tries each column count and keeps the widest card whose rows fit the height left under the header.
+   Below FIT.min wide the cards would be too small to read, so a long pack on a short screen scrolls instead. */
+const FIT={max:600,min:62,gx:8,gy:8,below:110};
+function fitGrid(){
+  const g=$('.grid',stage);if(!g)return;
+  if(innerWidth>FIT.max){
+    if(g.dataset.cols){g.style.setProperty('--cols',g.dataset.cols);g.style.removeProperty('--cw');g.classList.remove('fit')}
+    return;
+  }
+  const s=g.firstElementChild,inner=s&&$('.inner',s);if(!inner||!inner.offsetWidth)return;
+  if(!g.dataset.cols)g.dataset.cols=g.style.getPropertyValue('--cols');
+  g.classList.add('fit');
+  const n=g.children.length,ar=inner.offsetHeight/inner.offsetWidth,ex=s.offsetHeight-inner.offsetHeight,W=g.parentElement.clientWidth;
+  const top=g.getBoundingClientRect().top+scrollY,below=Math.min(FIT.below,stage.getBoundingClientRect().bottom-g.getBoundingClientRect().bottom);
+  const H=(window.visualViewport?visualViewport.height:innerHeight)-top-below-parseFloat(getComputedStyle(g).paddingTop)-10;
+  let best=null;
+  for(let c=2;c<=6;c++){
+    const rows=Math.ceil(n/c),w=Math.floor(Math.min((W-(c-1)*FIT.gx)/c,((H-(rows-1)*FIT.gy)/rows-ex)/ar,W*.3));
+    if(!best||w>best.w)best={w,c};
+  }
+  if(best.w<FIT.min){best.w=FIT.min;best.c=Math.max(2,Math.min(6,Math.floor((W+FIT.gx)/(FIT.min+FIT.gx))))}
+  g.style.setProperty('--cw',best.w+'px');g.style.setProperty('--cols',best.c);
+}
+addEventListener('resize',()=>{if(fitGrid.w!==innerWidth){fitGrid.w=innerWidth;fitGrid()}});
 function renderReveal(restore){
   const E=st.pack,n=E.length,cols=n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 15 cards = 3 rows of 5, 11 or 12 = rows of 6 */
   const all=E.every(e=>e.up);
@@ -57,7 +82,7 @@ function renderReveal(restore){
       <p class="hint swipetip" id="swipetip">Tip: <span class="tm">hold and drag</span><span class="tt">swipe</span> across the cards to flip them</p>`}
     <div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div>
     <div id="summary"></div>`;
-  hydrate(stage);$$('.slot',stage).forEach(bindTilt);bindSwipe($('.grid',stage));
+  hydrate(stage);fitGrid();$$('.slot',stage).forEach(bindTilt);bindSwipe($('.grid',stage));
   emit('reveal:drawn',E,restore);   /* the rare tell marks its cards */
   if(all)renderSummary(true);
 }

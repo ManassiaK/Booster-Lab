@@ -1,8 +1,26 @@
 @media(max-width:600px){
   :root{--cw:28vw}.grid.six{--cw:28vw}
   .grid{gap:14px 8px}
-  .setbtn{margin-left:0;width:100%}
-  .tabs button{padding:8px 12px}
+  /* Everything for opening a pack fits one phone screen, no scrolling (owner, 2026-12-04): a one-row header (the logo
+     without its name), the games on one row (no color dots), a slimmer set button, a pack sized by the screen's
+     height, and dealt cards sized by fitGrid() in reveal.js (.grid.fit). */
+  .app{padding-bottom:16px}
+  .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+  .brand{font-size:0;gap:0}
+  .tabs button{padding:8px 11px;min-height:38px}
+  .iconbtn{width:42px;height:42px;flex:none}
+  .controls{gap:6px;padding:2px 0}
+  .games{flex-wrap:nowrap;gap:5px;width:100%;overflow-x:auto;scrollbar-width:none}.games::-webkit-scrollbar{display:none}
+  .gchip{padding:6px 9px;min-height:40px;font-size:13px;white-space:nowrap;flex:1 0 auto;justify-content:center}.gchip i{display:none}
+  .setbtn{margin-left:0;width:100%;min-height:40px;padding:6px 14px}
+  #stage{min-height:0}
+  .packwrap{gap:10px;padding:12px 0 4px}
+  .pack{width:auto;height:clamp(190px,100vh - 384px,418px)}
+  .pack{height:clamp(190px,100dvh - 384px,418px)}
+  .actions{padding:8px 0;gap:8px}
+  .grid.fit{gap:8px;padding:10px 0 2px}.grid.fit .tag{font-size:9px;margin-top:3px}
+  .grid.fit .newb{font-size:8px;padding:1px 5px}
+  .swipetip{font-size:12px}
   .bulkhead{text-align:center}.chips{justify-content:center}
   .brows,.bulkbar{width:calc(100vw - 16px)}
   .brow{scroll-margin-top:120px;padding:8px 8px 10px}.minis{grid-template-columns:repeat(var(--mc),minmax(0,1fr));gap:6px}
