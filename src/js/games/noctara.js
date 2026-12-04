@@ -138,6 +138,7 @@ GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
   async sets(){return[{id:'gloam',name:'Noctara',total:OSET.cards.length,sub:'Original set'}]},
   async cards(){return OSET.cards},
   art:()=>'',artAny:true,   /* the wrapper draws one of the set's cards itself, so any card will do */
+  flat:1,   /* straight-cut crimps, like the real games (owner, 2026-12-04) */
   wrapper(set,f,art,T,n){
     const r=rng(hash(set.name)),c=f&&f.c,stars=[];
     for(let i=0;i<46;i++)stars.push(html`

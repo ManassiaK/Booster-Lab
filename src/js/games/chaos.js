@@ -30,6 +30,7 @@ GAMES.chaos={short:'Chaos',g:['#ff5a36','#7a45e0'],
   col(set){const m={};for(const sk of new Set(set.cards.map(c=>c.sk)))Object.assign(m,COL[sk]||{});return m},
   resetText:'This clears your Chaos pack stats. Cards you pulled stay in their own sets.',
   art:null,   /* no card art: the wrapper has its own swirl */
+  flat:1,
   wrapper:(set,f,art,T,n)=>html`
     <div class="cswirl"></div><div class="cq">?</div><div class="pname">${set.name}</div><div class="psub">${n} CARD MIXED PACK</div>`
 };

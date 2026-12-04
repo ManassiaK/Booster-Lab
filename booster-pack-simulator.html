@@ -1864,6 +1864,7 @@ facets:[{key:'el',label:'Element',of:c=>c.el},{key:'type',label:'Type',of:c=>c.t
 async sets(){return[{id:'gloam',name:'Noctara',total:OSET.cards.length,sub:'Original set'}]},
 async cards(){return OSET.cards},
 art:()=>'',artAny:true,   /* the wrapper draws one of the set's cards itself, so any card will do */
+flat:1,   /* straight-cut crimps, like the real games (owner, 2026-12-04) */
 wrapper(set,f,art,T,n){
 const r=rng(hash(set.name)),c=f&&f.c,stars=[];
 for(let i=0;i<46;i++)stars.push(html`
@@ -2051,6 +2052,7 @@ async cards(){return chaosCards()},
 col(set){const m={};for(const sk of new Set(set.cards.map(c=>c.sk)))Object.assign(m,COL[sk]||{});return m},
 resetText:'This clears your Chaos pack stats. Cards you pulled stay in their own sets.',
 art:null,   /* no card art: the wrapper has its own swirl */
+flat:1,
 wrapper:(set,f,art,T,n)=>html`
 <div class="cswirl"></div><div class="cq">?</div><div class="pname">${set.name}</div><div class="psub">${n} CARD MIXED PACK</div>`
 };
