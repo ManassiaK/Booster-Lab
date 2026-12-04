@@ -36,3 +36,23 @@ body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .lit{opacity:.8
 .grid.stack::before{inset:-12px auto -4px 50%;width:calc(var(--cw) + 96px);transform:translateX(-50%)}
 @media(max-width:600px){.grid::before{inset:2px -8px -4px;border-radius:18px}.grid.stack::before{inset:-8px auto -2px 50%;width:calc(var(--cw) + 64px)}}
 @media(prefers-reduced-motion:reduce){.lit::after{animation:none!important;opacity:0}}
+/* 4. the window (foil.js deepHTML): a larger copy of the art slides against the tilt inside its frame, under a shadow
+      cast by the frame's edge, so the art seems to lie behind the card's surface */
+.deep{position:absolute;overflow:hidden;z-index:1;pointer-events:none;border-radius:1.5%}
+.deep img{position:absolute;max-width:none;transition:transform .3s ease-out;
+  transform:translate(calc(var(--tx,0)*-3.4%),calc(var(--ty,0)*-2.6%)) scale(1.05)}
+.hov .deep img{transition:transform .06s linear}
+.deep::after{content:"";position:absolute;inset:0;border-radius:inherit;transition:box-shadow .3s;
+  box-shadow:inset calc(var(--tx,0)*-9px) calc(2px + var(--ty,0)*-9px) 7px -1px rgba(0,0,0,.6),inset 0 0 3px rgba(0,0,0,.5)}
+body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .deep img{animation:deepsway 6s ease-in-out infinite}
+@keyframes deepsway{0%,100%{transform:translate(.9%,-.5%) scale(1.05)}50%{transform:translate(-.9%,.5%) scale(1.05)}}
+/* 5. texture (foil.js): the embossed ridges of the cards that have them in real life. Each ridge is a light line beside
+      a dark one, strongest where the light falls (--mx/--my) */
+.tex{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;mix-blend-mode:overlay;opacity:.42;
+  --tm:radial-gradient(circle at var(--mx,35%) var(--my,28%),#000 0,rgba(0,0,0,.6) 38%,rgba(0,0,0,.22) 75%);-webkit-mask:var(--tm);mask:var(--tm)}
+.x-swirl{background:
+    repeating-radial-gradient(circle at 18% 112%,rgba(255,255,255,.85) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.6) 2.4px 3.4px,transparent 3.4px 6px),
+    repeating-radial-gradient(circle at 125% -8%,rgba(255,255,255,.6) 0 1px,transparent 1px 3px,rgba(0,0,0,.45) 3px 4px,transparent 4px 9px)}
+.x-weave{background:
+    repeating-linear-gradient(52deg,rgba(255,255,255,.8) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.55) 2.4px 3.4px,transparent 3.4px 7px),
+    repeating-linear-gradient(-52deg,rgba(255,255,255,.6) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.45) 2.4px 3.4px,transparent 3.4px 7px)}

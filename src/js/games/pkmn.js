@@ -11,6 +11,10 @@ GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
   /* foils as printed: a foil-slot Common to Rare is a reverse holo, a Holo Rare has a smooth foil picture (bubbly "cosmos" only
      in the old sets, by the card id's prefix; owner, 2026-12-04), the big cards are etched with fine lines, and the top ones are rainbow or gold */
   box:[7,10.5,93,52.5],
+  /* the window: a Holo Rare's picture; the big cards are all picture, so everything inside the border. They are also
+     the ones with a fingerprint-like texture in real life */
+  deep:(c,t)=>t>=5?[4.6,3.3,95.4,96.7]:t===4?[7,10.5,93,52.5]:null,
+  tex:(c,t)=>t>=5?'swirl':'',
   foil(c,t){const r=(c.rarity||'').toLowerCase();if(t<4)return'reverse';
     if(t===4)return/^(base|gym|neo|ecard|ex|dp|pl|hgss|bw|pop|col|si|ru|bp|np|dpp|hsp|bwp)\d*-/.test(c.id||'')?'cosmos':'art';
     if(t===5)return'lines';

@@ -4,6 +4,8 @@ function tierMtg(r){const t={common:1,uncommon:2,rare:3,mythic:5,special:6,bonus
 GAMES.mtg={short:'Magic',g:['#c97a34','#2e1c3d'],
   tier:tierMtg,   /* rarity name -> tier */
   foil:(c,t)=>t>=6?'lines':'sheen',   /* a traditional foil: one smooth rainbow over the whole card; specials look etched */
+  /* the window: the art box; fa (full art or borderless): everything inside the edge */
+  deep:(c,t)=>t<4?null:c.fa?[4.2,3.2,95.8,96.8]:[7.6,11.3,92.4,55.4],
   /* Default set: a regular expansion, not Universes Beyond (crossovers like Star Trek). /sets has no UB flag,
      but every UB card has promo_types "universesbeyond" (checked live 2026-12-02; security_stamp doesn't tell them apart). */
   prefer:s=>s.sub==='expansion',
@@ -27,6 +29,7 @@ GAMES.mtg={short:'Magic',g:['#c97a34','#2e1c3d'],
             tier:tierMtg(c.rarity),img:iu.normal||iu.small,imgL:iu.large||iu.normal
       };
       if(iu.art_crop)o.art=iu.art_crop;
+      if(c.full_art||c.border_color==='borderless')o.fa=1;
       if(bu){
         o.imgB=bu.normal||bu.small;
         o.imgBL=bu.large||bu.normal

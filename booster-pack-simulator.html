@@ -593,6 +593,26 @@ inset 0 0 70px rgba(0,0,0,.45),0 22px 40px -22px rgba(0,0,0,.85)}
 .grid.stack::before{inset:-12px auto -4px 50%;width:calc(var(--cw) + 96px);transform:translateX(-50%)}
 @media(max-width:600px){.grid::before{inset:2px -8px -4px;border-radius:18px}.grid.stack::before{inset:-8px auto -2px 50%;width:calc(var(--cw) + 64px)}}
 @media(prefers-reduced-motion:reduce){.lit::after{animation:none!important;opacity:0}}
+/* 4. the window (foil.js deepHTML): a larger copy of the art slides against the tilt inside its frame, under a shadow
+cast by the frame's edge, so the art seems to lie behind the card's surface */
+.deep{position:absolute;overflow:hidden;z-index:1;pointer-events:none;border-radius:1.5%}
+.deep img{position:absolute;max-width:none;transition:transform .3s ease-out;
+transform:translate(calc(var(--tx,0)*-3.4%),calc(var(--ty,0)*-2.6%)) scale(1.05)}
+.hov .deep img{transition:transform .06s linear}
+.deep::after{content:"";position:absolute;inset:0;border-radius:inherit;transition:box-shadow .3s;
+box-shadow:inset calc(var(--tx,0)*-9px) calc(2px + var(--ty,0)*-9px) 7px -1px rgba(0,0,0,.6),inset 0 0 3px rgba(0,0,0,.5)}
+body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .deep img{animation:deepsway 6s ease-in-out infinite}
+@keyframes deepsway{0%,100%{transform:translate(.9%,-.5%) scale(1.05)}50%{transform:translate(-.9%,.5%) scale(1.05)}}
+/* 5. texture (foil.js): the embossed ridges of the cards that have them in real life. Each ridge is a light line beside
+a dark one, strongest where the light falls (--mx/--my) */
+.tex{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;mix-blend-mode:overlay;opacity:.42;
+--tm:radial-gradient(circle at var(--mx,35%) var(--my,28%),#000 0,rgba(0,0,0,.6) 38%,rgba(0,0,0,.22) 75%);-webkit-mask:var(--tm);mask:var(--tm)}
+.x-swirl{background:
+repeating-radial-gradient(circle at 18% 112%,rgba(255,255,255,.85) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.6) 2.4px 3.4px,transparent 3.4px 6px),
+repeating-radial-gradient(circle at 125% -8%,rgba(255,255,255,.6) 0 1px,transparent 1px 3px,rgba(0,0,0,.45) 3px 4px,transparent 4px 9px)}
+.x-weave{background:
+repeating-linear-gradient(52deg,rgba(255,255,255,.8) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.55) 2.4px 3.4px,transparent 3.4px 7px),
+repeating-linear-gradient(-52deg,rgba(255,255,255,.6) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.45) 2.4px 3.4px,transparent 3.4px 7px)}
 /* the rare tell (tell.js): a faint band of light rising up the back of a face-down Ultra or Secret.
 It's the back's ::before: ::after draws the back's own emblem, and the box-shadow is its frame, so both stay. */
 .slot.tell[data-state=down] .back::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
@@ -1791,7 +1811,7 @@ await wait(delay);
 }
 }
 }
-const DV='v5';   /* bump when the card normalization changes, so saved set data is fetched again (v4: Magic ub; v5: art for pack fronts) */
+const DV='v6';   /* bump when the card normalization changes, so saved set data is fetched again (v4: Magic ub; v5: art for pack fronts; v6: Magic fa) */
 const SCRY={Accept:'application/json'};
 /* Every card-source address in one place: when a host moves, change it here. Image hosts are in IMG.noCors
 (imagecache.js), the Magic card back is in games/mtg.js, and the mocks in tests/helpers.py answer these. */
@@ -1965,6 +1985,7 @@ return html`
 </div>`}
 GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
 fixed:{id:'gloam',name:'Noctara'},local:()=>OSET.cards,
+tex:(c,t)=>t>=5?'weave':'',
 foil:(c,t)=>['sheen','sheen','sheen','sheen','stars','lines','rainbow'][t]||'sheen',
 facets:[{key:'el',label:'Element',of:c=>c.el},{key:'type',label:'Type',of:c=>c.type}],   /* Binder filters */
 async sets(){return[{id:'gloam',name:'Noctara',total:OSET.cards.length,sub:'Original set'}]},
@@ -2000,6 +2021,10 @@ tier:tierPkmn,   /* rarity name -> tier */
 /* foils as printed: a foil-slot Common to Rare is a reverse holo, a Holo Rare has a smooth foil picture (bubbly "cosmos" only
 in the old sets, by the card id's prefix; owner, 2026-12-04), the big cards are etched with fine lines, and the top ones are rainbow or gold */
 box:[7,10.5,93,52.5],
+/* the window: a Holo Rare's picture; the big cards are all picture, so everything inside the border. They are also
+the ones with a fingerprint-like texture in real life */
+deep:(c,t)=>t>=5?[4.6,3.3,95.4,96.7]:t===4?[7,10.5,93,52.5]:null,
+tex:(c,t)=>t>=5?'swirl':'',
 foil(c,t){const r=(c.rarity||'').toLowerCase();if(t<4)return'reverse';
 if(t===4)return/^(base|gym|neo|ecard|ex|dp|pl|hgss|bw|pop|col|si|ru|bp|np|dpp|hsp|bwp)\d*-/.test(c.id||'')?'cosmos':'art';
 if(t===5)return'lines';
@@ -2048,6 +2073,8 @@ function tierMtg(r){const t={common:1,uncommon:2,rare:3,mythic:5,special:6,bonus
 GAMES.mtg={short:'Magic',g:['#c97a34','#2e1c3d'],
 tier:tierMtg,   /* rarity name -> tier */
 foil:(c,t)=>t>=6?'lines':'sheen',   /* a traditional foil: one smooth rainbow over the whole card; specials look etched */
+/* the window: the art box; fa (full art or borderless): everything inside the edge */
+deep:(c,t)=>t<4?null:c.fa?[4.2,3.2,95.8,96.8]:[7.6,11.3,92.4,55.4],
 /* Default set: a regular expansion, not Universes Beyond (crossovers like Star Trek). /sets has no UB flag,
 but every UB card has promo_types "universesbeyond" (checked live 2026-12-02; security_stamp doesn't tell them apart). */
 prefer:s=>s.sub==='expansion',
@@ -2071,6 +2098,7 @@ k:c.id,id:c.id,name:c.name,num:c.collector_number,rarity:c.rarity.charAt(0).toUp
 tier:tierMtg(c.rarity),img:iu.normal||iu.small,imgL:iu.large||iu.normal
 };
 if(iu.art_crop)o.art=iu.art_crop;
+if(c.full_art||c.border_color==='borderless')o.fa=1;
 if(bu){
 o.imgB=bu.normal||bu.small;
 o.imgBL=bu.large||bu.normal
@@ -2104,6 +2132,8 @@ tier:tierYgo,   /* rarity name -> tier */
 /* foils as printed: Super and Ultra have a foil picture, Secret a cross-hatched one, Starfoil glints all over,
 Gold is gold, and the rarest (Starlight, Ghost...) shine over the whole card */
 box:[12,18.5,88,70.5],
+deep:(c,t)=>t>=4?[12,18.5,88,70.5]:null,
+tex:(c,t)=>t>=6?'weave':'',   /* the top rarities are embossed */
 foil(c,t){const r=(c.rarity||'').toLowerCase();if(/starfoil|shatterfoil|mosaic/.test(r))return'stars';if(/gold/.test(r))return'gold';
 if(/starlight|ghost|quarter century|ultimate|collector/.test(r))return'rainbow';if(t>=6)return'prism';return t>=4?'art':'sheen'},
 /* Default set: a core booster with Commons. Premium sets (e.g. Magnificent Maestros: Ultra and up only) make every pack all hits. */
@@ -2432,15 +2462,28 @@ shortcut('s','Stats',()=>{setTab('stats')});
 says which kind a card gets: foil(c,t) -> a kind name, and box: where the picture sits on its cards, in % of the card
 [left,top,right,bottom]. foil.css draws the kinds. Kinds: sheen (smooth rainbow over the whole card), cosmos (bubbles
 and rings, picture only), reverse (everything but the picture), art (smooth, picture only), lines (fine etched lines),
-prism (cross-hatched sparkle, picture only), stars (small glints), rainbow (pastel wash), gold. */
+prism (cross-hatched sparkle, picture only), stars (small glints), rainbow (pastel wash), gold.
+tex(c,t) -> a texture for the cards that are embossed in real life: swirl or weave (or nothing). */
 const FOILBOX={cosmos:1,art:1,prism:1,reverse:1};   /* the kinds that need the picture's place */
 function foilGame(c){return(c.sk?c.sk.split(':')[0]:'')||(st.set?st.set.game:'')}
-function foilHTML(c,on,t){
+/* size ('grid' or 'zoom') is given where the card can tilt: those cards also get the window (below) */
+function foilHTML(c,on,t,size){
 if(!on)return'';
-const G=GAMES[foilGame(c)]||{};let k=G.foil?G.foil(c,t||c.tier):'sheen';
+t=t||c.tier;
+const G=GAMES[foilGame(c)]||{};let k=G.foil?G.foil(c,t):'sheen';
 const b=G.box;if(FOILBOX[k]&&!b)k='sheen';
-const box=FOILBOX[k]?`--l:${b[0]}%;--t:${b[1]}%;--r:${b[2]}%;--b:${b[3]}%`:'';
-return html`<div class="holo h-${k}" style="${box}"></div>`;
+const box=FOILBOX[k]?`--l:${b[0]}%;--t:${b[1]}%;--r:${b[2]}%;--b:${b[3]}%`:'',x=G.tex?G.tex(c,t):'';
+return html`${size?deepHTML(c,G,t,size):''}<div class="holo h-${k}" style="${box}"></div>${x?html`<i class="tex x-${x}"></i>`:''}`;
+}
+/* The window (owner, 2026-12-04: "the art shifts slightly against the frame as you tilt"): a second copy of the card's
+picture, cut to the art (the game's deep(c,t) -> [left,top,right,bottom] in %, or nothing) and a little larger, slides
+against the tilt (--tx/--ty from bindTilt), so the art seems to lie behind the frame. depth.css draws it. */
+function deepHTML(c,G,t,size){
+const b=!c.el&&G.deep&&G.deep(c,t),u=size==='zoom'?(c.imgL||c.img):c.img;
+if(!b||!u)return'';
+const w=b[2]-b[0],h=b[3]-b[1],p=n=>n.toFixed(2)+'%';
+return html`<div class="deep" style="left:${p(b[0])};top:${p(b[1])};width:${p(w)};height:${p(h)}"><img alt="" draggable="false" data-nofb
+data-src="${u}" style="width:${p(1e4/w)};height:${p(1e4/h)};left:${p(-100*b[0]/w)};top:${p(-100*b[1]/h)}"></div>`;
 }
 expose({foilHTML,foilGame});
 /* ---------- the pack wrapper ---------- */
@@ -2657,7 +2700,7 @@ return html`
 tabindex="0" role="button"
 aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class="newb">NEW</span>`:''}
 <div class="tilt"><div class="inner"><div class="back"><i class="lit"></i></div>
-<div class="front">${face(e.c,'grid')}${foilHTML(e.c,e.foil,e.t)}<i class="lit"></i></div>
+<div class="front">${face(e.c,'grid')}${foilHTML(e.c,e.foil,e.t,'grid')}<i class="lit"></i></div>
 </div></div>
 <div class="tag">${e.c.rarity}${e.foil&&e.t<4?' · Foil':''}</div>
 </div>`;
@@ -4347,7 +4390,7 @@ tg.style.transform=`rotateX(${((.5-y)*18).toFixed(1)}deg) rotateY(${((x-.5)*22).
 el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
 el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));el.classList.add('hov');   /* depth.css: the shadow slides */
 });
-el.addEventListener('pointerleave',()=>{tg.style.transform='';el.classList.remove('hov')});
+el.addEventListener('pointerleave',()=>{tg.style.transform='';el.classList.remove('hov');el.style.removeProperty('--tx');el.style.removeProperty('--ty')});
 }
 function zoom(c,foil){
 /* a card you don't own yet shows in grey; features add lines ('zoom:info') and buttons ('zoom:buttons') */
@@ -4355,7 +4398,7 @@ const own=setCol(st.set)[c.k]||0,z=$('#zoom');
 z.innerHTML=html`
 <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
 <div class="zcard ztilt t${c.tier}${own||$('.sum.shared')?'':' zmiss'}"><div class="tilt">
-<div class="zface" style="${arOf(c).slice(1)}">${face(c,'zoom')}${foilHTML(c,foil)}</div>
+<div class="zface" style="${arOf(c).slice(1)}">${face(c,'zoom')}${foilHTML(c,foil,0,'zoom')}</div>
 </div></div>
 <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}${foil&&c.tier<4?' · Foil':''}</span>
 <span class="zm">${c.sn||st.set.name} · #${c.num} · you own ${own}</span>${panels('zoom:info',c,foil)}
@@ -4377,7 +4420,7 @@ if(!c)return;
 const z=$('#zoom');
 z.innerHTML=html`
 <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
-<div class="zcard ztilt t${c.tier}"><div class="tilt"><div class="zface">${face(c,'zoom')}${foilHTML(c,c.tier>=4)}</div></div></div>
+<div class="zcard ztilt t${c.tier}"><div class="tilt"><div class="zface">${face(c,'zoom')}${foilHTML(c,c.tier>=4,0,'zoom')}</div></div></div>
 <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}</span><span class="zm">${B.set}</span>
 <button class="btn" data-act="closezoom">Close</button></div>
 </div>`;

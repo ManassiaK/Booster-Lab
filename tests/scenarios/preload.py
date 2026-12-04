@@ -24,7 +24,7 @@ async def s_preload(b):
             await p.evaluate('window.sawLoad = 0; new MutationObserver(() => { if (document.querySelector("#lmsg")) window.sawLoad++ }).observe(document.querySelector("#stage"), {childList: true, subtree: true})')
             await game(p, g)
             check(len(card_calls(x)) == before, (g, card_calls(x)[before:]))
-            check(await p.evaluate(f'!!localStorage.getItem("bps.set.{g}." + window.__bps.st.set.id + ".v5")'), f'{g}: the chosen set is saved now')
+            check(await p.evaluate(f'!!localStorage.getItem("bps.set.{g}." + window.__bps.st.set.id + ".v6")'), f'{g}: the chosen set is saved now')
         bad = [e for e in x.errors if '400' not in e]; check(not bad, bad)   # the mock sets without cards answer 400
 
 
