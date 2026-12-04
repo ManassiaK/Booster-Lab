@@ -50,11 +50,11 @@ function slotHTML(e,i,restore){
 /* Phones: size the dealt cards so the whole pack and its buttons fit on the screen with no scrolling (owner,
    2026-12-04). Tries each column count and keeps the widest card whose rows fit the height left under the header.
    Below FIT.min wide the cards would be too small to read, so a long pack on a short screen scrolls instead. */
-const FIT={max:600,min:62,gx:8,gy:8,below:110};
+const FIT={max:600,min:62,gx:8,gy:8,gyMax:26,below:110};
 function fitGrid(){
   const g=$('.grid',stage);if(!g)return;
   if(innerWidth>FIT.max){
-    if(g.dataset.cols){g.style.setProperty('--cols',g.dataset.cols);g.style.removeProperty('--cw');g.classList.remove('fit')}
+    if(g.dataset.cols){g.style.setProperty('--cols',g.dataset.cols);g.style.removeProperty('--cw');g.style.rowGap='';g.classList.remove('fit')}
     return;
   }
   const s=g.firstElementChild,inner=s&&$('.inner',s);if(!inner||!inner.offsetWidth)return;
@@ -66,10 +66,14 @@ function fitGrid(){
   let best=null;
   for(let c=2;c<=6;c++){
     const rows=Math.ceil(n/c),w=Math.floor(Math.min((W-(c-1)*FIT.gx)/c,((H-(rows-1)*FIT.gy)/rows-ex)/ar,W*.3));
-    if(!best||w>best.w)best={w,c};
+    if(!best||w>best.w)best={w,c,rows};
   }
   if(best.w<FIT.min){best.w=FIT.min;best.c=Math.max(2,Math.min(6,Math.floor((W+FIT.gx)/(FIT.min+FIT.gx))))}
   g.style.setProperty('--cw',best.w+'px');g.style.setProperty('--cols',best.c);
+  /* a tall screen (an iPhone Pro Max, most of all as an installed app) has height to spare once the width limits the
+     cards: spread the rows into it rather than leave it all empty at the bottom */
+  const spare=H-best.rows*(best.w*ar+ex)-(best.rows-1)*FIT.gy;
+  g.style.rowGap=Math.round(Math.max(FIT.gy,Math.min(FIT.gyMax,FIT.gy+spare/best.rows)))+'px';
 }
 addEventListener('resize',()=>{if(fitGrid.w!==innerWidth){fitGrid.w=innerWidth;fitGrid()}});
 function renderReveal(restore){

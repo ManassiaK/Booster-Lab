@@ -15,11 +15,11 @@
   .setbtn{margin-left:0;width:100%;min-height:40px;padding:6px 14px}
   #stage{min-height:0}
   .packwrap{gap:10px;padding:12px 0 4px}
-  .pack{width:auto;height:clamp(190px,100vh - 384px,418px)}
-  .pack{height:clamp(190px,100dvh - 384px,418px)}
+  .pack{width:auto;height:clamp(190px,100vh - 384px,520px)}
+  .pack{height:clamp(190px,100dvh - 384px,520px)}
   .actions{padding:8px 0;gap:8px}
-  .grid.fit{gap:8px;padding:10px 0 2px}.grid.fit .tag{font-size:9px;margin-top:3px}
-  .grid.fit .newb{font-size:8px;padding:1px 5px}
+  .grid.fit{gap:8px;padding:10px 0 2px}.grid.fit .tag{font-size:clamp(9px,var(--cw)*.115,12px);margin-top:3px}
+  .grid.fit .newb{font-size:clamp(8px,var(--cw)*.1,11px);padding:1px 5px}
   .swipetip{font-size:12px}
   .bulkhead{text-align:center}.chips{justify-content:center}
   .brows,.bulkbar{width:calc(100vw - 16px)}
