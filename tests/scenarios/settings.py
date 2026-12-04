@@ -30,7 +30,7 @@ async def s_settings(b):
         check(await p.evaluate('document.body.classList.contains("reduce")'), 'Less motion: body.reduce')
         await p.select_option('[data-setting=start]', 'chaos')
         pr = await p.evaluate(LS('prefs'))
-        check([pr.get('vol'), pr.get('o10'), pr.get('motion'), pr.get('start')] == [0.4, 'fast', 'reduce', 'chaos'], pr)
+        check([pr.get('vol'), pr.get('o10d'), pr.get('motion'), pr.get('start')] == [0.4, 'fast', 'reduce', 'chaos'], pr)
         await p.click('[data-act=showkeys]'); await p.wait_for_selector('#keys')
         await p.keyboard.press('Escape')
         await p.reload(); await p.wait_for_function('window.__bps && window.__bps.st.set && !window.__bps.st.loading')

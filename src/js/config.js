@@ -17,7 +17,7 @@ const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
 /* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
 const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
 /* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier); Instant has no entry. */
-const O10={normal:{card:120,gap:350,pause:{4:200,5:400,6:700}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
+const O10={normal:{card:132,gap:385,pause:{4:220,5:440,6:770}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
 /* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
 const R10={start:650,step:40,flash:1750,end:1950};
 

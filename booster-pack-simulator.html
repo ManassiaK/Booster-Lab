@@ -577,8 +577,8 @@ background:linear-gradient(135deg,#fff4c8,#ffcf4a 55%,#e8a92c)}
 .msline{margin:6px 0 0}.msline b{color:var(--ink)}
 .msfoil{color:#ffd24a!important}
 .pkpct.done{color:#ffd24a}
-#ctoast.ach{color:#fff;background:linear-gradient(135deg,#3a2f74,#5a46b0)}
-#ctoast .aico{font-size:24px}
+#ctoast.ach{color:#fff;background:linear-gradient(135deg,#3a2f74,#5a46b0);gap:9px;padding:7px 14px 7px 11px;border-radius:12px;top:12px}
+#ctoast.ach .aico{font-size:18px}#ctoast.ach b{font-size:13px}#ctoast.ach span{font-size:11.5px}
 /* binder */
 .bhead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;padding:20px 0 14px}
 .bt h2{margin:0;font-size:26px;line-height:1.1}.bt p{margin:4px 0 8px;color:var(--dim)}
@@ -858,7 +858,7 @@ const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
 /* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
 const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
 /* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier); Instant has no entry. */
-const O10={normal:{card:120,gap:350,pause:{4:200,5:400,6:700}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
+const O10={normal:{card:132,gap:385,pause:{4:220,5:440,6:770}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
 /* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
 const R10={start:650,step:40,flash:1750,end:1950};
 
@@ -2149,7 +2149,7 @@ open:openPack,
 another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage()},
 });
 panel('pack:above',{order:10,html:rarityNotice});
-/* Open 10 reveals pack by pack at prefs.o10 speed (normal / fast / instant). Nothing is spoiled until the end: face-down
+/* Open 10 reveals pack by pack at o10() speed (normal / fast / instant). Nothing is spoiled until the end: face-down
 minis have no title and can't be zoomed (data-kq becomes data-k when they turn), the bar only shows a live tally, and
 the best pull appears in the finale. Skip (or Space), Instant, leaving the tab or hiding the window finish it at once. */
 const bestOf=all=>all.reduce((a,b)=>(b.t>a.t||(b.t===a.t&&b.foil&&!a.foil))?b:a);
@@ -2161,7 +2161,7 @@ return html`<span class="rsum t${b}">${n} new · best: <b>${TIERS[b]}</b></span>
 function open10(){
 if(!st.set||!allowed('pack:canOpen',10))return;S.init();const P=[];
 const T=packType(st.set);for(let i=0;i<10;i++){const E=buildPack(st.set,T);record(E,true,T);P.push(E)}save();
-st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[prefs.o10||'normal'];
+st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[o10()];
 if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
 const id=st.packId;st.artN++;scrollTo({top:0});
 IMG.prefetch(P.flat().map(e=>e.c.img).filter(Boolean));   /* all of them, in reveal order */
@@ -2203,7 +2203,7 @@ st.rip10=0;   /* any render of the reveal ends the tearing scene */
 if(restore)st.bulkDone=true;   /* re-rendered (e.g. back from another tab) mid-reveal: show it finished */
 const P=st.bulk,done=st.bulkDone,all=P.flat(),nNew=all.filter(e=>e.isNew).length,counts={},best=bestOf(all);
 all.forEach(e=>counts[e.t]=(counts[e.t]||0)+1);
-const sp=prefs.o10||'normal',speeds=html`
+const sp=o10(),speeds=html`
 <div class="seg" role="group" aria-label="Reveal speed for Open 10">${['normal','fast','instant'].map(v=>html`
 <button class="${sp===v?'on':''}" data-act="o10speed" data-val="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`)}
 </div>`;
@@ -2258,7 +2258,7 @@ const row=rows[pi],ms=$$('.mini',row);row.classList.add('cur');prog(pi);
 emit('bulk:row',row,P[pi],pi);
 row.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
 for(let ci=0;ci<P[pi].length;ci++){
-const sp=O10[prefs.o10||'normal'];if(!sp)return finishBulk(id);if(!live())return;
+const sp=O10[o10()];if(!sp)return finishBulk(id);if(!live())return;
 const e=P[pi][ci],m=ms[ci],pause=sp.pause[e.t]||0;
 if(pause&&!reduced){m.classList.add('charging');S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
 m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;S.tick();
@@ -2270,7 +2270,7 @@ await wait(sp.card);
 }
 row.classList.remove('cur');row.classList.add('done');const rs=$('.rsum',row);if(rs)rs.outerHTML=rowSum(P[pi]);
 emit('bulk:rowDone',row,P[pi],pi);
-if(pi<P.length-1)await wait((O10[prefs.o10||'normal']||{gap:0}).gap);
+if(pi<P.length-1)await wait((O10[o10()]||{gap:0}).gap);
 }
 if(live())finishBulk(id);
 }
@@ -2343,19 +2343,21 @@ act({
 open10,
 skip10(){finishBulk(st.packId)},
 skiprip(){if(performance.now()-(st.rip10At||0)>400)endRip10(st.rip10)},   /* not the 2nd click of the double-click that started it */
-o10speed(b){
-prefs.o10=b.dataset.val;
-savePrefs();
-$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10));
-if(!O10[prefs.o10])finishBulk(st.packId)
+o10speed(b){   /* this visit only: the next visit starts at the Settings speed again */
+st.o10=b.dataset.val;speedButtons();
+if(!O10[st.o10])finishBulk(st.packId)
 },
 });
-/* prefs.o10: the Open 10 speed */
-savedPref('o10',v=>['normal','fast','instant'].includes(v)?v:undefined);
+/* The speed: prefs.o10d is the default (Settings, saved; Normal if unset). The buttons on the Open 10 bar set st.o10 for
+this visit only. The old saved prefs.o10 (set by those buttons) is dropped: the owner wants Normal by default. */
+const o10=()=>st.o10||prefs.o10d||'normal';
+const speedButtons=()=>$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===o10()));
+savedPref('o10',()=>undefined);
+savedPref('o10d',v=>['normal','fast','instant'].includes(v)?v:undefined);
 panel('settings',{order:20,html:()=>setRow('Open 10 speed',
-selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10||'normal'),
-'Instant goes straight to the results')});
-onInput('[data-o10]',i=>{prefs.o10=i.value;savePrefs();$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10))});
+selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10d||'normal'),
+'Where Open 10 starts each visit. Instant goes straight to the results')});
+onInput('[data-o10]',i=>{prefs.o10d=i.value;st.o10=0;savePrefs();speedButtons()});
 achievement({g:'Fun',id:'open10',icon:'🔟',name:'Ten at once',desc:'Finish an Open 10.',test:X=>!!X.bulk});
 /* ---------- chase card ----------
 One card per set the player is hunting for: prefs.chase[setKey] = {k, n, got?}. n counts the packs opened in that set
@@ -2456,13 +2458,14 @@ t.innerHTML=h;t.className=kind||'';void t.offsetWidth;t.classList.add('show');
 clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),ms);toast.until=Date.now()+ms;
 }
 /* Toasts that would spoil a pack (a milestone, an achievement) wait until its cards are all shown: the single pack's
-summary ('pack:done'), the Open 10 podium ('bulk:done') or Stats. Then they play one after another, each with fx(). */
+summary ('pack:done'), the Open 10 podium ('bulk:done') or Stats. Then they play one after another, each with fx(),
+for ms each (default 4500) and 300 ms apart. */
 const LATER=[];
-function toastLater(h,kind,fx){LATER.push([h,kind,fx])}
+function toastLater(h,kind,fx,ms=4500){LATER.push([h,kind,fx,ms])}
 function flushLater(){   /* after the other listeners, so what they queue joins in, and after a toast already showing */
 setTimeout(()=>{
-const wait=Math.max(0,(toast.until||0)-Date.now());
-LATER.splice(0).forEach(([h,kind,fx],i)=>setTimeout(()=>{toast(h,kind);if(fx)fx()},wait+i*3200));
+let at=Math.max(0,(toast.until||0)-Date.now());
+LATER.splice(0).forEach(([h,kind,fx,ms])=>{setTimeout(()=>{toast(h,kind,ms);if(fx)fx()},at);at+=ms+300});
 },700);
 }
 on('pack:done',flushLater);on('bulk:done',flushLater);on('view:stats',flushLater);
@@ -3243,7 +3246,7 @@ if(got.length&&!quiet){
 const one=got.length===1,a=got[0];
 toastLater(one?html`<span class="aico">${a.icon}</span><div><b>Achievement: ${a.name}</b><span>${a.desc}</span></div>`
 :html`<span class="aico">${a.icon}</span><div><b>${got.length} achievements!</b><span>${got.map(a=>a.name).join(' · ')}</span></div>`,
-'ach',()=>S.chime(4));
+'ach',()=>S.chime(4),2600);   /* short: the owner found it stayed too long */
 say(one?'Achievement unlocked: '+a.name:got.length+' achievements unlocked: '+got.map(a=>a.name).join(', '));
 }
 return got;

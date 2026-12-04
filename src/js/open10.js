@@ -1,4 +1,4 @@
-/* Open 10 reveals pack by pack at prefs.o10 speed (normal / fast / instant). Nothing is spoiled until the end: face-down
+/* Open 10 reveals pack by pack at o10() speed (normal / fast / instant). Nothing is spoiled until the end: face-down
    minis have no title and can't be zoomed (data-kq becomes data-k when they turn), the bar only shows a live tally, and
    the best pull appears in the finale. Skip (or Space), Instant, leaving the tab or hiding the window finish it at once. */
 const bestOf=all=>all.reduce((a,b)=>(b.t>a.t||(b.t===a.t&&b.foil&&!a.foil))?b:a);
@@ -10,7 +10,7 @@ const rowSum=E=>{
 function open10(){
   if(!st.set||!allowed('pack:canOpen',10))return;S.init();const P=[];
   const T=packType(st.set);for(let i=0;i<10;i++){const E=buildPack(st.set,T);record(E,true,T);P.push(E)}save();
-  st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[prefs.o10||'normal'];
+  st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[o10()];
   if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
   const id=st.packId;st.artN++;scrollTo({top:0});
   IMG.prefetch(P.flat().map(e=>e.c.img).filter(Boolean));   /* all of them, in reveal order */
@@ -52,7 +52,7 @@ function renderBulk(restore){
   if(restore)st.bulkDone=true;   /* re-rendered (e.g. back from another tab) mid-reveal: show it finished */
   const P=st.bulk,done=st.bulkDone,all=P.flat(),nNew=all.filter(e=>e.isNew).length,counts={},best=bestOf(all);
   all.forEach(e=>counts[e.t]=(counts[e.t]||0)+1);
-  const sp=prefs.o10||'normal',speeds=html`
+  const sp=o10(),speeds=html`
     <div class="seg" role="group" aria-label="Reveal speed for Open 10">${['normal','fast','instant'].map(v=>html`
       <button class="${sp===v?'on':''}" data-act="o10speed" data-val="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`)}
     </div>`;
@@ -107,7 +107,7 @@ async function runBulk(id){
     emit('bulk:row',row,P[pi],pi);
     row.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
     for(let ci=0;ci<P[pi].length;ci++){
-      const sp=O10[prefs.o10||'normal'];if(!sp)return finishBulk(id);if(!live())return;
+      const sp=O10[o10()];if(!sp)return finishBulk(id);if(!live())return;
       const e=P[pi][ci],m=ms[ci],pause=sp.pause[e.t]||0;
       if(pause&&!reduced){m.classList.add('charging');S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
       m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;S.tick();
@@ -119,7 +119,7 @@ async function runBulk(id){
     }
     row.classList.remove('cur');row.classList.add('done');const rs=$('.rsum',row);if(rs)rs.outerHTML=rowSum(P[pi]);
     emit('bulk:rowDone',row,P[pi],pi);
-    if(pi<P.length-1)await wait((O10[prefs.o10||'normal']||{gap:0}).gap);
+    if(pi<P.length-1)await wait((O10[o10()]||{gap:0}).gap);
   }
   if(live())finishBulk(id);
 }
@@ -192,17 +192,19 @@ act({
   open10,
   skip10(){finishBulk(st.packId)},
   skiprip(){if(performance.now()-(st.rip10At||0)>400)endRip10(st.rip10)},   /* not the 2nd click of the double-click that started it */
-  o10speed(b){
-    prefs.o10=b.dataset.val;
-    savePrefs();
-    $$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10));
-    if(!O10[prefs.o10])finishBulk(st.packId)
+  o10speed(b){   /* this visit only: the next visit starts at the Settings speed again */
+    st.o10=b.dataset.val;speedButtons();
+    if(!O10[st.o10])finishBulk(st.packId)
   },
 });
-/* prefs.o10: the Open 10 speed */
-savedPref('o10',v=>['normal','fast','instant'].includes(v)?v:undefined);
+/* The speed: prefs.o10d is the default (Settings, saved; Normal if unset). The buttons on the Open 10 bar set st.o10 for
+   this visit only. The old saved prefs.o10 (set by those buttons) is dropped: the owner wants Normal by default. */
+const o10=()=>st.o10||prefs.o10d||'normal';
+const speedButtons=()=>$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===o10()));
+savedPref('o10',()=>undefined);
+savedPref('o10d',v=>['normal','fast','instant'].includes(v)?v:undefined);
 panel('settings',{order:20,html:()=>setRow('Open 10 speed',
-  selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10||'normal'),
-  'Instant goes straight to the results')});
-onInput('[data-o10]',i=>{prefs.o10=i.value;savePrefs();$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10))});
+  selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10d||'normal'),
+  'Where Open 10 starts each visit. Instant goes straight to the results')});
+onInput('[data-o10]',i=>{prefs.o10d=i.value;st.o10=0;savePrefs();speedButtons()});
 achievement({g:'Fun',id:'open10',icon:'🔟',name:'Ten at once',desc:'Finish an Open 10.',test:X=>!!X.bulk});

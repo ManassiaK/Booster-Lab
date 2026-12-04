@@ -130,9 +130,9 @@ async def s_phone_open10(b):
         print('open 10 after leaving the tab:', o); assert o == {'static': 1, 'hero': 1, 'done': True}, o
         await p.wait_for_timeout(1500)
         assert await p.locator('.brows.static').count() == 1, 'the old sequence must not resume'
-        # Instant (remembered) = everything at once
+        # Instant (kept for this visit, not saved) = everything at once
         await p.tap('[data-act=o10speed][data-val=instant]')
-        assert (await p.evaluate(LS('prefs'))).get('o10') == 'instant'
+        assert 'o10' not in await p.evaluate(LS('prefs')) and await p.evaluate('window.__bps.st.o10') == 'instant'
         await p.tap('[data-act=open10]'); await p.wait_for_selector('.brows.static', timeout=3000)
         assert await p.locator('.brows.static').count() == 1 and await p.locator('.bestcard').count() == 1, 'instant (Noctara: no images to wait for) shows everything at once'
         await p.wait_for_timeout(800)

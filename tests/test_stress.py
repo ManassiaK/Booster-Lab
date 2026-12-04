@@ -110,7 +110,9 @@ async def s_speed_changes(b):
         await p.click('[data-act=o10speed][data-val=instant]')
         await finish_open10(p)
         check(await p.locator('.mini[data-k]').count() == 100, 'every mini zoomable after Instant mid-run')
-        check(await p.evaluate('JSON.parse(localStorage.getItem("bps.prefs")).o10') == 'instant', 'speed remembered')
+        saved = await p.evaluate('JSON.parse(localStorage.getItem("bps.prefs"))')
+        check('o10' not in saved and 'o10d' not in saved and await p.evaluate('window.__bps.st.o10') == 'instant',
+              'the bar speed lasts this visit only; Settings holds the default')
         return x.errors
 
 async def s_open10_chain(b):

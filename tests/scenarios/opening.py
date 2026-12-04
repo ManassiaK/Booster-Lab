@@ -134,7 +134,7 @@ async def s_instant_images(b):
     async with Ctx(b) as x:
         await x.go(); p = x.p
         await game(p, 'pkmn')
-        await p.evaluate('localStorage.setItem("bps.prefs", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("bps.prefs")), {o10: "instant"})))')
+        await p.evaluate('localStorage.setItem("bps.prefs", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("bps.prefs")), {o10d: "instant"})))')
         await p.reload(); await p.wait_for_selector('#pack', timeout=15000)
         await p.click('[data-act=open10]'); await p.wait_for_timeout(150)
         wt = await p.evaluate('({prog: (document.querySelector("#bprog") || {}).textContent || "", static: document.querySelectorAll(".brows.static").length, up: document.querySelectorAll(".mini.up").length})')
