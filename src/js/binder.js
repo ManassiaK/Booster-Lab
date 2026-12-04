@@ -71,7 +71,7 @@ function renderBinder(){
     <section>
       <div class="bhead">
         <div class="bt"><h2>${set.name}</h2><p><b>${own}</b> of ${cards.length} collected · ${pct}%</p>
-          <div class="bar"><i style="width:${pct}%"></i></div></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>${panels('binder:head',set,col)}</div>
         <div class="segs">
           <div class="seg">${seg('bf','all','All')}${seg('bf','own','Owned')}${seg('bf','miss','Missing')}</div>
           <div class="seg">${seg('bs','num','By number')}${seg('bs','rar','By rarity')}</div>

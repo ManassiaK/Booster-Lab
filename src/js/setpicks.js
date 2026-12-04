@@ -21,7 +21,10 @@ function setPct(g,s,col=COL[g+':'+s.id]){
   const sk=g+':'+s.id,own=Object.keys(col||{}).length,n=(prefs.sizes||{})[sk]||s.total||0;
   return own&&n?Math.min(100,Math.max(1,Math.floor(own/n*100))):null;   /* one card shows as 1%, not 0% */
 }
-panel('picker:row',{order:10,html:(s,g)=>{const p=setPct(g,s);return p==null?'':html`<span class="pkpct" title="Collected">${p}%</span>`}});
+panel('picker:row',{order:10,html:(s,g)=>{
+  const p=setPct(g,s);
+  return p==null?'':p===100?html`<span class="pkpct done" title="Complete">★ 100%</span>`:html`<span class="pkpct" title="Collected">${p}%</span>`;
+}});
 panel('picker:row',{order:20,html:(s,g)=>{
   const sk=g+':'+s.id,on=(prefs.fav||[]).includes(sk);
   return html`

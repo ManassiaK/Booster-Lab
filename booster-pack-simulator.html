@@ -569,6 +569,14 @@ text-transform:uppercase;color:#231a05;background:#ffcf4a}
 .actions.left{justify-content:flex-start;padding:6px 0 0}
 details.wallet{margin-top:10px}
 #ctoast.warn{color:#fff;background:linear-gradient(135deg,#d6485a,#9c2238)}
+/* milestones (milestones.js) */
+#ctoast .msbadge{min-width:34px;height:34px;padding:0 6px;border-radius:999px;display:grid;place-items:center;
+background:#231a05;color:#ffd24a;font:800 13px/1 Sora,system-ui,sans-serif}
+.mscomplete{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#231a05;
+background:linear-gradient(135deg,#fff4c8,#ffcf4a 55%,#e8a92c)}
+.msline{margin:6px 0 0}.msline b{color:var(--ink)}
+.msfoil{color:#ffd24a!important}
+.pkpct.done{color:#ffd24a}
 /* binder */
 .bhead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;padding:20px 0 14px}
 .bt h2{margin:0;font-size:26px;line-height:1.1}.bt p{margin:4px 0 8px;color:var(--dim)}
@@ -2427,6 +2435,16 @@ let t=$('#ctoast');if(!t){t=document.createElement('div');t.id='ctoast';t.setAtt
 t.innerHTML=h;t.className=kind||'';void t.offsetWidth;t.classList.add('show');
 clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),ms);
 }
+/* Toasts that would spoil a pack (a milestone, an achievement) wait until its cards are all shown: the single pack's
+summary ('pack:done'), the Open 10 podium ('bulk:done') or Stats. Then they play one after another, each with fx(). */
+const LATER=[];
+function toastLater(h,kind,fx){LATER.push([h,kind,fx])}
+function flushLater(){   /* after the other listeners, so what they queue joins in */
+setTimeout(()=>{
+LATER.splice(0).forEach(([h,kind,fx],i)=>setTimeout(()=>{toast(h,kind);if(fx)fx()},i*3200));
+},700);
+}
+on('pack:done',flushLater);on('bulk:done',flushLater);on('view:stats',flushLater);
 
 /* God pack (odds in odds.js): a banner over the single-pack grid, a golden flash, a charge and a chime. */
 const godBanner=()=>html`<p class="godban"><b>God pack!</b> Every card is Epic or better</p>`;
@@ -2618,7 +2636,7 @@ stage.innerHTML=html`
 <section>
 <div class="bhead">
 <div class="bt"><h2>${set.name}</h2><p><b>${own}</b> of ${cards.length} collected · ${pct}%</p>
-<div class="bar"><i style="width:${pct}%"></i></div></div>
+<div class="bar"><i style="width:${pct}%"></i></div>${panels('binder:head',set,col)}</div>
 <div class="segs">
 <div class="seg">${seg('bf','all','All')}${seg('bf','own','Owned')}${seg('bf','miss','Missing')}</div>
 <div class="seg">${seg('bs','num','By number')}${seg('bs','rar','By rarity')}</div>
@@ -2785,6 +2803,7 @@ delete COL[sk];
 delete STATS.sets[sk];
 if(STATS.best&&STATS.best.sk===sk)STATS.best=null;
 if(STATS.bestPack&&STATS.bestPack.sk===sk)STATS.bestPack=null;
+emit('set:reset',sk);   /* features clear their own rows */
 save();
 });
 renderStage()},
@@ -3047,7 +3066,10 @@ function setPct(g,s,col=COL[g+':'+s.id]){
 const sk=g+':'+s.id,own=Object.keys(col||{}).length,n=(prefs.sizes||{})[sk]||s.total||0;
 return own&&n?Math.min(100,Math.max(1,Math.floor(own/n*100))):null;   /* one card shows as 1%, not 0% */
 }
-panel('picker:row',{order:10,html:(s,g)=>{const p=setPct(g,s);return p==null?'':html`<span class="pkpct" title="Collected">${p}%</span>`}});
+panel('picker:row',{order:10,html:(s,g)=>{
+const p=setPct(g,s);
+return p==null?'':p===100?html`<span class="pkpct done" title="Complete">★ 100%</span>`:html`<span class="pkpct" title="Collected">${p}%</span>`;
+}});
 panel('picker:row',{order:20,html:(s,g)=>{
 const sk=g+':'+s.id,on=(prefs.fav||[]).includes(sk);
 return html`
@@ -3106,6 +3128,62 @@ if(i.checked)delete prefs.tell;else prefs.tell=false;savePrefs();
 if(st.pack&&st.mode==='reveal'){if(i.checked)markTells(st.pack);else $$('.slot.tell',stage).forEach(s=>s.classList.remove('tell'))}
 });
 expose({markTells});
+/* ---------- set completion milestones and the master set ----------
+Owning 25, 50, 75 and 100% of a set is celebrated once the pack's cards are all shown (toastLater: no spoilers). A
+crossing is found by comparing the owned count before and after the pack, so nothing is stored and a reset set
+celebrates again. Chaos cards count in their own sets.
+The master set: every card that can come as a foil (its rarity is in a foil slot of the set's pack types, god packs
+included), pulled as a foil. STATS.fo = {setKey: {cardKey: 1}} counts foils from 2026-12-03 on; Reset this set
+clears its row ('set:reset'). */
+const MILESTONES=[25,50,75,100],MS_TEXT={25:'A quarter of the set.',50:'Halfway there.',75:'Three quarters done.'};
+const msOf=(own,n)=>n?MILESTONES.filter(m=>own*100>=m*n).pop()||0:0;
+function foilTiers(set){
+const by=byTier(set),T=new Set(),has=k=>(by[k]||[]).length>0;
+for(const t of packTypes(set)){
+for(const s of t.slots)if(s.foil)for(const k in s.w)if(has(k))T.add(+k);
+if(canGod(set,t))for(const k in GODW)if(has(k))T.add(+k);
+}
+return T;
+}
+const foilsOf=sk=>isObj(STATS.fo)&&isObj(STATS.fo[sk])?STATS.fo[sk]:{};
+const mixed=set=>set.cards.some(c=>c.sk);   /* a Chaos set: its cards belong to other sets */
+function masterOf(set,sk=setKey(set),fo=foilsOf(sk)){
+const T=foilTiers(set),L=set.cards.filter(c=>T.has(c.tier));
+return{n:L.length,got:L.filter(c=>fo[c.k]).length};
+}
+function cheer(title,note,badge,big){
+toastLater(html`<span class="msbadge">${badge}</span><div><b>${title}</b><span>${note}</span></div>`,'ms',()=>{
+S.chime(big?6:4);
+if(!reduced)FX.burst(innerWidth/2,90,big?6:4,big?1.6:.8);
+});
+}
+on('pack:recorded',(E,{set,sk})=>{
+const by={};
+for(const e of E)(by[e.c.sk||sk]||(by[e.c.sk||sk]=[])).push(e);
+for(const ck in by){
+const L=by[ck],own=Object.keys(COL[ck]||{}).length,n=set.cards.filter(c=>(c.sk||sk)===ck).length,name=L[0].c.sn||set.name;
+const m=msOf(own,n);
+if(m<=msOf(own-L.filter(e=>e.isNew).length,n))continue;
+if(m===100)cheer(name+' complete!','Every card in the set is yours.','★',true);
+else cheer(name+': '+m+'% collected',MS_TEXT[m],m+'%');
+}
+const M0=mixed(set)?null:masterOf(set,sk),fo=isObj(STATS.fo)?STATS.fo:(STATS.fo={});
+for(const e of E)if(e.foil){const ck=e.c.sk||sk;(fo[ck]||(fo[ck]={}))[e.c.k]=1}
+if(!M0)return;
+const M1=masterOf(set,sk);
+if(M1.n&&M1.got===M1.n&&M0.got<M0.n)cheer('Master set: '+set.name+'!','Every card that can come as a foil, pulled as a foil.','✦',true);
+});
+on('set:reset',sk=>{if(isObj(STATS.fo))delete STATS.fo[sk]});
+/* the Binder: a gold mark on a complete set, and the master set's progress */
+panel('binder:head',{order:10,html:(set,col)=>{
+const own=set.cards.filter(c=>col[c.k]).length,done=set.cards.length&&own===set.cards.length,M=mixed(set)?null:masterOf(set);
+return html`
+${done?html`<span class="mscomplete">★ Complete</span>`:''}
+${M&&M.n?html`<p class="small dim msline" title="Every card that can come as a foil in this set's packs, pulled as a foil (counted from 2026-12-03)">
+✦ Master set: <b>${M.got}</b> of ${M.n} as foils${M.got===M.n?' · done!':''}</p>`:''}`;
+}});
+panel('zoom:info',{order:30,html:c=>foilsOf(c.sk||setKey(st.set))[c.k]?html`<span class="zm msfoil">✦ Pulled as a foil</span>`:''});
+expose({msOf,foilTiers,masterOf});
 /* ---------- zoom, tilt, picker, confirm ---------- */
 function bindTilt(el){
 const tg=$('.tilt',el)||el;

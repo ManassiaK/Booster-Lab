@@ -19,3 +19,11 @@
 .actions.left{justify-content:flex-start;padding:6px 0 0}
 details.wallet{margin-top:10px}
 #ctoast.warn{color:#fff;background:linear-gradient(135deg,#d6485a,#9c2238)}
+/* milestones (milestones.js) */
+#ctoast .msbadge{min-width:34px;height:34px;padding:0 6px;border-radius:999px;display:grid;place-items:center;
+  background:#231a05;color:#ffd24a;font:800 13px/1 Sora,system-ui,sans-serif}
+.mscomplete{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#231a05;
+  background:linear-gradient(135deg,#fff4c8,#ffcf4a 55%,#e8a92c)}
+.msline{margin:6px 0 0}.msline b{color:var(--ink)}
+.msfoil{color:#ffd24a!important}
+.pkpct.done{color:#ffd24a}

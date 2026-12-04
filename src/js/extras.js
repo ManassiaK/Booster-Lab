@@ -6,6 +6,16 @@ function toast(h,kind,ms=4500){
   t.innerHTML=h;t.className=kind||'';void t.offsetWidth;t.classList.add('show');
   clearTimeout(toast.to);toast.to=setTimeout(()=>t.classList.remove('show'),ms);
 }
+/* Toasts that would spoil a pack (a milestone, an achievement) wait until its cards are all shown: the single pack's
+   summary ('pack:done'), the Open 10 podium ('bulk:done') or Stats. Then they play one after another, each with fx(). */
+const LATER=[];
+function toastLater(h,kind,fx){LATER.push([h,kind,fx])}
+function flushLater(){   /* after the other listeners, so what they queue joins in */
+  setTimeout(()=>{
+    LATER.splice(0).forEach(([h,kind,fx],i)=>setTimeout(()=>{toast(h,kind);if(fx)fx()},i*3200));
+  },700);
+}
+on('pack:done',flushLater);on('bulk:done',flushLater);on('view:stats',flushLater);
 
 /* God pack (odds in odds.js): a banner over the single-pack grid, a golden flash, a charge and a chime. */
 const godBanner=()=>html`<p class="godban"><b>God pack!</b> Every card is Epic or better</p>`;

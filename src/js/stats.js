@@ -144,6 +144,7 @@ act({
       delete STATS.sets[sk];
       if(STATS.best&&STATS.best.sk===sk)STATS.best=null;
       if(STATS.bestPack&&STATS.bestPack.sk===sk)STATS.bestPack=null;
+      emit('set:reset',sk);   /* features clear their own rows */
       save();
     });
     renderStage()},
