@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **No Binder tab for Chaos** ("Chaos should not have it's own tab in the binder, delete it"). Its pulls already show in their own sets' binders, so the tab is hidden while Chaos is picked (B and / do nothing there), and Chaos no longer offers "Pick a chase card" (that opens the Binder). A chase card set earlier still shows. |
 | 2026-12-03 | **Third batch picked by the owner** ("do 25, 8, 10, and 4. Make each feature you add modular, commit after each one. ask me about 10 when you get to it"). For the music (10) the owner chose a **lo-fi beat**, **on by default**, that **ducks under big pulls**, with **its own volume slider**. Shards (4) were a "your call" item: built off by default, on in Settings. |
 | 2026-12-03 | **The Magic Collector sound change was undone** ("undue the sound changes you did to the mtg collector pack"): every card makes its usual sound again. |
 | 2026-12-03 | **Feedback round on the second batch** (owner's words): the achievement popup "stays on screen too long, and is a bit too big" (now 2.6 s and smaller); "the stats page would be better if all the sets were collated together, makes no sense to swap between the sets on the stats page" (Stats now covers every set; per-set detail moved into each set's row, nothing removed); "the default open 10 speed should be normal" and "the normal open 10 speed should be 10% slower" (the bar's speed buttons now last for the visit only; Settings holds the default); "I want the collector pack feature removed from" Noctara; "for mtg the collector pack feature can stay, but make it so that only the ultra and secret rare cards make a sound, it's too much otherwise". That sound change was then undone at the owner's request ("undue the sound changes you did to the mtg collector pack"): every card in a Magic Collector Booster makes its usual sound again. |
@@ -45,6 +46,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Chaos lost its Binder tab:** `binder: false` on the game; `hasBinder()` in `views.js` hides the tab, sends a Binder visit to Open, and turns off B, / and the chase pick buttons. `s_chaos` checks it and that Chaos pulls show in Pokémon's binder.
 
 - **Third batch** (one commit per feature; full, stress and guards pass; new shots `51`–`53`):
   - **Faster big binders** (`lazylist.js`): a list of 400+ cards draws 120 at a time when its end comes within 1200 px of the screen, and only those images load. The first try only drew one chunk because an IntersectionObserver doesn't report again while its target stays in range; observing it again after each chunk fixes that.

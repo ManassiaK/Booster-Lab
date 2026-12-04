@@ -1,7 +1,11 @@
 /* ---------- views ---------- */
-function setTab(t){st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage()}
+/* a game with binder:false (Chaos: its cards live in their own sets' binders) has no Binder tab */
+const hasBinder=()=>GAMES[st.game].binder!==false;
+function setTab(t){if(t==='binder'&&!hasBinder())t='open';st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage()}
 function renderStage(){
   document.body.dataset.game=st.game;
+  const bt=$('.tabs [data-tab=binder]');if(bt)bt.hidden=!hasBinder();
+  if(st.tab==='binder'&&!hasBinder()){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
   if(st.loading)return;
   if(st.err)return showError(st.err);
   if(!st.set)return showLoading('Loading…');
@@ -31,5 +35,5 @@ function face(c,size){
   return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
 }
 shortcut('p','Packs: the Open tab',()=>{setTab('open')});
-shortcut('b','Binder',()=>{setTab('binder')});
+shortcut('b','Binder',()=>{if(!hasBinder())return false;setTab('binder')});
 shortcut('s','Stats',()=>{setTab('stats')});

@@ -13,7 +13,7 @@ function oddsText(p){if(!p)return'not in these packs';return p>=.5?Math.round(p*
 const within=(p,q)=>p>=1?1:Math.max(1,Math.ceil(Math.log(1-q)/Math.log(1-p)));
 function chaseHTML(set){
   const ch=chaseOf(set),c=ch&&set.cards.find(x=>x.k===ch.k);
-  if(!c)return html`<button class="chasepick" data-act="chasebinder">${TARGET}Pick a chase card</button>`;
+  if(!c)return hasBinder()?html`<button class="chasepick" data-act="chasebinder">${TARGET}Pick a chase card</button>`:'';   /* picked in the Binder */
   const T=packType(set),p=cardChance(set,c,T),pl=n=>n+' pack'+(n===1?'':'s');
   const line=ch.got?html`<span class="cgot">Pulled after ${pl(ch.n)}!</span>`
     :html`<span>${oddsText(p)}${p&&p<.5?` · 50% chance within ${pl(within(p,.5))}`:''}</span>
@@ -22,7 +22,7 @@ function chaseHTML(set){
     <div class="chase${ch.got?' got':''}" data-k="${c.k}" title="${c.name}">
       <div class="cth t${c.tier}"><div class="tf">${face(c,'thumb')}</div></div>
       <div class="ctx"><span class="clab">${TARGET}Chase card</span><b>${c.name}</b>${line}</div>
-      ${ch.got?html`<button class="btn" data-act="chasebinder">Pick another</button>`
+      ${ch.got?hasBinder()?html`<button class="btn" data-act="chasebinder">Pick another</button>`:''
         :html`<button class="x" data-act="unchase" aria-label="Stop chasing" title="Stop chasing">×</button>`}
     </div>`;
 }

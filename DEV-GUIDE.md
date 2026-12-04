@@ -177,7 +177,8 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
   - Mixes Noctara with the remembered set of each real game whose cards are already saved in this browser. It never downloads anything; a line says what's in the mix.
   - 10 cards: 5 Common, 3 Uncommon, a foil (U30/R45/Epic25) and a rare slot (R55/Epic25/Ultra15/Secret5). Drawn from all the mixed cards at once, so bigger sets turn up more. $4.99.
   - Its own wrapper (a swirl of the games' colors behind a gold question mark) and the default card back.
-  - Each card goes into **its own set's collection**. The chaos set keeps only its own stats; its Binder shows all the mixed sets together, and zoom names each card's set.
+  - Each card goes into **its own set's collection**. The chaos set keeps only its own stats.
+  - **No Binder tab** (owner, 2026-12-03): the tab is hidden while Chaos is picked, since each card already shows in its own set's binder. B and / do nothing there, and there's no "Pick a chase card" button (it opens the Binder). `binder: false` on the game; `hasBinder()` in `views.js`.
 
 **Collection and stats**
 - **Binder** per set:
@@ -186,7 +187,7 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
   - A completion bar, filters (All, Owned, Missing) and sorting (number, rarity).
   - **Milestones:** owning 25, 50, 75 and 100% of a set is celebrated (a toast, a chime and a burst) once the pack's cards are all shown; a pack that crosses several shows the highest. A complete set gets a gold **★ Complete** mark here and **★ 100%** in the picker.
   - **Master set:** "✦ Master set: n of N as foils", where N counts the cards whose rarity can come as a foil in that set's packs (god packs included: a Yu-Gi-Oh! booster only foils Super Rare and up, Noctara never has a foil Common). Foils count from 2026-12-03; zoom says "✦ Pulled as a foil". Finishing it is celebrated too.
-  - **Search and filters:** search by name or number (it narrows as you type), any rarity the set has, duplicates only, and the game's own filters: Noctara's element and type, Chaos's source set. "Showing n of N" and **Clear filters** appear while one is on. They reset when the set changes.
+  - **Search and filters:** search by name or number (it narrows as you type), any rarity the set has, duplicates only, and the game's own filters: Noctara's element and type. "Showing n of N" and **Clear filters** appear while one is on. They reset when the set changes.
 - **Stats** covers every set at once (since 2026-12-03; it no longer follows the set picked on the Open tab):
   - Packs, cards, unique cards owned, and sets opened (and how many are complete).
   - **Your sets:** one row per set opened, most packs first: packs, owned of the set's size with a bar, Epic+ pulls, spend and luck. The set in use says "open now". A row opens to that set's own detail: its luck, most-pulled card and what's still missing, the **forecast**, its expected vs actual table, its own price, and **Reset <set>**. The detail is built when the row opens. A set whose cards are no longer saved in this browser still has its row (it says so, and can be reset).

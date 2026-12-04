@@ -21,11 +21,15 @@ async def s_chaos(b):
         tot = lambda sk: sum(col.get(sk, {}).values())
         print('chaos pulls by set:', {k: tot(k) for k in col}, 'chaos stats:', s['sets']['chaos:mix']['packs'], s['sets']['chaos:mix']['cents'])
         check('chaos:mix' not in col and tot('orig:gloam') + tot('pkmn:sv9') == 30 and s['sets']['chaos:mix']['packs'] == 3 and s['sets']['chaos:mix']['cents'] == 3 * 499, (col.keys(), s['sets']['chaos:mix']))
-        await p.click('[data-tab=binder]'); own = await p.locator('.bc:not(.miss)').count()
-        check(own == len(col.get('orig:gloam', {})) + len(col.get('pkmn:sv9', {})), f'the chaos binder shows both sets: {own}')
-        k = await p.evaluate('Object.keys(JSON.parse(localStorage.getItem("bps.col"))["pkmn:sv9"] || {})[0] || ""')
-        if k:
-            await p.click(f'.bc[data-k="{k}"]'); await p.wait_for_selector('#zoom:not([hidden])')
-            check((await p.inner_text('#zoom .zm')).startswith('Journey Test · #'), 'zoom names the card\'s own set')
-            await p.keyboard.press('Escape')
+        # no Binder tab in Chaos (owner, 2026-12-03): the tab is hidden, B does nothing, and no "Pick a chase card"
+        check(await p.is_hidden('[data-tab=binder]') and await p.locator('.chasepick').count() == 0, 'no Binder tab or chase pick in Chaos')
+        await p.keyboard.press('b'); await p.wait_for_timeout(100)
+        check(await p.evaluate('window.__bps.st.tab') == 'open', 'B stays on the Open tab')
+        # the pulls show in their own set's binder, and leaving Chaos brings the tab back
+        await game(p, 'pkmn'); check(await p.is_visible('[data-tab=binder]'), 'the tab is back')
+        await p.click('[data-tab=binder]'); await p.wait_for_selector('#bgrid')
+        own = await p.locator('.bc:not(.miss)').count()
+        check(own == len(col.get('pkmn:sv9', {})), f'Pokémon pulls from Chaos are in its binder: {own}')
+        await game(p, 'chaos')
+        check(await p.evaluate('window.__bps.st.tab') == 'open' and await p.is_hidden('[data-tab=binder]'), 'switching to Chaos from the Binder lands on Open')
         return x.errors

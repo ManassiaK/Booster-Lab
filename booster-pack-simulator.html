@@ -35,6 +35,7 @@ button:focus-visible,.slot:focus-visible,.pack:focus-visible{outline:3px solid #
 box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 6px 14px rgba(0,0,0,.4);transform:rotate(-8deg)}
 .tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
 .tabs button{padding:8px 16px;border-radius:999px;color:var(--dim);font-weight:600;min-height:40px}
+.tabs button[hidden]{display:none}
 .tabs button.on{background:var(--ink);color:#0b0d14}
 .iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0 4px}
@@ -1563,6 +1564,7 @@ art(card), artAny          the featured art on the pack wrapper (no art(): the w
 wrapper(set,f,art,T,n)     the front of its pack wrapper; packClass(set) adds classes to it
 back                       a real card back, loaded at runtime
 col(set)                   the collection a set counts in (Chaos merges its sources)
+binder:false               no Binder tab for this game (Chaos)
 resetText                  what "Reset this set" says
 facets:[{key,label,of}]    extra Binder filters: of(card) gives the value (Noctara's element, Chaos's source set)
 Its odds are TPL[id] (odds.js), its price PRICE[id] (config.js), its look src/css/games/<id>.css. */
@@ -1842,6 +1844,7 @@ ${L.length<2?html`<p class="small dim ptinfo">Open a Pokémon, Magic or Yu-Gi-Oh
 }
 GAMES.chaos={short:'Chaos',g:['#ff5a36','#7a45e0'],
 fixed:{id:'mix',name:'Chaos'},local:chaosCards,
+binder:false,   /* no Binder tab: every card shows in its own set's binder (owner, 2026-12-03) */
 facets:[{key:'sn',label:'Set',of:c=>c.sn}],   /* Binder filter: one source set */
 async sets(){return[{id:'mix',name:'Chaos',total:0,sub:'Mixed'}]},
 async cards(){return chaosCards()},
@@ -1986,9 +1989,13 @@ shortcut('c','Choose a set',()=>pressAct('openpicker'));
 shortcut('m','Mute or unmute',()=>{ACT.mute()});
 expose({selectSet});
 /* ---------- views ---------- */
-function setTab(t){st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage()}
+/* a game with binder:false (Chaos: its cards live in their own sets' binders) has no Binder tab */
+const hasBinder=()=>GAMES[st.game].binder!==false;
+function setTab(t){if(t==='binder'&&!hasBinder())t='open';st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage()}
 function renderStage(){
 document.body.dataset.game=st.game;
+const bt=$('.tabs [data-tab=binder]');if(bt)bt.hidden=!hasBinder();
+if(st.tab==='binder'&&!hasBinder()){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
 if(st.loading)return;
 if(st.err)return showError(st.err);
 if(!st.set)return showLoading('Loading…');
@@ -2018,7 +2025,7 @@ function face(c,size){
 return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
 }
 shortcut('p','Packs: the Open tab',()=>{setTab('open')});
-shortcut('b','Binder',()=>{setTab('binder')});
+shortcut('b','Binder',()=>{if(!hasBinder())return false;setTab('binder')});
 shortcut('s','Stats',()=>{setTab('stats')});
 /* ---------- the pack wrapper ---------- */
 /* Crinkled-foil texture: random light and dark facets and creases, drawn once to a 150px canvas (each shape is also drawn
@@ -2609,7 +2616,7 @@ function oddsText(p){if(!p)return'not in these packs';return p>=.5?Math.round(p*
 const within=(p,q)=>p>=1?1:Math.max(1,Math.ceil(Math.log(1-q)/Math.log(1-p)));
 function chaseHTML(set){
 const ch=chaseOf(set),c=ch&&set.cards.find(x=>x.k===ch.k);
-if(!c)return html`<button class="chasepick" data-act="chasebinder">${TARGET}Pick a chase card</button>`;
+if(!c)return hasBinder()?html`<button class="chasepick" data-act="chasebinder">${TARGET}Pick a chase card</button>`:'';   /* picked in the Binder */
 const T=packType(set),p=cardChance(set,c,T),pl=n=>n+' pack'+(n===1?'':'s');
 const line=ch.got?html`<span class="cgot">Pulled after ${pl(ch.n)}!</span>`
 :html`<span>${oddsText(p)}${p&&p<.5?` · 50% chance within ${pl(within(p,.5))}`:''}</span>
@@ -2618,7 +2625,7 @@ return html`
 <div class="chase${ch.got?' got':''}" data-k="${c.k}" title="${c.name}">
 <div class="cth t${c.tier}"><div class="tf">${face(c,'thumb')}</div></div>
 <div class="ctx"><span class="clab">${TARGET}Chase card</span><b>${c.name}</b>${line}</div>
-${ch.got?html`<button class="btn" data-act="chasebinder">Pick another</button>`
+${ch.got?hasBinder()?html`<button class="btn" data-act="chasebinder">Pick another</button>`:''
 :html`<button class="x" data-act="unchase" aria-label="Stop chasing" title="Stop chasing">×</button>`}
 </div>`;
 }
@@ -2917,7 +2924,9 @@ onInput('[data-bq]',i=>{bfl(st.set).q=i.value;drawGrid()},true);
 onInput('[data-bsel]',i=>{const F=bfl(st.set),k=i.dataset.bsel;if(k)F.f[k]=i.value;else F.r=i.value;drawGrid()});
 onInput('[data-bdup]',i=>{bfl(st.set).d=i.checked;drawGrid()});
 expose({binderCards,rarities,facetsOf,renderBinder,setKey});
-shortcut('/','Search the Binder',()=>{if(st.tab!=='binder')setTab('binder');const q=$('#bq');if(!q)return false;q.focus();q.select()});
+shortcut('/','Search the Binder',()=>{
+if(!hasBinder())return false;
+if(st.tab!=='binder')setTab('binder');const q=$('#bq');if(!q)return false;q.focus();q.select()});
 /* Fun facts for the Stats tab. Counts that started with this update (new cards, foils) say so when older packs exist.
 Since 2026-12-03 Stats covers every set at once (owner: "makes no sense to swap between the sets on the stats page"):
 the totals are global, and "Your sets" lists each set opened; a row opens to that set's own detail (odds, forecast,
