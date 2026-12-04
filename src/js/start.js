@@ -13,4 +13,4 @@ try{
   }
 }catch{}
 if(window.__bpsDev)force(window.__bpsDev);   /* dev switches set before the page loaded (tests) */
-FX.init();updateMute();walletTick();renderControls();chooseGame(st.game);
+FX.init();updateMute();walletTick();renderControls();if(!sharedStart())chooseGame(st.game);

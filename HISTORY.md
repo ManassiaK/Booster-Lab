@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-04 | **Website features** ("implement the New because it's a website stuff"): share links for a set and for a pull, link previews, and an installable app that starts offline. The site needs a few small files next to the HTML (`manifest.webmanifest`, `sw.js`, `index.html`, `web/`); the HTML alone still works from a double-click, as before. The Pokémon live API was tested again from the site's address and still fails (HTTP 5xx), so Pokémon stays on the GitHub data files. |
 | 2026-12-04 | **No experiment branches** ("Not a fan of the experimental features being on a separate branch, because it make testing it on my phone a lot more annoying. Please remove"). All work goes straight to `main` and the live site. |
 | 2026-12-04 | **The project is on GitHub** (`ManassiaK/Booster-Lab`, public, with GitHub Pages as the live site). Push after every commit. Then: "implement the new because it's on GitHub features": tests run on every push, a `v*` tag makes a release, and the owner can log ideas and bugs as issues (CLAUDE-WORKFLOW section 7). |
 | 2026-12-03 | **Ambient music replaces the lo-fi beat** ("change the lofi song to an ambient style track, and keep the default volume very low"): slow overlapping pads, a low drone, rare far-off bells and a long echo; no drums; 60 bpm. Default volume 10%. |

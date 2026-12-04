@@ -16,7 +16,7 @@ function zoom(c,foil){
   const own=setCol(st.set)[c.k]||0,z=$('#zoom');
   z.innerHTML=html`
     <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
-      <div class="zcard ztilt t${c.tier}${own?'':' zmiss'}"><div class="tilt">
+      <div class="zcard ztilt t${c.tier}${own||$('.sum.shared')?'':' zmiss'}"><div class="tilt">
         <div class="zface">${face(c,'zoom')}${foil?html`<div class="holo"></div>`:''}</div>
       </div></div>
       <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}${foil&&c.tier<4?' · Foil':''}</span>

@@ -22,7 +22,7 @@ function chaosInfo(set){
 }
 GAMES.chaos={short:'Chaos',g:['#ff5a36','#7a45e0'],
   fixed:{id:'mix',name:'Chaos'},local:chaosCards,
-  binder:false,   /* no Binder tab: every card shows in its own set's binder (owner, 2026-12-03) */
+  binder:false,share:false,   /* no Binder tab: every card shows in its own set's binder (owner, 2026-12-03) */
   facets:[{key:'sn',label:'Set',of:c=>c.sn}],   /* Binder filter: one source set */
   async sets(){return[{id:'mix',name:'Chaos',total:0,sub:'Mixed'}]},
   async cards(){return chaosCards()},

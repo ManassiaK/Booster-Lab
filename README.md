@@ -17,6 +17,8 @@ A booster pack opening simulator that runs in your browser. Tear open packs, fli
 - Stats, a wallet, achievements and milestones.
 - Chase cards, god packs and shards for making missing cards.
 - Generated sound effects and ambient music.
+- Share a link to a set or to a pull you're proud of.
+- Install it from your browser ("Add to Home Screen" or "Install app"); it then starts offline too.
 
 Your collection is saved in your browser. Nothing is uploaded.
 

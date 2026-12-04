@@ -4,6 +4,9 @@
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
 .sum h3{margin:0 0 2px;font-size:16px}.sum p{margin:0;color:var(--dim)}
 .thumbs{display:flex;flex-wrap:wrap;gap:9px}
+/* share links (share.js): the button under a pack summary, and bigger cards when showing a shared pull */
+.sum .sharebtn{display:block;margin-top:8px;min-height:32px;padding:4px 14px;font-size:13px}
+.sum.shared .thumbs{justify-content:center;gap:12px;margin-top:12px}.sum.shared .th{width:clamp(64px,17vw,118px)}
 .th{position:relative;width:54px;cursor:zoom-in}
 .tf{position:relative;aspect-ratio:63/88;border-radius:6%/4.3%;overflow:hidden;box-shadow:0 0 0 2px var(--tc);background:#151a28}
 

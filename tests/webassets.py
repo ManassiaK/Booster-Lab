@@ -1,0 +1,35 @@
+"""Draws the website's pictures into web/: the app icons and the link-preview image. All original (no real card art:
+the preview shows Noctara). Run again only when the look should change:  py tests/webassets.py
+"""
+import asyncio
+from pathlib import Path
+from playwright.async_api import async_playwright
+from helpers import Ctx, launch, reveal_all
+
+WEB = Path(__file__).resolve().parent.parent / 'web'
+# the icon: a tilted booster card in the brand's orange on the app's dark background; pad = the card's share of the tile
+ICON = '''<body style="margin:0;background:#151a27"><div style="width:100vw;height:100vh;display:grid;place-items:center;
+  background:radial-gradient(circle at 50%% 30%%,#2a3350,#151a27 70%%)">
+  <div style="width:%(w)dvw;aspect-ratio:5/7;border-radius:9%%/6.4%%;transform:rotate(-9deg);position:relative;
+    background:linear-gradient(150deg,#ffb347,#ff6a3d 55%%,#c2371f);box-shadow:0 4vw 9vw rgba(0,0,0,.55),inset 0 0 0 1.6vw rgba(255,255,255,.28)">
+    <div style="position:absolute;inset:27%% 21%%;background:#fff5d6;
+      clip-path:polygon(50%% 0,60%% 40%%,100%% 50%%,60%% 60%%,50%% 100%%,40%% 60%%,0 50%%,40%% 40%%)"></div>
+  </div></div></body>'''
+
+
+async def main():
+    WEB.mkdir(exist_ok=True)
+    async with async_playwright() as pw:
+        b = await launch(pw)
+        for name, size, w in (('icon-180', 180, 50), ('icon-192', 192, 50), ('icon-512', 512, 50), ('icon-maskable-512', 512, 38)):
+            p = await b.new_page(viewport={'width': size, 'height': size})
+            await p.set_content(ICON % {'w': w}); await p.screenshot(path=str(WEB / f'{name}.png')); await p.close()
+        async with Ctx(b, viewport={'width': 1200, 'height': 630}) as x:
+            await x.go(); p = x.p
+            await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await reveal_all(p); await p.wait_for_timeout(900)
+            await p.evaluate('document.querySelector("#summary").remove(); document.querySelectorAll("#ctoast").forEach(t => t.remove()); scrollTo(0, 0)')
+            await p.screenshot(path=str(WEB / 'preview.png'))
+        await b.close()
+    for f in sorted(WEB.glob('*.png')): print(f.name, f.stat().st_size // 1024, 'KB')
+
+asyncio.run(main())

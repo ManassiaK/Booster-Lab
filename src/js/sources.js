@@ -44,6 +44,7 @@ const API={
      back                       a real card back, loaded at runtime
      col(set)                   the collection a set counts in (Chaos merges its sources)
      binder:false               no Binder tab for this game (Chaos)
+     share:false                no "Share this pull" (Chaos: its cards come from sets the other person may not have)
      resetText                  what "Reset this set" says
      facets:[{key,label,of}]    extra Binder filters: of(card) gives the value (Noctara's element, Chaos's source set)
    Its odds are TPL[id] (odds.js), its price PRICE[id] (config.js), its look src/css/games/<id>.css. */

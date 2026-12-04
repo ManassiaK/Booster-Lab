@@ -5,6 +5,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Booster Lab</title>
+<meta name="description" content="Tear open Pokémon, Magic, Yu-Gi-Oh! and original Noctara booster packs in your browser. Flip the cards and fill your binder.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Booster Lab">
+<meta property="og:description" content="Tear open booster packs in your browser. Flip the cards and fill your binder.">
+<meta property="og:url" content="https://manassiak.github.io/Booster-Lab/booster-pack-simulator.html">
+<meta property="og:image" content="https://manassiak.github.io/Booster-Lab/web/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#151a27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="web/icon-192.png">
+<link rel="apple-touch-icon" href="web/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Booster Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
@@ -444,6 +458,9 @@ padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;a
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
 .sum h3{margin:0 0 2px;font-size:16px}.sum p{margin:0;color:var(--dim)}
 .thumbs{display:flex;flex-wrap:wrap;gap:9px}
+/* share links (share.js): the button under a pack summary, and bigger cards when showing a shared pull */
+.sum .sharebtn{display:block;margin-top:8px;min-height:32px;padding:4px 14px;font-size:13px}
+.sum.shared .thumbs{justify-content:center;gap:12px;margin-top:12px}.sum.shared .th{width:clamp(64px,17vw,118px)}
 .th{position:relative;width:54px;cursor:zoom-in}
 .tf{position:relative;aspect-ratio:63/88;border-radius:6%/4.3%;overflow:hidden;box-shadow:0 0 0 2px var(--tc);background:#151a28}
 
@@ -1607,6 +1624,7 @@ wrapper(set,f,art,T,n)     the front of its pack wrapper; packClass(set) adds cl
 back                       a real card back, loaded at runtime
 col(set)                   the collection a set counts in (Chaos merges its sources)
 binder:false               no Binder tab for this game (Chaos)
+share:false                no "Share this pull" (Chaos: its cards come from sets the other person may not have)
 resetText                  what "Reset this set" says
 facets:[{key,label,of}]    extra Binder filters: of(card) gives the value (Noctara's element, Chaos's source set)
 Its odds are TPL[id] (odds.js), its price PRICE[id] (config.js), its look src/css/games/<id>.css. */
@@ -1925,7 +1943,7 @@ ${L.length<2?html`<p class="small dim ptinfo">Open a Pokémon, Magic or Yu-Gi-Oh
 }
 GAMES.chaos={short:'Chaos',g:['#ff5a36','#7a45e0'],
 fixed:{id:'mix',name:'Chaos'},local:chaosCards,
-binder:false,   /* no Binder tab: every card shows in its own set's binder (owner, 2026-12-03) */
+binder:false,share:false,   /* no Binder tab: every card shows in its own set's binder (owner, 2026-12-03) */
 facets:[{key:'sn',label:'Set',of:c=>c.sn}],   /* Binder filter: one source set */
 async sets(){return[{id:'mix',name:'Chaos',total:0,sub:'Mixed'}]},
 async cards(){return chaosCards()},
@@ -3828,7 +3846,7 @@ function zoom(c,foil){
 const own=setCol(st.set)[c.k]||0,z=$('#zoom');
 z.innerHTML=html`
 <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
-<div class="zcard ztilt t${c.tier}${own?'':' zmiss'}"><div class="tilt">
+<div class="zcard ztilt t${c.tier}${own||$('.sum.shared')?'':' zmiss'}"><div class="tilt">
 <div class="zface">${face(c,'zoom')}${foil?html`<div class="holo"></div>`:''}</div>
 </div></div>
 <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}${foil&&c.tier<4?' · Foil':''}</span>
@@ -3976,6 +3994,82 @@ onInput('[data-setting=start]',i=>{if(i.value)prefs.start=i.value;else delete pr
 act({settings:openSettings,showkeys:showKeys});
 shortcut(',','Settings',openSettings);
 expose({openSettings});
+/* ---------- share links (the game is also a website since 2026-12-04) ----------
+A link opens Booster Lab on a set (?g=<game>&s=<set id>), or shows a pull (&p=<card keys joined by |, a * after a
+foil>). Shared pulls are only shown: they never touch the collection, the stats or the wallet. Opened from a file,
+the links still point at the website (SHARE.site), since a file:// link is no use to anyone else. */
+const SHARE={site:'https://manassiak.github.io/Booster-Lab/booster-pack-simulator.html',max:40};
+const shareBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:SHARE.site;
+function shareURL(pack){
+const s=st.set,q=new URLSearchParams({g:s.game});
+if(!GAMES[s.game].fixed)q.set('s',s.id);
+if(pack)q.set('p',pack.map(e=>e.c.k+(e.foil?'*':'')).join('|'));
+return shareBase()+'?'+q;
+}
+/* a phone gets its share sheet; elsewhere the link is copied */
+async function shareLink(url,text){
+try{
+if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Booster Lab',text,url});return}
+}catch(e){if(e&&e.name==='AbortError')return}
+let ok=false;
+try{await navigator.clipboard.writeText(url);ok=true}catch{}
+if(!ok){
+const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();
+try{ok=document.execCommand('copy')}catch{}
+t.remove();
+}
+toast(String(ok?html`Link copied. Paste it anywhere to share.`:html`Copy this link: <b>${url}</b>`),'',ok?4500:15000);
+}
+function showShared(p){
+const by=new Map(st.set.cards.map(c=>[c.k,c]));
+const E=p.split('|').slice(0,SHARE.max).map(x=>{const foil=x.endsWith('*'),c=by.get(foil?x.slice(0,-1):x);return c&&{c,foil}}).filter(Boolean);
+if(!E.length)return;
+stage.innerHTML=html`
+<div class="sum shared">
+<div><h3>A shared pull</h3><p><b>${E.length}</b> card${E.length===1?'':'s'} from <b>${st.set.name}</b>. Tap a card for a closer look.</p></div>
+<div class="thumbs">${E.map(e=>html`
+<div class="th t${e.c.tier}" data-k="${e.c.k}" data-foil="${e.foil?1:''}" title="${e.c.name}"><div class="tf">${face(e.c,'thumb')}</div></div>`)}
+</div>
+</div>
+<div class="actions"><button class="btn primary" data-act="another">Open your own pack</button></div>`;
+hydrate(stage);
+}
+/* at start: true if the address was a share link (it then loads that game and set itself) */
+function sharedStart(){
+let q;try{q=new URLSearchParams(location.search)}catch{return false}
+const g=q.get('g'),sid=q.get('s'),p=q.get('p');
+if(!g||!GAMES[g])return false;
+try{history.replaceState(null,'',location.pathname)}catch{}   /* a reload goes back to the normal start */
+(async()=>{
+try{
+if(GAMES[g].fixed||!sid)await chooseGame(g);
+else{
+st.game=g;prefs.game=g;savePrefs();st.set=null;renderControls();st.loading=true;showLoading('Opening the shared set…');
+const m=(await getSets(g)).find(x=>String(x.id)===sid);
+if(!m){await chooseGame(g);toast('That shared set wasn’t found, so here is another one.','warn');return}
+await selectSet(g,m,'hand');
+}
+if(p&&st.set&&st.set.game===g&&GAMES[g].share!==false&&(GAMES[g].fixed||String(st.set.id)===sid))showShared(p);
+}catch(e){st.loading=false;st.err=e;renderControls();showError(e)}
+})();
+return true;
+}
+on('pack:done',()=>{
+const s=$('#summary .sum');
+if(!s||GAMES[st.set.game].share===false)return;
+/* under the summary's text, small, so the summary barely grows */
+s.firstElementChild.insertAdjacentHTML('beforeend',String(html`<button class="btn sharebtn" data-act="sharepull">Share this pull</button>`));
+});
+act({
+sharepull(){if(st.pack&&st.set)shareLink(shareURL(st.pack),'My '+st.set.name+' pull in Booster Lab')},
+shareset(){if(st.set)shareLink(shareURL(),'Open '+st.set.name+' packs in Booster Lab')},
+});
+panel('settings',{order:60,html:()=>setRow('Share',
+html`<button class="btn" data-act="shareset"${st.set?'':raw(' disabled')}>Copy link to this set</button>`,
+'a link that opens Booster Lab on the set you have open')});
+/* installed from the website it works like an app, and offline: sw.js keeps a copy of the page (not from a file) */
+if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+expose({SHARE,shareURL,showShared});
 /* ---------- the hidden dev panel: open the page with #dev at the end of the address ----------
 Buttons for the dev switches (dev.js): a god pack next, the wallet balance, a pretend date, a seed, and two test
 sets made from Noctara's cards. Everything it does is real: packs count in your stats and the wallet is your wallet.
@@ -4149,7 +4243,7 @@ $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='stats'))
 }
 }catch{}
 if(window.__bpsDev)force(window.__bpsDev);   /* dev switches set before the page loaded (tests) */
-FX.init();updateMute();walletTick();renderControls();chooseGame(st.game);
+FX.init();updateMute();walletTick();renderControls();if(!sharedStart())chooseGame(st.game);
 }
 </script>
 </body>

@@ -1,0 +1,16 @@
+{
+  "name": "Booster Lab",
+  "short_name": "Booster Lab",
+  "description": "Tear open booster packs, flip the cards and fill your binder.",
+  "start_url": "./booster-pack-simulator.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#151a27",
+  "theme_color": "#151a27",
+  "icons": [
+    {"src": "web/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "web/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "web/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
