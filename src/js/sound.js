@@ -40,7 +40,7 @@ const S={ctx:null,P:RIP,
     s.start(t0,Math.random()*.9);
     s.stop(t0+dur+.05)
   },
-  tone(t0,freq,dur,type,g,f1){
+  tone(t0,freq,dur,type,g,f1,out){
     const c=this.ctx,o=c.createOscillator(),a=c.createGain();
     o.type=type||'sine';
     o.frequency.setValueAtTime(freq,t0);
@@ -48,7 +48,7 @@ const S={ctx:null,P:RIP,
     a.gain.setValueAtTime(.0001,t0);
     a.gain.exponentialRampToValueAtTime(g||.2,t0+.015);
     a.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-    o.connect(a).connect(this.master);
+    o.connect(a).connect(out||this.master);
     o.start(t0);
     o.stop(t0+dur+.05)
   },
@@ -167,10 +167,23 @@ const S={ctx:null,P:RIP,
   /* quiet flip for rapid reveals: at most one per 40 ms */
   tick(){if(!this.ok())return;const n=performance.now();if(n-(this._tk||0)<40)return;this._tk=n;this.flip(.4)},
   /* Chimes queued at least 150 ms apart, so a fast run of hits doesn't turn into noise but stays in time with the cards.
-     (Spacing them by their full length made Fast lag behind the reveal; the owner wanted it back, 2026-12-03.) rate > 1
-     plays the chime itself quicker (Turbo: 2), so it rings out before the next one. */
-  chimeQ(tier,rate=1){
-    const n=performance.now(),at=Math.max(n,(this._ch||0)+150);this._ch=at;setTimeout(()=>this.chime(tier,rate),at-n);
+     (Spacing them by their full length made Fast lag behind the reveal; the owner wanted it back, 2026-12-03.) */
+  chimeQ(tier){
+    const n=performance.now(),at=Math.max(n,(this._ch||0)+150);this._ch=at;setTimeout(()=>this.chime(tier),at-n);
+  },
+  /* Turbo's sounds (owner: Turbo didn't sound satisfying, 2026-12-03). At 22 ms a card, the normal flip (a snap and a
+     low thud) blurred into a buzz and its 40 ms limit dropped every other one. Instead: a light paper flick for every
+     card (no thud), over a soft riffle for each pack. */
+  flick(){if(!this.ok())return;const n=performance.now();if(n-(this._fk||0)<12)return;this._fk=n;
+    this.snap(this.ctx.currentTime,.075+Math.random()*.03,null,.0016,2600)},
+  riffle(sec){if(!this.ok())return;const t=this.ctx.currentTime;this.rub(t,Math.max(.12,sec),3200,1500,.05)},
+  /* Turbo's chime: the full chime with its notes rippling a little quicker, played at once on its card; a new one fades
+     the one before out in 60 ms (choke), so they never pile up and never lag. */
+  chimeT(tier){
+    if(!this.ok())return;
+    const c=this.ctx,t=c.currentTime,g=c.createGain();g.connect(this.master);
+    if(this._cg){const p=this._cg.gain;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(0,t+.06)}
+    this._cg=g;this.chime(tier,1.6,g);
   },
   charge(tier,ms){
     if(!this.ok())return;
@@ -178,15 +191,15 @@ const S={ctx:null,P:RIP,
     this.tone(t,110+tier*20,d,'sawtooth',.03,330+tier*80);
     this.tone(t,220+tier*30,d,'sine',.05,660+tier*120)
   },
-  /* a rarity's chime: its notes 70 ms apart (CHIME); rate > 1 plays it quicker, with shorter notes */
-  chime(tier,rate=1){
+  /* a rarity's chime: its notes 70 ms apart (CHIME), full length; rate > 1 ripples the notes quicker; out: its own bus */
+  chime(tier,rate=1,out){
     if(!this.ok())return;
     const t=this.ctx.currentTime,r=rate;
     (CHIME[Math.min(6,tier)]||[]).forEach((f,i)=>{
-      this.tone(t+i*.07/r,f,(.5+i*.05)/r,'sine',.12);
-      this.tone(t+i*.07/r,f*2,.3/r,'triangle',.028)
+      this.tone(t+i*.07/r,f,.5+i*.05,'sine',.12,0,out);
+      this.tone(t+i*.07/r,f*2,.3,'triangle',.028,0,out)
     });
-    if(tier>=5)this.noise(t+.05/r,1.2/r,6000,9000,4,.06)
+    if(tier>=5)this.noise(t+.05,1.2,6000,9000,4,.06,out)
   },
   boom(){if(!this.ok())return;const t=this.ctx.currentTime;this.tone(t,90,.6,'sine',.4,40);this.noise(t,.5,400,120,.7,.35)},
   /* Simple tones of their own, not a rarity's chime (owner, 2026-12-03). 'ach': an achievement, two soft notes going up

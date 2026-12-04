@@ -150,15 +150,15 @@ async def s_phone_open10(b):
         return x.errors
 
 
-async def u_turbo_chimes(p):
-    """Turbo plays the rarity chimes twice as quick, and keeps the usual queue
-    (owner, 2026-12-03); queued chimes stay 150 ms apart, in time with the cards, at every speed."""
-    r = await p.evaluate('''() => { const B = window.__bps, S = B.S, keep = [S.ok, S.tone, S.noise, S.ctx, S.chime, S._ch];
-      S.ok = () => true; S.ctx = {currentTime: 0}; S.noise = () => {};
-      const end = rate => { let e = 0; S.tone = (t, hz, d) => { e = Math.max(e, t + d) }; keep[4].call(S, 6, rate); return +e.toFixed(3) };
-      const out = {normal: end(1), turbo: end(2)};
-      const played = []; S.chime = (t) => played.push(t); S._ch = 0; const now = performance.now();
-      S._ch = 0; S.chimeQ(4, 2); S.chimeQ(4, 2); S.chimeQ(6, 1); out.gap = Math.round(S._ch - now);
-      [S.ok, S.tone, S.noise, S.ctx, S.chime, S._ch] = keep; return out }''')
-    print('chimes:', r)
-    check(r['turbo'] * 2 == r['normal'] and 295 <= r['gap'] <= 320, r)   # 3 chimes: now, +150, +300
+async def u_turbo_sounds(p):
+    """Turbo's own sounds (owner, 2026-12-03): a light flick per card with no thud, a riffle per pack, and chimes that
+    play at once with full-length notes, each fading out the one before (no queue, no lag). Other speeds are unchanged."""
+    r = await p.evaluate('''async () => { const B = window.__bps, S = B.S; S.init(); const keep = [S.ok, S.tone, S.snap, S._cg, S._fk];
+      S.ok = () => true; const T = [], N = []; S.tone = (t, hz, d) => T.push(d); S.snap = () => N.push(1);
+      S._fk = 0; S.flick(); const flick = {snaps: N.length, tones: T.length};
+      T.length = 0; S._cg = null; S.chimeT(4); const first = S._cg, epic = T.slice(); S.chimeT(6); const second = S._cg;
+      await new Promise(r => setTimeout(r, 120));
+      const out = {flick, epicNotes: epic.length, longest: Math.max(...epic), choked: first.gain.value < 0.05, fresh: second.gain.value > 0.9};
+      [S.ok, S.tone, S.snap, S._cg, S._fk] = keep; return out }''')
+    print('turbo sounds:', r)
+    check(r['flick'] == {'snaps': 1, 'tones': 0} and r['epicNotes'] == 6 and r['longest'] >= 0.6 and r['choked'] and r['fresh'], r)

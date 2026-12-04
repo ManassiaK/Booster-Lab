@@ -136,14 +136,15 @@ async function runBulk(id){
     if(!live())return;
     const row=rows[pi],ms=$$('.mini',row);row.classList.add('cur');prog(pi);
     emit('bulk:row',row,P[pi],pi);
+    {const sp=O10[o10()];if(sp&&sp.quick)S.riffle(P[pi].length*sp.card/1000)}   /* Turbo: a riffle under the pack */
     row.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
     for(let ci=0;ci<P[pi].length;ci++){
       const sp=O10[o10()];if(!sp)return finishBulk(id);if(!live())return;
       const e=P[pi][ci],m=ms[ci],pause=sp.pause[e.t]||0;
       if(pause&&!reduced){m.classList.add('charging');S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
-      m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;S.tick();
+      m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;sp.quick?S.flick():S.tick();
       tally[e.t]=(tally[e.t]||0)+1;if(e.isNew)nNew++;const tl=$('#btally');if(tl)tl.innerHTML=tallyChips(tally);prog(pi);
-      if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);S.chimeQ(e.t,sp.chime)}
+      if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);sp.quick?S.chimeT(e.t):S.chimeQ(e.t)}
       if(e.t>=6){shake();S.boom()}
       emit('card:revealed',m,e,'bulk');
       await wait(sp.card);

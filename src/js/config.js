@@ -17,15 +17,15 @@ const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
 /* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
 const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
 /* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier), in the order the buttons
-   show. Turbo is twice as fast as Fast; it replaced Instant (owner, 2026-12-03). chime: how much quicker the rarity
-   chimes play, so Turbo's don't run into each other (owner, 2026-12-03). */
+   show. Turbo is twice as fast as Fast; it replaced Instant (owner, 2026-12-03). quick: Turbo's own sounds (a flick
+   per card, a riffle per pack, chimes that cut each other off: S.flick, S.riffle, S.chimeT). */
 /* Booster boxes (box.js): a box costs `discount` of its packs bought one by one; it guarantees at least `guar` of the
    Ultra-or-better cards expected in it; `size` packs when a pack type doesn't say (TPL box). */
 /* Shards (shards.js, opt-in): what a duplicate gives, and what making a missing card costs, by rarity tier */
 const SHARDS={give:{1:1,2:2,3:5,4:10,5:25,6:50},cost:{1:8,2:16,3:40,4:80,5:200,6:400}};
 const BOX={discount:.85,guar:.75,size:24};
 const O10={normal:{card:125,gap:366,pause:{4:209,5:418,6:732}},fast:{card:45,gap:120,pause:{5:150,6:300}},
-  turbo:{card:22,gap:60,pause:{5:75,6:150},chime:2}};
+  turbo:{card:22,gap:60,pause:{5:75,6:150},quick:1}};
 /* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
 /* spread: the most a box's tearing is spread over (ms); fit: a box's pack grid (px: gaps, pack width limits, room left
    under it) */

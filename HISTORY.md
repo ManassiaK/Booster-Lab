@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Turbo got its own sounds** ("the sound effects, like the basic flips and the rarity chimes dont sound satisfying in turbo mode"): a light paper flick for every card over a soft riffle per pack (the normal flip's thud blurred into a buzz at 22 ms a card, and its 40 ms limit dropped every other one), and full-length chimes that play right on their card, each fading out the one before (the halved chimes sounded clipped). Normal and Fast are unchanged. |
 | 2026-12-03 | **Chime spacing put back** ("the chimes sound really bad now on fast mode, they don't play at the same time as the card reveals"): chimes queue 150 ms apart again at every speed, so they stay in time with the cards. Only Turbo's quicker chimes stay. |
 | 2026-12-03 | **Quicker chimes in Turbo** ("on turbo mode the epic, ultra, and secret chimes almost overlap each other... my suggestion is to make the chime play faster"): in Turbo the chimes play at double speed (notes closer, shorter), and every queued chime waited until most of the last one had rung (that spacing was then undone: it made Fast lag behind the cards). |
 | 2026-12-03 | **Achievements and milestones got their own tones** ("I do not think the epic chime should be shared with the achivements and milestones. those should get their own unique and simpler tone"): an achievement plays two soft notes going up (G, C); a 25/50/75% milestone plays one bell note (A) with its octave. Completing a set or a master set keeps the Secret chime. |
@@ -55,7 +56,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 ## Changes after v2 (all 2026-12-03)
 
-- **Chime queue:** `S.chime(tier, rate)` and `S.chimeQ(tier, rate)`; the notes moved to `CHIME` in `sound.js`. A first version spaced queued chimes by their length (up to ~0.75 s) and dropped Rare/Epic chimes in a backlog; in Fast that pushed chimes well behind their cards, so it was undone: the queue is a flat 150 ms again, and only the rate (Turbo plays chimes twice as quick) remains. Unit check `u_turbo_chimes`. Lesson: a sound queue that waits longer than the cards arrive drifts out of sync; shorten the sound instead.
+- **Chime queue:** `S.chime(tier, rate)` and `S.chimeQ(tier, rate)`; the notes moved to `CHIME` in `sound.js`. A first version spaced queued chimes by their length (up to ~0.75 s) and dropped Rare/Epic chimes in a backlog; in Fast that pushed chimes well behind their cards, so it was undone: the queue is a flat 150 ms again, and only the rate (Turbo plays chimes twice as quick) remains. Then Turbo got its own sounds instead (`S.flick`, `S.riffle`, `S.chimeT` with a 60 ms choke; `u_turbo_sounds`), and `chimeQ` lost its rate. Lesson: a sound queue that waits longer than the cards arrive drifts out of sync; shorten the sound instead.
 
 - **Own tones:** `S.ding('ach' | 'ms')` in `sound.js`; `achievements.js` and `milestones.js` call it instead of `S.chime(4)`. Unit check `u_own_tones` (in `milestones.py`) records the notes and checks all three differ.
 
