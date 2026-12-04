@@ -151,15 +151,14 @@ async def s_phone_open10(b):
 
 
 async def u_turbo_chimes(p):
-    """Turbo plays the rarity chimes twice as quick, and queues them far enough apart not to run into each other
-    (owner, 2026-12-03); a long backlog drops a Rare or Epic chime but never an Ultra or Secret."""
+    """Turbo plays the rarity chimes twice as quick, and keeps the usual queue
+    (owner, 2026-12-03); queued chimes stay 150 ms apart, in time with the cards, at every speed."""
     r = await p.evaluate('''() => { const B = window.__bps, S = B.S, keep = [S.ok, S.tone, S.noise, S.ctx, S.chime, S._ch];
       S.ok = () => true; S.ctx = {currentTime: 0}; S.noise = () => {};
       const end = rate => { let e = 0; S.tone = (t, hz, d) => { e = Math.max(e, t + d) }; keep[4].call(S, 6, rate); return +e.toFixed(3) };
       const out = {normal: end(1), turbo: end(2)};
       const played = []; S.chime = (t) => played.push(t); S._ch = 0; const now = performance.now();
-      S.chimeQ(4, 2); S.chimeQ(4, 2); out.gap = Math.round(S._ch - now);
-      S._ch = performance.now() + 2000; S.chimeQ(4, 2); S.chimeQ(6, 2); out.backlog = S._ch - performance.now() > 2000;
+      S._ch = 0; S.chimeQ(4, 2); S.chimeQ(4, 2); S.chimeQ(6, 1); out.gap = Math.round(S._ch - now);
       [S.ok, S.tone, S.noise, S.ctx, S.chime, S._ch] = keep; return out }''')
     print('chimes:', r)
-    check(r['turbo'] * 2 == r['normal'] and r['gap'] >= 2 * 225 and r['backlog'], r)
+    check(r['turbo'] * 2 == r['normal'] and 295 <= r['gap'] <= 320, r)   # 3 chimes: now, +150, +300

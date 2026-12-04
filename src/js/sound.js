@@ -166,13 +166,11 @@ const S={ctx:null,P:RIP,
   flipT(){const n=performance.now();if(n-(this._fl||0)<40)return;this._fl=n;this.flip()},   /* the normal flip, at most one per 40 ms */
   /* quiet flip for rapid reveals: at most one per 40 ms */
   tick(){if(!this.ok())return;const n=performance.now();if(n-(this._tk||0)<40)return;this._tk=n;this.flip(.4)},
-  /* Chimes queued so a fast run of hits doesn't turn into noise: the next one waits until most of this one has rung
-     (its notes plus a beat, at least 150 ms). rate > 1 plays them quicker (Turbo: 2), spacing included. When
-     the queue is already 1.5 s behind, a Rare or Epic chime is dropped (Ultra and Secret always play). */
+  /* Chimes queued at least 150 ms apart, so a fast run of hits doesn't turn into noise but stays in time with the cards.
+     (Spacing them by their full length made Fast lag behind the reveal; the owner wanted it back, 2026-12-03.) rate > 1
+     plays the chime itself quicker (Turbo: 2), so it rings out before the next one. */
   chimeQ(tier,rate=1){
-    const n=performance.now(),at=Math.max(n,this._ch||0);if(at-n>1500&&tier<5)return;
-    const len=((CHIME[Math.min(6,tier)]||[]).length*70+250)/rate;
-    this._ch=at+Math.max(150,len);setTimeout(()=>this.chime(tier,rate),at-n);
+    const n=performance.now(),at=Math.max(n,(this._ch||0)+150);this._ch=at;setTimeout(()=>this.chime(tier,rate),at-n);
   },
   charge(tier,ms){
     if(!this.ok())return;
