@@ -1,42 +1,44 @@
-"""Pack types: every template's odds, era layouts, premium packs, the Collector switch, saved picks."""
+"""Pack types: every template's odds, era layouts, premium packs, the Collector switch (Magic), saved picks."""
 import json
 from helpers import Ctx, LS, MT_RAR, PK_RAR, YG_RAR, check, fake_set, finish_open10, game, reveal_all
 
 
 async def s_pack_types(b):
-    """The Collector switch on the pack screen: wrapper, size, price, per-type stats, remembered; Open 10 uses it; the
-    price can be edited in Stats; Pokémon shows its era line."""
+    """The Collector switch on the Magic pack screen (Noctara has none since 2026-12-03): wrapper, size, price, per-type
+    stats, remembered; Open 10 uses it; the price can be edited in Stats; Pokémon shows its era line."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
-        # the switch on the Noctara pack screen
+        check(await p.locator('[data-act=ptype]').count() == 0, 'Noctara has no pack-type switch')
+        await game(p, 'mtg'); name = await p.evaluate('window.__bps.st.set.name')
         sw = await p.evaluate('[...document.querySelectorAll("[data-act=ptype]")].map(b => [b.dataset.val, b.classList.contains("on"), b.textContent])')
-        print('switch:', sw); check(sw == [['booster', True, 'Booster$3.99'], ['collector', False, 'Collector pack$11.99']], sw)
+        print('switch:', sw); check(sw == [['play', True, 'Play Booster$5.49'], ['collector', False, 'Collector Booster$24.99']], sw)
         await p.click('[data-act=ptype][data-val=collector]'); await p.wait_for_timeout(300)
         w = await p.evaluate('''({col: !!document.querySelector(".pbody .pf.pt-collector .pcol"), tag: document.querySelector(".pcol").textContent, badge: document.querySelector(".pbadge").textContent,
-          sub: document.querySelector(".psub").textContent, info: document.querySelector(".ptinfo").textContent, aria: document.querySelector("#pack").getAttribute("aria-label")})''')
+          info: document.querySelector(".ptinfo").textContent, aria: document.querySelector("#pack").getAttribute("aria-label")})''')
         print('collector wrapper:', w)
-        check(w == {'col': True, 'tag': 'COLLECTOR', 'badge': '5 CARDS', 'sub': '5 CARD COLLECTOR PACK', 'info': '5 cards per pack', 'aria': 'Tear open a Noctara Collector pack'}, w)
-        check((await p.evaluate(LS('prefs')))['ptype'] == {'orig': 'collector'}, 'the pick is remembered per game')
+        check(w['col'] and w['tag'] == 'COLLECTOR' and w['badge'] == '15 CARDS' and w['info'] == '15 cards per pack'
+              and w['aria'] == f'Tear open a {name} Collector Booster', w)
+        check((await p.evaluate(LS('prefs')))['ptype'] == {'mtg': 'collector'}, 'the pick is remembered per game')
         await x.shot('30_collector_pack', el='.packwrap')
         await p.click('[data-act=open]'); await p.wait_for_selector('.slot', timeout=3000)
-        n = await p.locator('.slot').count(); check(n == 5, f'a Collector pack has 5 cards, got {n}')
-        s = await p.evaluate(LS('stats')); ss = s['sets']['orig:gloam']
-        check(s['cents'] == 1199 and ss['pt'] == {'collector': 1} and all(int(t) >= 3 for t in ss['tiers']), f'Collector: $11.99, counted per type, Rare or better only: {s["cents"]} {ss}')
+        n = await p.locator('.slot').count(); check(n == 15, f'a Collector Booster has 15 cards, got {n}')
+        s = await p.evaluate(LS('stats')); sk = await p.evaluate('window.__bps.setKey(window.__bps.st.set)'); ss = s['sets'][sk]
+        check(s['cents'] == 2499 and ss['pt'] == {'collector': 1}, f'Collector: $24.99, counted per type: {s["cents"]} {ss}')
         await reveal_all(p); await x.shot('31_collector_reveal', el='.grid')
         # Open 10 uses the type too; then back to the Booster
-        await p.click('[data-act=o10speed][data-val=instant]') if await p.locator('[data-act=o10speed]').count() else None
-        await p.evaluate('window.__bps.st.tab'); await p.click('[data-act=open10]'); await finish_open10(p)
+        await p.evaluate('window.__bps.st.o10 = "instant"'); await p.click('[data-act=open10]'); await finish_open10(p)
         m = await p.evaluate('[...document.querySelectorAll(".brow")].map(r => r.querySelectorAll(".mini").length)')
-        check(m == [5] * 10, f'Open 10 Collector rows: {m}')
-        check((await p.evaluate(LS('stats')))['sets']['orig:gloam']['pt'] == {'collector': 11}, 'Open 10 counts its type')
-        await p.click('[data-act=another]'); await p.click('[data-act=ptype][data-val=booster]'); await p.wait_for_timeout(200)
-        check(await p.evaluate('document.querySelector(".pbadge").textContent') == '10 CARDS' and await p.locator('.pcol').count() == 0, 'back to the Booster')
+        check(m == [15] * 10, f'Open 10 Collector rows: {m}')
+        check((await p.evaluate(LS('stats')))['sets'][sk]['pt'] == {'collector': 11}, 'Open 10 counts its type')
+        await p.click('[data-act=another]'); await p.click('[data-act=ptype][data-val=play]'); await p.wait_for_timeout(200)
+        check(await p.evaluate('document.querySelector(".pbadge").textContent') == '12 CARDS' and await p.locator('.pcol').count() == 0, 'back to the Play Booster')
         # Stats: the Collector price can be edited; the odds table notes the mix
         await p.click('[data-tab=stats]'); await p.wait_for_timeout(300)
         await p.evaluate('document.querySelector(".prices").open = true')
-        i = p.locator('[data-price=orig-collector]'); check(await i.input_value() == '11.99', 'Collector price input')
+        check(await p.locator('[data-price=orig-collector]').count() == 0, 'no Noctara Collector price')
+        i = p.locator('[data-price=mtg-collector]'); check(await i.input_value() == '24.99', 'Collector price input')
         await i.fill('9.5'); await i.dispatch_event('change'); await p.wait_for_timeout(100)
-        check(await i.input_value() == '9.50' and (await p.evaluate(LS('prefs')))['prices'] == {'orig-collector': 9.5}, 'Collector price saved')
+        check(await i.input_value() == '9.50' and (await p.evaluate(LS('prefs')))['prices'] == {'mtg-collector': 9.5}, 'Collector price saved')
         check('averaged over the pack types' in await p.inner_text('.stats'), 'the odds table explains the mix')
         await p.click('[data-tab=open]'); await p.click('[data-act=ptype][data-val=collector]')
         c0 = (await p.evaluate(LS('stats')))['cents']; await p.click('[data-act=open]'); await p.wait_for_timeout(300)
@@ -63,6 +65,7 @@ async def u_pack_types(p):
       const eras = Object.fromEntries(['1999-01-09', '2003-06-17', '2003-06-18', '2005-01-01', '2010-01-01', '2017-02-03', '2020-01-01', '2023-03-31', '2025-01-01', ''].map(d => [d, pk(d)]));
       const prem = %s;
       const types = {premium: B.packTypes(prem).map(t => t.id), core: B.packTypes(sets.ygo).map(t => t.id), orig: B.packTypes(B.OSET).map(t => t.id), mtg: B.packTypes(sets.mtg).map(t => t.id)};
+      /* the removed Noctara Collector pack still counts for packs already opened with it */
       B.OSET._by = null; const b = B.expected(B.OSET, B.TPL.orig[0]), c = B.expected(B.OSET, B.TPL.orig[1]), m = B.expectedMix(B.OSET, {packs: 4, pt: {collector: 1}});
       const mixOk = [1,2,3,4,5,6].every(t => Math.abs((m[t] || 0) - (.75 * (b[t] || 0) + .25 * (c[t] || 0))) < 1e-9);
       const plain = B.expectedMix(B.OSET, {packs: 0}), plainOk = [1,2,3,4,5,6].every(t => (plain[t] || 0) === (b[t] || 0));
@@ -76,14 +79,14 @@ async def u_pack_types(p):
     print('eras:', sim['eras'], 'types:', sim['types'])
     check(sim['eras'] == {'1999-01-09': 'wotc', '2003-06-17': 'wotc', '2003-06-18': 'ex', '2005-01-01': 'ex', '2010-01-01': 'dpxy', '2017-02-03': 'swsh',
                           '2020-01-01': 'swsh', '2023-03-31': 'sv', '2025-01-01': 'sv', '': 'sv'}, sim['eras'])
-    check(sim['types'] == {'premium': ['premium'], 'core': ['core'], 'orig': ['booster', 'collector'], 'mtg': ['play', 'collector']}, sim['types'])
+    check(sim['types'] == {'premium': ['premium'], 'core': ['core'], 'orig': ['booster'], 'mtg': ['play', 'collector']}, sim['types'])
     check(sim['mixOk'] and sim['plainOk'], 'expectedMix weights the pack types by packs opened')
 
 
 async def u_clean_prefs(p):
     """Saved pack-type picks and chase cards of the wrong shape are cleaned."""
     # saved prefs of the wrong shape are cleaned
-    cl = await p.evaluate('''(() => { const p = window.__bps.cleanData({schema: 2, prefs: {ptype: {orig: 'collector', mtg: 5}, chase: {'orig:gloam': {k: 'o3', n: -2, got: 7}, 'x:y': 'bad', 'a:b': {n: 1}}}}).prefs;
+    cl = await p.evaluate('''(() => { const p = window.__bps.cleanData({schema: 2, prefs: {ptype: {orig: 'collector', mtg: 'collector', ygo: 5, x: 'y'}, chase: {'orig:gloam': {k: 'o3', n: -2, got: 7}, 'x:y': 'bad', 'a:b': {n: 1}}}}).prefs;
       return {ptype: p.ptype, chase: p.chase, bad: window.__bps.cleanData({prefs: {ptype: 'x', chase: []}}).prefs} })()''')
     print('cleaned prefs:', cl)
-    check(cl['ptype'] == {'orig': 'collector'} and cl['chase'] == {'orig:gloam': {'k': 'o3', 'n': 0}} and 'ptype' not in cl['bad'] and 'chase' not in cl['bad'], cl)
+    check(cl['ptype'] == {'mtg': 'collector'} and cl['chase'] == {'orig:gloam': {'k': 'o3', 'n': 0}} and 'ptype' not in cl['bad'] and 'chase' not in cl['bad'], cl)

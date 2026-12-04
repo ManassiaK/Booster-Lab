@@ -134,8 +134,8 @@ act({
   ptype(b){if(st.busy||!st.set)return;setPref('ptype',Object.assign({},prefs.ptype,{[st.game]:b.dataset.val}))},
 });
 panel('pack:below',{order:10,html:typesHTML});
-/* prefs.ptype: {game: pack type id} */
-savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(typeof p[g]!=='string')delete p[g];return p});
+/* prefs.ptype: {game: picked pack type id}; a type no longer offered (Noctara's Collector pack) is dropped */
+savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(!(TPL[g]&&picks(g).some(t=>t.id===p[g])))delete p[g];return p});
 /* O opens a pack; on the cards screen it goes straight on to the next one */
 shortcut('o','Open a pack (or the next one)',()=>pressAct('open')||(pressAct('another')&&(pressAct('open'),true)));
 shortcut('t','Open 10',()=>pressAct('open10'));

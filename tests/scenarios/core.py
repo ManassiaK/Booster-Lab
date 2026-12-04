@@ -45,12 +45,12 @@ async def u_games(p):
 async def u_prices(p):
     """priceC: the game's default, a game override, a set override, and a picked pack type's own price."""
     r = await p.evaluate('''() => { const B = window.__bps, P = B.prefs, keep = [P.prices, P.setPrice];
-      const col = B.TPL.orig.find(t => t.pick), out = [B.priceC('orig', 'orig:gloam'), B.priceC('orig', 'orig:gloam', col)];
-      P.prices = {orig: 2, 'orig-collector': 9.5}; P.setPrice = {'orig:gloam': 1.25};
-      out.push(B.priceC('orig', 'orig:gloam'), B.priceC('orig', 'orig:other'), B.priceC('orig', 'orig:gloam', col));
+      const col = B.TPL.mtg.find(t => t.pick), out = [B.priceC('mtg', 'mtg:x'), B.priceC('mtg', 'mtg:x', col)];
+      P.prices = {mtg: 2, 'mtg-collector': 9.5}; P.setPrice = {'mtg:x': 1.25};
+      out.push(B.priceC('mtg', 'mtg:x'), B.priceC('mtg', 'mtg:other'), B.priceC('mtg', 'mtg:x', col));
       [P.prices, P.setPrice] = keep; if (!P.prices) delete P.prices; if (!P.setPrice) delete P.setPrice;
       return out }''')
-    check(r == [399, 1199, 125, 200, 950], r)
+    check(r == [549, 2499, 125, 200, 950], r)
 
 
 async def u_dev_switches(p):

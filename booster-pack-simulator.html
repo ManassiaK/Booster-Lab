@@ -137,8 +137,6 @@ rgba(120,255,235,.45) var(--lx),rgba(255,215,130,0) calc(var(--lx) + 22%))
 background:linear-gradient(180deg,#fff2c8,#d4ab5a 60%,#9a7330);-webkit-background-clip:text;background-clip:text;
 color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
 .g-orig .psub{left:0;right:0;top:76.5%;font:600 3.4cqw/1 Sora,system-ui,sans-serif;letter-spacing:.32em;color:rgba(170,235,225,.7)}
-.g-orig.pt-collector .emb{border-color:rgba(230,190,100,.35)}
-.g-orig.pt-collector .psub{color:#ecd08a}
 /* original cards */
 .front,.tf,.bface,.bf,.zface{container-type:inline-size}
 .oc{position:absolute;inset:0;border-radius:inherit;padding:4.5cqw;display:flex;flex-direction:column;gap:2.4cqw;
@@ -1270,7 +1268,8 @@ const UNK={},unk=(g,r)=>{const m=UNK[g]||(UNK[g]={});m[r]=(m[r]||0)+1};   /* tie
 Each game has a list of pack types. Templates without `pick` are chosen automatically: the first whose `test(set)`
 passes (Pokémon by the set's release date, Yu-Gi-Oh! premium by its rarities); one without a test is the fallback.
 Templates with `pick:1` are extra choices the player can switch to (Collector packs), remembered per game in
-prefs.ptype, each with its own default price. Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
+prefs.ptype, each with its own default price. `gone:1` marks a removed type: no longer offered, but packs already opened
+with it still count at its own odds (expectedMix). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
 const TPL={
 pkmn:[   /* newest era first; a set with no date counts as the newest */
 {id:'sv',name:'Booster',era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
@@ -1299,13 +1298,14 @@ orig:[
 {
 id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]
 },   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
-{id:'collector',name:'Collector pack',pick:1,price:11.99,
+{id:'collector',name:'Collector pack',pick:1,gone:1,   /* removed 2026-12-03 (owner); kept for packs already opened */
 slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
 chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */
 {id:'chaos',name:'Chaos pack',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:30,3:45,4:25},foil:1},{n:1,w:{3:55,4:25,5:15,6:5}}]}]
 };
 /* The pack types a set offers (the automatic one first), and the one in use (the player's pick for this game, if offered). */
-function packTypes(set){const L=TPL[set.game];return[L.find(t=>!t.pick&&(!t.test||t.test(set)))||L[0],...L.filter(t=>t.pick)]}
+const picks=g=>TPL[g].filter(t=>t.pick&&!t.gone);   /* the pack types a player can switch to in a game */
+function packTypes(set){const L=TPL[set.game];return[L.find(t=>!t.pick&&(!t.test||t.test(set)))||L[0],...picks(set.game)]}
 function packType(set){const L=packTypes(set),id=(prefs.ptype||{})[set.game];return L.find(t=>t.id===id)||L[0]}
 const packSize=t=>t.slots.reduce((a,s)=>a+s.n,0);
 function byTier(set){if(set._by)return set._by;const b={};for(const c of set.cards)(b[c.tier]||(b[c.tier]=[])).push(c);return set._by=b}
@@ -1345,7 +1345,8 @@ the rest were the automatic one). No packs yet: the type in use. */
 function expectedMix(set,ss){
 const L=packTypes(set),pt=(ss&&ss.pt)||{},n=(ss&&ss.packs)||0;if(!n)return expected(set);
 const e={};let rest=n;
-for(const t of L.slice(1)){const k=Math.min(rest,pt[t.id]||0);rest-=k;if(k)for(const[r,v]of Object.entries(expected(set,t)))e[r]=(e[r]||0)+v*k/n}
+for(const t of TPL[set.game].filter(t=>t.pick)){   /* removed types too */
+const k=Math.min(rest,pt[t.id]||0);rest-=k;if(k)for(const[r,v]of Object.entries(expected(set,t)))e[r]=(e[r]||0)+v*k/n}
 if(rest)for(const[r,v]of Object.entries(expected(set,L[0])))e[r]=(e[r]||0)+v*rest/n;
 return e;
 }
@@ -1525,7 +1526,7 @@ const sig=c?{name:c.name,el:c.el,tier:Math.max(5,c.tier)}:{name:set.name+' pack'
 return html`
 <svg class="stars" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true">${stars}</svg>
 <div class="emb"></div><div class="sig">${raw(oArt(sig))}</div>
-<div class="pname">${set.name}</div><div class="psub">${n} CARD ${T.pick?'COLLECTOR PACK':'BOOSTER'}</div>`;
+<div class="pname">${set.name}</div><div class="psub">${n} CARD BOOSTER</div>`;
 }
 };
 /* when a real game's set won't load, offer Noctara: it needs no connection */
@@ -1991,8 +1992,8 @@ act({
 ptype(b){if(st.busy||!st.set)return;setPref('ptype',Object.assign({},prefs.ptype,{[st.game]:b.dataset.val}))},
 });
 panel('pack:below',{order:10,html:typesHTML});
-/* prefs.ptype: {game: pack type id} */
-savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(typeof p[g]!=='string')delete p[g];return p});
+/* prefs.ptype: {game: picked pack type id}; a type no longer offered (Noctara's Collector pack) is dropped */
+savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(!(TPL[g]&&picks(g).some(t=>t.id===p[g])))delete p[g];return p});
 /* O opens a pack; on the cards screen it goes straight on to the next one */
 shortcut('o','Open a pack (or the next one)',()=>pressAct('open')||(pressAct('another')&&(pressAct('open'),true)));
 shortcut('t','Open 10',()=>pressAct('open10'));
@@ -2742,7 +2743,7 @@ value="${val}"${ph?html` placeholder="${ph}"`:''}></span></label>`;
 const gs=Object.keys(GAMES).filter(g=>byG[g]&&byG[g].packs);
 const prices=Object.keys(GAMES).map(g=>[
 pin(`data-price="${g}"`,(priceC(g,'')/100).toFixed(2),'',GAMES[g].short),
-TPL[g].filter(t=>t.pick).map(t=>pin(`data-price="${g}-${esc(t.id)}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+t.name.split(' ')[0]))]);
+picks(g).map(t=>pin(`data-price="${g}-${esc(t.id)}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+t.name.split(' ')[0]))]);
 return html`
 <div class="money" id="money">
 <div class="mtop"><div><b id="spent">${money(STATS.cents)}</b><span>spent, if these were real packs</span></div>

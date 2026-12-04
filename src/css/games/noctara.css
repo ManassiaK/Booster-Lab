@@ -20,8 +20,6 @@ body[data-game=orig]{--g1:#2bb39a;--g2:#14213a}
   background:linear-gradient(180deg,#fff2c8,#d4ab5a 60%,#9a7330);-webkit-background-clip:text;background-clip:text;
   color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
 .g-orig .psub{left:0;right:0;top:76.5%;font:600 3.4cqw/1 Sora,system-ui,sans-serif;letter-spacing:.32em;color:rgba(170,235,225,.7)}
-.g-orig.pt-collector .emb{border-color:rgba(230,190,100,.35)}
-.g-orig.pt-collector .psub{color:#ecd08a}
 /* original cards */
 .front,.tf,.bface,.bf,.zface{container-type:inline-size}
 .oc{position:absolute;inset:0;border-radius:inherit;padding:4.5cqw;display:flex;flex-direction:column;gap:2.4cqw;

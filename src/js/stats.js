@@ -58,7 +58,7 @@ function moneyHTML(set,ss){
   const gs=Object.keys(GAMES).filter(g=>byG[g]&&byG[g].packs);
   const prices=Object.keys(GAMES).map(g=>[
     pin(`data-price="${g}"`,(priceC(g,'')/100).toFixed(2),'',GAMES[g].short),
-    TPL[g].filter(t=>t.pick).map(t=>pin(`data-price="${g}-${esc(t.id)}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+t.name.split(' ')[0]))]);
+    picks(g).map(t=>pin(`data-price="${g}-${esc(t.id)}"`,(priceC(g,'',t)/100).toFixed(2),'',GAMES[g].short+' '+t.name.split(' ')[0]))]);
   return html`
     <div class="money" id="money">
       <div class="mtop"><div><b id="spent">${money(STATS.cents)}</b><span>spent, if these were real packs</span></div>

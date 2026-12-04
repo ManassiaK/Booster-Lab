@@ -9,7 +9,8 @@ const UNK={},unk=(g,r)=>{const m=UNK[g]||(UNK[g]={});m[r]=(m[r]||0)+1};   /* tie
    Each game has a list of pack types. Templates without `pick` are chosen automatically: the first whose `test(set)`
    passes (Pokémon by the set's release date, Yu-Gi-Oh! premium by its rarities); one without a test is the fallback.
    Templates with `pick:1` are extra choices the player can switch to (Collector packs), remembered per game in
-   prefs.ptype, each with its own default price. Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
+   prefs.ptype, each with its own default price. `gone:1` marks a removed type: no longer offered, but packs already opened
+   with it still count at its own odds (expectedMix). Slots: n cards drawn from tier weights w; foil:1 marks a foil slot. */
 const TPL={
   pkmn:[   /* newest era first; a set with no date counts as the newest */
     {id:'sv',name:'Booster',era:'Scarlet & Violet era',test:s=>!s.date||s.date>='2023-03-31',
@@ -38,13 +39,14 @@ const TPL={
     {
       id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]
     },   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
-    {id:'collector',name:'Collector pack',pick:1,price:11.99,
+    {id:'collector',name:'Collector pack',pick:1,gone:1,   /* removed 2026-12-03 (owner); kept for packs already opened */
       slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
   chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */
     {id:'chaos',name:'Chaos pack',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:30,3:45,4:25},foil:1},{n:1,w:{3:55,4:25,5:15,6:5}}]}]
 };
 /* The pack types a set offers (the automatic one first), and the one in use (the player's pick for this game, if offered). */
-function packTypes(set){const L=TPL[set.game];return[L.find(t=>!t.pick&&(!t.test||t.test(set)))||L[0],...L.filter(t=>t.pick)]}
+const picks=g=>TPL[g].filter(t=>t.pick&&!t.gone);   /* the pack types a player can switch to in a game */
+function packTypes(set){const L=TPL[set.game];return[L.find(t=>!t.pick&&(!t.test||t.test(set)))||L[0],...picks(set.game)]}
 function packType(set){const L=packTypes(set),id=(prefs.ptype||{})[set.game];return L.find(t=>t.id===id)||L[0]}
 const packSize=t=>t.slots.reduce((a,s)=>a+s.n,0);
 function byTier(set){if(set._by)return set._by;const b={};for(const c of set.cards)(b[c.tier]||(b[c.tier]=[])).push(c);return set._by=b}
@@ -84,7 +86,8 @@ function expected(set,type=packType(set)){
 function expectedMix(set,ss){
   const L=packTypes(set),pt=(ss&&ss.pt)||{},n=(ss&&ss.packs)||0;if(!n)return expected(set);
   const e={};let rest=n;
-  for(const t of L.slice(1)){const k=Math.min(rest,pt[t.id]||0);rest-=k;if(k)for(const[r,v]of Object.entries(expected(set,t)))e[r]=(e[r]||0)+v*k/n}
+  for(const t of TPL[set.game].filter(t=>t.pick)){   /* removed types too */
+    const k=Math.min(rest,pt[t.id]||0);rest-=k;if(k)for(const[r,v]of Object.entries(expected(set,t)))e[r]=(e[r]||0)+v*k/n}
   if(rest)for(const[r,v]of Object.entries(expected(set,L[0])))e[r]=(e[r]||0)+v*rest/n;
   return e;
 }

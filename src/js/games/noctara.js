@@ -113,7 +113,7 @@ GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
     return html`
       <svg class="stars" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true">${stars}</svg>
       <div class="emb"></div><div class="sig">${raw(oArt(sig))}</div>
-      <div class="pname">${set.name}</div><div class="psub">${n} CARD ${T.pick?'COLLECTOR PACK':'BOOSTER'}</div>`;
+      <div class="pname">${set.name}</div><div class="psub">${n} CARD BOOSTER</div>`;
   }
 };
 /* when a real game's set won't load, offer Noctara: it needs no connection */
