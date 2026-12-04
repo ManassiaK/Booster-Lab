@@ -199,3 +199,5 @@ act({
     if(!O10[prefs.o10])finishBulk(st.packId)
   },
 });
+/* prefs.o10: the Open 10 speed */
+savedPref('o10',v=>['normal','fast','instant'].includes(v)?v:undefined);

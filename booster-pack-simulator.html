@@ -833,26 +833,17 @@ d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,
 const s=d.stats,ss=s.sets['orig:gloam'];if(isObj(ss))ss.name='Noctara';
 for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'}
 };
+/* Saved prefs per feature: each feature declares its own next to its code, with a check that returns the value fixed,
+or undefined to drop it: savedPref('wallet', w => ...). cleanData() runs every check (a backup restore); declaring one
+also fixes the live prefs, since the page's own load ran before the features were declared. */
+const PREF_CHECKS={};
+function fixPref(p,key){if(!(key in p))return;const v=PREF_CHECKS[key](p[key]);if(v===undefined)delete p[key];else p[key]=v}
+function savedPref(key,check){PREF_CHECKS[key]=check;fixPref(prefs,key)}
+const objPref=v=>isObj(v)?v:undefined;   /* the check for a plain {key: value} pref */
 function cleanData(raw){
 const d=obj(raw),col=obj(d.col);let stats=d.stats;if(!isObj(stats)||!isObj(stats.sets))stats=freshStats();
-const p=Object.assign({muted:false,game:DEFAULT_GAME},obj(d.prefs));if(!isObj(p.set))p.set={};if(!['normal','fast','instant'].includes(p.o10))delete p.o10;
-for(const k of['prices','setPrice','backup','ptype','chase','wallet'])if(k in p&&!isObj(p[k]))delete p[k];
-if(p.wallet){
-const w=p.wallet,int=v=>Number.isInteger(v)&&v>=0;
-if(!int(w.bal))w.bal=0;
-if(!int(w.daily))w.daily=0;
-if(typeof w.last!=='string')w.last=''
-}   /* prefs.wallet: {bal, daily, last} in cents */
-/* prefs.ptype: {game: pack type id}; prefs.chase: {setKey: {k, n, got?}} (optional, so no schema step) */
-if(p.ptype)for(const g in p.ptype)if(typeof p.ptype[g]!=='string')delete p.ptype[g];
-if(p.chase)for(const sk in p.chase){
-const c=p.chase[sk];
-if(!isObj(c)||typeof c.k!=='string')delete p.chase[sk];
-else{
-c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;
-if(c.got!=null&&typeof c.got!=='string')delete c.got
-}
-}
+const p=Object.assign({muted:false,game:DEFAULT_GAME},obj(d.prefs));if(!isObj(p.set))p.set={};
+for(const k in PREF_CHECKS)fixPref(p,k);   /* the features' own prefs (savedPref) */
 const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:2,   /* saves from before schema numbers were v1 or v2 */out={col,stats,prefs:p};
 for(let n=v+1;n<=SCHEMA;n++)STEPS[n](out);
 return Object.assign(out,{schema:Math.max(v,SCHEMA),migrated:v<SCHEMA})}
@@ -1908,6 +1899,8 @@ act({
 ptype(b){if(st.busy||!st.set)return;setPref('ptype',Object.assign({},prefs.ptype,{[st.game]:b.dataset.val}))},
 });
 panel('pack:below',{order:10,html:typesHTML});
+/* prefs.ptype: {game: pack type id} */
+savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(typeof p[g]!=='string')delete p[g];return p});
 /* Brand-new sets can be published before their rarities: those cards count as Common, so packs feel wrong. */
 function rarityNotice(set){
 const n=set.cards.filter(c=>c.nr).length;if(!n||n<set.cards.length*.1)return'';
@@ -2261,6 +2254,8 @@ $$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===pre
 if(!O10[prefs.o10])finishBulk(st.packId)
 },
 });
+/* prefs.o10: the Open 10 speed */
+savedPref('o10',v=>['normal','fast','instant'].includes(v)?v:undefined);
 /* ---------- chase card ----------
 One card per set the player is hunting for: prefs.chase[setKey] = {k, n, got?}. n counts the packs opened in that set
 since it was pinned (record() adds them, up to and including the pack that pulls it); got is the date it was pulled.
@@ -2337,6 +2332,19 @@ const ch=chaseOf(st.set),chasing=ch&&ch.k===c.k&&!ch.got;
 if(!cardChance(st.set,c,packType(st.set)))return'';
 return html`<button class="btn${chasing?' on':''}" data-act="chase" aria-pressed="${!!chasing}">${chasing?'Stop chasing':'Chase this card'}</button>`;
 }});
+/* prefs.chase: {setKey: {k, n, got?}} */
+savedPref('chase',ch=>{
+if(!isObj(ch))return;
+for(const sk in ch){
+const c=ch[sk];
+if(!isObj(c)||typeof c.k!=='string')delete ch[sk];
+else{
+c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;
+if(c.got!=null&&typeof c.got!=='string')delete c.got
+}
+}
+return ch;
+});
 /* ---------- extras: god packs, the play-money wallet, chaos packs ---------- */
 
 /* A short message at the top of the screen (also read out: it's a status region). kind: '' gold, 'warn' red. */
@@ -2428,6 +2436,15 @@ on('pack:canAfford',n=>affords(n));
 on('pack:recorded',(E,{cents})=>{if(prefs.wallet){prefs.wallet.bal=Math.max(0,prefs.wallet.bal-cents);savePrefs()}});
 panel('pack:above',{order:20,html:()=>walletHTML()});
 panel('stats:money',{order:10,html:()=>walletPanel()});
+/* prefs.wallet: {bal, daily, last}, in cents */
+savedPref('wallet',w=>{
+if(!isObj(w))return;
+const int=v=>Number.isInteger(v)&&v>=0;
+if(!int(w.bal))w.bal=0;
+if(!int(w.daily))w.daily=0;
+if(typeof w.last!=='string')w.last='';
+return w;
+});
 function seg(key,val,label){return html`<button class="${st[key]===val?'on':''}" data-act="seg" data-key="${key}" data-val="${val}">${label}</button>`}
 /* one binder pocket: an owned card (with its count), or a missing one (its number and rarity) */
 function pocket(c,col,ck){
@@ -2647,6 +2664,9 @@ if(best&&(!STATS.best||best.t>STATS.best.t))STATS.best={
 t:best.t,name:best.c.name,rarity:best.c.rarity,set:best.c.sn||set.name,sk,k:best.c.k,img:best.c.img||'',imgL:best.c.imgL||'',orig:!!best.c.el
 };
 });
+/* prefs.prices: {game or 'game-type': dollars}; prefs.setPrice: {setKey: dollars} */
+savedPref('prices',objPref);
+savedPref('setPrice',objPref);
 /* ---------- saved data (storage management) ---------- */
 const setKeys=()=>{
 const o=[];
@@ -2740,6 +2760,8 @@ panel('stats',{order:70,html:()=>html`
 <button class="btn" data-act="clearimgs">Clear saved images</button><button class="btn" data-act="clearsets">Clear saved set data</button>
 </div>`});
 on('view:stats',showSaved);
+/* prefs.backup: when the last backup was made */
+savedPref('backup',objPref);
 /* ---------- zoom, tilt, picker, confirm ---------- */
 function bindTilt(el){
 const tg=$('.tilt',el)||el;

@@ -89,3 +89,12 @@ on('pack:canAfford',n=>affords(n));
 on('pack:recorded',(E,{cents})=>{if(prefs.wallet){prefs.wallet.bal=Math.max(0,prefs.wallet.bal-cents);savePrefs()}});
 panel('pack:above',{order:20,html:()=>walletHTML()});
 panel('stats:money',{order:10,html:()=>walletPanel()});
+/* prefs.wallet: {bal, daily, last}, in cents */
+savedPref('wallet',w=>{
+  if(!isObj(w))return;
+  const int=v=>Number.isInteger(v)&&v>=0;
+  if(!int(w.bal))w.bal=0;
+  if(!int(w.daily))w.daily=0;
+  if(typeof w.last!=='string')w.last='';
+  return w;
+});

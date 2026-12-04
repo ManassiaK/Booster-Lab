@@ -33,26 +33,17 @@ const STEPS={
     const s=d.stats,ss=s.sets['orig:gloam'];if(isObj(ss))ss.name='Noctara';
     for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'}
 };
+/* Saved prefs per feature: each feature declares its own next to its code, with a check that returns the value fixed,
+   or undefined to drop it: savedPref('wallet', w => ...). cleanData() runs every check (a backup restore); declaring one
+   also fixes the live prefs, since the page's own load ran before the features were declared. */
+const PREF_CHECKS={};
+function fixPref(p,key){if(!(key in p))return;const v=PREF_CHECKS[key](p[key]);if(v===undefined)delete p[key];else p[key]=v}
+function savedPref(key,check){PREF_CHECKS[key]=check;fixPref(prefs,key)}
+const objPref=v=>isObj(v)?v:undefined;   /* the check for a plain {key: value} pref */
 function cleanData(raw){
   const d=obj(raw),col=obj(d.col);let stats=d.stats;if(!isObj(stats)||!isObj(stats.sets))stats=freshStats();
-  const p=Object.assign({muted:false,game:DEFAULT_GAME},obj(d.prefs));if(!isObj(p.set))p.set={};if(!['normal','fast','instant'].includes(p.o10))delete p.o10;
-  for(const k of['prices','setPrice','backup','ptype','chase','wallet'])if(k in p&&!isObj(p[k]))delete p[k];
-  if(p.wallet){
-    const w=p.wallet,int=v=>Number.isInteger(v)&&v>=0;
-    if(!int(w.bal))w.bal=0;
-    if(!int(w.daily))w.daily=0;
-    if(typeof w.last!=='string')w.last=''
-  }   /* prefs.wallet: {bal, daily, last} in cents */
-  /* prefs.ptype: {game: pack type id}; prefs.chase: {setKey: {k, n, got?}} (optional, so no schema step) */
-  if(p.ptype)for(const g in p.ptype)if(typeof p.ptype[g]!=='string')delete p.ptype[g];
-  if(p.chase)for(const sk in p.chase){
-    const c=p.chase[sk];
-    if(!isObj(c)||typeof c.k!=='string')delete p.chase[sk];
-    else{
-      c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;
-      if(c.got!=null&&typeof c.got!=='string')delete c.got
-    }
-  }
+  const p=Object.assign({muted:false,game:DEFAULT_GAME},obj(d.prefs));if(!isObj(p.set))p.set={};
+  for(const k in PREF_CHECKS)fixPref(p,k);   /* the features' own prefs (savedPref) */
   const v=Number.isInteger(d.schema)&&d.schema>0?d.schema:stats.cents==null?1:2,   /* saves from before schema numbers were v1 or v2 */out={col,stats,prefs:p};
   for(let n=v+1;n<=SCHEMA;n++)STEPS[n](out);
   return Object.assign(out,{schema:Math.max(v,SCHEMA),migrated:v<SCHEMA})}

@@ -74,3 +74,16 @@ panel('zoom:buttons',{order:10,html:c=>{
   if(!cardChance(st.set,c,packType(st.set)))return'';
   return html`<button class="btn${chasing?' on':''}" data-act="chase" aria-pressed="${!!chasing}">${chasing?'Stop chasing':'Chase this card'}</button>`;
 }});
+/* prefs.chase: {setKey: {k, n, got?}} */
+savedPref('chase',ch=>{
+  if(!isObj(ch))return;
+  for(const sk in ch){
+    const c=ch[sk];
+    if(!isObj(c)||typeof c.k!=='string')delete ch[sk];
+    else{
+      c.n=Number.isInteger(c.n)&&c.n>0?c.n:0;
+      if(c.got!=null&&typeof c.got!=='string')delete c.got
+    }
+  }
+  return ch;
+});

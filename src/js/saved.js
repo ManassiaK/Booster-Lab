@@ -91,3 +91,5 @@ panel('stats',{order:70,html:()=>html`
     <button class="btn" data-act="clearimgs">Clear saved images</button><button class="btn" data-act="clearsets">Clear saved set data</button>
   </div>`});
 on('view:stats',showSaved);
+/* prefs.backup: when the last backup was made */
+savedPref('backup',objPref);

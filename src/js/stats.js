@@ -183,3 +183,6 @@ on('pack:recorded',(entries,{set,sk,ss,cents})=>{
     t:best.t,name:best.c.name,rarity:best.c.rarity,set:best.c.sn||set.name,sk,k:best.c.k,img:best.c.img||'',imgL:best.c.imgL||'',orig:!!best.c.el
   };
 });
+/* prefs.prices: {game or 'game-type': dollars}; prefs.setPrice: {setKey: dollars} */
+savedPref('prices',objPref);
+savedPref('setPrice',objPref);

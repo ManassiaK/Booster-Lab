@@ -134,3 +134,5 @@ act({
   ptype(b){if(st.busy||!st.set)return;setPref('ptype',Object.assign({},prefs.ptype,{[st.game]:b.dataset.val}))},
 });
 panel('pack:below',{order:10,html:typesHTML});
+/* prefs.ptype: {game: pack type id} */
+savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(typeof p[g]!=='string')delete p[g];return p});
