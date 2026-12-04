@@ -1,0 +1,5 @@
+/* The two fonts, built into the file (owner, 2026-12-04) so the page looks the same offline and from file://, with no
+   flash of a fallback font. build.py swaps each font: address below for that file from src/fonts, as a data: address. Both are
+   variable fonts (one file covers every weight), Latin subset, from Fontsource; both are under the SIL Open Font License. */
+@font-face{font-family:Sora;font-style:normal;font-weight:100 800;font-display:block;src:url(font:sora.woff2) format('woff2')}
+@font-face{font-family:Cinzel;font-style:normal;font-weight:400 900;font-display:block;src:url(font:cinzel.woff2) format('woff2')}

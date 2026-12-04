@@ -6,13 +6,14 @@
 src/shell.html is the page; its marker lines are replaced by the files listed below, in order.
 To add a file: create it in src/css or src/js and add its name to CSS or JS here (a game's files: 'games/<name>').
 """
+import base64
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'booster-pack-simulator.html'
 
-CSS = ['base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'tear', 'cards', 'stack', 'tell', 'open10', 'box', 'chase',
+CSS = ['fonts', 'base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'tear', 'cards', 'stack', 'tell', 'open10', 'box', 'chase',
        'extras', 'binder', 'stats', 'modals', 'settings', 'devpanel', 'responsive']
 JS = ['utils', 'hooks', 'dev', 'config', 'storage', 'imagecache', 'lazylist', 'sound', 'music', 'particles', 'odds', 'sources',
       'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'games/packimg', 'state',
@@ -24,6 +25,11 @@ def read(p):
     return p.read_text(encoding='utf-8').replace('\r\n', '\n')
 
 
+def font(m):
+    data = base64.b64encode((SRC / 'fonts' / m.group(1)).read_bytes()).decode()
+    return f'url(data:font/woff2;base64,{data})'
+
+
 def build():
     out = []
     for line in read(SRC / 'shell.html').split('\n'):
@@ -31,6 +37,7 @@ def build():
             sub, names = MARKERS[line.strip()]
             for n in names:
                 s = read(SRC / sub / f'{n}.{sub}')
+                s = re.sub(r'url\(font:([\w.-]+)\)', font, s)   # src/fonts/NAME, built in
                 s = re.sub(r'(?m)^[ \t]+', '', s)   # indentation is for reading src/; the page doesn't need it (html`` drops it anyway)
                 out.append(s[:-1] if s.endswith('\n') else s)   # drop only the final newline; blank lines stay
         else:
