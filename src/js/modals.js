@@ -62,13 +62,18 @@ async function openPicker(){
       <div class="center" style="min-height:140px"><p class="err">Couldn't load the set list.</p><button class="btn" data-act="openpicker">Retry</button></div>`
   }
 }
+/* one set in the picker; features add to its row ('picker:row': completion, the favorite star) */
+const pickRow=s=>html`
+    <div class="pkr"><button class="pki${st.set&&st.set.id===s.id?' on':''}" data-set="${s.id}">
+      <span class="pkn">${s.name}</span><span class="pkm">${s.date||''} · ${s.total} cards${s.sub?' · '+s.sub:''}</span>
+    </button>${panels('picker:row',s,st.game)}</div>`;
 function drawPicker(){
   const l=$('#pkl');if(!l)return;const q=($('#pkq').value||'').trim().toLowerCase();
   const L=st.setList.filter(s=>!q||s.name.toLowerCase().includes(q)||String(s.sub||'').toLowerCase().includes(q)||String(s.id).toLowerCase()===q).slice(0,500);
-  l.innerHTML=L.length?html`${L.map(s=>html`
-    <button class="pki${st.set&&st.set.id===s.id?' on':''}" data-set="${s.id}">
-      <span class="pkn">${s.name}</span><span class="pkm">${s.date||''} · ${s.total} cards${s.sub?' · '+s.sub:''}</span>
-    </button>`)}`:html`<p class="dim" style="padding:0 12px">No sets match.</p>`;
+  /* not searching: sections above the full list ('picker:top': Favorites, Recent) */
+  const top=String(q?'':panels('picker:top',st.setList,st.game));
+  l.innerHTML=L.length?html`${raw(top)}${top?html`<h3 class="pks">All sets</h3>`:''}${L.map(pickRow)}`
+    :html`<p class="dim" style="padding:0 12px">No sets match.</p>`;
 }
 function ask(title,msg,ok){return new Promise(res=>{const m=$('#confirm');
   m.innerHTML=html`

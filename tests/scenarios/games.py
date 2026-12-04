@@ -56,7 +56,7 @@ async def s_pokemon(b):
         # set picker
         await p.click('#setbtn'); await p.wait_for_selector('.pki'); await p.wait_for_timeout(200)
         names = await p.locator('.pkn').all_inner_texts(); print('pkmn picker sets', names)
-        assert names == ['Journey Test', 'Rarity Pending'], names
+        assert names == ['Journey Test', 'Journey Test', 'Rarity Pending'], names   # Recent (the auto-picked set), then all sets
         await x.shot('11_picker')
         # set with missing rarities -> notice on the pack screen
         await p.click('.pki >> text=Rarity Pending')

@@ -651,6 +651,11 @@ display:flex;flex-direction:column;overflow:hidden}
 .pkl{overflow:auto;padding:0 8px 12px}
 .pki{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border-radius:12px;min-height:52px}
 .pki:hover,.pki.on{background:var(--panel2)}.pkn{font-weight:600}.pkm{font-size:12px;color:var(--dim)}
+.pkr{display:flex;align-items:center;gap:4px}.pkr .pki{flex:1;min-width:0}
+.pkpct{font-size:12px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;padding:0 4px}
+.pkfav{width:40px;height:40px;flex:none;border-radius:50%;font-size:20px;line-height:1;color:var(--dim)}
+.pkfav:hover{background:var(--panel2)}.pkfav.on{color:#ffd24a}
+.pks{margin:10px 12px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .dlg{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(420px,100%)}
 .dlg h3{margin:0 0 6px}.dlg p{color:var(--dim);margin:0}.dlg .actions{justify-content:flex-end;padding-bottom:0}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
@@ -1705,6 +1710,7 @@ putCache(ck,cards);
 if(tk!==st.token)return;
 st.set={game,id:meta.id,name:meta.name,logo:meta.logo||'',date:meta.date||'',cards};   /* date picks the Pokémon era template */
 if(!G.fixed){prefs.set[game]=pick?Object.assign({},meta,{pick}):meta;savePrefs()}
+emit('set:selected',st.set);
 st.loading=false;renderControls();renderStage();
 }catch(e){if(tk!==st.token)return;st.loading=false;st.err=e;renderControls();showError(e)}
 }
@@ -2934,6 +2940,56 @@ panel('stats',{order:70,html:()=>html`
 on('view:stats',showSaved);
 /* prefs.backup: when the last backup was made */
 savedPref('backup',objPref);
+/* ---------- set picker extras: completion, favorites, recent sets ----------
+Plugs into the picker through its panel slots: 'picker:row' (each set's completion and star) and 'picker:top'
+(Favorites and Recent above the full list, when not searching).
+- prefs.fav: set keys ('game:id') starred in the picker.
+- prefs.recent: set keys, the latest first (the last RECENT_MAX opened by hand or auto-picked).
+- prefs.sizes: {setKey: card count}, kept when a set opens, so completion matches the Binder before the set loads again. */
+const RECENT_MAX=15,RECENT_SHOW=5;
+const keyList=v=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'))]:undefined;
+savedPref('fav',keyList);
+savedPref('recent',v=>{const L=keyList(v);return L&&L.slice(0,RECENT_MAX)});
+savedPref('sizes',v=>{if(!isObj(v))return;for(const k in v)if(!(Number.isInteger(v[k])&&v[k]>0))delete v[k];return v});
+on('set:selected',set=>{
+if(GAMES[set.game].fixed)return;
+const sk=setKey(set);
+prefs.recent=[sk].concat((prefs.recent||[]).filter(k=>k!==sk)).slice(0,RECENT_MAX);
+(prefs.sizes||(prefs.sizes={}))[sk]=set.cards.length;
+savePrefs();
+});
+/* percent of the set owned, or null before the first pull */
+function setPct(g,s,col=COL[g+':'+s.id]){
+const sk=g+':'+s.id,own=Object.keys(col||{}).length,n=(prefs.sizes||{})[sk]||s.total||0;
+return own&&n?Math.min(100,Math.max(1,Math.floor(own/n*100))):null;   /* one card shows as 1%, not 0% */
+}
+panel('picker:row',{order:10,html:(s,g)=>{const p=setPct(g,s);return p==null?'':html`<span class="pkpct" title="Collected">${p}%</span>`}});
+panel('picker:row',{order:20,html:(s,g)=>{
+const sk=g+':'+s.id,on=(prefs.fav||[]).includes(sk);
+return html`
+<button class="pkfav${on?' on':''}" data-act="favset" data-sk="${sk}" aria-pressed="${on}"
+aria-label="${on?'Remove '+s.name+' from favorites':'Add '+s.name+' to favorites'}">${on?'★':'☆'}</button>`;
+}});
+/* the picker's own sets for these keys, in this order (a key whose set left the list is skipped) */
+function setsFor(keys,list,g){
+const by=new Map(list.map(s=>[g+':'+s.id,s]));
+return(keys||[]).map(k=>by.get(k)).filter(Boolean);
+}
+panel('picker:top',{order:10,html:(list,g)=>{
+const L=setsFor(prefs.fav,list,g);
+return L.length?html`<h3 class="pks">Favorites</h3>${L.map(pickRow)}`:'';
+}});
+panel('picker:top',{order:20,html:(list,g)=>{
+const L=setsFor(prefs.recent,list,g).slice(0,RECENT_SHOW);
+return L.length?html`<h3 class="pks">Recent</h3>${L.map(pickRow)}`:'';
+}});
+act({favset(b){
+const sk=b.dataset.sk,F=prefs.fav||[];
+prefs.fav=F.includes(sk)?F.filter(k=>k!==sk):F.concat(sk);savePrefs();
+const y=$('#pkl').scrollTop;drawPicker();$('#pkl').scrollTop=y;
+const nb=$(`[data-act=favset][data-sk="${CSS.escape(sk)}"]`);if(nb)nb.focus();
+}});
+expose({setPct,setsFor});
 /* ---------- zoom, tilt, picker, confirm ---------- */
 function bindTilt(el){
 const tg=$('.tilt',el)||el;
@@ -2998,13 +3054,18 @@ if(l)l.innerHTML=html`
 <div class="center" style="min-height:140px"><p class="err">Couldn't load the set list.</p><button class="btn" data-act="openpicker">Retry</button></div>`
 }
 }
+/* one set in the picker; features add to its row ('picker:row': completion, the favorite star) */
+const pickRow=s=>html`
+<div class="pkr"><button class="pki${st.set&&st.set.id===s.id?' on':''}" data-set="${s.id}">
+<span class="pkn">${s.name}</span><span class="pkm">${s.date||''} · ${s.total} cards${s.sub?' · '+s.sub:''}</span>
+</button>${panels('picker:row',s,st.game)}</div>`;
 function drawPicker(){
 const l=$('#pkl');if(!l)return;const q=($('#pkq').value||'').trim().toLowerCase();
 const L=st.setList.filter(s=>!q||s.name.toLowerCase().includes(q)||String(s.sub||'').toLowerCase().includes(q)||String(s.id).toLowerCase()===q).slice(0,500);
-l.innerHTML=L.length?html`${L.map(s=>html`
-<button class="pki${st.set&&st.set.id===s.id?' on':''}" data-set="${s.id}">
-<span class="pkn">${s.name}</span><span class="pkm">${s.date||''} · ${s.total} cards${s.sub?' · '+s.sub:''}</span>
-</button>`)}`:html`<p class="dim" style="padding:0 12px">No sets match.</p>`;
+/* not searching: sections above the full list ('picker:top': Favorites, Recent) */
+const top=String(q?'':panels('picker:top',st.setList,st.game));
+l.innerHTML=L.length?html`${raw(top)}${top?html`<h3 class="pks">All sets</h3>`:''}${L.map(pickRow)}`
+:html`<p class="dim" style="padding:0 12px">No sets match.</p>`;
 }
 function ask(title,msg,ok){return new Promise(res=>{const m=$('#confirm');
 m.innerHTML=html`
