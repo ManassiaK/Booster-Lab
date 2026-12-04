@@ -10,6 +10,7 @@
     justify-content:flex-start;margin-top:5px;gap:4px}.bulkbar .chip{padding:2px 8px;font-size:11px}
   .bbctl .seg button{min-height:30px;padding:4px 10px;font-size:12px}.bbctl .btn{min-height:34px;padding:5px 14px}
   .binder{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+  .bfilt input[type=search],.bfilt select{font-size:16px}   /* under 16px, iPhone Safari zooms in on focus */
   .tag{font-size:10px}
   table.odds{font-size:12px}.odds th{font-size:11px;padding:6px 3px}.odds td{padding:8px 3px}.bars{min-width:40px}
 }
