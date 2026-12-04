@@ -137,6 +137,8 @@ background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 .45cqw,rgba(0,
 linear-gradient(180deg,rgba(0,0,0,.3),rgba(255,255,255,.14) 40%,rgba(255,255,255,.04) 60%,rgba(0,0,0,.34))}
 .pf.flat .pseal.t{height:6.6%;box-shadow:0 .5cqw .8cqw rgba(0,0,0,.4)}.pf.flat .pseal.b{height:6.6%;box-shadow:0 -.5cqw .8cqw rgba(0,0,0,.4)}
 .pf.flat .pperf{opacity:.28}.pf.flat .pfine{display:none}
+/* the game's logo (pack.js brandImg), placed by each game's CSS where a real pack has it */
+.pbrand img{object-fit:contain;filter:drop-shadow(0 .7cqw 1.2cqw rgba(0,0,0,.55))}
 /* ---------- Noctara: theme colors, pack wrapper, card frames (the cards are drawn in code) ---------- */
 body[data-game=orig]{--g1:#2bb39a;--g2:#14213a}
 /* Noctara: original. Matte charcoal and teal, embossed geometric border, foil-stamped procedural sigil, faint stars */
@@ -254,6 +256,7 @@ font:700 3.5cqw/1 Sora,system-ui,sans-serif;letter-spacing:.05em;box-shadow:0 -.
 .g-pkmn .pband b{display:grid;place-items:center;width:5.8cqw;height:5.8cqw;border:.5cqw solid #fff;border-radius:50%;font-size:3.1cqw;letter-spacing:0}
 .g-pkmn .pband i{position:absolute;right:0;top:0;bottom:0;width:16%;background:#e5352b;clip-path:polygon(30% 0,100% 0,100% 100%,0 100%)}
 .g-pkmn .pbadge{display:none}
+.g-pkmn .pbrand{left:7%;right:7%;top:8.6%;height:23%}
 /* Pokémon: the fallback until the real back loads (games/pkmn.js `back`).
 An original back in Pokémon-like colors (deep blue, sky-blue glow, gold sparkle). Deliberately no ball, logo or swirl from the real back. */
 body[data-game=pkmn] .back{background:
@@ -271,7 +274,7 @@ and fades into it. Count top left, set symbol in a pale disc top right, the set'
 .pf.g-mtg{--gl:.3;--cr:.2;background:#1b2740}
 .g-mtg .tint{inset:0;overflow:hidden}.g-mtg .tint img{transform:scale(8);filter:saturate(1.25) brightness(.62)}
 .g-mtg .vig{inset:0;background:linear-gradient(180deg,rgba(6,9,20,.62),rgba(6,9,20,.3) 26%,rgba(6,9,20,.34) 68%,rgba(6,9,20,.74))}
-.g-mtg .art{left:0;right:0;top:20%;height:46%;
+.g-mtg .art{left:0;right:0;top:27%;height:41%;
 -webkit-mask:radial-gradient(ellipse 62% 50% at 50% 50%,#000 50%,transparent 100%);
 mask:radial-gradient(ellipse 62% 50% at 50% 50%,#000 50%,transparent 100%)}
 .g-mtg .art img{object-position:50% 30%}
@@ -290,6 +293,9 @@ font:700 4.9cqw/1 Sora,system-ui,sans-serif;letter-spacing:.1em;box-shadow:inset
 .g-mtg.pt-collector .vig{background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.5) 26%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.88))}
 .g-mtg.pt-collector .ptype{background:linear-gradient(100deg,#f6e2a6,#c8962f 45%,#f3d27a);color:#1c1305;font-size:4.2cqw}
 .g-mtg.pt-collector .pcol{display:none}
+/* the logo is dark on a light page: inverted to white, and turned back so its orange stays orange */
+.g-mtg .pbrand{left:13%;right:13%;top:17.2%;height:11.4%}
+.g-mtg .pbrand img{filter:invert(1) hue-rotate(180deg) brightness(1.15) drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.6))}
 /* ---------- Yu-Gi-Oh!: theme colors, pack wrapper, card back ---------- */
 body[data-game=ygo]{--g1:#7a45e0;--g2:#10204a}
 /* Yu-Gi-Oh!: the real pack front (YGOPRODeck's set_image) printed on the wrapper with a holographic sheen. Under it,
@@ -308,6 +314,7 @@ color:transparent;text-shadow:none;filter:drop-shadow(0 0 1.6cqw rgba(255,150,40
 .pf.g-ygo.nm-l .pname{font-size:6.2cqw}.pf.g-ygo.nm-xl .pname{font-size:4.8cqw}
 .g-ygo .pper{left:6%;bottom:8.6%;text-align:left;font:700 3.7cqw/1.12 Georgia,serif;font-variant:small-caps;text-shadow:0 .3cqw .6cqw #000}
 .g-ygo .pbadge{display:none}
+.g-ygo .pbrand{left:20%;right:20%;bottom:25.5%;height:12.5%}
 .g-ygo .print{inset:0}.g-ygo .print img{object-position:50% 50%}
 .g-ygo .holo2{inset:0;mix-blend-mode:color-dodge;opacity:.8;
 background:linear-gradient(125deg,transparent 28%,rgba(110,200,255,.24) 40%,rgba(255,110,230,.22) 50%,rgba(255,236,120,.2) 60%,transparent 72%) 0 0/220% 220%;
@@ -1905,11 +1912,11 @@ return o
 sharper but refuses requests from other pages. The original CSS back in games/pkmn.css shows until it loads. */
 back:'https://images.pokemontcg.io/back.png',
 art:c=>c.img,   /* the pack wrapper shows a whole card */
-flat:1,
+flat:1,brand:'https://upload.wikimedia.org/wikipedia/commons/1/1a/Pok%C3%A9mon_Trading_Card_Game_logo.svg',   /* Wikimedia Commons */
 /* like a real pack: art over a bright burst, curved color bands in the corners running into the crimps, a white arch
 at the top, the set's logo low down and a black band with the card count */
 wrapper:(set,f,art,T,n)=>html`
-<div class="burst"></div>${art}<div class="psw"></div><div class="parch"></div>
+<div class="burst"></div>${art}<div class="psw"></div><div class="parch"></div><div class="pbrand">${brandImg('pkmn')}</div>
 <i class="spk" style="left:13%;top:19%"></i>
 <i class="spk" style="left:79%;top:16%;animation-delay:-.8s"></i>
 <i class="spk" style="left:84%;top:52%;width:3.5cqw;animation-delay:-1.6s"></i>
@@ -1954,11 +1961,11 @@ return o}).filter(c=>c.img)},
 /* the real card back: Scryfall's standard back (the card_back_id on nearly every card), loaded at runtime */
 back:'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg',
 art:c=>c.art||'',   /* the art crop */
-flat:1,
+flat:1,brand:'https://upload.wikimedia.org/wikipedia/commons/a/ad/Magic_the_Gathering_2017.svg',   /* Wikimedia Commons */
 /* like a real pack: a matte wrapper in one color taken from the art, the count top left, the set symbol in a disc top
 right, the art in the middle fading into the wrapper, the set's name and a band with the pack type */
 wrapper:(set,f,art,T)=>html`
-${f&&f.u?html`<div class="tint"><img alt="" data-nofb data-src="${f.u}"></div>`:''}<div class="vig"></div>${art}
+${f&&f.u?html`<div class="tint"><img alt="" data-nofb data-src="${f.u}"></div>`:''}<div class="vig"></div>${art}<div class="pbrand">${brandImg('mtg')}</div>
 <div class="pmed">${set.logo?html`<i class="picon" data-mask="${set.logo}"></i>`:''}</div>
 <div class="pname">${set.name}</div><div class="ptype">${T.name.toUpperCase()}</div>`
 };
@@ -1999,11 +2006,12 @@ back:'https://img.yugipedia.com/e/e5/Back-EN.png',
 ar:'59/86',   /* its cards are the narrower Japanese size (59 x 86 mm, not 63 x 88): the art fits the frame uncut (owner, 2026-12-04) */
 art:c=>c.art||'',   /* the cropped art */
 packClass:set=>set.logo?' printed':'',   /* the set's own image printed on the wrapper */
-flat:1,
+flat:1,brand:'https://upload.wikimedia.org/wikipedia/commons/2/21/Yu-Gi-Oh%21.png',   /* Wikimedia Commons; the set's own pack image has the logo already */
 /* like a real pack: bare silver crimps, full-bleed art, an edition box top right, the set's name low down and the
 count bottom left. The set's own pack image, when there is one, is printed over all of it. */
 wrapper:(set,f,art,T,n)=>html`
 <div class="rays"></div>${art}<div class="shade"></div><div class="ped">ENGLISH EDITION</div><div class="p1st">1st Edition</div>
+<div class="pbrand">${brandImg('ygo')}</div>
 <div class="pname">${set.name}</div><div class="pper">${n} Cards<br>Per Pack</div>
 ${set.logo?html`<div class="print"><img alt="" data-nofb data-src="${set.logo}"></div>`:''}<div class="holo2"></div>`
 };
@@ -2265,6 +2273,10 @@ line:T.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
 return{top:P([...top,...tear.slice().reverse(),[0,Y-1]]),body:P([[0,Y+1],...tear.map(p=>[p[0],p[1]-.35]),...bot]),
 line:tear.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
 }
+/* A game's own logo on its wrapper (owner, 2026-12-04: "Remove the no logos rule, add logos to the packs"): the
+descriptor's `brand` is an image address, loaded at runtime like the card backs and never embedded in this file.
+If it can't load the image is dropped (data-nofb) and the wrapper just has no logo. */
+function brandImg(g){const u=GAMES[g].brand;return u?html`<img alt="" data-nofb data-src="${u}">`:''}
 function wrinkles(r){
 const g=[];for(let i=0;i<7;i++){const p=4+r()*88,w=.5+r()*1.2,a=(90+(r()-.5)*26).toFixed(1);
 const at=k=>(p+w*k).toFixed(1)+'%';

@@ -5,7 +5,7 @@ body[data-game=mtg]{--g1:#c97a34;--g2:#2e1c3d}
 .pf.g-mtg{--gl:.3;--cr:.2;background:#1b2740}
 .g-mtg .tint{inset:0;overflow:hidden}.g-mtg .tint img{transform:scale(8);filter:saturate(1.25) brightness(.62)}
 .g-mtg .vig{inset:0;background:linear-gradient(180deg,rgba(6,9,20,.62),rgba(6,9,20,.3) 26%,rgba(6,9,20,.34) 68%,rgba(6,9,20,.74))}
-.g-mtg .art{left:0;right:0;top:20%;height:46%;
+.g-mtg .art{left:0;right:0;top:27%;height:41%;
   -webkit-mask:radial-gradient(ellipse 62% 50% at 50% 50%,#000 50%,transparent 100%);
   mask:radial-gradient(ellipse 62% 50% at 50% 50%,#000 50%,transparent 100%)}
 .g-mtg .art img{object-position:50% 30%}
@@ -24,3 +24,6 @@ body[data-game=mtg]{--g1:#c97a34;--g2:#2e1c3d}
 .g-mtg.pt-collector .vig{background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.5) 26%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.88))}
 .g-mtg.pt-collector .ptype{background:linear-gradient(100deg,#f6e2a6,#c8962f 45%,#f3d27a);color:#1c1305;font-size:4.2cqw}
 .g-mtg.pt-collector .pcol{display:none}
+/* the logo is dark on a light page: inverted to white, and turned back so its orange stays orange */
+.g-mtg .pbrand{left:13%;right:13%;top:17.2%;height:11.4%}
+.g-mtg .pbrand img{filter:invert(1) hue-rotate(180deg) brightness(1.15) drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.6))}

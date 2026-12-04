@@ -16,6 +16,7 @@ body[data-game=ygo]{--g1:#7a45e0;--g2:#10204a}
 .pf.g-ygo.nm-l .pname{font-size:6.2cqw}.pf.g-ygo.nm-xl .pname{font-size:4.8cqw}
 .g-ygo .pper{left:6%;bottom:8.6%;text-align:left;font:700 3.7cqw/1.12 Georgia,serif;font-variant:small-caps;text-shadow:0 .3cqw .6cqw #000}
 .g-ygo .pbadge{display:none}
+.g-ygo .pbrand{left:20%;right:20%;bottom:25.5%;height:12.5%}
 .g-ygo .print{inset:0}.g-ygo .print img{object-position:50% 50%}
 .g-ygo .holo2{inset:0;mix-blend-mode:color-dodge;opacity:.8;
   background:linear-gradient(125deg,transparent 28%,rgba(110,200,255,.24) 40%,rgba(255,110,230,.22) 50%,rgba(255,236,120,.2) 60%,transparent 72%) 0 0/220% 220%;

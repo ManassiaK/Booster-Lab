@@ -59,3 +59,5 @@
       linear-gradient(180deg,rgba(0,0,0,.3),rgba(255,255,255,.14) 40%,rgba(255,255,255,.04) 60%,rgba(0,0,0,.34))}
 .pf.flat .pseal.t{height:6.6%;box-shadow:0 .5cqw .8cqw rgba(0,0,0,.4)}.pf.flat .pseal.b{height:6.6%;box-shadow:0 -.5cqw .8cqw rgba(0,0,0,.4)}
 .pf.flat .pperf{opacity:.28}.pf.flat .pfine{display:none}
+/* the game's logo (pack.js brandImg), placed by each game's CSS where a real pack has it */
+.pbrand img{object-fit:contain;filter:drop-shadow(0 .7cqw 1.2cqw rgba(0,0,0,.55))}

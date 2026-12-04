@@ -35,11 +35,12 @@ GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
   ar:'59/86',   /* its cards are the narrower Japanese size (59 x 86 mm, not 63 x 88): the art fits the frame uncut (owner, 2026-12-04) */
   art:c=>c.art||'',   /* the cropped art */
   packClass:set=>set.logo?' printed':'',   /* the set's own image printed on the wrapper */
-  flat:1,
+  flat:1,brand:'https://upload.wikimedia.org/wikipedia/commons/2/21/Yu-Gi-Oh%21.png',   /* Wikimedia Commons; the set's own pack image has the logo already */
   /* like a real pack: bare silver crimps, full-bleed art, an edition box top right, the set's name low down and the
      count bottom left. The set's own pack image, when there is one, is printed over all of it. */
   wrapper:(set,f,art,T,n)=>html`
     <div class="rays"></div>${art}<div class="shade"></div><div class="ped">ENGLISH EDITION</div><div class="p1st">1st Edition</div>
+    <div class="pbrand">${brandImg('ygo')}</div>
     <div class="pname">${set.name}</div><div class="pper">${n} Cards<br>Per Pack</div>
     ${set.logo?html`<div class="print"><img alt="" data-nofb data-src="${set.logo}"></div>`:''}<div class="holo2"></div>`
 };

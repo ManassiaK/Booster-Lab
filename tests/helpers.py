@@ -136,7 +136,7 @@ async def handle(route, calls=None, fail=None):
             data = {'Phantom Test': yg_cards, 'Shiny Showcase': yg_shiny}.get(q.get('cardset', [''])[0])
             assert data is not None, q
             return await route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps({'data': data}))
-    if any(h in u.netloc for h in ['images.pokemontcg.io', 'images.scrydex.com', 'cards.scryfall.io', 'svgs.scryfall.io', 'backs.scryfall.io', 'img.yugipedia.com']):
+    if any(h in u.netloc for h in ['images.pokemontcg.io', 'images.scrydex.com', 'cards.scryfall.io', 'svgs.scryfall.io', 'backs.scryfall.io', 'img.yugipedia.com', 'upload.wikimedia.org']):
         return await route.fulfill(status=200, headers=cors, content_type='image/png', body=img_for(url))
     if 'images.ygoprodeck.com' in u.netloc:
         # no CORS header: page must fall back to direct <img>

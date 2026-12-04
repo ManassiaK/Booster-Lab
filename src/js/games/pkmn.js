@@ -33,11 +33,11 @@ GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
      sharper but refuses requests from other pages. The original CSS back in games/pkmn.css shows until it loads. */
   back:'https://images.pokemontcg.io/back.png',
   art:c=>c.img,   /* the pack wrapper shows a whole card */
-  flat:1,
+  flat:1,brand:'https://upload.wikimedia.org/wikipedia/commons/1/1a/Pok%C3%A9mon_Trading_Card_Game_logo.svg',   /* Wikimedia Commons */
   /* like a real pack: art over a bright burst, curved color bands in the corners running into the crimps, a white arch
      at the top, the set's logo low down and a black band with the card count */
   wrapper:(set,f,art,T,n)=>html`
-    <div class="burst"></div>${art}<div class="psw"></div><div class="parch"></div>
+    <div class="burst"></div>${art}<div class="psw"></div><div class="parch"></div><div class="pbrand">${brandImg('pkmn')}</div>
     <i class="spk" style="left:13%;top:19%"></i>
     <i class="spk" style="left:79%;top:16%;animation-delay:-.8s"></i>
     <i class="spk" style="left:84%;top:52%;width:3.5cqw;animation-delay:-1.6s"></i>

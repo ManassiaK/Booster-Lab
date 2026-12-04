@@ -43,6 +43,10 @@ function packCut(seed,flat){
   return{top:P([...top,...tear.slice().reverse(),[0,Y-1]]),body:P([[0,Y+1],...tear.map(p=>[p[0],p[1]-.35]),...bot]),
     line:tear.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
 }
+/* A game's own logo on its wrapper (owner, 2026-12-04: "Remove the no logos rule, add logos to the packs"): the
+   descriptor's `brand` is an image address, loaded at runtime like the card backs and never embedded in this file.
+   If it can't load the image is dropped (data-nofb) and the wrapper just has no logo. */
+function brandImg(g){const u=GAMES[g].brand;return u?html`<img alt="" data-nofb data-src="${u}">`:''}
 function wrinkles(r){
   const g=[];for(let i=0;i<7;i++){const p=4+r()*88,w=.5+r()*1.2,a=(90+(r()-.5)*26).toFixed(1);
     const at=k=>(p+w*k).toFixed(1)+'%';
