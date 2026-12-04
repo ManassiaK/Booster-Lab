@@ -58,3 +58,29 @@ async def s_binder_search(b):
         await p.evaluate('() => { const B = window.__bps; B.st.bfl.sk = "other:set"; B.renderBinder() }')   # as if the set changed
         check(await p.input_value('#bq') == '' and await p.locator('#bgrid .bc').count() == 150, 'a new set starts with no filters')
         return x.errors
+
+
+async def s_big_binder(b):
+    """A 600-card set draws its Binder in chunks of 120 as you scroll (images only for what's drawn); a filter that
+    leaves fewer than 400 cards draws them all at once; the count still covers every card."""
+    async with Ctx(b) as x:
+        await x.go(SEED_COL); p = x.p
+        await p.evaluate('''() => { const B = window.__bps, cards = [];
+          for (let i = 0; i < 4; i++) for (const c of B.OSET.cards) cards.push(Object.assign({}, c, {k: c.k + 'x' + i, num: String(cards.length + 1)}));
+          return B.selectSet('orig', {id: 'big', name: 'Big set', cards}) }''')
+        await p.click('[data-tab=binder]'); await p.wait_for_selector('#bgrid .bc')
+        first = await p.evaluate('({n: document.querySelectorAll("#bgrid .bc").length, drawn: document.querySelector("#bgrid").dataset.drawn, head: document.querySelector(".bt p").innerText})')
+        print('big binder at first:', first)
+        check(first['n'] == 120 and first['drawn'] == '120' and 'of 600' in first['head'], first)
+        await p.evaluate('window.scrollTo(0, document.body.scrollHeight)')
+        await p.wait_for_function('document.querySelectorAll("#bgrid .bc").length >= 240', timeout=5000)
+        n2 = await p.locator('#bgrid .bc').count(); check(240 <= n2 < 600, f'scrolling draws the next chunk: {n2}')
+        for _ in range(12):
+            await p.evaluate('window.scrollTo(0, document.body.scrollHeight)'); await p.wait_for_timeout(250)
+        check(await p.locator('#bgrid .bc').count() == 600 and await p.locator('.lazysen').count() == 0, 'all drawn at the end')
+        await p.select_option('[data-bsel=""]', 'Common')
+        n = await p.locator('#bgrid .bc').count(); shown = await p.inner_text('#bshown')
+        check(n == 192 and shown == 'Showing 192 of 600' and await p.locator('.lazysen').count() == 0, (n, shown))
+        await p.select_option('[data-bsel=""]', '')
+        check(await p.locator('#bgrid .bc').count() == 120, 'back to chunks when the filter is cleared')
+        return x.errors

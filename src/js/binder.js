@@ -36,9 +36,7 @@ function binderCards(set,col){
   return L;
 }
 const filtering=F=>!!(F.q.trim()||F.r||F.d||Object.values(F.f).some(Boolean));
-function gridHTML(set,col,ck){
-  const L=binderCards(set,col);
-  if(L.length)return html`${L.map(c=>pocket(c,col,ck))}`;
+function emptyHTML(set){
   const why=filtering(bfl(set))?'No cards match these filters.':st.bf==='own'?'No cards yet. Open a pack!':'You have every card in this set.';
   return html`<p class="dim">${why}</p>`;
 }
@@ -56,11 +54,13 @@ function filterHTML(set){
       <button class="btn bclear" data-act="bclear" ${filtering(F)?'':'hidden'}>Clear filters</button>
     </div>`;
 }
-/* after a filter changes: just the grid, the "showing" count and the Clear button */
+/* after a filter changes: just the grid, the "showing" count and the Clear button. A big set draws in chunks as you
+   scroll (lazylist.js). */
 function drawGrid(){
   const set=st.set,col=setCol(set),ch=chaseOf(set),ck=ch&&!ch.got?ch.k:null,g=$('#bgrid');if(!g)return;
-  g.innerHTML=gridHTML(set,col,ck);hydrate(g);
-  const F=bfl(set),n=$$('.bc',g).length,sh=$('#bshown'),cl=$('.bclear');
+  const L=binderCards(set,col);
+  if(L.length)lazyFill(g,L,c=>pocket(c,col,ck));else{lazyFill(g,[],()=>'');g.innerHTML=emptyHTML(set)}
+  const F=bfl(set),n=L.length,sh=$('#bshown'),cl=$('.bclear');
   if(sh)sh.textContent=filtering(F)?`Showing ${n} of ${set.cards.length}`:'';
   if(cl)cl.hidden=!filtering(F);
 }

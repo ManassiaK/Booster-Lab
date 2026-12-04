@@ -128,3 +128,4 @@ act({
 });
 shortcut('c','Choose a set',()=>pressAct('openpicker'));
 shortcut('m','Mute or unmute',()=>{ACT.mute()});
+expose({selectSet});
