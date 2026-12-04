@@ -25,8 +25,8 @@ async def u_binder_filters(p):
       out.facets = B.facetsOf(S).map(f => f.label + ':' + f.vals.length);
       out.rarities = B.rarities(S);
       [st.bf, st.bs, st.bfl] = keep; return out }''')
-    check(r == {'all': 150, 'name': ['Cinderwick Fox'], 'num': True, 'rare': 24, 'dupes': ['o1', 'o14'], 'ember': 25,
-                'emberEpic': 2, 'stale': 150, 'ownDupes': 2, 'missDupes': 0, 'facets': ['Element:6', 'Type:' + str(r['facets'][1].split(':')[1])],
+    check(r == {'all': 250, 'name': ['Cinderwick Fox'], 'num': True, 'rare': 42, 'dupes': ['o1', 'o14'], 'ember': 42,
+                'emberEpic': 3, 'stale': 250, 'ownDupes': 2, 'missDupes': 0, 'facets': ['Element:6', 'Type:' + str(r['facets'][1].split(':')[1])],
                 'rarities': ['Common', 'Uncommon', 'Rare', 'Epic', 'Ultra', 'Secret']}, r)
 
 
@@ -36,27 +36,27 @@ async def s_binder_search(b):
     async with Ctx(b) as x:
         await x.go(SEED_COL); p = x.p
         await p.click('[data-tab=binder]'); await p.wait_for_selector('#bq')
-        check(await p.locator('#bgrid .bc').count() == 150, 'all 150 pockets')
+        check(await p.locator('#bgrid .bc').count() == 250, 'all 250 pockets')
         await p.click('#bq'); await p.keyboard.type('fox', delay=30)
         n = await p.locator('#bgrid .bc').count()
         focus = await p.evaluate('document.activeElement && document.activeElement.id')
         shown = await p.inner_text('#bshown')
-        check(1 <= n < 150 and focus == 'bq' and shown == f'Showing {n} of 150', (n, focus, shown))
+        check(1 <= n < 250 and focus == 'bq' and shown == f'Showing {n} of 250', (n, focus, shown))
         await p.fill('#bq', '')
         await p.select_option('[data-bsel=el]', 'Ember'); await p.check('[data-bdup]')
         keys = await p.eval_on_selector_all('#bgrid .bc', 'els => els.map(e => e.dataset.k)')
         check(keys == ['o1'], f'Ember duplicates: {keys}')
         await x.shot('41_binder_filters', el='section')
         await p.uncheck('[data-bdup]'); await p.select_option('[data-bsel=el]', 'Tide'); await p.select_option('[data-bsel=""]', 'Secret')
-        check(await p.locator('#bgrid .bc').count() == 2, 'Tide Secrets: 2')
+        check(await p.locator('#bgrid .bc').count() == 4, 'Tide Secrets: 4')
         await p.fill('#bq', 'zzzz')
         check('No cards match' in await p.inner_text('#bgrid'), 'the empty message')
         await p.click('[data-act=bclear]')
-        check(await p.locator('#bgrid .bc').count() == 150 and await p.input_value('#bq') == '', 'Clear filters resets everything')
+        check(await p.locator('#bgrid .bc').count() == 250 and await p.input_value('#bq') == '', 'Clear filters resets everything')
         check(await p.is_hidden('[data-act=bclear]'), 'Clear hides again')
         await p.fill('#bq', 'fox')
         await p.evaluate('() => { const B = window.__bps; B.st.bfl.sk = "other:set"; B.renderBinder() }')   # as if the set changed
-        check(await p.input_value('#bq') == '' and await p.locator('#bgrid .bc').count() == 150, 'a new set starts with no filters')
+        check(await p.input_value('#bq') == '' and await p.locator('#bgrid .bc').count() == 250, 'a new set starts with no filters')
         return x.errors
 
 
@@ -66,7 +66,7 @@ async def s_big_binder(b):
     async with Ctx(b) as x:
         await x.go(SEED_COL); p = x.p
         await p.evaluate('''() => { const B = window.__bps, cards = [];
-          for (let i = 0; i < 4; i++) for (const c of B.OSET.cards) cards.push(Object.assign({}, c, {k: c.k + 'x' + i, num: String(cards.length + 1)}));
+          for (let i = 0; i < 4; i++) for (const c of B.OSET.cards.slice(0, 150)) cards.push(Object.assign({}, c, {k: c.k + 'x' + i, num: String(cards.length + 1)}));
           return B.selectSet('orig', {id: 'big', name: 'Big set', cards}) }''')
         await p.click('[data-tab=binder]'); await p.wait_for_selector('#bgrid .bc')
         first = await p.evaluate('({n: document.querySelectorAll("#bgrid .bc").length, drawn: document.querySelector("#bgrid").dataset.drawn, head: document.querySelector(".bt p").innerText})')
@@ -80,7 +80,7 @@ async def s_big_binder(b):
         check(await p.locator('#bgrid .bc').count() == 600 and await p.locator('.lazysen').count() == 0, 'all drawn at the end')
         await p.select_option('[data-bsel=""]', 'Common')
         n = await p.locator('#bgrid .bc').count(); shown = await p.inner_text('#bshown')
-        check(n == 192 and shown == 'Showing 192 of 600' and await p.locator('.lazysen').count() == 0, (n, shown))
+        check(n == 208 and shown == 'Showing 208 of 600' and await p.locator('.lazysen').count() == 0, (n, shown))   # 52 Commons in the first 150 cards, x4: under 400, so drawn at once
         await p.select_option('[data-bsel=""]', '')
         check(await p.locator('#bgrid .bc').count() < 600, 'back to chunks when the filter is cleared')
         return x.errors

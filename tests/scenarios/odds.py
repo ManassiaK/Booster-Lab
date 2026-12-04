@@ -70,9 +70,12 @@ async def u_unknown_rarities(p):
 
 
 async def u_noctara_set(p):
-    """150 cards; the 78 original cards keep their keys and names; tier 4 is Epic; Secrets are numbered past /138."""
+    """250 cards (owner, 2026-12-03); the earlier cards keep their keys and names (o1-o150, then o151-o250 in element
+    order); tier 4 is Epic; Secrets are numbered past /228; 41-42 cards per element."""
     g = await p.evaluate('''(C => ({n: C.length, keys: new Set(C.map(c => c.k)).size, nums: new Set(C.map(c => c.num)).size, tiers: [1,2,3,4,5,6].map(t => C.filter(c => c.tier === t).length),
-      o1: C.find(c => c.k === 'o1').name, o72: C.find(c => c.k === 'o72').name, o73: C.find(c => c.k === 'o73').name, o78: C.find(c => c.k === 'o78').name, last: C.find(c => c.num === '150').numL,
+      o1: C.find(c => c.k === 'o1').name, o72: C.find(c => c.k === 'o72').name, o73: C.find(c => c.k === 'o73').name, o78: C.find(c => c.k === 'o78').name, o150: C.find(c => c.k === 'o150').name, o151: C.find(c => c.k === 'o151').name,
+      o250: C.find(c => c.k === 'o250').name, last: C.find(c => c.num === '250').numL, els: [...new Set(C.map(c => c.el))].map(e => C.filter(c => c.el === e).length),
       epic: C.find(c => c.tier === 4).rarity}))(window.__bps.OSET.cards)''')
-    check(g == {'n': 150, 'keys': 150, 'nums': 150, 'tiers': [48, 36, 24, 12, 18, 12], 'o1': 'Cinderwick Fox', 'o72': 'Aurel, Crown of Noon', 'o73': 'Sunmaw Ascendant',
-                'o78': 'The Endless Morning', 'last': '150/138', 'epic': 'Epic'}, f'the 78 original cards keep their keys; tier 4 is Epic: {g}')
+    check(g == {'n': 250, 'keys': 250, 'nums': 250, 'tiers': [78, 60, 42, 18, 30, 22], 'o1': 'Cinderwick Fox', 'o72': 'Aurel, Crown of Noon', 'o73': 'Sunmaw Ascendant',
+                'o78': 'The Endless Morning', 'o150': 'Crown of First Light', 'o151': 'Tinder Gecko', 'o250': 'Elysia, Light Eternal',
+                'last': '250/228', 'els': [42, 42, 42, 42, 41, 41], 'epic': 'Epic'}, f'the earlier cards keep their keys; tier 4 is Epic: {g}')

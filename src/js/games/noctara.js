@@ -9,32 +9,62 @@ const ODATA={
       'Forge-Tender|Artisan','Blazeback Boar|Beast','Ember Choir|Spirit','Pyre Warden|Knight','The Last Kindling|Relic',
       'Furnace-Heart Drake|Dragon','Sunmaw, the Red Hunger|Titan','Sunmaw Ascendant|Titan','Sparkling Newt|Beast','Coal Urchin|Fiend',
       'Hearth Mouse|Beast','Bellows Golem|Construct','Cinder Monk|Mage','Lava Strider|Beast','Flarecrest Hawk|Bird','Brazier Knight|Knight',
-      'Phoenix Hatchling|Bird','Magma Leviathan|Dragon','Ignis, the Ninth Flame|Titan','Crown of Cinders|Relic'],
+      'Phoenix Hatchling|Bird','Magma Leviathan|Dragon','Ignis, the Ninth Flame|Titan','Crown of Cinders|Relic',
+      /* added 2026-12-03 (o151-o250) */
+      'Tinder Gecko|Beast','Wickling|Spirit','Ashfeather Wren|Bird','Clinker Crab|Crustacean','Scorchling|Fiend',
+      'Kindle Priest|Mage','Ember Courier|Wanderer','Slagback Tortoise|Beast','Bonfire Dancer|Spirit','Crucible Smith|Artisan',
+      'Flamewing Gryphon|Beast','Searing Lancer|Knight','Hearthfire Matron|Mage','Caldera Wyrm|Dragon','Pyroclast Colossus|Giant',
+      'Vesperra, Ember Queen|Titan','The Undying Coal|Relic'],
   Tide:['Brinefin|Fish','Kelp Lurker|Horror','Tidepool Sprite|Spirit','Saltglass Crab|Crustacean','Fogbell Ray|Fish',
       'Drowned Bellringer|Spirit','Current Weaver|Mage','Pearl Diver|Wanderer','Leviathan Calf|Beast','Abyssal Lantern|Relic',
       'Moonwake Serpent|Dragon','Thalassa, Deep Mother|Titan','The Sunken Crown|Relic','Driftling|Spirit','Barnacle Hermit|Crustacean',
       'Gullwing Pup|Bird','Riptide Eel|Fish','Coral Sentinel|Construct','Mistveil Siren|Spirit','Wavebreaker Captain|Wanderer',
-      'Tidecaller Oracle|Mage','Glasswater Kraken|Horror','Maelstrom Wyrm|Dragon','Nereth, Tide Unbound|Titan','The Drowned Bell|Relic'],
+      'Tidecaller Oracle|Mage','Glasswater Kraken|Horror','Maelstrom Wyrm|Dragon','Nereth, Tide Unbound|Titan','The Drowned Bell|Relic',
+      /* added 2026-12-03 (o151-o250) */
+      'Ripplet|Spirit','Sandpiper Chick|Bird','Bubbler Snail|Beast','Inkcap Squid|Fish','Shoal Minnow|Fish',
+      'Netmender|Wanderer','Lighthouse Keeper|Keeper','Brackish Toad|Beast','Seafoam Nymph|Spirit','Harpoon Corsair|Wanderer',
+      'Reefback Turtle|Beast','Undertow Witch|Mage','Stormsurge Narwhal|Beast','Trenchlight Angler|Horror',
+      'Tsunari Leviathan|Dragon','Okeanis, Pearl Empress|Titan','The Tideglass Chalice|Relic'],
   Grove:['Mossling|Spirit','Thornback Hare|Beast','Sporecap|Fungus','Barkskin Toad|Beast','Seedwhisper|Spirit','Rootcaller|Druid',
       'Hollow Stag|Beast','Bramble Knight|Knight','Elder Sap|Treant','Verdant Colossus|Giant','Bloomtide Dryad|Spirit',
       'Yggra, Heartwood|Titan','The First Seed|Relic','Acorn Imp|Fiend','Fernback Snail|Beast','Lichen Moth|Insect','Briar Wolf|Beast',
       'Mushroom Hermit|Druid','Vine Archer|Ranger','Oakshield Warden|Knight','Petal Witch|Mage','Ancient Bloom|Spirit',
-      'Thornwood Behemoth|Giant','Sylvara, Green Queen|Titan','Heart of the Forest|Relic'],
+      'Thornwood Behemoth|Giant','Sylvara, Green Queen|Titan','Heart of the Forest|Relic',
+      /* added 2026-12-03 (o151-o250) */
+      'Pollen Mite|Insect','Twigling|Treant','Burrow Mole|Beast','Clover Sprite|Spirit','Puffball|Fungus',
+      'Hedge Warden|Ranger','Mossback Badger|Beast','Herbal Apothecary|Druid','Willow Wisp|Spirit','Ironbark Treant|Treant',
+      'Thistle Lancer|Knight','Grove Shaman|Druid','Rotwood Hydra|Beast','Canopy Leviathan|Dragon','Overgrowth Titan|Giant',
+      'Verdessa, Mother of Roots|Titan','The Evergreen Throne|Relic'],
   Storm:['Static Wisp|Spirit','Gale Finch|Bird','Sparkjaw|Beast','Thunder Pup|Beast','Cloudskipper|Wanderer','Stormglass Sage|Mage',
       'Volt Lancer|Knight','Squall Rider|Wanderer','Tempest Roc|Bird','Eye of the Gale|Relic','Skyrend Wyvern|Dragon',
       'Raikan, Storm Sovereign|Titan',"Heaven's Fracture|Omen",'Drizzle Imp|Fiend','Cloud Lamb|Beast','Rumble Toad|Beast',
       'Windmill Golem|Construct','Hailstone Brute|Giant','Lightning Lark|Bird','Thunderclap Monk|Mage','Galeblade Duelist|Knight',
-      'Cyclone Djinn|Spirit','Aether Thunderbird|Bird','Voltara, Sky Empress|Titan','The Silent Thunder|Omen'],
+      'Cyclone Djinn|Spirit','Aether Thunderbird|Bird','Voltara, Sky Empress|Titan','The Silent Thunder|Omen',
+      /* added 2026-12-03 (o151-o250) */
+      'Breeze Kit|Beast','Pinwheel Sprite|Spirit','Sleet Beetle|Insect','Drafty Owlet|Bird','Crackle Mouse|Beast',
+      'Kite Courier|Wanderer','Barometer Golem|Construct','Hail Monk|Mage','Gust Hound|Beast','Stormcaller Shaman|Mage',
+      'Thunderhoof Ram|Beast','Lightning Knight|Knight','Monsoon Djinn|Spirit','Supercell Wyrm|Dragon','Skybreaker Colossus|Giant',
+      'Zephyra, Wind Sovereign|Titan','The Shattered Sky|Omen'],
   Umbra:['Gloomkin|Fiend','Hollow Wisp|Spirit','Dusk Rat|Beast','Murk Leech|Horror','Candle Thief|Rogue','Veil Witch|Mage',
       'Grave Lantern|Relic','Night Hound|Beast','Ossuary Knight|Knight','The Pale Choir|Spirit','Eclipse Wraith|Spirit',
       'Morrow, Lord of Dusk|Titan','The Unlit Door|Omen','Ink Sprite|Spirit','Cobweb Crawler|Insect','Mothwing Bat|Beast',
       'Shade Duelist|Rogue','Hexed Doll|Construct','Fogbound Ferryman|Spirit','Bone Oracle|Mage','Midnight Assassin|Rogue',
-      'Nightmare Steed|Beast','Void Leviathan|Horror','Nox, the Hollow King|Titan','The Last Shadow|Omen'],
+      'Nightmare Steed|Beast','Void Leviathan|Horror','Nox, the Hollow King|Titan','The Last Shadow|Omen',
+      /* added 2026-12-03 (o151-o250) */
+      'Murkling|Fiend','Dread Moth|Insect','Gutter Crow|Bird','Shadow Pup|Beast','Dimlight Wisp|Spirit',
+      'Crypt Keeper|Keeper','Hush Witch|Mage','Rattlebone|Construct','Lantern Snatcher|Rogue','Wraith Knight|Knight',
+      'Dreamthief|Rogue','Hollow Bishop|Mage','Gloom Basilisk|Beast','Abyss Shepherd|Horror','Nightfall Wyrm|Dragon',
+      'Somnus, the Dreaming Dark|Titan'],
   Lumen:['Glimmerkit|Beast','Halo Moth|Insect','Prism Sprite|Spirit','Dawn Sparrow|Bird','Lantern Page|Squire','Radiant Squire|Knight',
       'Mirror Nun|Mage','Starwell Keeper|Keeper','Aurora Stag|Beast','Choir of Morning|Spirit','Solace, Gilded Angel|Angel',
       'Aurel, Crown of Noon|Titan','The Endless Morning|Omen','Sunbeam Kit|Beast','Dewdrop Fairy|Spirit','Candle Chick|Bird',
       'Gleam Archer|Ranger','Halo Scribe|Keeper','Brightmane Lion|Beast','Dawnbreaker Paladin|Knight','Seraph Cantor|Angel',
-      'Starborn Pegasus|Beast','Sunforged Dragon|Dragon','Lux, the Morning Star|Titan','Crown of First Light|Relic']
+      'Starborn Pegasus|Beast','Sunforged Dragon|Dragon','Lux, the Morning Star|Titan','Crown of First Light|Relic',
+      /* added 2026-12-03 (o151-o250) */
+      'Firefly Sprite|Spirit','Gilded Beetle|Insect','Sunny Duckling|Bird','Lightfoot Hare|Beast','Shimmer Wisp|Spirit',
+      'Bell Ringer|Keeper','Dawn Courier|Squire','Glowcap Pixie|Spirit','Mirror Hound|Beast','Solar Monk|Mage',
+      'Lightbinder Knight|Knight','Starlit Unicorn|Beast','Prism Archon|Angel','Daybreak Phoenix|Bird','Celestial Wyrm|Dragon',
+      'Elysia, Light Eternal|Titan']
 };
 const OFLAV={
   Ember:['It remembers every fire it ever started.','Warmth, given freely, is still a kind of hunger.',
@@ -49,12 +79,15 @@ const OFLAV={
   Lumen:['It hums when the sun comes up.','Light remembers the shape of everything it touched.',
       'Even the smallest spark argues with the night.','Dawn is not gentle. It is relentless.']
 };
-const OTIER=[1,1,1,1,1,2,2,2,3,3,4,5,6,1,1,1,2,2,2,3,3,4,5,5,6], OSYM=['','●','◆','★','★','★★','★★★'];
-/* 150 cards, 25 per element (8 C, 6 U, 4 R, 2 Epic, 3 Ultra, 2 Secret). Card keys are o<id>: ids 1-78 are the original
-   cards (their old numbering; saved collections use them, never change it), 79-150 were added on 2026-12-03. The printed
-   number orders the set like a real one: by element, then rarity, with the Secrets last (139-150, past /138). */
-const OSET=(()=>{const cards=[];let n=0,sec=72,ei=0;
-  for(const el in ODATA){ODATA[el].forEach((s,i)=>{const[name,type]=s.split('|'),tier=OTIER[i],id=i<13?(tier===6?++sec:++n):78+ei*12+i-12,r=rng(hash(name));
+const OTIER=[1,1,1,1,1,2,2,2,3,3,4,5,6,1,1,1,2,2,2,3,3,4,5,5,6, 1,1,1,1,1,2,2,2,2,3,3,3,4,5,5,6,6],
+  OSYM=['','●','◆','★','★','★★','★★★'];
+/* 250 cards (owner, 2026-12-03): Ember, Tide, Grove and Storm have 42 (13 C, 10 U, 7 R, 3 Epic, 5 Ultra, 4 Secret),
+   Umbra and Lumen 41 (3 Secrets). Card keys are o<id>: ids 1-78 are the original cards (their old numbering; saved
+   collections use them, never change it), 79-150 were added first, 151-250 next (each element's 26th card on, in element
+   order). The printed number orders the set like a real one: by element, then rarity, with the Secrets last (past /228). */
+const OSET=(()=>{const cards=[];let n=0,sec=72,ei=0,more=150;
+  for(const el in ODATA){ODATA[el].forEach((s,i)=>{const[name,type]=s.split('|'),tier=OTIER[i],r=rng(hash(name));
+    const id=i<13?(tier===6?++sec:++n):i<25?78+ei*12+i-12:++more;
     cards.push({
       k:'o'+id,id:'o'+id,name,type,el,tier,rarity:TIERS[tier],i,ei,flavor:OFLAV[el][hash(name)%4],pw:1+Math.floor(r()*3)+tier,
           gd:1+Math.floor(r()*3)+Math.floor(tier/2),cost:Math.min(7,1+Math.floor(r()*2)+Math.ceil(tier/2))
@@ -102,7 +135,7 @@ function oFace(c){const E=ELEM[c.el];
 GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
   fixed:{id:'gloam',name:'Noctara'},local:()=>OSET.cards,
   facets:[{key:'el',label:'Element',of:c=>c.el},{key:'type',label:'Type',of:c=>c.type}],   /* Binder filters */
-  async sets(){return[{id:'gloam',name:'Noctara',total:150,sub:'Original set'}]},
+  async sets(){return[{id:'gloam',name:'Noctara',total:OSET.cards.length,sub:'Original set'}]},
   async cards(){return OSET.cards},
   art:()=>'',artAny:true,   /* the wrapper draws one of the set's cards itself, so any card will do */
   wrapper(set,f,art,T,n){
@@ -119,5 +152,5 @@ GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
 /* when a real game's set won't load, offer Noctara: it needs no connection */
 panel('error:actions',{order:10,html:g=>g==='orig'?'':html`<button class="btn" data-act="goorig">Play Noctara (offline)</button>`});
 act({goorig(){chooseGame('orig')}});
-achievement({g:'Collection',id:'element',o:60,icon:'🔥',name:'Elemental',desc:'Own all 25 Noctara cards of one element.',
+achievement({g:'Collection',id:'element',o:60,icon:'🔥',name:'Elemental',desc:'Own every Noctara card of one element.',
   test:()=>{const c=COL['orig:gloam']||{};return Object.keys(ELEM).some(el=>OSET.cards.filter(x=>x.el===el).every(x=>c[x.k]))}});

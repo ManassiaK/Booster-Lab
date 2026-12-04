@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Noctara has 250 cards** ("expand noctara set to be 250 different cards"). 100 new original cards in the same six elements and rarity mix (Ember, Tide, Grove, Storm 42 each; Umbra, Lumen 41). The pack odds by rarity are unchanged, so each single card is rarer. The Elemental badge now means owning every card of one element (badges already earned stay). |
 | 2026-12-03 | **Turbo got its own sounds** ("the sound effects, like the basic flips and the rarity chimes dont sound satisfying in turbo mode"): a light paper flick for every card over a soft riffle per pack (the normal flip's thud blurred into a buzz at 22 ms a card, and its 40 ms limit dropped every other one), and full-length chimes that play right on their card, each fading out the one before (the halved chimes sounded clipped). Normal and Fast are unchanged. |
 | 2026-12-03 | **Chime spacing put back** ("the chimes sound really bad now on fast mode, they don't play at the same time as the card reveals"): chimes queue 150 ms apart again at every speed, so they stay in time with the cards. Only Turbo's quicker chimes stay. |
 | 2026-12-03 | **Quicker chimes in Turbo** ("on turbo mode the epic, ultra, and secret chimes almost overlap each other... my suggestion is to make the chime play faster"): in Turbo the chimes play at double speed (notes closer, shorter), and every queued chime waited until most of the last one had rung (that spacing was then undone: it made Fast lag behind the cards). |
@@ -55,6 +56,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Noctara 150 → 250 cards:** keys `o151`–`o250` (old keys untouched, so collections are safe); `OTIER` extended to 42 places; the set's total comes from the card count. Tests: `u_noctara_set` checks o150/o151/o250 and 42/42/42/42/41/41; the big-binder test builds its 600 cards from the first 150.
 
 - **Chime queue:** `S.chime(tier, rate)` and `S.chimeQ(tier, rate)`; the notes moved to `CHIME` in `sound.js`. A first version spaced queued chimes by their length (up to ~0.75 s) and dropped Rare/Epic chimes in a backlog; in Fast that pushed chimes well behind their cards, so it was undone: the queue is a flat 150 ms again, and only the rate (Turbo plays chimes twice as quick) remains. Then Turbo got its own sounds instead (`S.flick`, `S.riffle`, `S.chimeT` with a 60 ms choke; `u_turbo_sounds`), and `chimeQ` lost its rate. Lesson: a sound queue that waits longer than the cards arrive drifts out of sync; shorten the sound instead.
 

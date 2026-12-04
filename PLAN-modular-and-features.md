@@ -230,7 +230,7 @@ Measured on the current source (181 KB in 33 files).
 
 ### C. New content
 
-12. ★ **A Noctara expansion** (M–L)
+12. ★ **A Noctara expansion** (M–L). *Partly done 2026-12-03: Noctara itself grew to 250 cards. A second set, a new element and alt-art Secrets are still open.*
     - A second original 150-card set, with a new element or mechanic and its own palette.
     - Plus alt-art treatments for the Secrets.
     - It's mostly data, because Noctara is drawn in code.
