@@ -83,11 +83,18 @@ async function selectSet(game,meta,pick){
   try{
     /* meta.cards: a made-up set (the dev panel's test sets) */
     const G=GAMES[game];let cards=meta.cards||(G.fixed?G.local():getCache(ck));if(cards&&!Array.isArray(cards))cards=null;
+    /* preload.js: a set fetched in the background is ready in memory; one on its way is waited for, not fetched twice */
+    let pre=false;
+    if(!cards&&!meta.cards&&!G.fixed){
+      cards=preGet(ck);
+      if(!cards&&PRE.busy.has(ck)){showLoading(`Loading ${meta.name}…`);cards=await PRE.busy.get(ck)}
+      pre=!!cards;
+    }
     if(!cards){showLoading(`Loading ${meta.name}…`);
       cards=await G.cards(meta,loadProg(meta.name,tk));
       if(!cards.length){const e=new Error('No cards found for this set.');e.status=404;throw e}
       putCache(ck,cards);
-    }
+    }else if(pre)putCache(ck,cards);   /* chosen: now it's saved like any opened set */
     if(tk!==st.token)return;
     st.set={game,id:meta.id,name:meta.name,logo:meta.logo||'',date:meta.date||'',cards};   /* date picks the Pokémon era template */
     if(!G.fixed){prefs.set[game]=pick?Object.assign({},meta,{pick}):meta;savePrefs()}
@@ -104,6 +111,7 @@ async function autoPick(g,tk){
   for(const m of cands.slice(0,3)){
     if(tk!==st.token)return null;
     const ck=cacheKey(g,m.id);let cards=getCache(ck);if(cards&&!Array.isArray(cards))cards=null;
+    if(!cards)cards=preGet(ck)||(PRE.busy.has(ck)?await PRE.busy.get(ck):null);   /* preloaded, or on its way */
     if(!cards){showLoading(`Loading ${m.name}…`);
       try{cards=await G.cards(m,loadProg(m.name,tk),G.check)}
       catch(e){if(!e.skip)throw e;await wait(550);continue}   /* keeps Scryfall under 2 searches/second */

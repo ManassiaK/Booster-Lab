@@ -1,5 +1,15 @@
 /* ---------- card sources ---------- */
+/* A rate-limited host gets its calls spaced out here, whoever makes them (a set loading and one preloading at the
+   same time): Scryfall allows 2 searches a second. */
+const HOSTGAP={'api.scryfall.com':520},HOSTAT={};
+async function hostTurn(url){
+  let h='';try{h=new URL(url).host}catch{}
+  const g=HOSTGAP[h];if(!g)return;
+  const now=Date.now(),at=Math.max(now,(HOSTAT[h]||0)+g);HOSTAT[h]=at;
+  if(at>now)await wait(at-now);
+}
 async function getJSON1(url,headers,timeout){
+  await hostTurn(url);
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),timeout);
   try{const r=await fetch(url,{headers,signal:ac.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return await r.json()}
   finally{clearTimeout(to)}
