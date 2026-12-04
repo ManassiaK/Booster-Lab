@@ -24,7 +24,9 @@ const SHARDS={give:{1:1,2:2,3:5,4:10,5:25,6:50},cost:{1:8,2:16,3:40,4:80,5:200,6
 const BOX={discount:.85,guar:.75,size:24};
 const O10={normal:{card:125,gap:366,pause:{4:209,5:418,6:732}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
 /* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
-const R10={start:650,step:40,flash:1750,end:1950};
+/* spread: the most a box's tearing is spread over (ms); fit: a box's pack grid (px: gaps, pack width limits, room left
+   under it) */
+const R10={start:650,step:40,spread:720,flash:1750,end:1950,fit:{gx:10,gy:12,max:150,min:28,pad:40}};
 
 /* Rip sound settings (v2, approved by ear). A pair [a, b] is a range: each rip picks a random value in it, so no two
    sound the same. grains: foil crackle grains per tear (pinchShare of them during the pinch); tail: higher = mostly quiet

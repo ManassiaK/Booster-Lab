@@ -25,7 +25,7 @@ function openBox(){
   const T=packType(set),n=boxSize(T),c=boxCost(set,T);
   if(!allowed('pack:canOpen',n,n*c.each))return;S.init();
   const{P,need,redraws}=drawBox(set,T,n);for(const E of P)record(E,true,T,c.each);save();
-  startBulk(P,{busy:k=>'Opening a box of '+k+' packs…',done:k=>'Box opened: '+k+' packs',rip:false,speed:'fast',
+  startBulk(P,{busy:k=>'Opening a box of '+k+' packs…',done:k=>'Box opened: '+k+' packs',rip:true,speed:'fast',
     again:()=>html`<button class="btn primary" data-act="openbox">Open another box</button>`,
     box:{n,name:T.name,need,redraws,cost:n*c.each,full:n*c.one}});
 }

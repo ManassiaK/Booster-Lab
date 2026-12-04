@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **A booster box tears every pack at the start** ("I DO want so see all 24 or 36 packs being ripped at the start when i pick the booster box option"). All of them on screen at once, sized to fit, then the Fast reveal as before. |
 | 2026-12-03 | **Open 10 Normal made 5% faster** ("Make the Open 10 speed 5% faster"): 125 ms per card, 366 ms between packs, pauses 209/418/732 ms (×0.95). |
 | 2026-12-03 | **No Binder tab for Chaos** ("Chaos should not have it's own tab in the binder, delete it"). Its pulls already show in their own sets' binders, so the tab is hidden while Chaos is picked (B and / do nothing there), and Chaos no longer offers "Pick a chase card" (that opens the Binder). A chase card set earlier still shows. |
 | 2026-12-03 | **Third batch picked by the owner** ("do 25, 8, 10, and 4. Make each feature you add modular, commit after each one. ask me about 10 when you get to it"). For the music (10) the owner chose a **lo-fi beat**, **on by default**, that **ducks under big pulls**, with **its own volume slider**. Shards (4) were a "your call" item: built off by default, on in Settings. |
@@ -47,6 +48,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Box tear scene:** `rip10(id, n)` handles any count; a box (`rip: true` now) lays its packs out with `fitR10`, which tries every column count against the room left on screen (counting the pack wrapper's ~12 px of crimps) and prefers a full last row within 10% of the biggest size. The first try used 3 fixed rows and ran off a 720 px screen. Shot `54_box_tear`.
 
 - **Chaos lost its Binder tab:** `binder: false` on the game; `hasBinder()` in `views.js` hides the tab, sends a Binder visit to Open, and turns off B, / and the chase pick buttons. `s_chaos` checks it and that Chaos pulls show in Pokémon's binder.
 

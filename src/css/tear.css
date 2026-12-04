@@ -23,7 +23,10 @@
 .rip10{cursor:pointer}
 .r10grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:clamp(10px,2.4vw,30px) clamp(8px,2vw,26px);padding:18px 0 10px}
 .r10 .pack{width:100%;animation-delay:calc(var(--i)*-.37s)}
-.r10{animation:r10in .45s calc(var(--i)*35ms) cubic-bezier(.2,.8,.3,1) both}
+.r10{animation:r10in .45s calc(var(--i)*var(--fl,35ms)) cubic-bezier(.2,.8,.3,1) both}
+/* a box: every pack on screen, in 3 rows */
+/* a box: fitR10 sets the columns so every pack is on screen; the gaps match R10.fit */
+.r10grid.many{gap:12px 10px;width:min(100vw - 32px,1400px);margin-left:50%;transform:translateX(-50%)}
 @keyframes r10in{from{opacity:0;transform:translateY(34px) scale(.82)}}
 #stage.fadein>*{animation:fadein .4s ease-out both}
 @keyframes fadein{from{opacity:0;transform:translateY(10px)}}

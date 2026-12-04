@@ -17,12 +17,22 @@ async def u_box(p):
 
 
 async def s_box(b):
-    """Open a box of 24 Noctara packs: Fast by default with no tear scene, recorded at the box price, the summary with the
+    """Open a box of 24 Noctara packs: all 24 tear at the start, then Fast by default, recorded at the box price, the summary with the
     guarantee and the top 10, Open another box, the badge; the wallet greys the button out when it can't pay."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
         btn = await p.inner_text('[data-act=openbox]'); check('24 packs' in btn and '$81.36' in btn, btn)
-        await p.click('[data-act=openbox]'); await p.wait_for_selector('.brows.live', timeout=5000)
+        await p.click('[data-act=openbox]')
+        # all 24 packs tear at the start (owner, 2026-12-03), every one on screen
+        await p.wait_for_function('document.querySelectorAll(".r10grid .pack").length === 24', timeout=2000)
+        check(await p.inner_text('.rip10 h2') == 'Tearing 24 packs…', 'the tear scene names 24 packs')
+        await p.wait_for_timeout(420); await x.shot('54_box_tear', el='.r10grid')   # floated in, about to tear
+        await p.wait_for_function('document.querySelectorAll(".r10grid .pack.rip").length === 24', timeout=3000)
+        await p.wait_for_timeout(250)
+        off = await p.evaluate('''[...document.querySelectorAll(".r10grid .pack")].filter(e => { const r = e.getBoundingClientRect();
+          return r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 }).length''')
+        check(off == 0, f'every pack fits on screen: {off} off')
+        await p.wait_for_selector('.brows.live', timeout=5000)
         bar = await p.evaluate('''({h: document.querySelector(".bulkbar h2").textContent, fast: !!document.querySelector("[data-act=o10speed][data-val=fast].on"),
           rip: document.querySelectorAll(".r10grid").length, rows: document.querySelectorAll(".brow").length})''')
         check(bar == {'h': 'Opening a box of 24 packs…', 'fast': True, 'rip': 0, 'rows': 24}, bar)

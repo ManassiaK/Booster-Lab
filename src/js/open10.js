@@ -24,32 +24,52 @@ function startBulk(P,kind){
   if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
   const id=st.packId;st.artN++;scrollTo({top:0});
   IMG.prefetch(P.flat().map(e=>e.c.img).filter(Boolean));   /* all of them, in reveal order */
-  if(!reduced&&!instant&&kind.rip)return rip10(id);
+  if(!reduced&&!instant&&kind.rip)return rip10(id,P.length);
   renderBulk(false);S.tear();flash();setTimeout(()=>S.slide(),250);
   if(instant)finishBulk(id);else setTimeout(()=>runBulk(id),650);   /* Instant: face-down until the images are in, then all at once */
 }
-/* The Open 10 tear: all ten packs float in (each with its own pack art and tear line), tear 40 ms apart, and the scene
-   fades into the pack-by-pack reveal. Click skips the tearing; Space or Skip jumps to the summary as usual. Instant
-   speed and reduced motion go straight to the cards. */
-function rip10(id){
+/* The bulk tear: every pack floats in (each with its own pack art and tear line), they tear one after another, and the
+   scene fades into the pack-by-pack reveal. Open 10 has 10 packs in rows of 5; a box (12, 24 or 36) fits them all on
+   screen (fitR10), with the float-in and the tearing squeezed so the scene lasts about as long. Click skips the
+   tearing; Space or Skip jumps to the summary as usual. Instant speed and reduced motion go straight to the cards. */
+function rip10(id,n=10){
   const set=st.set,base=hash(setKey(set))+id*31,pk=i=>packHTML(set,featured(set,st.artN+i),base+i,false);st.rip10=id;st.rip10At=performance.now();
-  /* The second row of packs is built two frames later: laying out all ten in the click's frame stuttered on slower
-     phones (~0.5 s at a 4x CPU slowdown). They float in 35 ms apart, so the wait doesn't show. */
+  const first=Math.min(n,5);
+  const step=n<=10?R10.step:Math.min(R10.step,R10.spread/(n-1)),late=Math.max(0,(n-1)*step-9*R10.step);
+  const fl=Math.min(35,400/n).toFixed(1)+'ms';
+  /* Only the first row is built in the click's frame: laying out all ten at once stuttered on slower phones (~0.5 s at
+     a 4x CPU slowdown). The rest come a few at a time on the next frames; they float in one after another, so the wait
+     doesn't show. */
   stage.innerHTML=html`
     <div class="rip10" data-act="skiprip" title="Click to skip the tearing">
-      <div class="bulkbar"><div><h2>Tearing 10 packs…</h2><p>Click to skip to the cards · Space skips to the summary</p></div>
+      <div class="bulkbar"><div><h2>Tearing ${n} packs…</h2><p>Click to skip to the cards · Space skips to the summary</p></div>
         <div class="bbctl"><button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div>
-      <div class="r10grid">${Array.from({length:10},(_,i)=>html`<div class="r10" style="--i:${i}">${i<5?pk(i):''}</div>`)}</div>
+      <div class="r10grid${n>10?' many':''}" style="--fl:${fl}">
+        ${Array.from({length:n},(_,i)=>html`<div class="r10" style="--i:${i}">${i<first?pk(i):''}</div>`)}</div>
     </div>`;
-  hydratePack(stage);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.rip10!==id)return;
-    $$('.r10grid .r10',stage).slice(5).forEach((w,j)=>{w.innerHTML=pk(5+j);hydratePack(w)})}));
+  hydratePack(stage);if(n>10)fitR10($('.r10grid',stage),n);
+  let next=first;
+  const more=()=>{if(st.rip10!==id)return;const W=$$('.r10grid .r10',stage);
+    for(const e=Math.min(n,next+8);next<e;next++){W[next].innerHTML=pk(next);hydratePack(W[next])}
+    if(next<n)requestAnimationFrame(more)};
+  requestAnimationFrame(()=>requestAnimationFrame(more));
+  /* about 3 of them make the sound, quieter */
+  const loud=Math.ceil(n/3)+(n>10?1:0)||1;
   setTimeout(()=>{
-    if(st.rip10===id)$$('.r10grid .pack',stage).forEach((p,i)=>tearPack(p,i*R10.step,i%4===0&&.55))
+    if(st.rip10===id)$$('.r10grid .pack',stage).forEach((p,i)=>tearPack(p,i*step,i%loud===0&&.55))
   },R10.start);
-  /* 3 of the 10 make the sound, quieter */
-  setTimeout(()=>{if(st.rip10===id)flash()},R10.flash);
-  setTimeout(()=>endRip10(id),R10.end);
+  setTimeout(()=>{if(st.rip10===id)flash()},R10.flash+late);
+  setTimeout(()=>endRip10(id),R10.end+late);
+}
+/* lay out n packs as big as they can be with every one on screen: try each column count; among those within 10% of
+   the biggest pack, keep the one with the fewest gaps in its last row (36 as 6x6, not 8+8+8+8+4) */
+function fitR10(g,n){
+  const R=R10.fit,r=g.getBoundingClientRect(),W=r.width,H=innerHeight-r.top-R.pad;
+  const p=$('.pack',g),ar=p?p.offsetHeight/p.offsetWidth:1.8,ex=p?p.parentElement.offsetHeight-p.offsetHeight:12;   /* the crimps */
+  const L=Array.from({length:n},(_,i)=>{const c=i+1,rows=Math.ceil(n/c);
+    return{c,gap:rows*c-n,w:Math.min(R.max,(W-R.gx*(c-1))/c,((H-R.gy*(rows-1))/rows-ex)/ar)}});
+  const top=Math.max(...L.map(x=>x.w)),best=L.filter(x=>x.w>=top*.9).sort((a,b)=>a.gap-b.gap||b.w-a.w)[0];
+  g.style.gridTemplateColumns=`repeat(${best.c},${Math.max(R.min,Math.floor(best.w))}px)`;
 }
 function endRip10(id){
   if(!id||st.rip10!==id)return;st.rip10=0;
