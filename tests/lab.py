@@ -18,7 +18,7 @@ LINEUP = '''(() => { const st = window.__bps.st, C = window.__bps.OSET.cards;
   st.pack = [1,2,3,4,5,6].map((t, i) => ({c: C.filter(c => c.tier === t)[3], t, foil: t >= 4, i, up: true, isNew: false})); st.mode = 'reveal'; })()'''
 
 
-async def open10_done(p, speed='instant'):
+async def open10_done(p, speed='turbo'):
     await p.click(f'[data-act=open10]'); await p.wait_for_timeout(250); await p.keyboard.press('Space')
     await p.wait_for_function('window.__bps.st.bulkDone', timeout=30000); await p.wait_for_timeout(3000)
 

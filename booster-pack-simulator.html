@@ -893,13 +893,15 @@ right while the strip lifts and curls off), peek 150 ms (card tops slide up), dr
 const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
 /* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
 const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
-/* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier); Instant has no entry. */
+/* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier), in the order the buttons
+show. Turbo is twice as fast as Fast; it replaced Instant (owner, 2026-12-03). */
 /* Booster boxes (box.js): a box costs `discount` of its packs bought one by one; it guarantees at least `guar` of the
 Ultra-or-better cards expected in it; `size` packs when a pack type doesn't say (TPL box). */
 /* Shards (shards.js, opt-in): what a duplicate gives, and what making a missing card costs, by rarity tier */
 const SHARDS={give:{1:1,2:2,3:5,4:10,5:25,6:50},cost:{1:8,2:16,3:40,4:80,5:200,6:400}};
 const BOX={discount:.85,guar:.75,size:24};
-const O10={normal:{card:125,gap:366,pause:{4:209,5:418,6:732}},fast:{card:45,gap:120,pause:{5:150,6:300}}};
+const O10={normal:{card:125,gap:366,pause:{4:209,5:418,6:732}},fast:{card:45,gap:120,pause:{5:150,6:300}},
+turbo:{card:22,gap:60,pause:{5:75,6:150}}};
 /* The Open 10 tear: when the packs start tearing, 40 ms apart, the flash, and the switch to the cards (ms). */
 /* spread: the most a box's tearing is spread over (ms); fit: a box's pack grid (px: gaps, pack width limits, room left
 under it) */
@@ -1239,7 +1241,7 @@ tearAt(n,t,vol=1){const P=this.P;
 if(n==='pinch')this.crackle(t,P.pinchMs,Math.round(P.grains*P.pinchShare),this.bus(vol));
 else if(n==='rip'){const o=this.bus(vol),end=this.rip(t,o);this.crackle(t,(end-t)*1000,Math.round(P.grains*(1-P.pinchShare)),o,.7);this.thump(end+.005,o)}
 else if(n==='peek')this.rub(t,.16,1600,700,P.peek*vol)},
-/* the whole tear in one go (reduced motion, Instant Open 10) */
+/* the whole tear in one go (reduced motion, Open 10 skipped) */
 tear(vol=1){if(!this.ok())return;const t=this.ctx.currentTime;this.tearAt('pinch',t,vol);this.tearAt('rip',t+.12,vol)},
 slide(){if(!this.ok())return;const t=this.ctx.currentTime;this.rub(t,.18+Math.random()*.1,2200,900,.13)},
 flip(g=1){if(!this.ok())return;const t=this.ctx.currentTime;this.snap(t,.22*g,null,.004,1800);this.tone(t,150+Math.random()*30,.05,'sine',.1*g,90)},
@@ -2326,9 +2328,9 @@ open:openPack,
 another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage()},
 });
 panel('pack:above',{order:10,html:rarityNotice});
-/* Open 10 reveals pack by pack at o10() speed (normal / fast / instant). Nothing is spoiled until the end: face-down
+/* Open 10 reveals pack by pack at o10() speed (normal / fast / turbo). Nothing is spoiled until the end: face-down
 minis have no title and can't be zoomed (data-kq becomes data-k when they turn), the bar only shows a live tally, and
-the best pull appears in the finale. Skip (or Space), Instant, leaving the tab or hiding the window finish it at once. */
+the best pull appears in the finale. Skip (or Space), leaving the tab or hiding the window finish it at once. */
 const bestOf=all=>all.reduce((a,b)=>(b.t>a.t||(b.t===a.t&&b.foil&&!a.foil))?b:a);
 const tallyChips=c=>html`${[6,5,4,3,2,1].filter(t=>c[t]).map(t=>html`<span class="chip t${t}">${TIERS[t]} ×${c[t]}</span>`)}`;
 const rowSum=E=>{
@@ -2348,7 +2350,8 @@ startBulk(P,OPEN10);
 /* show packs already drawn and recorded, pack by pack */
 function startBulk(P,kind){
 st.kind=kind;
-st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;const instant=!O10[o10()];
+st.bulk=P;st.mode='bulk';st.packId++;st.busy=0;st.pack=null;st.bulkDone=false;st.bulkReady=false;st.bulkWait=0;
+const instant=!O10[o10()];   /* no such speed (not offered since Turbo replaced Instant) */
 if(st.tab!=='open'){st.tab='open';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='open'))}
 const id=st.packId;st.artN++;scrollTo({top:0});
 IMG.prefetch(P.flat().map(e=>e.c.img).filter(Boolean));   /* all of them, in reveal order */
@@ -2359,7 +2362,7 @@ if(instant)finishBulk(id);else setTimeout(()=>runBulk(id),650);   /* Instant: fa
 /* The bulk tear: every pack floats in (each with its own pack art and tear line), they tear one after another, and the
 scene fades into the pack-by-pack reveal. Open 10 has 10 packs in rows of 5; a box (12, 24 or 36) fits them all on
 screen (fitR10), with the float-in and the tearing squeezed so the scene lasts about as long. Click skips the
-tearing; Space or Skip jumps to the summary as usual. Instant speed and reduced motion go straight to the cards. */
+tearing; Space or Skip jumps to the summary as usual. Reduced motion goes straight to the cards. */
 function rip10(id,n=10){
 const set=st.set,base=hash(setKey(set))+id*31,pk=i=>packHTML(set,featured(set,st.artN+i),base+i,false);st.rip10=id;st.rip10At=performance.now();
 const first=Math.min(n,5);
@@ -2411,7 +2414,7 @@ if(restore)st.bulkDone=true;   /* re-rendered (e.g. back from another tab) mid-r
 const P=st.bulk,K=st.kind||OPEN10,done=st.bulkDone,all=P.flat(),nNew=all.filter(e=>e.isNew).length,counts={},best=bestOf(all);
 all.forEach(e=>counts[e.t]=(counts[e.t]||0)+1);
 const sp=o10(),speeds=html`
-<div class="seg" role="group" aria-label="Reveal speed for Open 10">${['normal','fast','instant'].map(v=>html`
+<div class="seg" role="group" aria-label="Reveal speed for Open 10">${Object.keys(O10).map(v=>html`
 <button class="${sp===v?'on':''}" data-act="o10speed" data-val="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`)}
 </div>`;
 /* top 3 distinct cards (by rarity, then foil); face-down when the finale will turn them (st.podAnim), face-up on restore */
@@ -2481,7 +2484,7 @@ if(pi<P.length-1)await wait((O10[o10()]||{gap:0}).gap);
 }
 if(live())finishBulk(id);
 }
-/* Instant, Skip and Space show every card at once, so first wait (up to 10 s) until all their images are downloaded and
+/* Skip and Space show every card at once, so first wait (up to 10 s) until all their images are downloaded and
 decoded; the bar counts them. Cached images make this near-instant. Images go through IMG, so its pacing still applies. */
 async function bulkImgs(id){
 const urls=[...new Set(st.bulk.flat().map(e=>e.c.img).filter(Boolean))];if(!urls.length)return;
@@ -2493,6 +2496,7 @@ function finishBulk(id,quiet){
 if(id!==st.packId||st.mode!=='bulk'||st.bulkDone||(st.bulkWait===id&&!quiet))return;
 if(!quiet&&st.tab==='open'&&!st.bulkReady){
 st.bulkWait=id;
+if(st.rip10===id)renderBulk(false);   /* skipped mid-tear: the face-down rows, so the image count shows */
 bulkImgs(id).then(()=>{
 if(st.bulkWait!==id)return;
 st.bulkWait=0;
@@ -2557,14 +2561,15 @@ if(!O10[o10()])finishBulk(st.packId)
 },
 });
 /* The speed: prefs.o10d is the default (Settings, saved; Normal if unset). The buttons on the Open 10 bar set st.o10 for
-this visit only. The old saved prefs.o10 (set by those buttons) is dropped: the owner wants Normal by default. */
+this visit only. The old saved prefs.o10 (set by those buttons) is dropped: the owner wants Normal by default. A saved
+Instant (gone since 2026-12-03) becomes Turbo. */
 const o10=()=>st.kind&&st.kind.speed||st.o10||prefs.o10d||'normal';
 const speedButtons=()=>$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===o10()));
 savedPref('o10',()=>undefined);
-savedPref('o10d',v=>['normal','fast','instant'].includes(v)?v:undefined);
+savedPref('o10d',v=>v==='instant'?'turbo':Object.keys(O10).includes(v)?v:undefined);
 panel('settings',{order:20,html:()=>setRow('Open 10 speed',
-selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10d||'normal'),
-'Where Open 10 starts each visit. Instant goes straight to the results')});
+selectHTML('data-o10','Open 10 speed',Object.keys(O10).map(v=>[v,v[0].toUpperCase()+v.slice(1)]),prefs.o10d||'normal'),
+'Where Open 10 starts each visit. Turbo is twice as fast as Fast; Skip (or Space) shows everything at once')});
 onInput('[data-o10]',i=>{prefs.o10d=i.value;st.o10=0;savePrefs();speedButtons()});
 achievement({g:'Fun',id:'open10',icon:'🔟',name:'Ten at once',desc:'Finish an Open 10.',test:X=>!!X.bulk});
 /* ---------- booster boxes ----------

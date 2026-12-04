@@ -42,7 +42,7 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 | `tests/run.py` | **The one command.** Rebuilds if needed, runs a tier, prints PASS/FAIL lines, writes logs to `tests/logs/` and diffs screenshots against `tests/baseline/` (local only, not in git). |
 | `tests/helpers.py` | Shared test code: the mock data for every source plus generated PNGs, `Ctx` (a fresh browser context per scenario), seeded packs, and the parallel scenario runner. |
 | `tests/scenarios/<feature>.py` | **The tests, one file per feature**, found automatically: `odds`, `core` (html, hooks, game descriptors, prices, dev switches), `games`, `opening`, `open10`, `saves`, `pack_types`, `chase`, `god`, `wallet`, `chaos`, `a11y`, `devpanel`, `luck` (luck meter and forecast), `stats` (Your sets), `binder` (filters and big binders), `box`, `music`, `shards`, `setpicks`, `shortcuts`, `undo`, `settings`, `tell`, `milestones`, `achievements`. Shared save data for the Stats scenarios is `SEED_STATS` in `helpers.py`, and `WATCH_TOASTS` records every toast. `shot()` hides queued milestone and achievement toasts (their timing varies) unless the shot is of `#ctoast`. A file holds browser scenarios `s_<name>(b)` and unit checks `u_<name>(p)`, plus an optional `SERIAL` set. |
-| `tests/test_mocked.py` | Runs the 32 browser scenarios with no real network: pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Instant image waiting, old saves, backup, the Collector switch, the **chase card**, **god packs**, the **wallet**, **chaos packs**, **keyboard and screen readers**, the **dev panel**, the **luck meter and forecast**, **Stats across every set**, **Binder search** and **big binders**, **booster boxes**, **music**, **shards**, the **set picker** extras, **keyboard shortcuts**, **undo for resets**, **Settings**, **the rare tell**, **milestones** and **achievements**, and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
+| `tests/test_mocked.py` | Runs the 32 browser scenarios with no real network: pack hover and sound, the single-pack flow, Open 10 with the podium plus Binder and Stats, each real game, Skip's image waiting, old saves, backup, the Collector switch, the **chase card**, **god packs**, the **wallet**, **chaos packs**, **keyboard and screen readers**, the **dev panel**, the **luck meter and forecast**, **Stats across every set**, **Binder search** and **big binders**, **booster boxes**, **music**, **shards**, the **set picker** extras, **keyboard shortcuts**, **undo for resets**, **Settings**, **the rare tell**, **milestones** and **achievements**, and phone swipe and Open 10. Screenshots go to `tests/shots/NN_*.png`. |
 | `tests/test_unit.py` | **The unit tier** (~3 s): the 26 `u_` checks in one page load, no clicking. The odds simulation (10,000 packs per game) and every pack type's odds, odds that add up, rarity tiers, card keys, god packs, the Noctara set, saved-data cleaning and migrations, the html helper, hooks and panels, the game descriptors, prices and the dev switches; the luck and forecast math, the Binder filters, the picker's saved prefs, the shortcut list, the settings prefs, milestones and the master set's foil rarities, and the achievement list. |
 | `tests/test_stress.py` | 26 hostile-input scenarios, each in a fresh browser with truly random packs: switching game, tab or mode mid-animation, double-clicks, Space spam, speed changes, chained Open 10s, a hidden window, resizing, reduced motion, keyboard, corrupted or full storage, no IndexedDB, failing images, mixed touch, and phone widths. Any page error or console warning fails a scenario. |
 | `tests/test_guards.py` | Browser-free rule checks (~1 s): the build matches `src/`, no embedded images or remote CSS `url()`, no `//` comments, an `esc()` lint (`html` templates escape by themselves), the Pokémon API only behind the `file://` check, the hooks exist, the size budget (500 KB), color-mix fallbacks, lines ≤160 characters, every `data-act` has a handler (and every handler a button), and game names only in `games/`. |
@@ -100,7 +100,7 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 - **Chase card** (one per set):
   - **Pick it** from zoom: any card, including a **missing binder card** (it opens in grey). Zoom shows every card's odds for the pack type in use ("1 in 48 packs").
   - **The pack screen** shows it with its odds, "50% chance within N packs", and the packs opened since it was picked. The Binder marks it with a gold ring.
-  - **When it's pulled:** the card gets a pulsing gold ring when it turns face-up, with a big burst, a chime and a "Chase card pulled! · after N packs" toast (also after Skip or Instant). The pin then says "Pulled after N packs!" with **Pick another**.
+  - **When it's pulled:** the card gets a pulsing gold ring when it turns face-up, with a big burst, a chime and a "Chase card pulled! · after N packs" toast (also after Skip). The pin then says "Pulled after N packs!" with **Pick another**.
 
 **Opening and flipping**
 - **Opening:**
@@ -142,12 +142,12 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 - **Zoom:** any revealed card, thumbnail, binder card or best pull opens a large view with tilt, holo, rarity, set, number and owned count. Double-faced Magic cards get a **Flip card** button.
 
 **Open 10** (uses the pack type in use)
-1. **All ten packs float in and tear at once,** each with its own art and tear line. A click skips the scene; Instant and reduced motion skip it too.
+1. **All ten packs float in and tear at once,** each with its own art and tear line. A click skips the scene; reduced motion skips it too.
 2. **The reveal goes pack by pack** in nearly full-width rows of big cards. Each row has "Pack N" and its summary, and phones get two lines per pack.
    - Cards flip left to right. Hits pause with a glow, then a small burst and chime.
    - Each finished row says "N new · best: X".
-3. **The sticky bar** shows progress and a live rarity tally. It also has a **speed control** (Normal ≈ 19 s / Fast / Instant; it starts each visit at the Settings speed, Normal by default, and a change here lasts for the visit) and **Skip** (also Space). Normal is 125 ms per card, 366 ms between packs, pauses of 209/418/732 ms (made 10% slower, then 5% faster, on 2026-12-03).
-4. **Instant, Skip and Space wait for every image** to download and decode first ("Getting your cards ready… n of N images", up to 10 s).
+3. **The sticky bar** shows progress and a live rarity tally. It also has a **speed control** (Normal ≈ 19 s / Fast / **Turbo**, twice as fast as Fast, which replaced Instant on 2026-12-03 (a saved Instant default becomes Turbo); it starts each visit at the Settings speed, Normal by default, and a change here lasts for the visit) and **Skip** (also Space). Normal is 125 ms per card, 366 ms between packs, pauses of 209/418/732 ms (made 10% slower, then 5% faster, on 2026-12-03).
+4. **Skip and Space wait for every image** to download and decode first ("Getting your cards ready… n of N images", up to 10 s).
 5. **No spoilers:**
    - Face-down cards have no tooltip and no zoom.
    - The summary and chips appear only at the end.
@@ -533,7 +533,7 @@ Invented, approximate odds (official rates mostly aren't published). Each game h
   - The scene's packs have no `#pack` id (the tests and `bindPackTilt` expect exactly one).
 - **Waiting for images:**
   - While `st.bulkWait` holds the id, `runBulk` stops and a second Skip is ignored.
-  - Image downloads keep `IMG`'s pacing, which is why a set's first Instant takes a few seconds. Don't loosen it without checking each host's limits.
+  - Image downloads keep `IMG`'s pacing, which is why a set's first Skip takes a few seconds. Don't loosen it without checking each host's limits.
 - **Smoothness:**
   - **The tear scene builds only its first 5 packs in the click's frame** (`rip10`); the rest come 8 per frame from two frames later (`requestAnimationFrame`), so a 36-pack box doesn't stutter. The tear timer looks the packs up when it fires, not at build time.
   - **Face-down minis skip drawing their face** (`.mini .front{content-visibility:hidden}` until `.up` or `.static`). Drawing 100 faces when the rows appeared was the ~300 ms hitch. It also keeps face-down names away from screen readers.

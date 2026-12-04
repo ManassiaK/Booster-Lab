@@ -157,7 +157,7 @@ const S={ctx:null,P:RIP,
     if(n==='pinch')this.crackle(t,P.pinchMs,Math.round(P.grains*P.pinchShare),this.bus(vol));
     else if(n==='rip'){const o=this.bus(vol),end=this.rip(t,o);this.crackle(t,(end-t)*1000,Math.round(P.grains*(1-P.pinchShare)),o,.7);this.thump(end+.005,o)}
     else if(n==='peek')this.rub(t,.16,1600,700,P.peek*vol)},
-  /* the whole tear in one go (reduced motion, Instant Open 10) */
+  /* the whole tear in one go (reduced motion, Open 10 skipped) */
   tear(vol=1){if(!this.ok())return;const t=this.ctx.currentTime;this.tearAt('pinch',t,vol);this.tearAt('rip',t+.12,vol)},
   slide(){if(!this.ok())return;const t=this.ctx.currentTime;this.rub(t,.18+Math.random()*.1,2200,900,.13)},
   flip(g=1){if(!this.ok())return;const t=this.ctx.currentTime;this.snap(t,.22*g,null,.004,1800);this.tone(t,150+Math.random()*30,.05,'sine',.1*g,90)},

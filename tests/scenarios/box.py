@@ -37,7 +37,7 @@ async def s_box(b):
           rip: document.querySelectorAll(".r10grid").length, rows: document.querySelectorAll(".brow").length})''')
         check(bar == {'h': 'Opening a box of 24 packs…', 'fast': True, 'rip': 0, 'rows': 24}, bar)
         s = await p.evaluate(LS('stats')); check(s['packs'] == 24 and s['cents'] == 24 * 339, (s['packs'], s['cents']))
-        await p.click('[data-act=o10speed][data-val=instant]'); await finish_open10(p); await p.wait_for_selector('#boxsum')
+        await p.click('[data-act=skip10]'); await finish_open10(p); await p.wait_for_selector('#boxsum')
         head = await p.inner_text('.bulkhead h2'); summ = await p.inner_text('#boxsum'); print('box summary:', ascii(summ))
         check(head == 'Box opened: 24 packs' and 'Guarantee: at least' in summ and '$14.40 less' in summ, (head, summ))
         check(await p.locator('#boxsum .th').count() == 10 and await p.locator('[data-act=openbox]').count() == 1, 'top 10 and Open another box')

@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Turbo replaced Instant** ("replace the 'instant speed' with a turbo speed. Make it about twice as fast as rapid speed"): Open 10 and boxes offer Normal, Fast and Turbo (22 ms a card, 60 ms between packs, half of Fast). Skip and Space still show everything at once. |
 | 2026-12-03 | **A booster box tears every pack at the start** ("I DO want so see all 24 or 36 packs being ripped at the start when i pick the booster box option"). All of them on screen at once, sized to fit, then the Fast reveal as before. |
 | 2026-12-03 | **Open 10 Normal made 5% faster** ("Make the Open 10 speed 5% faster"): 125 ms per card, 366 ms between packs, pauses 209/418/732 ms (×0.95). |
 | 2026-12-03 | **No Binder tab for Chaos** ("Chaos should not have it's own tab in the binder, delete it"). Its pulls already show in their own sets' binders, so the tab is hidden while Chaos is picked (B and / do nothing there), and Chaos no longer offers "Pick a chase card" (that opens the Binder). A chase card set earlier still shows. |
@@ -48,6 +49,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Turbo speed:** `O10.turbo`; the buttons and the Settings list come from `O10`'s keys; a saved `o10d: 'instant'` loads as Turbo. Skipping during the tear scene now draws the face-down rows first, so "Getting your cards ready" shows (it had no place to show). Tests that used Instant to finish fast now press Skip.
 
 - **Box tear scene:** `rip10(id, n)` handles any count; a box (`rip: true` now) lays its packs out with `fitR10`, which tries every column count against the room left on screen (counting the pack wrapper's ~12 px of crimps) and prefers a full last row within 10% of the biggest size. The first try used 3 fixed rows and ran off a 720 px screen. Shot `54_box_tear`.
 

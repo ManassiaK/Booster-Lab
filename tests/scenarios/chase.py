@@ -49,13 +49,13 @@ async def s_chase(b):
         await p.wait_for_timeout(5000)   # an achievement toast may follow it (the first pack), so check that this one went away
         check(not await p.evaluate('!!document.querySelector("#ctoast.show") && document.querySelector("#ctoast").textContent.startsWith("Chase card")'),
               'the toast goes away')
-        # Open 10 (instant) until the real chase card comes up: it's ringed, toasted, and the count stops there
+        # Open 10 (skipped) until the real chase card comes up: it's ringed, toasted, and the count stops there
         if not had:
-            await p.click('[data-act=open10]'); await p.click('[data-act=o10speed][data-val=instant]')
+            await p.click('[data-act=open10]'); await p.click('[data-act=skip10]')
             for _ in range(8):
                 await p.wait_for_function('window.__bps.st.bulkDone', timeout=30000); await p.wait_for_timeout(2300)
                 if (await p.evaluate(LS('prefs')))['chase']['orig:gloam'].get('got'): break
-                await p.click('[data-act=open10]')
+                await p.click('[data-act=open10]'); await p.click('[data-act=skip10]')
             c = (await p.evaluate(LS('prefs')))['chase']['orig:gloam']
             o = await p.evaluate(f'''({{toast: document.querySelector("#ctoast").textContent, ring: document.querySelectorAll(".mini.chasehit").length,
               first: window.__bps.st.bulk.findIndex(E => E.some(e => e.chase)), pk: window.__bps.st.bulk.map(E => E.some(e => e.c.k === "{k}"))}})''')

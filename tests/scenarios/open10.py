@@ -101,7 +101,7 @@ async def s_open10_flow(b):
 
 
 async def s_phone_open10(b):
-    """Phone Open 10: Normal start to finish in 12-30 s; tap and Space skip; leaving the tab finishes it; Instant; Binder, Stats."""
+    """Phone Open 10: Normal start to finish in 12-30 s; tap and Space skip; leaving the tab finishes it; Turbo; Binder, Stats."""
     async with Ctx(b, **PHONE) as x:
         await x.go(); p = x.p
         t0 = asyncio.get_running_loop().time()
@@ -131,11 +131,14 @@ async def s_phone_open10(b):
         print('open 10 after leaving the tab:', o); assert o == {'static': 1, 'hero': 1, 'done': True}, o
         await p.wait_for_timeout(1500)
         assert await p.locator('.brows.static').count() == 1, 'the old sequence must not resume'
-        # Instant (kept for this visit, not saved) = everything at once
-        await p.tap('[data-act=o10speed][data-val=instant]')
-        assert 'o10' not in await p.evaluate(LS('prefs')) and await p.evaluate('window.__bps.st.o10') == 'instant'
-        await p.tap('[data-act=open10]'); await p.wait_for_selector('.brows.static', timeout=3000)
-        assert await p.locator('.brows.static').count() == 1 and await p.locator('.bestcard').count() == 1, 'instant (Noctara: no images to wait for) shows everything at once'
+        # Turbo (kept for this visit, not saved): twice as fast as Fast, about 2 s of tearing plus ~3 s of cards
+        await p.tap('[data-act=o10speed][data-val=turbo]')
+        assert 'o10' not in await p.evaluate(LS('prefs')) and await p.evaluate('window.__bps.st.o10') == 'turbo'
+        t0 = await p.evaluate('performance.now()')
+        await p.tap('[data-act=open10]'); await p.wait_for_function('window.__bps.st.bulkDone', timeout=15000)
+        dt = (await p.evaluate('performance.now()')) - t0; print(f'turbo open 10: {dt / 1000:.1f} s')
+        assert 3000 < dt < 9000, f'turbo took {dt:.0f} ms'
+        assert await p.locator('.brows.static').count() == 1, 'turbo finishes'
         await p.wait_for_timeout(800)
         await x.shot('19b_m_open10_done')
         await p.tap('[data-tab=binder]'); await p.wait_for_timeout(400)

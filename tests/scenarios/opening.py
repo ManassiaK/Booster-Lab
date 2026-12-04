@@ -1,4 +1,4 @@
-"""Opening one pack: the wrapper and its hover, the tear, flipping, Instant images, phone swipes."""
+"""Opening one pack: the wrapper and its hover, the tear, flipping, Skip waits for images, phone swipes."""
 import json
 from helpers import Ctx, SHOTS, PHONE, ctr, game, pack_check
 
@@ -130,13 +130,15 @@ async def s_single_pack(b):
 
 
 async def s_instant_images(b):
-    """Instant on a set with real images: face-down with a count until every image is in, then all at once."""
+    """Skip on a set with real images: face-down with a count until every image is in, then all at once. A saved Instant
+    (gone since 2026-12-03) starts as Turbo."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
         await game(p, 'pkmn')
         await p.evaluate('localStorage.setItem("bps.prefs", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("bps.prefs")), {o10d: "instant"})))')
         await p.reload(); await p.wait_for_selector('#pack', timeout=15000)
-        await p.click('[data-act=open10]'); await p.wait_for_timeout(150)
+        assert await p.evaluate('window.__bps.prefs.o10d') == 'turbo', 'a saved Instant becomes Turbo'
+        await p.click('[data-act=open10]'); await p.click('[data-act=skip10]'); await p.wait_for_timeout(150)
         wt = await p.evaluate('({prog: (document.querySelector("#bprog") || {}).textContent || "", static: document.querySelectorAll(".brows.static").length, up: document.querySelectorAll(".mini.up").length})')
         print('instant, waiting for images:', wt)
         assert wt['static'] == 0 and wt['up'] == 0 and 'Getting your cards ready' in wt['prog'], wt

@@ -26,7 +26,7 @@ async def s_pack_types(b):
         check(s['cents'] == 2499 and ss['pt'] == {'collector': 1}, f'Collector: $24.99, counted per type: {s["cents"]} {ss}')
         await reveal_all(p); await x.shot('31_collector_reveal', el='.grid')
         # Open 10 uses the type too; then back to the Booster
-        await p.evaluate('window.__bps.st.o10 = "instant"'); await p.click('[data-act=open10]'); await finish_open10(p)
+        await p.click('[data-act=open10]'); await p.click('[data-act=skip10]'); await finish_open10(p)
         m = await p.evaluate('[...document.querySelectorAll(".brow")].map(r => r.querySelectorAll(".mini").length)')
         check(m == [15] * 10, f'Open 10 Collector rows: {m}')
         check((await p.evaluate(LS('stats')))['sets'][sk]['pt'] == {'collector': 11}, 'Open 10 counts its type')
