@@ -18,7 +18,12 @@ jobs:
       - run: pip install playwright pillow
       - run: python -m playwright install --with-deps chromium
       - name: Guards, unit checks and all mocked scenarios
-        run: python tests/run.py full
+        run: python tests/run.py full 2>&1 | tee run.out
+        shell: bash -o pipefail {0}
+      - name: Show what failed on the run's summary page
+        if: failure()
+        run: |
+          grep -hE "FAIL|BAD|Error|CHANGED" run.out tests/logs/*.log | grep -v PASS | head -9 | while read -r l; do echo "::error::${l:0:900}"; done
       - name: Keep the logs and screenshots when something fails
         if: failure()
         uses: actions/upload-artifact@v4
