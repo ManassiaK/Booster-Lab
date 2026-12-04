@@ -11,3 +11,5 @@
 .sfoot{padding:0 18px 16px;margin:0}
 .sfoot kbd{padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:var(--bg);font:700 12px Sora,sans-serif}
 .linkbtn{color:var(--acc);text-decoration:underline;font:inherit;padding:0}
+/* music.js: the on/off box next to its volume slider */
+.mctl{display:flex;align-items:center;gap:10px}.mtoggle{display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
