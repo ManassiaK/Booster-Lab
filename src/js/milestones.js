@@ -23,7 +23,7 @@ function masterOf(set,sk=setKey(set),fo=foilsOf(sk)){
 }
 function cheer(title,note,badge,big){
   toastLater(html`<span class="msbadge">${badge}</span><div><b>${title}</b><span>${note}</span></div>`,'ms',()=>{
-    S.chime(big?6:4);
+    big?S.chime(6):S.ding('ms');
     if(!reduced)FX.burst(innerWidth/2,90,big?6:4,big?1.6:.8);
   });
 }

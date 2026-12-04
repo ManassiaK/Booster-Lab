@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Achievements and milestones got their own tones** ("I do not think the epic chime should be shared with the achivements and milestones. those should get their own unique and simpler tone"): an achievement plays two soft notes going up (G, C); a 25/50/75% milestone plays one bell note (A) with its octave. Completing a set or a master set keeps the Secret chime. |
 | 2026-12-03 | **Hats softened** ("Now the high hats shimmer and stand out a little too much"): about a third quieter, and their bright path tops out at 6 kHz instead of 9 kHz, so they shimmer less. |
 | 2026-12-03 | **Music retuned** ("Make the default music volume at about 20%... The 'kick' is way too warm and bassy, the high hats are too quiet. also... it should have just a bit more 'lofi' distortion"): 20% default volume; the kick is half as long and higher (165 to 62 Hz) with a click; the hats are ~2.5x louder on their own bright path (the warm low-pass was eating them); a soft tanh tape saturation over the mix. |
 | 2026-12-03 | **Turbo replaced Instant** ("replace the 'instant speed' with a turbo speed. Make it about twice as fast as rapid speed"): Open 10 and boxes offer Normal, Fast and Turbo (22 ms a card, 60 ms between packs, half of Fast). Skip and Space still show everything at once. |
@@ -51,6 +52,8 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 ---
 
 ## Changes after v2 (all 2026-12-03)
+
+- **Own tones:** `S.ding('ach' | 'ms')` in `sound.js`; `achievements.js` and `milestones.js` call it instead of `S.chime(4)`. Unit check `u_own_tones` (in `milestones.py`) records the notes and checks all three differ.
 
 - **Hats softened:** hat gains .08/.045 (were .12/.07), hat high-pass 6.5 kHz, `MUSIC.air` 6000. High-to-low energy 0.10: between the first loop (0.043, hats too quiet) and the retune (0.18, too bright).
 

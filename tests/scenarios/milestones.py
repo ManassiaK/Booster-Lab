@@ -43,3 +43,14 @@ async def s_milestones(b):
         head = await p.inner_text('.bt'); print('binder head:', ascii(head))
         check('Complete' in head and 'Master set:' in head, head)
         return x.errors
+
+
+async def u_own_tones(p):
+    """Achievements and the 25/50/75% milestones have their own simple tones, not the Epic chime (owner, 2026-12-03)."""
+    r = await p.evaluate('''() => { const S = window.__bps.S, keep = [S.ok, S.tone, S.noise, S.ctx], out = {};
+      S.ok = () => true; S.ctx = {currentTime: 0}; S.noise = () => {};
+      for (const [k, f] of [['ach', () => S.ding('ach')], ['ms', () => S.ding('ms')], ['epic', () => S.chime(4)]]) {
+        const L = []; S.tone = (t, hz) => L.push(Math.round(hz)); f(); out[k] = L.join(' ') }
+      [S.ok, S.tone, S.noise, S.ctx] = keep; return out }''')
+    print('tones:', r)
+    check(len({r['ach'], r['ms'], r['epic']}) == 3 and r['ach'] == '784 1047' and r['ms'] == '880 1760', r)

@@ -182,7 +182,15 @@ const S={ctx:null,P:RIP,
     });
     if(tier>=5)this.noise(t+.05,1.2,6000,9000,4,.06)
   },
-  boom(){if(!this.ok())return;const t=this.ctx.currentTime;this.tone(t,90,.6,'sine',.4,40);this.noise(t,.5,400,120,.7,.35)}
+  boom(){if(!this.ok())return;const t=this.ctx.currentTime;this.tone(t,90,.6,'sine',.4,40);this.noise(t,.5,400,120,.7,.35)},
+  /* Simple tones of their own, not a rarity's chime (owner, 2026-12-03). 'ach': an achievement, two soft notes going up
+     (G, C). 'ms': a 25/50/75% set milestone, one bell note (A) with its octave. A complete set keeps the Secret chime. */
+  ding(kind){
+    if(!this.ok())return;
+    const t=this.ctx.currentTime;
+    if(kind==='ach'){this.tone(t,784,.32,'sine',.1);this.tone(t+.11,1047,.5,'sine',.1)}
+    else{this.tone(t,880,.7,'sine',.11);this.tone(t,1760,.35,'sine',.025)}
+  }
 };
 /* prefs.vol: the volume, 0-1 (Settings) */
 savedPref('vol',v=>typeof v==='number'&&v>=0&&v<=1?v:undefined);
