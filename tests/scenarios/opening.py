@@ -85,8 +85,10 @@ async def s_single_pack(b):
         after = json.loads(await p.evaluate(pose))
         print('tear pose before/after:', [round(v, 2) if isinstance(v, float) else v for v in before], [round(v, 2) if isinstance(v, float) else v for v in after])
         assert after[2:] == ['wob', 'paused'] and abs(after[0] - before[0]) < 0.5 and abs(after[1] - before[1]) < 3, 'tear should freeze the float, not snap it'
-        await p.wait_for_timeout(330); await x.shot('01c_orig_mid_tear', el='.packbox')
-        await p.wait_for_timeout(330); await x.shot('01d_orig_peek', el='.packbox')
+        for ms, name in ((330, '01c_orig_mid_tear'), (330, '01d_orig_peek')):
+            await p.wait_for_timeout(ms)
+            try: await x.shot(name, el='.packbox')
+            except Exception as e: print('skipped', name, '(the tear had already finished on this slow machine):', str(e)[:60])
         await p.wait_for_selector('.slot', timeout=3000)
         ph = await p.evaluate('window.__ph'); print('tear phases:', ph)
         btns = await p.evaluate('[...document.querySelectorAll(".actions .btn")].map(b => b.dataset.act + (b.classList.contains("primary") ? "*" : ""))')

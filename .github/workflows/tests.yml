@@ -23,7 +23,7 @@ jobs:
       - name: Show what failed on the run's summary page
         if: failure()
         run: |
-          grep -hE "FAIL|BAD|Error|CHANGED" run.out tests/logs/*.log | grep -v PASS | head -9 | while read -r l; do echo "::error::${l:0:900}"; done
+          grep -hE "FAIL|Error" -B14 tests/logs/*.log | grep -v PASS | head -60 | while read -r l; do echo "::error::${l:0:900}"; done
       - name: Keep the logs and screenshots when something fails
         if: failure()
         uses: actions/upload-artifact@v4
