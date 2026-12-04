@@ -1,0 +1,19 @@
+/* one card at a time (stack.js): the pack's cards as one pile, the top one as big as the screen allows */
+.grid.stack{display:block;position:relative;height:var(--sh,420px);max-width:none;padding:0;margin:14px auto 0;
+  animation:deal .5s cubic-bezier(.2,.8,.2,1) both}
+.grid.stack.nodeal{animation:none}
+.grid.stack .slot{position:absolute;left:50%;top:0;margin-left:calc(var(--cw)/-2);animation:none;z-index:calc(100 - var(--i));
+  touch-action:pan-y;cursor:pointer;transform:translate(calc(var(--d,0)*5px),calc(var(--d,0)*4px));
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}
+.grid.stack .slot.gone{transform:translate(-115%,-4%) rotate(-14deg);opacity:0;visibility:hidden;pointer-events:none;z-index:200;
+  transition:transform .38s cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
+.grid.stack .slot:not(.cur)::before{display:none}
+.grid.stack .slot:not(.cur) .tag,.grid.stack .slot:not(.cur) .newb{opacity:0}
+.grid.stack .tag{font-size:15px;margin-top:12px}
+.grid.stack .newb{font-size:13px;padding:3px 9px}
+.stkbar{display:grid;justify-items:center;gap:8px;margin:2px 0 4px}
+.stkdots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.stkdots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);transition:.25s}
+.stkdots i.on{background:var(--tc,#fff);box-shadow:0 0 8px -1px var(--tc,transparent)}
+.stkdots i.cur{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.grid.stack,.grid.stack .slot{animation:none;transition:none}}

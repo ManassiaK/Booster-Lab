@@ -22,7 +22,7 @@ async def s_settings(b):
         await x.go(); p = x.p
         await p.click('#setsbtn'); await p.wait_for_selector('#settings')
         labels = await p.locator('#settings .slab b').all_inner_texts()
-        check(labels == ['Volume', 'Music', 'Open 10 speed', 'Motion', 'Rare tell', 'Shards', 'Start with', 'Share'], labels)
+        check(labels == ['Volume', 'Music', 'Open 10 speed', 'One card at a time', 'Motion', 'Rare tell', 'Shards', 'Start with', 'Share'], labels)
         await x.shot('45_settings', el='#settings')
         await set_input(p, '[data-vol]', '40')
         await p.select_option('[data-o10]', 'fast')

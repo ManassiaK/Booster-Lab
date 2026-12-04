@@ -18,6 +18,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#pack')){openPack();return}
   const sl=e.target.closest('.slot');
   if(sl&&st.pack){
+    if(stackTap(sl))return;
     const en=st.pack[+sl.dataset.i];
     if(sl.dataset.state==='down'){
       S.init();

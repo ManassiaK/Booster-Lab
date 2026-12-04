@@ -165,12 +165,14 @@ PHONE = dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_
 class Ctx:
     """A fresh browser context + page with the mocks routed. Ctx(b, seed=None) keeps Math.random truly random;
     any other keyword goes to new_context (viewport, reduced_motion, PHONE...)."""
-    def __init__(self, b, seed=1, **opts):
+    def __init__(self, b, seed=1, stack=False, **opts):
+        self.stack = stack   # False: single packs are dealt as the grid (dev switch `grid`); True: one card at a time, as shipped
         self.b, self.seed, self.opts, self.errors, self.calls, self.fail = b, seed, opts, [], [], {'scryfall_sets'}
         self._cdp = None
     async def __aenter__(self):
         self.c = await self.b.new_context(**({'viewport': {'width': 1280, 'height': 900}} | self.opts))
         if self.seed is not None: await self.c.add_init_script(SEED_JS % self.seed)
+        if not self.stack: await self.c.add_init_script(DEV_JS % '{"grid": 1}')
         self.p = await self.c.new_page()
         self.p.on('pageerror', lambda e: self.errors.append(f'pageerror: {e}'))
         self.p.on('console', lambda m: self.errors.append(f'console {m.type}: {m.text}') if m.type in ('error', 'warning') and not any(x in m.text for x in EXPECTED) else None)

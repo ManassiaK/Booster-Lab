@@ -323,7 +323,7 @@ async def s_mobile_widths(b):
         await p.tap('#pack', force=True); await p.wait_for_selector('.slot'); await p.wait_for_timeout(900)
         out = {}
         for tab in ['open', 'binder', 'stats']:
-            await p.tap(f'[data-tab={tab}]'); await p.wait_for_timeout(400)
+            await p.evaluate(f'document.querySelector("[data-tab={tab}]").click()'); await p.wait_for_timeout(400)   # phones hide the header while cards are dealt
             out[tab] = await p.evaluate('''() => ({sw: document.documentElement.scrollWidth, wide: [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 && r.width > 0 && getComputedStyle(e).position !== "fixed"; }).slice(0, 4).map(e => e.tagName + "." + e.className + " " + Math.round(e.getBoundingClientRect().right))})''')
         print('    phone widths:', out)
         for tab, o in out.items():

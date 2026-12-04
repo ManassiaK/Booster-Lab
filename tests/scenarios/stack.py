@@ -1,0 +1,73 @@
+"""One card at a time: a single pack as a pile, turned card by card; Settings switches back to the grid."""
+from helpers import Ctx, LS, PHONE, check, game
+
+ST = '''() => { const q = s => document.querySelectorAll(s).length, c = document.querySelector('.slot.cur'), b = c && c.getBoundingClientRect(),
+    a = document.querySelector('.actions').getBoundingClientRect();
+  return {stack: q('.grid.stack'), n: q('.slot'), up: q('.slot.up'), gone: q('.slot.gone'), dots: q('.stkdots i.on'), cur: c ? +c.dataset.i : -1,
+    w: b ? Math.round(b.width) : 0, fits: !!b && b.top >= 0 && a.bottom <= innerHeight + 1, hint: (document.querySelector('#stkhint') || {}).textContent || '',
+    sum: q('#summary .sum')} }'''
+
+
+async def turn(p, how='click'):
+    """One step on the pile, then waits until the top card is face-up."""
+    if how == 'key': await p.keyboard.press('ArrowRight')
+    else: await p.click('.slot.cur', force=True)
+    await p.wait_for_selector('.slot.cur[data-state=up]', timeout=8000)
+
+
+async def s_stack_reveal(b):
+    """Computer: every pack size is one pile; clicks and keys turn it card by card; the last tap lays out the grid."""
+    async with Ctx(b, stack=True) as x:
+        await x.go(); p = x.p
+        await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur')
+        s = await p.evaluate(ST)
+        check(s['stack'] == 1 and s['n'] == 8 and s['up'] == 0 and s['cur'] == 0 and s['fits'] and s['w'] >= 300 and s['hint'] == 'Card 1 of 8', s)
+        await p.wait_for_timeout(700); await x.shot('57_stack_down')
+        await turn(p); s = await p.evaluate(ST)
+        check(s['up'] == 1 and s['gone'] == 0 and s['dots'] == 1 and s['cur'] == 0, s)
+        await turn(p); s = await p.evaluate(ST)   # the second tap sends card 1 away and flips card 2
+        check(s['up'] == 2 and s['gone'] == 1 and s['cur'] == 1 and s['hint'] == 'Card 2 of 8', s)
+        await turn(p, 'key'); s = await p.evaluate(ST)
+        check(s['up'] == 3 and s['gone'] == 2 and s['cur'] == 2, s)
+        await p.locator('.slot.cur').focus(); await p.keyboard.press('Enter'); await p.wait_for_selector('.slot.cur[data-state=up][data-i="3"]')
+        # away and back mid-pack: the pile comes back at the same card
+        await p.click('[data-tab=stats]'); await p.click('[data-tab=open]'); await p.wait_for_selector('.grid.stack')
+        s = await p.evaluate(ST); check(s['up'] == 4 and s['cur'] == 3 and s['gone'] == 3, s)
+        await p.wait_for_timeout(500); await x.shot('58_stack_up')
+        for _ in range(4): await turn(p)
+        s = await p.evaluate(ST)
+        check(s['up'] == 8 and s['stack'] == 1 and s['sum'] == 1 and 'whole pack' in s['hint'], s)
+        await p.click('.slot.cur', force=True); await p.wait_for_selector('.grid:not(.stack)')
+        s = await p.evaluate(ST); check(s['stack'] == 0 and s['up'] == 8 and s['gone'] == 0 and s['sum'] == 1, s)
+        await p.click('.slot >> nth=0'); await p.wait_for_selector('.zcard'); await p.keyboard.press('Escape')   # the grid's cards zoom as before
+        # the other games: 10 cards
+        for g in ('pkmn', 'mtg', 'ygo'):
+            await game(p, g); await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur')
+            s = await p.evaluate(ST); check(s['stack'] == 1 and s['n'] >= 9 and s['fits'] and s['w'] >= 300, (g, s))
+        # Settings: off = the grid, at once and for the next packs
+        await p.click('#setsbtn'); await p.uncheck('[data-stack]')
+        check((await p.evaluate(LS('prefs'))).get('stack') is False, 'saved off')
+        check(await p.locator('.grid.stack').count() == 0 and await p.locator('.grid .slot').count() >= 9, 'the shown pack becomes the grid')
+        await p.keyboard.press('Escape')
+        await p.click('[data-act=another]'); await p.click('[data-act=open]'); await p.wait_for_selector('.slot')
+        check(await p.locator('.grid.stack').count() == 0 and await p.locator('#swipetip').count() == 1, 'the grid while switched off')
+        await p.click('#setsbtn'); await p.check('[data-stack]')
+        check('stack' not in await p.evaluate(LS('prefs')), 'on again is the default')
+        check(await p.locator('.grid.stack').count() == 1, 'back to the pile')
+        check(not x.errors, x.errors)
+
+
+async def s_stack_phone(b):
+    """Phone: the pile and its buttons fit the screen; taps and a sideways swipe turn the cards."""
+    async with Ctx(b, stack=True, **PHONE) as x:
+        await x.go(); p = x.p
+        await p.tap('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur')
+        s = await p.evaluate(ST); check(s['fits'] and s['w'] >= 240 and s['n'] == 8, s)
+        await p.tap('.slot.cur'); await p.wait_for_selector('.slot.cur[data-state=up]')
+        bb = await p.locator('.slot.cur').bounding_box(); cx, cy = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+        await p.evaluate('''([x, y]) => { const c = document.querySelector('.slot.cur'), ev = (t, px) => c.dispatchEvent(new PointerEvent(t,
+            {bubbles: true, isPrimary: true, pointerType: 'touch', clientX: px, clientY: y})); ev('pointerdown', x); ev('pointerup', x - 90) }''', [cx, cy])
+        await p.wait_for_selector('.slot.cur[data-i="1"][data-state=up]', timeout=8000)
+        s = await p.evaluate(ST); check(s['gone'] == 1 and s['up'] == 2 and s['fits'], s)
+        await p.wait_for_timeout(500); await x.shot('59_stack_phone')
+        check(not x.errors, x.errors)

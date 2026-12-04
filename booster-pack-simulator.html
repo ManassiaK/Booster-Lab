@@ -443,6 +443,25 @@ background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,25
 mix-blend-mode:soft-light}
 @keyframes holo{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 
+/* one card at a time (stack.js): the pack's cards as one pile, the top one as big as the screen allows */
+.grid.stack{display:block;position:relative;height:var(--sh,420px);max-width:none;padding:0;margin:14px auto 0;
+animation:deal .5s cubic-bezier(.2,.8,.2,1) both}
+.grid.stack.nodeal{animation:none}
+.grid.stack .slot{position:absolute;left:50%;top:0;margin-left:calc(var(--cw)/-2);animation:none;z-index:calc(100 - var(--i));
+touch-action:pan-y;cursor:pointer;transform:translate(calc(var(--d,0)*5px),calc(var(--d,0)*4px));
+transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}
+.grid.stack .slot.gone{transform:translate(-115%,-4%) rotate(-14deg);opacity:0;visibility:hidden;pointer-events:none;z-index:200;
+transition:transform .38s cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
+.grid.stack .slot:not(.cur)::before{display:none}
+.grid.stack .slot:not(.cur) .tag,.grid.stack .slot:not(.cur) .newb{opacity:0}
+.grid.stack .tag{font-size:15px;margin-top:12px}
+.grid.stack .newb{font-size:13px;padding:3px 9px}
+.stkbar{display:grid;justify-items:center;gap:8px;margin:2px 0 4px}
+.stkdots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.stkdots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);transition:.25s}
+.stkdots i.on{background:var(--tc,#fff);box-shadow:0 0 8px -1px var(--tc,transparent)}
+.stkdots i.cur{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.grid.stack,.grid.stack .slot{animation:none;transition:none}}
 /* the rare tell (tell.js): a faint band of light rising up the back of a face-down Ultra or Secret.
 It's the back's ::before: ::after draws the back's own emblem, and the box-shadow is its frame, so both stay. */
 .slot.tell[data-state=down] .back::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
@@ -904,6 +923,7 @@ god: n     the next n packs are god packs (true = 1), in sets that can have one
 wallet: c  the play-money balance in cents, starting the wallet if it's off (false turns it off)
 date: 'YYYY-MM-DD'  pretend today is this day (wallet allowance, chase, fun facts); null = the real date
 seed: n    Math.random becomes a seeded generator, so packs repeat
+grid: 1    a single pack is dealt as the grid even when "One card at a time" is on (stack.js)
 Features read DEV, or listen to 'dev:force' (the wallet does). */
 const DEV={};
 function force(o){
@@ -2351,7 +2371,7 @@ aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class
 Below FIT.min wide the cards would be too small to read, so a long pack on a short screen scrolls instead. */
 const FIT={max:600,min:62,gx:8,gy:8,gyMax:26,below:110};
 function fitGrid(){
-const g=$('.grid',stage);if(!g)return;
+const g=$('.grid',stage);if(!g||g.classList.contains('stack'))return;
 if(innerWidth>FIT.max){
 if(g.dataset.cols){g.style.setProperty('--cols',g.dataset.cols);g.style.removeProperty('--cw');g.style.rowGap='';g.classList.remove('fit')}
 return;
@@ -2378,15 +2398,16 @@ addEventListener('resize',()=>{if(fitGrid.w!==innerWidth){fitGrid.w=innerWidth;f
 function renderReveal(restore){
 const E=st.pack,n=E.length,
 cols=n===8?4:n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 8 cards = 2 rows of 4, 15 = 3 rows of 5, 11 or 12 = rows of 6 */
-const all=E.every(e=>e.up);
+const all=E.every(e=>e.up),stk=!all&&stackOn();   /* stack.js: one card at a time */
 stage.innerHTML=html`
 ${E.god?godBanner():''}
-<div class="grid${cols===6?' six':''}${E.god?' godpack':''}" style="--cols:${cols}">${E.map((e,i)=>slotHTML(e,i,restore))}</div>
-${all?'':html`
+<div class="grid${cols===6?' six':''}${E.god?' godpack':''}${stk?' stack':''}" style="--cols:${cols}">${E.map((e,i)=>slotHTML(e,i,restore))}</div>
+${all?'':stk?stackHTML(E):html`
 <p class="hint swipetip" id="swipetip">Tip: <span class="tm">hold and drag</span><span class="tt">swipe</span> across the cards to flip them</p>`}
 <div class="actions"><button class="btn primary" data-act="another">Open another</button><button class="btn" data-act="open10">Open 10</button></div>
 <div id="summary"></div>`;
-hydrate(stage);fitGrid();$$('.slot',stage).forEach(bindTilt);bindSwipe($('.grid',stage));
+hydrate(stage);$$('.slot',stage).forEach(bindTilt);
+if(stk)stackStart(restore);else{fitGrid();bindSwipe($('.grid',stage))}
 emit('reveal:drawn',E,restore);   /* the rare tell marks its cards */
 if(all)renderSummary(true);
 }
@@ -2480,6 +2501,86 @@ open:openPack,
 another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage()},
 });
 panel('pack:above',{order:10,html:rarityNotice});
+/* ---------- one card at a time (the stack) ----------
+A single pack's cards sit in one pile, as big as the screen allows, and are turned one by one (owner, 2026-12-04):
+a tap, click, sideways swipe, Enter, Space or the right arrow flips the top card; the next one sends it away and
+flips the card under it. After the last card the whole pack is laid out as the usual grid with its summary. It
+reuses the grid's .slot cards and flipSlot, so suspense, sounds, the rare tell, chase and god packs work the same.
+On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
+`grid` forces the grid (most tests). Open 10 and boxes are not affected. */
+const STACK={max:400,min:120,wide:.8,tag:40,pad:16,swipe:28,next:170};
+savedPref('stack',v=>v===false?false:undefined);
+function stackOn(){return prefs.stack!==false&&!DEV.grid}
+function stackGrid(){return $('.grid.stack',stage)}
+function stackHTML(E){
+return html`<div class="stkbar"><div class="stkdots" aria-hidden="true">${E.map(()=>html`<i></i>`)}</div>
+<p class="hint" id="stkhint"></p></div>`;
+}
+/* the card is as wide as fits: most of the width on a phone, the height between the header and the buttons on a computer */
+function fitStack(){
+const g=stackGrid();if(!g)return;
+const below=stage.getBoundingClientRect().bottom-g.getBoundingClientRect().bottom,sum=$('#summary',stage);
+const H=innerHeight-(g.getBoundingClientRect().top+scrollY)-(below-(sum?sum.offsetHeight:0))-STACK.tag-STACK.pad;
+const w=Math.round(Math.max(STACK.min,Math.min(STACK.max,stage.clientWidth*STACK.wide,H*63/88)));
+g.style.setProperty('--cw',w+'px');g.style.setProperty('--sh',Math.round(w*88/63+STACK.tag)+'px');
+}
+function stackDraw(g){
+const L=$$('.slot',g),E=st.pack,cur=L.find(s=>!s.classList.contains('gone')),ci=cur?+cur.dataset.i:L.length;
+L.forEach((s,i)=>{s.classList.toggle('cur',s===cur);s.style.setProperty('--d',Math.max(0,Math.min(3,i-ci)));s.tabIndex=s===cur?0:-1});
+$$('.stkdots i',stage).forEach((d,i)=>{d.className=(E[i].up?'t'+E[i].t+' on':'')+(i===ci?' cur':'')});
+const h=$('#stkhint'),done=E.every(e=>e.up);
+if(h)h.textContent=done?'That was the last card. Tap it to see the whole pack':'Card '+Math.min(ci+1,L.length)+' of '+L.length;
+}
+function stackStart(restore){
+const g=stackGrid();if(!g)return;
+const L=$$('.slot',g),E=st.pack;
+/* coming back to a half-turned pack: the cards already seen are gone, but the last of them stays on top */
+let last=-1;E.forEach((e,i)=>{if(e.up)last=i});
+L.forEach((s,i)=>{if(i<last)s.classList.add('gone')});
+if(restore)g.classList.add('nodeal');
+fitStack();stackDraw(g);stackSwipe(g);
+const c=$('.slot.cur',g);if(c&&!restore)c.focus({preventScroll:true});
+}
+/* a tap anywhere on the pile acts on its top card. True when the pile handled it (events.js then does nothing more) */
+function stackTap(s){
+const g=s&&s.closest('.grid.stack');if(!g)return false;
+const c=$('.slot.cur',g);if(!c||!st.pack)return true;
+const i=+c.dataset.i,E=st.pack;
+if(c.dataset.state==='down'){S.init();flipSlot(c,E[i],false);return true}
+if(c.dataset.state!=='up')return true;   /* turning */
+if(i>=E.length-1){renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
+const had=document.activeElement===c;
+c.classList.add('gone');stackDraw(g);
+const n=$('.slot.cur',g);if(!n)return true;
+if(had)n.focus({preventScroll:true});
+setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
+return true;
+}
+/* a sideways swipe or drag does what a tap does; the click that ends it is swallowed */
+function stackSwipe(g){
+let x=null,eat=false;
+g.addEventListener('dragstart',e=>e.preventDefault());
+g.addEventListener('pointerdown',e=>{x=e.isPrimary?e.clientX:null});
+g.addEventListener('pointerup',e=>{
+if(x==null)return;const far=Math.abs(e.clientX-x)>STACK.swipe;x=null;
+if(far){eat=true;setTimeout(()=>{eat=false},350);stackTap(g.firstElementChild)}
+});
+g.addEventListener('pointercancel',()=>{x=null});
+g.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
+}
+on('card:revealed',()=>{const g=stackGrid();if(g)stackDraw(g)});
+addEventListener('resize',fitStack);
+addEventListener('keydown',e=>{
+if(e.key!=='ArrowRight'||topModal()||e.target.matches('input,select,textarea'))return;
+const c=$('.grid.stack .slot.cur',stage);if(c){e.preventDefault();stackTap(c)}
+});
+panel('settings',{order:25,html:()=>setRow('One card at a time',
+html`<input type="checkbox" data-stack aria-label="One card at a time" ${prefs.stack===false?'':'checked'}>`,
+'a single pack shows its cards one by one, as big as they fit; off lays them all out at once')});
+onInput('[data-stack]',i=>{
+if(i.checked)delete prefs.stack;else prefs.stack=false;savePrefs();
+if(st.pack&&st.mode==='reveal')renderReveal(true);
+});
 /* Open 10 reveals pack by pack at o10() speed (normal / fast / turbo). Nothing is spoiled until the end: face-down
 minis have no title and can't be zoomed (data-kq becomes data-k when they turn), the bar only shows a live tally, and
 the best pull appears in the finale. Skip (or Space), leaving the tab or hiding the window finish it at once. */
@@ -4258,6 +4359,7 @@ const a=e.target.closest('[data-act]');if(a){const f=ACT[a.dataset.act];if(f)f(a
 if(e.target.closest('#pack')){openPack();return}
 const sl=e.target.closest('.slot');
 if(sl&&st.pack){
+if(stackTap(sl))return;
 const en=st.pack[+sl.dataset.i];
 if(sl.dataset.state==='down'){
 S.init();

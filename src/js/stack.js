@@ -1,0 +1,80 @@
+/* ---------- one card at a time (the stack) ----------
+   A single pack's cards sit in one pile, as big as the screen allows, and are turned one by one (owner, 2026-12-04):
+   a tap, click, sideways swipe, Enter, Space or the right arrow flips the top card; the next one sends it away and
+   flips the card under it. After the last card the whole pack is laid out as the usual grid with its summary. It
+   reuses the grid's .slot cards and flipSlot, so suspense, sounds, the rare tell, chase and god packs work the same.
+   On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
+   `grid` forces the grid (most tests). Open 10 and boxes are not affected. */
+const STACK={max:400,min:120,wide:.8,tag:40,pad:16,swipe:28,next:170};
+savedPref('stack',v=>v===false?false:undefined);
+function stackOn(){return prefs.stack!==false&&!DEV.grid}
+function stackGrid(){return $('.grid.stack',stage)}
+function stackHTML(E){
+  return html`<div class="stkbar"><div class="stkdots" aria-hidden="true">${E.map(()=>html`<i></i>`)}</div>
+    <p class="hint" id="stkhint"></p></div>`;
+}
+/* the card is as wide as fits: most of the width on a phone, the height between the header and the buttons on a computer */
+function fitStack(){
+  const g=stackGrid();if(!g)return;
+  const below=stage.getBoundingClientRect().bottom-g.getBoundingClientRect().bottom,sum=$('#summary',stage);
+  const H=innerHeight-(g.getBoundingClientRect().top+scrollY)-(below-(sum?sum.offsetHeight:0))-STACK.tag-STACK.pad;
+  const w=Math.round(Math.max(STACK.min,Math.min(STACK.max,stage.clientWidth*STACK.wide,H*63/88)));
+  g.style.setProperty('--cw',w+'px');g.style.setProperty('--sh',Math.round(w*88/63+STACK.tag)+'px');
+}
+function stackDraw(g){
+  const L=$$('.slot',g),E=st.pack,cur=L.find(s=>!s.classList.contains('gone')),ci=cur?+cur.dataset.i:L.length;
+  L.forEach((s,i)=>{s.classList.toggle('cur',s===cur);s.style.setProperty('--d',Math.max(0,Math.min(3,i-ci)));s.tabIndex=s===cur?0:-1});
+  $$('.stkdots i',stage).forEach((d,i)=>{d.className=(E[i].up?'t'+E[i].t+' on':'')+(i===ci?' cur':'')});
+  const h=$('#stkhint'),done=E.every(e=>e.up);
+  if(h)h.textContent=done?'That was the last card. Tap it to see the whole pack':'Card '+Math.min(ci+1,L.length)+' of '+L.length;
+}
+function stackStart(restore){
+  const g=stackGrid();if(!g)return;
+  const L=$$('.slot',g),E=st.pack;
+  /* coming back to a half-turned pack: the cards already seen are gone, but the last of them stays on top */
+  let last=-1;E.forEach((e,i)=>{if(e.up)last=i});
+  L.forEach((s,i)=>{if(i<last)s.classList.add('gone')});
+  if(restore)g.classList.add('nodeal');
+  fitStack();stackDraw(g);stackSwipe(g);
+  const c=$('.slot.cur',g);if(c&&!restore)c.focus({preventScroll:true});
+}
+/* a tap anywhere on the pile acts on its top card. True when the pile handled it (events.js then does nothing more) */
+function stackTap(s){
+  const g=s&&s.closest('.grid.stack');if(!g)return false;
+  const c=$('.slot.cur',g);if(!c||!st.pack)return true;
+  const i=+c.dataset.i,E=st.pack;
+  if(c.dataset.state==='down'){S.init();flipSlot(c,E[i],false);return true}
+  if(c.dataset.state!=='up')return true;   /* turning */
+  if(i>=E.length-1){renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
+  const had=document.activeElement===c;
+  c.classList.add('gone');stackDraw(g);
+  const n=$('.slot.cur',g);if(!n)return true;
+  if(had)n.focus({preventScroll:true});
+  setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
+  return true;
+}
+/* a sideways swipe or drag does what a tap does; the click that ends it is swallowed */
+function stackSwipe(g){
+  let x=null,eat=false;
+  g.addEventListener('dragstart',e=>e.preventDefault());
+  g.addEventListener('pointerdown',e=>{x=e.isPrimary?e.clientX:null});
+  g.addEventListener('pointerup',e=>{
+    if(x==null)return;const far=Math.abs(e.clientX-x)>STACK.swipe;x=null;
+    if(far){eat=true;setTimeout(()=>{eat=false},350);stackTap(g.firstElementChild)}
+  });
+  g.addEventListener('pointercancel',()=>{x=null});
+  g.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
+}
+on('card:revealed',()=>{const g=stackGrid();if(g)stackDraw(g)});
+addEventListener('resize',fitStack);
+addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'||topModal()||e.target.matches('input,select,textarea'))return;
+  const c=$('.grid.stack .slot.cur',stage);if(c){e.preventDefault();stackTap(c)}
+});
+panel('settings',{order:25,html:()=>setRow('One card at a time',
+  html`<input type="checkbox" data-stack aria-label="One card at a time" ${prefs.stack===false?'':'checked'}>`,
+  'a single pack shows its cards one by one, as big as they fit; off lays them all out at once')});
+onInput('[data-stack]',i=>{
+  if(i.checked)delete prefs.stack;else prefs.stack=false;savePrefs();
+  if(st.pack&&st.mode==='reveal')renderReveal(true);
+});
