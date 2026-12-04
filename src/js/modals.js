@@ -18,7 +18,7 @@ function zoom(c,foil){
   z.innerHTML=html`
     <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
       <div class="zcard ztilt t${c.tier}${own||$('.sum.shared')?'':' zmiss'}"><div class="tilt">
-        <div class="zface" style="${arOf(c).slice(1)}">${face(c,'zoom')}${foilHTML(c,foil,0,'zoom')}</div>
+        <div class="zface" style="${arOf(c).slice(1)}">${face(c,'zoom')}${foilHTML(c,foil)}</div>
       </div></div>
       <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}${foil&&c.tier<4?' · Foil':''}</span>
         <span class="zm">${c.sn||st.set.name} · #${c.num} · you own ${own}</span>${panels('zoom:info',c,foil)}
@@ -40,7 +40,7 @@ function zoomBest(){
   const z=$('#zoom');
   z.innerHTML=html`
     <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
-      <div class="zcard ztilt t${c.tier}"><div class="tilt"><div class="zface">${face(c,'zoom')}${foilHTML(c,c.tier>=4,0,'zoom')}</div></div></div>
+      <div class="zcard ztilt t${c.tier}"><div class="tilt"><div class="zface">${face(c,'zoom')}${foilHTML(c,c.tier>=4)}</div></div></div>
       <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}</span><span class="zm">${B.set}</span>
         <button class="btn" data-act="closezoom">Close</button></div>
     </div>`;

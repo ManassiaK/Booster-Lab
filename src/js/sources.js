@@ -28,7 +28,7 @@ async function getJSON(url,{headers={},timeout=30000}={}){
     }
   }
 }
-const DV='v6';   /* bump when the card normalization changes, so saved set data is fetched again (v4: Magic ub; v5: art for pack fronts; v6: Magic fa) */
+const DV='v6';   /* bump when the card normalization changes, so saved set data is fetched again (v4: Magic ub; v5: art for pack fronts; v6) */
 const SCRY={Accept:'application/json'};
 /* Every card-source address in one place: when a host moves, change it here. Image hosts are in IMG.noCors
    (imagecache.js), the Magic card back is in games/mtg.js, and the mocks in tests/helpers.py answer these. */

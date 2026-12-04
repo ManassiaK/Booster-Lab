@@ -14,7 +14,6 @@ GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
   /* foils as printed: Super and Ultra have a foil picture, Secret a cross-hatched one, Starfoil glints all over,
      Gold is gold, and the rarest (Starlight, Ghost...) shine over the whole card */
   box:[12,18.5,88,70.5],
-  deep:(c,t)=>t>=4?[12,18.5,88,70.5]:null,
   tex:(c,t)=>t>=6?'weave':'',   /* the top rarities are embossed */
   foil(c,t){const r=(c.rarity||'').toLowerCase();if(/starfoil|shatterfoil|mosaic/.test(r))return'stars';if(/gold/.test(r))return'gold';
     if(/starlight|ghost|quarter century|ultimate|collector/.test(r))return'rainbow';if(t>=6)return'prism';return t>=4?'art':'sheen'},
