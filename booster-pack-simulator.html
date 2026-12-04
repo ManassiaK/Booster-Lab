@@ -506,11 +506,10 @@ radial-gradient(circle closest-side,transparent 0 52%,#000 60% 76%,transparent 8
 radial-gradient(circle closest-side,#000 0 22%,transparent 30%) 5% 9%/11% 8%}
 .h-cosmos::before,.h-prism::before{background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)),
 var(--rb) calc(100% - var(--hx)) calc(100% - var(--hy))/220% 220%}
-.h-cosmos::before,.h-reverse::before,.h-lines::before,.h-prism::before,.h-stars::before,.h-rainbow::before{display:block}
-/* reverse: the whole card except the picture, with a fine dotted grain */
+.h-cosmos::before,.h-lines::before,.h-prism::before,.h-stars::before,.h-rainbow::before{display:block}
+/* reverse: the whole card except the picture, smooth (owner, 2026-12-04: no dots) */
 .h-reverse{opacity:.5;background-size:300% 300%;
-clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--r) var(--t),var(--r) var(--b),var(--l) var(--b),var(--l) var(--t));
---m:radial-gradient(circle closest-side,#000 0 45%,transparent 60%) 0 0/4.5% 3.2%}
+clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--r) var(--t),var(--r) var(--b),var(--l) var(--b),var(--l) var(--t))}
 /* lines: fine etched lines that only show where the light crosses them */
 .h-lines{opacity:.6;background-size:340% 340%;
 --m:repeating-linear-gradient(128deg,#000 0 1px,transparent 1px 3.5px),repeating-linear-gradient(38deg,#000 0 1px,transparent 1px 9px)}
