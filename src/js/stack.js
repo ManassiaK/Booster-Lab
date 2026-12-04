@@ -5,7 +5,7 @@
    reuses the grid's .slot cards and flipSlot, so suspense, sounds, the rare tell, chase and god packs work the same.
    On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
    `grid` forces the grid (most tests). Open 10 and boxes are not affected. */
-const STACK={max:400,min:120,wide:.8,tag:72,pad:16,swipe:28,next:170,pile:14};   /* pile: how many cards under the top one show an edge */
+const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14};   /* pile: how many cards under the top one show an edge */
 savedPref('stack',v=>v===false?false:undefined);
 function stackOn(){return prefs.stack!==false&&!DEV.grid}
 function stackGrid(){return $('.grid.stack',stage)}
@@ -23,7 +23,11 @@ function fitStack(){
 }
 function stackDraw(g){
   const L=$$('.slot',g),E=st.pack,cur=L.find(s=>!s.classList.contains('gone')),ci=cur?+cur.dataset.i:L.length;
-  L.forEach((s,i)=>{s.classList.toggle('cur',s===cur);s.style.setProperty('--d',Math.max(0,Math.min(STACK.pile,i-ci)));s.tabIndex=s===cur?0:-1});
+  L.forEach((s,i)=>{s.classList.toggle('cur',s===cur);s.style.setProperty('--d',Math.max(0,Math.min(STACK.pile,i-ci)));s.tabIndex=s===cur?0:-1;
+    /* the cards under the top one lie a little askew, each its own way (owner, 2026-12-04: "slightly angle/stagger them"),
+       so the pile reads as separate cards; a card straightens as it becomes the top one */
+    const k=s===cur||i<ci?0:1;
+    s.style.setProperty('--sr',(k*((i*37%7)-3)*1.1).toFixed(1)+'deg');s.style.setProperty('--sx',k*((i*53%5)-2)*3+'px')});
   g.style.setProperty('--rem',Math.max(0,Math.min(STACK.pile,L.length-1-ci)));   /* the pile's height: it gets lower as cards leave */
   $$('.stkdots i',stage).forEach((d,i)=>{d.className=(E[i].up?'t'+E[i].t+' on':'')+(i===ci?' cur':'')});
   const h=$('#stkhint'),done=E.every(e=>e.up);
