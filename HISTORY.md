@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Open 10 Normal made 5% faster** ("Make the Open 10 speed 5% faster"): 125 ms per card, 366 ms between packs, pauses 209/418/732 ms (×0.95). |
 | 2026-12-03 | **No Binder tab for Chaos** ("Chaos should not have it's own tab in the binder, delete it"). Its pulls already show in their own sets' binders, so the tab is hidden while Chaos is picked (B and / do nothing there), and Chaos no longer offers "Pick a chase card" (that opens the Binder). A chase card set earlier still shows. |
 | 2026-12-03 | **Third batch picked by the owner** ("do 25, 8, 10, and 4. Make each feature you add modular, commit after each one. ask me about 10 when you get to it"). For the music (10) the owner chose a **lo-fi beat**, **on by default**, that **ducks under big pulls**, with **its own volume slider**. Shards (4) were a "your call" item: built off by default, on in Settings. |
 | 2026-12-03 | **The Magic Collector sound change was undone** ("undue the sound changes you did to the mtg collector pack"): every card makes its usual sound again. |

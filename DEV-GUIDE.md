@@ -146,7 +146,7 @@ py tests/test_live.py --browser msedge     # chrome (default), msedge, chromium
 2. **The reveal goes pack by pack** in nearly full-width rows of big cards. Each row has "Pack N" and its summary, and phones get two lines per pack.
    - Cards flip left to right. Hits pause with a glow, then a small burst and chime.
    - Each finished row says "N new · best: X".
-3. **The sticky bar** shows progress and a live rarity tally. It also has a **speed control** (Normal ≈ 20 s / Fast / Instant; it starts each visit at the Settings speed, Normal by default, and a change here lasts for the visit) and **Skip** (also Space). Normal is 132 ms per card, 385 ms between packs, pauses of 220/440/770 ms (10% slower since 2026-12-03).
+3. **The sticky bar** shows progress and a live rarity tally. It also has a **speed control** (Normal ≈ 19 s / Fast / Instant; it starts each visit at the Settings speed, Normal by default, and a change here lasts for the visit) and **Skip** (also Space). Normal is 125 ms per card, 366 ms between packs, pauses of 209/418/732 ms (made 10% slower, then 5% faster, on 2026-12-03).
 4. **Instant, Skip and Space wait for every image** to download and decode first ("Getting your cards ready… n of N images", up to 10 s).
 5. **No spoilers:**
    - Face-down cards have no tooltip and no zoom.
