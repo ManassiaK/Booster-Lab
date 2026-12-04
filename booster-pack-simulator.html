@@ -622,7 +622,10 @@ table.odds{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
 border:1px solid rgba(255,200,61,.35);color:#ffe2a0;font-size:13px;text-align:center}
 .zbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .zface{transition:transform .2s ease-in}.zcard.zturn .zface{transform:rotateY(90deg)}
-
+/* luck meter: a red-to-gold bar with your percentile marked */
+.lbar{position:relative;height:8px;margin:6px 0 4px;border-radius:99px;background:linear-gradient(90deg,#d6485a,#8a93ad 50%,#ffc83d)}
+.lbar i{position:absolute;top:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;transform:translateY(-50%);
+background:#fff;box-shadow:0 0 0 3px var(--panel),0 2px 6px rgba(0,0,0,.5)}
 /* modals */
 .modal{position:fixed;inset:0;z-index:40;background:rgba(5,6,12,.74);-webkit-backdrop-filter:blur(6px);
 backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -745,6 +748,9 @@ const onInput=(sel,fn)=>INPUTS.push([sel,fn]);
 const PANELS={};
 const panel=(where,p)=>{const L=PANELS[where]||(PANELS[where]=[]);L.push(p);L.sort((a,b)=>a.order-b.order)};
 const panels=(where,...a)=>html`${(PANELS[where]||[]).map(p=>p.html(...a))}`;
+/* Test hook: a feature adds its own functions to window.__bps with expose({name}) (events.js builds __bps) */
+const TEST={};
+const expose=o=>Object.assign(TEST,o);
 /* ---------- dev switches (tests, the console) ----------
 __bps.force({god:1, wallet:300, date:'2027-01-01', seed:42}), or the same object in window.__bpsDev before the page
 loads (a test's init script): start.js applies it before anything else runs.
@@ -868,7 +874,7 @@ if(LS.set(k,v)){LS.set('cidx',idx);return}
 const o=keys.shift();if(!o)break;LS.del(o);delete idx[o];
 }
 }
-
+expose({PREF_CHECKS});
 /* ---------- image cache: each image is downloaded once, then served from this browser ---------- */
 /* Hosts without CORS get a plain <img> (cached only by the browser's HTTP cache). images.ygoprodeck.com is known
 (verified live; it allows 31-day browser caching), so we skip the failing probe; others are found per session. */
@@ -2667,6 +2673,105 @@ t:best.t,name:best.c.name,rarity:best.c.rarity,set:best.c.sn||set.name,sk,k:best
 /* prefs.prices: {game or 'game-type': dollars}; prefs.setPrice: {setKey: dollars} */
 savedPref('prices',objPref);
 savedPref('setPrice',objPref);
+/* ---------- luck meter (Stats) ----------
+How your Epic-or-better pulls compare with chance, as a percentile: "luckier than 78% of openers". The number of
+hits in N packs is close to normal (every slot rolls on its own), so the percentile is Φ((hits − mean) / sd), from
+the exact mean and variance of each pack type, god packs included.
+- This set: every pack opened here, from its rarity counts and the pack types opened (like expectedMix).
+- Overall: packs counted since the luck meter arrived (ss.luck = {n, mu, v, h} per set, added on 'pack:recorded'),
+so Reset this set takes its packs out too. */
+const HIT=4;   /* Epic or better */
+/* mean and variance of the hits in one pack of this type */
+function hitStats(set,type){
+const by=byTier(set),g=canGod(set,type)?GOD:0,n=packSize(type);let mu=0,v=0;
+for(const s of type.slots){
+const d=slotDist(s.w,by);let p=0;
+for(const t in d)if(+t>=HIT)p+=d[t];
+mu+=s.n*p;
+v+=s.n*p*(1-p)
+}
+if(!g)return{mu,v};
+const m=(1-g)*mu+g*n,e2=(1-g)*(v+mu*mu)+g*n*n;   /* a god pack is all hits */
+return{mu:m,v:e2-m*m};
+}
+/* the standard normal CDF (Abramowitz and Stegun 7.1.26, error < 1.5e-7) */
+function normCdf(z){
+const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),
+y=1-t*(.254829592+t*(-.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-z*z/2);
+return z<0?(1-y)/2:(1+y)/2;
+}
+/* every pack opened in this set: {n, mu, v, h} */
+function setLuck(set,ss){
+const L=packTypes(set),pt=ss.pt||{},n=ss.packs||0;let rest=n,mu=0,v=0;
+const addT=(t,k)=>{if(!k)return;const s=hitStats(set,t);mu+=k*s.mu;v+=k*s.v};
+for(const t of L.slice(1)){const k=Math.min(rest,pt[t.id]||0);rest-=k;addT(t,k)}
+addT(L[0],rest);
+return{n,mu,v,h:[4,5,6].reduce((a,t)=>a+((ss.tiers||{})[t]||0),0)};
+}
+/* percentile 1-99, or null with too few packs to say (a pack of only hits never varies: always the 50th) */
+const luckPct=L=>L.n<5?null:L.v>0?Math.min(99,Math.max(1,Math.round(normCdf((L.h-L.mu)/Math.sqrt(L.v))*100))):50;
+function luckTile(label,L,since){
+const p=luckPct(L);
+if(p==null)return html`<div class="mi"><span>${label}</span><b>–</b><em>open ${Math.max(1,5-L.n)} more to see</em></div>`;
+return html`
+<div class="mi luckmi"><span>${label}</span><b>${p}%</b>
+<div class="lbar" role="img" aria-label="${p}th percentile"><i style="left:${p}%"></i></div>
+<em>luckier than ${p<50?'only ':''}${p}% of openers · ${L.h} Epic+ vs ${L.mu.toFixed(1)} expected in ${L.n} packs${since}</em></div>`;
+}
+function luckHTML(set,ss){
+const all={n:0,mu:0,v:0,h:0};
+for(const s of Object.values(STATS.sets))if(s.luck)for(const k in all)all[k]+=s.luck[k]||0;
+const since=all.n&&all.n<STATS.packs?' (since the luck meter arrived)':'';
+return html`
+<div class="money luck" id="luck"><div class="mtop"><div><b>Luck meter</b></div></div>
+<div class="mgrid">${luckTile('In '+set.name,setLuck(set,ss))}${luckTile('Overall',all,since)}</div>
+</div>`;
+}
+panel('stats',{order:35,html:({set,ss})=>luckHTML(set,ss)});
+on('pack:recorded',(E,{set,ss,type})=>{
+const s=hitStats(set,type),L=ss.luck||(ss.luck={n:0,mu:0,v:0,h:0});
+L.n++;L.mu+=s.mu;L.v+=s.v;L.h+=E.filter(e=>e.t>=HIT).length;
+});
+expose({hitStats,normCdf,setLuck,luckPct});
+/* ---------- completion forecast (Stats) ----------
+How many more packs, and dollars, you'd likely need: to finish this set, and to pull your chase card. Each missing
+card has its own chance per pack (cardChance, for the pack type in use). Treating the cards as independent, the
+chance of owning them all after k packs is the product of 1 − (1 − p)^k; we show k for a 50% and a 90% chance. */
+function packsFor(ps,q){   /* the fewest packs k with P(all) >= q: 0 if nothing is missing, Infinity if a card can't drop */
+if(!ps.length)return 0;
+if(ps.some(p=>!(p>0)))return Infinity;
+const ok=k=>ps.reduce((a,p)=>a*(1-Math.pow(1-p,k)),1)>=q;
+let hi=1;
+while(!ok(hi)){hi*=2;if(hi>1e7)return Infinity}
+let lo=hi>>1;
+while(lo+1<hi){const m=(lo+hi)>>1;if(ok(m))hi=m;else lo=m}
+return hi;
+}
+function forecastHTML(set,col){
+const T=packType(set),cost=priceC(set.game,setKey(set),T),pl=n=>n.toLocaleString('en-US')+' pack'+(n===1?'':'s');
+const ps=set.cards.filter(c=>!col[c.k]).map(c=>cardChance(set,c,T));
+const f50=packsFor(ps,.5),f90=packsFor(ps,.9),anyNew=1-ps.reduce((a,p)=>a*(1-p),1);
+const tile=(l,v,n)=>html`<div class="mi"><span>${l}</span><b>${v}</b><em>${n}</em></div>`;
+const fin=!ps.length?tile('Finish '+set.name,'Complete!','every card owned')
+:f50===Infinity?tile('Finish '+set.name,'–','some missing cards never drop in a '+T.name)
+:tile('Finish '+set.name,'~'+pl(f50),html`about ${money(f50*cost)} for an even chance · 90% sure by ${pl(f90)} (${money(f90*cost)})`);
+const ch=chaseOf(set),cc=ch&&!ch.got&&set.cards.find(c=>c.k===ch.k);
+let chase=tile('Chase card','–','pick one in the Binder');
+if(ch&&ch.got)chase=tile('Chase card','Pulled!',ch.n?'after '+pl(ch.n):'');
+else if(cc){
+const p=cardChance(set,cc,T),c50=packsFor([p],.5);
+chase=c50===Infinity?tile('Chase card','–',cc.name+' never drops in a '+T.name)
+:tile('Chase card','~'+pl(c50),html`${cc.name} · about ${money(c50*cost)} for an even chance · 90% by ${pl(packsFor([p],.9))}`);
+}
+const next=tile('New card next pack',ps.length?Math.round(anyNew*100)+'%':'–',ps.length?'chance of at least one you don’t own':'nothing left to find');
+return html`
+<div class="money forecast" id="forecast"><div class="mtop"><div><b>Forecast</b></div>
+<span class="small dim">${T.name}s at ${money(cost)}</span></div>
+<div class="mgrid">${fin}${chase}${next}</div>
+</div>`;
+}
+panel('stats',{order:45,html:({set,col})=>forecastHTML(set,col)});
+expose({packsFor});
 /* ---------- saved data (storage management) ---------- */
 const setKeys=()=>{
 const o=[];
@@ -2992,11 +3097,11 @@ if((e.key==='Enter'||e.key===' ')&&(e.target.matches('.slot,.bc[data-k]')||e.tar
 });
 /* hidden window mid Open 10: finish quietly (timers are throttled in the background anyway) */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.mode==='bulk'&&!st.bulkDone)finishBulk(st.packId,true)});
-window.__bps={
+window.__bps=Object.assign(TEST,{
 GOD,canGod,chaosCards,packHTMLFor:set=>packHTML(set,null,1,false),UNK,cleanData,buildPack,expected,expectedMix,packTypes,packType,
 cardChance,TPL,OSET,tierPkmn,tierMtg,tierYgo,GAMES,st,byTier,zoom,packArt,renderPack,S,FX,revealAll,
 force,DEV,html,raw,on,emit,allowed,panel,panels,setCol,priceC,localDate,prefs,TIERS,packSize
-};
+});
 
 /* ---------- start ---------- */
 /* Saved set data and set lists from an older DV are never read again: free their space (the collection and stats stay). */

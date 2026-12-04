@@ -68,4 +68,4 @@ function putCache(k,v){
     const o=keys.shift();if(!o)break;LS.del(o);delete idx[o];
   }
 }
-
+expose({PREF_CHECKS});

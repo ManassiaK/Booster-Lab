@@ -17,3 +17,6 @@ const onInput=(sel,fn)=>INPUTS.push([sel,fn]);
 const PANELS={};
 const panel=(where,p)=>{const L=PANELS[where]||(PANELS[where]=[]);L.push(p);L.sort((a,b)=>a.order-b.order)};
 const panels=(where,...a)=>html`${(PANELS[where]||[]).map(p=>p.html(...a))}`;
+/* Test hook: a feature adds its own functions to window.__bps with expose({name}) (events.js builds __bps) */
+const TEST={};
+const expose=o=>Object.assign(TEST,o);

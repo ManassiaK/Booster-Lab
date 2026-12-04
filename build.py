@@ -16,7 +16,7 @@ CSS = ['base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 
        'extras', 'binder', 'stats', 'modals', 'devpanel', 'responsive']
 JS = ['utils', 'hooks', 'dev', 'config', 'storage', 'imagecache', 'sound', 'particles', 'odds', 'sources',
       'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'state',
-      'views', 'pack', 'reveal', 'open10', 'chase', 'extras', 'binder', 'stats', 'saved', 'modals', 'devpanel', 'a11y', 'events', 'start']
+      'views', 'pack', 'reveal', 'open10', 'chase', 'extras', 'binder', 'stats', 'luck', 'forecast', 'saved', 'modals', 'devpanel', 'a11y', 'events', 'start']
 MARKERS = {'<!-- build:css -->': ('css', CSS), '<!-- build:js -->': ('js', JS)}
 
 
