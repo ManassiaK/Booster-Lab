@@ -1,0 +1,29 @@
+# Runs the test suite on every push and pull request (no real network: the card sources are mocked).
+name: Tests
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - name: Guards, unit checks and all mocked scenarios
+        run: python tests/run.py full
+      - name: Keep the logs and screenshots when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            tests/logs/
+            tests/shots/

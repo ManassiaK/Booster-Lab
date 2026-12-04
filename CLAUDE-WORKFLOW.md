@@ -94,3 +94,13 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
 - **Pausing:** if they say pause or stop, stop at once (end background tasks too) and resume when they say continue.
 - **Taste so far:** clean over flashy ("keep it clean without changing too much"), hand-flipping over automation, and big readable Open 10 cards. They're sensitive to sound that's too loud or too regular.
 - **Before the tests ran,** say so. Never call something done while a test is failing.
+
+## 7. GitHub (since 2026-12-04)
+
+The project lives at `github.com/ManassiaK/Booster-Lab` (public). GitHub Pages serves `main`, so **every push to `main` updates the live game** at `manassiak.github.io/Booster-Lab/booster-pack-simulator.html`.
+
+- **Push after every commit** (owner's standing rule). Commits use the GitHub noreply email set in this repo's git config; the account rejects pushes that expose the real one.
+- **Automatic tests** (`.github/workflows/tests.yml`): every push and pull request runs `python tests/run.py full` on GitHub. There is no screenshot baseline there (`tests/baseline/` is not committed), so it checks behavior, not looks. A failed run keeps `tests/logs/` and `tests/shots/` as a downloadable artifact. Check the result at `/actions`, or without signing in: `curl -s https://api.github.com/repos/ManassiaK/Booster-Lab/actions/runs?per_page=3`.
+- **Experiments on a branch:** for a risky feature, `git switch -c try/<name>`, commit and push there. The live site doesn't change and the tests still run. The owner can try it by opening the built file sent with SendUserFile. When they approve: `git switch main`, `git merge try/<name>`, push, delete the branch. Small, safe changes go straight to `main` as before.
+- **Releases** (`.github/workflows/release.yml`): `git tag v3.1 && git push origin v3.1` makes a GitHub release with the game file attached and a change list since the last tag. Tag only when the owner asks for a release, on a commit where `full` passes.
+- **Issues:** the owner logs ideas and bugs at `/issues` (templates: Idea, Bug). Read them with `curl -s "https://api.github.com/repos/ManassiaK/Booster-Lab/issues?state=open"` (public, no sign-in). Put `Fixes #12` in the commit message to close one on push. Commenting on issues needs the `gh` tool, which isn't installed here.

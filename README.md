@@ -36,3 +36,7 @@ py tests/run.py
 ## Credits
 
 Card data and images come from the [Pokémon TCG data project](https://github.com/PokemonTCG/pokemon-tcg-data), [Scryfall](https://scryfall.com), [YGOPRODeck](https://ygoprodeck.com) and [Yugipedia](https://yugipedia.com). This is a fan project and is not affiliated with or endorsed by any card game publisher. No card art is stored in this repository.
+
+## Ideas and bugs
+
+Log them on the [issues page](https://github.com/ManassiaK/Booster-Lab/issues). Tagged versions are on the [releases page](https://github.com/ManassiaK/Booster-Lab/releases).

@@ -6,6 +6,7 @@ What was built and why, newest first. **Noctara** (the original set) was called 
 
 | Date | Decision |
 |---|---|
+| 2026-12-04 | **The project is on GitHub** (`ManassiaK/Booster-Lab`, public, with GitHub Pages as the live site). Push after every commit. Then: "implement the new because it's on GitHub features": tests run on every push, risky work goes on a `try/` branch, a `v*` tag makes a release, and the owner can log ideas and bugs as issues (CLAUDE-WORKFLOW section 7). |
 | 2026-12-03 | **Ambient music replaces the lo-fi beat** ("change the lofi song to an ambient style track, and keep the default volume very low"): slow overlapping pads, a low drone, rare far-off bells and a long echo; no drums; 60 bpm. Default volume 10%. |
 | 2026-12-03 | **Real Pokémon and Yu-Gi-Oh! card backs** ("find a high quality image of a pokemon cardback, and a yugioh card back ... replace the current cardbacks"). Loaded at runtime like Magic's, never embedded (the 2026-12-02 rule): Pokémon from the pokemontcg.io image host (640×892), Yu-Gi-Oh! from Yugipedia (927×1353). The original CSS backs stay as the fallback while loading or offline. |
 | 2026-12-03 | **Noctara has 250 cards** ("expand noctara set to be 250 different cards"). 100 new original cards in the same six elements and rarity mix (Ember, Tide, Grove, Storm 42 each; Umbra, Lumen 41). The pack odds by rarity are unchanged, so each single card is rarer. The Elemental badge now means owning every card of one element (badges already earned stay). |

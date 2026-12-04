@@ -6,7 +6,7 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
 ## Docs
 - **`DEV-GUIDE.md`:** how the app works. It has the status, files and tests, features, code map, data sources and limits, rarity tiers, odds, storage, backlog and gotchas.
 - **`HISTORY.md`:** what was built when, and the **owner's decisions**. Check them before changing or re-adding anything.
-- **`CLAUDE-WORKFLOW.md`:** how to find, edit and test code here quickly, and how to report to the owner.
+- **`CLAUDE-WORKFLOW.md`:** how to find, edit and test code here quickly, and how to report to the owner, and how GitHub is used (section 7: push after every commit, CI, branches, releases, issues).
 - **`PLAN-faster-development.md`:** the development-tooling plan. Phases A–D are built.
 - **`PLAN-modular-and-features.md`:** the modular-code plan and the ideas list. M1–M3 are built.
 
