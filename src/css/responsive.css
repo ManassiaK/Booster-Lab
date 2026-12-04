@@ -10,14 +10,14 @@
     justify-content:flex-start;margin-top:5px;gap:4px}.bulkbar .chip{padding:2px 8px;font-size:11px}
   .bbctl .seg button{min-height:30px;padding:4px 10px;font-size:12px}.bbctl .btn{min-height:34px;padding:5px 14px}
   .binder{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
-  .bfilt input[type=search],.bfilt select{font-size:16px}   /* under 16px, iPhone Safari zooms in on focus */
+  .bfilt input[type=search],.bfilt select,.sctl select{font-size:16px}   /* under 16px, iPhone Safari zooms in on focus */
   .tag{font-size:10px}
   table.odds{font-size:12px}.odds th{font-size:11px;padding:6px 3px}.odds td{padding:8px 3px}.bars{min-width:40px}
 }
-@media(prefers-reduced-motion:reduce){
-  .slot,.pack,.mini .inner,.pc .inner,.pc.p1::before,.pshine,.spk,.holo,.sum,.r10,.slot.chasehit .inner{animation:none!important}
-  #ctoast{transition:none}
-  .godban{animation:none!important}
-  .mini .inner{transition:none!important}
-  body.shake .app{animation:none}
-}
+/* less motion: the device's setting, or Settings (a11y.js puts body.reduce on) */
+body.reduce :is(.slot,.pack,.mini .inner,.pc .inner,.pshine,.spk,.holo,.sum,.r10,.slot.chasehit .inner){animation:none!important}
+body.reduce .pc.p1::before{animation:none!important}   /* a pseudo-element can't go inside :is() */
+body.reduce #ctoast{transition:none}
+body.reduce .godban{animation:none!important}
+body.reduce .mini .inner{transition:none!important}
+body.reduce.shake .app{animation:none}

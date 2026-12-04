@@ -8,7 +8,7 @@ const S={ctx:null,P:RIP,
         if(!C)return;
         this.ctx=new C();
         this.master=this.ctx.createGain();
-        this.master.gain.value=.55;
+        this.master.gain.value=this.gain();
         this.master.connect(this.ctx.destination)
       }if(this.ctx.state==='suspended')this.ctx.resume()
     }catch{}
@@ -184,4 +184,11 @@ const S={ctx:null,P:RIP,
   },
   boom(){if(!this.ok())return;const t=this.ctx.currentTime;this.tone(t,90,.6,'sine',.4,40);this.noise(t,.5,400,120,.7,.35)}
 };
-
+/* prefs.vol: the volume, 0-1 (Settings) */
+savedPref('vol',v=>typeof v==='number'&&v>=0&&v<=1?v:undefined);
+S.gain=()=>.55*(prefs.vol??1);
+panel('settings',{order:10,html:()=>setRow('Volume',
+  html`<input type="range" min="0" max="100" step="5" value="${Math.round((prefs.vol??1)*100)}" data-vol aria-label="Volume">`,
+  prefs.muted?'muted now: the speaker button turns sound back on':'')});
+onInput('[data-vol]',i=>{prefs.vol=+i.value/100;if(S.master)S.master.gain.value=S.gain()},true);
+onInput('[data-vol]',()=>{savePrefs();if(!prefs.muted){S.init();S.flip()}});

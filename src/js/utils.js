@@ -7,7 +7,7 @@ const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>
 const natcmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
 const localDate=d=>{if(!d&&DEV.date)return DEV.date;d=d||new Date();   /* today, or the given Date; DEV: dev.js */
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;   /* Settings can override it (a11y.js, applyMotion) */
 /* Safe HTML templates. html`<b>${name}</b>` escapes every value; html`` results and raw(s) are markup already and go in
    as they are, so templates nest. Arrays are joined; null, undefined and false print nothing. Templates can spread over
    several lines: a line break (with the spaces around it) between two tags, or between a tag and a ${value}, disappears;

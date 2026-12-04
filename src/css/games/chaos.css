@@ -14,6 +14,4 @@ body[data-game=chaos]{--g1:#7a45e0;--g2:#ff5a36}
   background:linear-gradient(180deg,#fff2c8,#d4ab5a 60%,#9a7330);-webkit-background-clip:text;background-clip:text;
   color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
 .g-chaos .psub{left:0;right:0;top:77.5%;font:600 3.4cqw/1 Sora,system-ui,sans-serif;letter-spacing:.3em;color:rgba(235,220,255,.75)}
-@media(prefers-reduced-motion:reduce){
-  .g-chaos .cswirl{animation:none!important}
-}
+body.reduce .g-chaos .cswirl{animation:none!important}

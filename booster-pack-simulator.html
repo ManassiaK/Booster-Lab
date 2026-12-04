@@ -303,9 +303,7 @@ color:transparent;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.7))}
 background:linear-gradient(180deg,#fff2c8,#d4ab5a 60%,#9a7330);-webkit-background-clip:text;background-clip:text;
 color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.8))}
 .g-chaos .psub{left:0;right:0;top:77.5%;font:600 3.4cqw/1 Sora,system-ui,sans-serif;letter-spacing:.3em;color:rgba(235,220,255,.75)}
-@media(prefers-reduced-motion:reduce){
-.g-chaos .cswirl{animation:none!important}
-}
+body.reduce .g-chaos .cswirl{animation:none!important}
 /* the staged tear (openPack): pinch, rip (a bright jagged line runs left to right while the strip lifts and curls off), peek, drop */
 .pinside{position:absolute;left:2%;right:2%;top:8.4%;height:4.4%;border-radius:50%/45%;
 background:radial-gradient(ellipse at 50% 70%,#05060a 30%,#2a2e36 70%,#b9c0ca)}
@@ -668,6 +666,19 @@ display:flex;flex-direction:column;overflow:hidden}
 .kr{display:contents}
 .kr kbd{justify-self:start;min-width:34px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--bg);
 color:var(--ink);font:700 12px Sora,sans-serif;text-align:center}
+/* settings dialog (settings.js; each feature adds its own row) */
+.setsdlg{width:min(520px,100%)}
+.slist{overflow:auto;padding:4px 18px 8px;display:grid;gap:4px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.slab{display:flex;flex-direction:column;gap:2px;min-width:0}.slab b{font-size:15px}.slab span{font-size:12px;color:var(--dim)}
+.sctl{flex:none}
+.sctl select{min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px Sora,sans-serif}
+.sctl input[type=range]{width:150px;accent-color:var(--acc)}
+.sctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.sfoot{padding:0 18px 16px;margin:0}
+.sfoot kbd{padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:var(--bg);font:700 12px Sora,sans-serif}
+.linkbtn{color:var(--acc);text-decoration:underline;font:inherit;padding:0}
 /* the hidden dev panel (#dev at the end of the address): a small box in the bottom-left corner, under the modals */
 .devp{position:fixed;left:12px;bottom:12px;z-index:35;width:min(360px,calc(100vw - 24px));padding:10px 12px 12px;border-radius:14px;
 background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:13px}
@@ -691,17 +702,17 @@ background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba
 justify-content:flex-start;margin-top:5px;gap:4px}.bulkbar .chip{padding:2px 8px;font-size:11px}
 .bbctl .seg button{min-height:30px;padding:4px 10px;font-size:12px}.bbctl .btn{min-height:34px;padding:5px 14px}
 .binder{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
-.bfilt input[type=search],.bfilt select{font-size:16px}   /* under 16px, iPhone Safari zooms in on focus */
+.bfilt input[type=search],.bfilt select,.sctl select{font-size:16px}   /* under 16px, iPhone Safari zooms in on focus */
 .tag{font-size:10px}
 table.odds{font-size:12px}.odds th{font-size:11px;padding:6px 3px}.odds td{padding:8px 3px}.bars{min-width:40px}
 }
-@media(prefers-reduced-motion:reduce){
-.slot,.pack,.mini .inner,.pc .inner,.pc.p1::before,.pshine,.spk,.holo,.sum,.r10,.slot.chasehit .inner{animation:none!important}
-#ctoast{transition:none}
-.godban{animation:none!important}
-.mini .inner{transition:none!important}
-body.shake .app{animation:none}
-}
+/* less motion: the device's setting, or Settings (a11y.js puts body.reduce on) */
+body.reduce :is(.slot,.pack,.mini .inner,.pc .inner,.pshine,.spk,.holo,.sum,.r10,.slot.chasehit .inner){animation:none!important}
+body.reduce .pc.p1::before{animation:none!important}   /* a pseudo-element can't go inside :is() */
+body.reduce #ctoast{transition:none}
+body.reduce .godban{animation:none!important}
+body.reduce .mini .inner{transition:none!important}
+body.reduce.shake .app{animation:none}
 </style>
 </head>
 <body data-game="orig">
@@ -711,6 +722,7 @@ body.shake .app{animation:none}
     <nav class="tabs" aria-label="Views">
       <button data-tab="open" class="on">Open</button><button data-tab="binder">Binder</button><button data-tab="stats">Stats</button>
     </nav>
+    <button class="iconbtn" id="setsbtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
     <button class="iconbtn" id="mute" data-act="mute" aria-label="Mute sounds"></button>
   </header>
   <div class="controls">
@@ -737,7 +749,7 @@ const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>
 const natcmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
 const localDate=d=>{if(!d&&DEV.date)return DEV.date;d=d||new Date();   /* today, or the given Date; DEV: dev.js */
 return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;   /* Settings can override it (a11y.js, applyMotion) */
 /* Safe HTML templates. html`<b>${name}</b>` escapes every value; html`` results and raw(s) are markup already and go in
 as they are, so templates nest. Arrays are joined; null, undefined and false print nothing. Templates can spread over
 several lines: a line break (with the spaces around it) between two tags, or between a tag and a ${value}, disappears;
@@ -980,7 +992,7 @@ const C=window.AudioContext||window.webkitAudioContext;
 if(!C)return;
 this.ctx=new C();
 this.master=this.ctx.createGain();
-this.master.gain.value=.55;
+this.master.gain.value=this.gain();
 this.master.connect(this.ctx.destination)
 }if(this.ctx.state==='suspended')this.ctx.resume()
 }catch{}
@@ -1156,7 +1168,14 @@ if(tier>=5)this.noise(t+.05,1.2,6000,9000,4,.06)
 },
 boom(){if(!this.ok())return;const t=this.ctx.currentTime;this.tone(t,90,.6,'sine',.4,40);this.noise(t,.5,400,120,.7,.35)}
 };
-
+/* prefs.vol: the volume, 0-1 (Settings) */
+savedPref('vol',v=>typeof v==='number'&&v>=0&&v<=1?v:undefined);
+S.gain=()=>.55*(prefs.vol??1);
+panel('settings',{order:10,html:()=>setRow('Volume',
+html`<input type="range" min="0" max="100" step="5" value="${Math.round((prefs.vol??1)*100)}" data-vol aria-label="Volume">`,
+prefs.muted?'muted now: the speaker button turns sound back on':'')});
+onInput('[data-vol]',i=>{prefs.vol=+i.value/100;if(S.master)S.master.gain.value=S.gain()},true);
+onInput('[data-vol]',()=>{savePrefs();if(!prefs.muted){S.init();S.flip()}});
 /* ---------- particles ---------- */
 const FX={ps:[],run:false,
 init(){
@@ -2297,6 +2316,10 @@ if(!O10[prefs.o10])finishBulk(st.packId)
 });
 /* prefs.o10: the Open 10 speed */
 savedPref('o10',v=>['normal','fast','instant'].includes(v)?v:undefined);
+panel('settings',{order:20,html:()=>setRow('Open 10 speed',
+selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10||'normal'),
+'Instant goes straight to the results')});
+onInput('[data-o10]',i=>{prefs.o10=i.value;savePrefs();$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10))});
 /* ---------- chase card ----------
 One card per set the player is hunting for: prefs.chase[setKey] = {k, n, got?}. n counts the packs opened in that set
 since it was pinned (record() adds them, up to and including the pack that pulls it); got is the date it was pulled.
@@ -3174,6 +3197,39 @@ $('.x',m).focus();
 }
 shortcut('?','Show these shortcuts',showKeys);
 expose({KEYS,runShortcut});
+/* ---------- settings ----------
+One dialog for the app's preferences: the gear in the header, or the , key. Each feature adds its own row next to its
+code with panel('settings', {order, html}) and saves through onInput or act. Rows: 10 volume (sound.js), 20 Open 10
+speed (open10.js), 30 motion (a11y.js), 40 the rare tell (tell.js), 50 the starting game (here). */
+/* one row: a label, an optional note under it, and the control */
+const setRow=(label,ctl,note)=>html`
+<div class="srow"><div class="slab"><b>${label}</b>${note?html`<span>${note}</span>`:''}</div><div class="sctl">${ctl}</div></div>`;
+const selectHTML=(attr,label,opts,cur)=>html`
+<select ${raw(attr)} aria-label="${label}">${opts.map(([v,t])=>html`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`)}</select>`;
+function openSettings(){
+const m=$('#picker');
+closeAll();
+m.innerHTML=html`
+<div class="pk setsdlg" id="settings" role="dialog" aria-modal="true" aria-label="Settings">
+<div class="pkh"><h2>Settings</h2><button class="x" data-act="closepicker" aria-label="Close">×</button></div>
+<div class="slist">${panels('settings')}</div>
+<p class="small dim sfoot">Keyboard shortcuts: press <kbd>?</kbd> (or <button class="linkbtn" data-act="showkeys">see the list</button>).</p>
+</div>`;
+m.hidden=false;
+$('.x',m).focus();
+}
+/* redraws the rows in place (after a setting changes another row's note) */
+function drawSettings(){const l=$('#settings .slist');if(l)l.innerHTML=String(panels('settings'))}
+/* prefs.start: the game to open with, instead of the last one played */
+savedPref('start',v=>typeof v==='string'&&GAMES[v]?v:undefined);
+if(prefs.start)st.game=prefs.start;
+panel('settings',{order:50,html:()=>setRow('Start with',
+selectHTML('data-setting="start"','Start with',[['','The last game played']].concat(Object.keys(GAMES).map(g=>[g,GAMES[g].short])),prefs.start||''),
+'the game shown when the page opens')});
+onInput('[data-setting=start]',i=>{if(i.value)prefs.start=i.value;else delete prefs.start;savePrefs()});
+act({settings:openSettings,showkeys:showKeys});
+shortcut(',','Settings',openSettings);
+expose({openSettings});
 /* ---------- the hidden dev panel: open the page with #dev at the end of the address ----------
 Buttons for the dev switches (dev.js): a god pack next, the wallet balance, a pretend date, a seed, and two test
 sets made from Noctara's cards. Everything it does is real: packs count in your stats and the wallet is your wallet.
@@ -3272,12 +3328,21 @@ on('card:revealed',(el,e,how)=>{if(how==='click'||how==='all')say(pullText(e))})
 on('pack:done',(E,quiet)=>{if(!quiet)say(`Pack done: ${E.filter(e=>e.isNew).length} new. Best pull: ${pullText(E[E.length-1])}`)});
 on('bulk:rowDone',(row,E,pi)=>say(`Pack ${pi+1}: best ${TIERS[Math.max(...E.map(e=>e.t))]}, ${E.filter(e=>e.isNew).length} new`));
 on('bulk:done',P=>{const all=P.flat();say(`10 packs opened, ${all.filter(e=>e.isNew).length} new. Best pull: ${pullText(bestOf(all))}`)});
+/* prefs.motion: 'reduce' or 'full' overrides the device's reduced-motion setting (Settings). body.reduce drives the CSS. */
+const SYS_REDUCED=reduced;
+savedPref('motion',v=>['reduce','full'].includes(v)?v:undefined);
+function applyMotion(){reduced=prefs.motion?prefs.motion==='reduce':SYS_REDUCED;document.body.classList.toggle('reduce',reduced)}
+applyMotion();
+panel('settings',{order:30,html:()=>setRow('Motion',
+selectHTML('data-motion','Motion',[['','Match my device'],['reduce','Less motion'],['full','Full motion']],prefs.motion||''),
+`Less turns off shakes, bursts and most animations${prefs.motion?'':` · your device asks for ${SYS_REDUCED?'less':'full'}`}`)});
+onInput('[data-motion]',i=>{if(i.value)prefs.motion=i.value;else delete prefs.motion;savePrefs();applyMotion()});
 /* ---------- events ---------- */
 /* One listener per kind of event for the whole page. Button actions come from act({...}) in each feature's file, and
 input handlers from onInput(...) (hooks.js). */
 const runInput=live=>e=>{   /* 'change' runs the plain handlers, 'input' (every keystroke) the live ones */
 const i=e.target;if(!i.matches)return;
-for(const[sel,fn,lv]of INPUTS)if(i.matches(sel)){if(lv===live)fn(i);return}
+for(const[sel,fn,lv]of INPUTS)if(lv===live&&i.matches(sel)){fn(i);return}
 };
 document.addEventListener('change',runInput(false));
 document.addEventListener('input',runInput(true));

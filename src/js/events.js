@@ -3,7 +3,7 @@
    input handlers from onInput(...) (hooks.js). */
 const runInput=live=>e=>{   /* 'change' runs the plain handlers, 'input' (every keystroke) the live ones */
   const i=e.target;if(!i.matches)return;
-  for(const[sel,fn,lv]of INPUTS)if(i.matches(sel)){if(lv===live)fn(i);return}
+  for(const[sel,fn,lv]of INPUTS)if(lv===live&&i.matches(sel)){fn(i);return}
 };
 document.addEventListener('change',runInput(false));
 document.addEventListener('input',runInput(true));

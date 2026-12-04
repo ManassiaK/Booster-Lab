@@ -201,3 +201,7 @@ act({
 });
 /* prefs.o10: the Open 10 speed */
 savedPref('o10',v=>['normal','fast','instant'].includes(v)?v:undefined);
+panel('settings',{order:20,html:()=>setRow('Open 10 speed',
+  selectHTML('data-o10','Open 10 speed',[['normal','Normal'],['fast','Fast'],['instant','Instant']],prefs.o10||'normal'),
+  'Instant goes straight to the results')});
+onInput('[data-o10]',i=>{prefs.o10=i.value;savePrefs();$$('[data-act=o10speed]').forEach(x=>x.classList.toggle('on',x.dataset.val===prefs.o10))});
