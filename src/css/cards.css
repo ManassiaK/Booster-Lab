@@ -60,14 +60,5 @@ body.realback[data-game] .back::after{display:none}
 body.shake .app{animation:shake .55s}
 @keyframes shake{10%,50%,90%{transform:translate(-6px,3px)}30%,70%{transform:translate(6px,-3px)}}
 
-/* holo */
-.holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.5;z-index:2;
-background:repeating-linear-gradient(115deg,rgba(255,77,77,0) 0%,rgba(255,77,77,.55) 6%,rgba(255,225,77,.55) 12%,
-    rgba(77,255,138,.55) 18%,rgba(77,210,255,.55) 24%,rgba(181,77,255,.55) 30%,rgba(255,77,77,0) 36%);
-background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);animation:holo 6s linear infinite}
-.hov .holo{animation:none}
-.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;
-  background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.6),transparent 45%);
-  mix-blend-mode:soft-light}
-@keyframes holo{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+/* foils: foil.css */
 

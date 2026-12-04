@@ -1,0 +1,61 @@
+/* ---------- foils (foil.js picks the kind; owner, 2026-12-04: "better foils... take inspiration from IRL") ----------
+   .holo lies on the card's face and tints it like light on foil.
+   (hard-light: it shows on pale and dark print alike.) --hx/--hy say where the light is: they drift on their
+   own, and follow the pointer or finger while the card is tilted (--mx/--my from bindTilt). Each kind is a rainbow, seen
+   whole or through a pattern (a mask), over the whole card or only the picture (--l/--t/--r/--b from the game's box). */
+@property --hx{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --hy{syntax:'<percentage>';inherits:true;initial-value:50%}
+.holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:hard-light;opacity:.5;z-index:2;
+  --rb:repeating-linear-gradient(115deg,rgba(255,150,150,.95) 0%,rgba(255,238,150,.95) 6%,rgba(160,255,195,.95) 12%,
+      rgba(160,228,255,.95) 18%,rgba(214,165,255,.95) 24%,rgba(255,150,150,.95) 30%);
+  --band:repeating-linear-gradient(115deg,rgba(255,77,77,0) 0%,rgba(255,77,77,.55) 6%,rgba(255,225,77,.55) 12%,
+      rgba(77,255,138,.55) 18%,rgba(77,210,255,.55) 24%,rgba(181,77,255,.55) 30%,rgba(255,77,77,0) 36%);
+  --pic:inset(var(--t) calc(100% - var(--r)) calc(100% - var(--b)) var(--l) round 1.5%);
+  background:var(--band) var(--hx) var(--hy)/260% 260%;animation:holo 6s linear infinite}
+.hov .holo{animation:none;--hx:var(--mx,50%);--hy:var(--my,50%)}
+@keyframes holo{0%,100%{--hx:0%;--hy:0%}50%{--hx:100%;--hy:100%}}
+/* the pattern layer (drawn through --m) and the glare */
+.holo::before{content:"";position:absolute;inset:0;border-radius:inherit;display:none;
+  background:var(--rb) calc(100% - var(--hx)) calc(100% - var(--hy))/220% 220%;-webkit-mask:var(--m);mask:var(--m)}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle at var(--hx) var(--hy),rgba(255,255,255,.6),transparent 45%);mix-blend-mode:soft-light}
+/* sheen: one smooth rainbow over the whole card (a traditional foil) */
+.h-sheen{background-size:320% 320%;opacity:.46}
+/* art: the same, only on the picture */
+.h-art{clip-path:var(--pic);background-size:230% 230%;opacity:.6}
+/* cosmos: bubbles and rings of rainbow in the picture, sliding against the light */
+.h-cosmos{clip-path:var(--pic);background-size:300% 300%;opacity:.72;
+  --m:radial-gradient(circle closest-side,#000 0 60%,transparent 68%) 0 0/19% 14%,
+      radial-gradient(circle closest-side,#000 0 38%,transparent 46%) 31% 17%/27% 20%,
+      radial-gradient(circle closest-side,transparent 0 52%,#000 60% 76%,transparent 84%) 11% 43%/37% 27%,
+      radial-gradient(circle closest-side,#000 0 22%,transparent 30%) 5% 9%/11% 8%}
+.h-cosmos::before,.h-prism::before{background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)),
+  var(--rb) calc(100% - var(--hx)) calc(100% - var(--hy))/220% 220%}
+.h-cosmos::before,.h-reverse::before,.h-lines::before,.h-prism::before,.h-stars::before,.h-rainbow::before{display:block}
+/* reverse: the whole card except the picture, with a fine dotted grain */
+.h-reverse{opacity:.5;background-size:300% 300%;
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--r) var(--t),var(--r) var(--b),var(--l) var(--b),var(--l) var(--t));
+  --m:radial-gradient(circle closest-side,#000 0 45%,transparent 60%) 0 0/4.5% 3.2%}
+/* lines: fine etched lines that only show where the light crosses them */
+.h-lines{opacity:.6;background-size:340% 340%;
+  --m:repeating-linear-gradient(128deg,#000 0 1px,transparent 1px 3.5px),repeating-linear-gradient(38deg,#000 0 1px,transparent 1px 9px)}
+.h-lines::before,.h-rainbow::before{
+  background:linear-gradient(115deg,transparent 30%,rgba(255,170,220,.9) 42%,#fff 50%,rgba(150,225,255,.9) 58%,transparent 70%)
+      var(--hx) var(--hy)/260% 260%}
+/* prism: a cross-hatch that sparkles, in the picture */
+.h-prism{clip-path:var(--pic);opacity:.6;background-size:230% 230%;
+  --m:repeating-linear-gradient(45deg,#000 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,#000 0 1px,transparent 1px 7px)}
+/* stars: small glints all over */
+.h-stars{opacity:.6;background-size:340% 340%;
+  --m:radial-gradient(ellipse 5% 34% at 50% 50%,#000,transparent) 0 0/23% 16.5%,radial-gradient(ellipse 34% 5% at 50% 50%,#000,transparent) 0 0/23% 16.5%,
+      radial-gradient(ellipse 4% 22% at 50% 50%,#000,transparent) 9% 7%/37% 26.5%,radial-gradient(ellipse 22% 4% at 50% 50%,#000,transparent) 9% 7%/37% 26.5%,
+      radial-gradient(circle closest-side,#000 0 12%,transparent 22%) 3% 11%/14.5% 10.5%}
+.h-stars::before{background:linear-gradient(#fff,#fff)}
+/* rainbow: a pastel wash over the whole card, with the etched lines */
+.h-rainbow{mix-blend-mode:overlay;opacity:.8;--m:repeating-linear-gradient(128deg,#000 0 1px,transparent 1px 3.5px);
+  background:linear-gradient(115deg,#ff9ed2,#ffe59e,#a8ffd0,#9edcff,#d2a8ff,#ff9ed2,#ffe59e,#a8ffd0) var(--hx) var(--hy)/300% 300%}
+/* gold: the whole card in gold, paler where the light is */
+.h-gold{mix-blend-mode:color;opacity:.85;
+  background:linear-gradient(115deg,#c98a12,#f1c64b 22%,#fff1b8 38%,#e2a92a 55%,#b9790a 72%,#f1c64b) var(--hx) var(--hy)/260% 260%}
+.h-gold::after{mix-blend-mode:overlay;opacity:.7}
+@media(prefers-reduced-motion:reduce){.holo{animation:none}}

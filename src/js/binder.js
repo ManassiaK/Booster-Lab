@@ -7,7 +7,7 @@ function pocket(c,col,ck){
         aria-label="Missing card #${c.num}, ${c.rarity}"><span class="mn">${c.num}</span><span class="mr">${c.rarity}</span></div>`;
   return html`
     <div class="bc t${c.tier}${chased}" data-k="${c.k}" role="button" tabindex="0" title="${c.name} · ${c.rarity}">
-      <div class="bface">${face(c,'thumb')}${c.tier>=4?html`<div class="holo"></div>`:''}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}
+      <div class="bface">${face(c,'thumb')}${foilHTML(c,c.tier>=4)}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}
     </div>`;
 }
 /* Binder filters (st.bfl): search by name or number, rarity, duplicates only, and the game's own facets

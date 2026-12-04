@@ -471,17 +471,69 @@ pointer-events:none}
 body.shake .app{animation:shake .55s}
 @keyframes shake{10%,50%,90%{transform:translate(-6px,3px)}30%,70%{transform:translate(6px,-3px)}}
 
-/* holo */
-.holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.5;z-index:2;
-background:repeating-linear-gradient(115deg,rgba(255,77,77,0) 0%,rgba(255,77,77,.55) 6%,rgba(255,225,77,.55) 12%,
-rgba(77,255,138,.55) 18%,rgba(77,210,255,.55) 24%,rgba(181,77,255,.55) 30%,rgba(255,77,77,0) 36%);
-background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);animation:holo 6s linear infinite}
-.hov .holo{animation:none}
-.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;
-background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.6),transparent 45%);
-mix-blend-mode:soft-light}
-@keyframes holo{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+/* foils: foil.css */
 
+/* ---------- foils (foil.js picks the kind; owner, 2026-12-04: "better foils... take inspiration from IRL") ----------
+.holo lies on the card's face and tints it like light on foil.
+(hard-light: it shows on pale and dark print alike.) --hx/--hy say where the light is: they drift on their
+own, and follow the pointer or finger while the card is tilted (--mx/--my from bindTilt). Each kind is a rainbow, seen
+whole or through a pattern (a mask), over the whole card or only the picture (--l/--t/--r/--b from the game's box). */
+@property --hx{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --hy{syntax:'<percentage>';inherits:true;initial-value:50%}
+.holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:hard-light;opacity:.5;z-index:2;
+--rb:repeating-linear-gradient(115deg,rgba(255,150,150,.95) 0%,rgba(255,238,150,.95) 6%,rgba(160,255,195,.95) 12%,
+rgba(160,228,255,.95) 18%,rgba(214,165,255,.95) 24%,rgba(255,150,150,.95) 30%);
+--band:repeating-linear-gradient(115deg,rgba(255,77,77,0) 0%,rgba(255,77,77,.55) 6%,rgba(255,225,77,.55) 12%,
+rgba(77,255,138,.55) 18%,rgba(77,210,255,.55) 24%,rgba(181,77,255,.55) 30%,rgba(255,77,77,0) 36%);
+--pic:inset(var(--t) calc(100% - var(--r)) calc(100% - var(--b)) var(--l) round 1.5%);
+background:var(--band) var(--hx) var(--hy)/260% 260%;animation:holo 6s linear infinite}
+.hov .holo{animation:none;--hx:var(--mx,50%);--hy:var(--my,50%)}
+@keyframes holo{0%,100%{--hx:0%;--hy:0%}50%{--hx:100%;--hy:100%}}
+/* the pattern layer (drawn through --m) and the glare */
+.holo::before{content:"";position:absolute;inset:0;border-radius:inherit;display:none;
+background:var(--rb) calc(100% - var(--hx)) calc(100% - var(--hy))/220% 220%;-webkit-mask:var(--m);mask:var(--m)}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;
+background:radial-gradient(circle at var(--hx) var(--hy),rgba(255,255,255,.6),transparent 45%);mix-blend-mode:soft-light}
+/* sheen: one smooth rainbow over the whole card (a traditional foil) */
+.h-sheen{background-size:320% 320%;opacity:.46}
+/* art: the same, only on the picture */
+.h-art{clip-path:var(--pic);background-size:230% 230%;opacity:.6}
+/* cosmos: bubbles and rings of rainbow in the picture, sliding against the light */
+.h-cosmos{clip-path:var(--pic);background-size:300% 300%;opacity:.72;
+--m:radial-gradient(circle closest-side,#000 0 60%,transparent 68%) 0 0/19% 14%,
+radial-gradient(circle closest-side,#000 0 38%,transparent 46%) 31% 17%/27% 20%,
+radial-gradient(circle closest-side,transparent 0 52%,#000 60% 76%,transparent 84%) 11% 43%/37% 27%,
+radial-gradient(circle closest-side,#000 0 22%,transparent 30%) 5% 9%/11% 8%}
+.h-cosmos::before,.h-prism::before{background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)),
+var(--rb) calc(100% - var(--hx)) calc(100% - var(--hy))/220% 220%}
+.h-cosmos::before,.h-reverse::before,.h-lines::before,.h-prism::before,.h-stars::before,.h-rainbow::before{display:block}
+/* reverse: the whole card except the picture, with a fine dotted grain */
+.h-reverse{opacity:.5;background-size:300% 300%;
+clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--r) var(--t),var(--r) var(--b),var(--l) var(--b),var(--l) var(--t));
+--m:radial-gradient(circle closest-side,#000 0 45%,transparent 60%) 0 0/4.5% 3.2%}
+/* lines: fine etched lines that only show where the light crosses them */
+.h-lines{opacity:.6;background-size:340% 340%;
+--m:repeating-linear-gradient(128deg,#000 0 1px,transparent 1px 3.5px),repeating-linear-gradient(38deg,#000 0 1px,transparent 1px 9px)}
+.h-lines::before,.h-rainbow::before{
+background:linear-gradient(115deg,transparent 30%,rgba(255,170,220,.9) 42%,#fff 50%,rgba(150,225,255,.9) 58%,transparent 70%)
+var(--hx) var(--hy)/260% 260%}
+/* prism: a cross-hatch that sparkles, in the picture */
+.h-prism{clip-path:var(--pic);opacity:.6;background-size:230% 230%;
+--m:repeating-linear-gradient(45deg,#000 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,#000 0 1px,transparent 1px 7px)}
+/* stars: small glints all over */
+.h-stars{opacity:.6;background-size:340% 340%;
+--m:radial-gradient(ellipse 5% 34% at 50% 50%,#000,transparent) 0 0/23% 16.5%,radial-gradient(ellipse 34% 5% at 50% 50%,#000,transparent) 0 0/23% 16.5%,
+radial-gradient(ellipse 4% 22% at 50% 50%,#000,transparent) 9% 7%/37% 26.5%,radial-gradient(ellipse 22% 4% at 50% 50%,#000,transparent) 9% 7%/37% 26.5%,
+radial-gradient(circle closest-side,#000 0 12%,transparent 22%) 3% 11%/14.5% 10.5%}
+.h-stars::before{background:linear-gradient(#fff,#fff)}
+/* rainbow: a pastel wash over the whole card, with the etched lines */
+.h-rainbow{mix-blend-mode:overlay;opacity:.8;--m:repeating-linear-gradient(128deg,#000 0 1px,transparent 1px 3.5px);
+background:linear-gradient(115deg,#ff9ed2,#ffe59e,#a8ffd0,#9edcff,#d2a8ff,#ff9ed2,#ffe59e,#a8ffd0) var(--hx) var(--hy)/300% 300%}
+/* gold: the whole card in gold, paler where the light is */
+.h-gold{mix-blend-mode:color;opacity:.85;
+background:linear-gradient(115deg,#c98a12,#f1c64b 22%,#fff1b8 38%,#e2a92a 55%,#b9790a 72%,#f1c64b) var(--hx) var(--hy)/260% 260%}
+.h-gold::after{mix-blend-mode:overlay;opacity:.7}
+@media(prefers-reduced-motion:reduce){.holo{animation:none}}
 /* one card at a time (stack.js): the pack's cards as one pile, the top one as big as the screen allows */
 .grid.stack{display:block;position:relative;height:var(--sh,420px);max-width:none;padding:0;margin:14px auto 0;
 animation:deal .5s cubic-bezier(.2,.8,.2,1) both}
@@ -1914,6 +1966,7 @@ return html`
 </div>`}
 GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
 fixed:{id:'gloam',name:'Noctara'},local:()=>OSET.cards,
+foil:(c,t)=>['sheen','sheen','sheen','sheen','stars','lines','rainbow'][t]||'sheen',
 facets:[{key:'el',label:'Element',of:c=>c.el},{key:'type',label:'Type',of:c=>c.type}],   /* Binder filters */
 async sets(){return[{id:'gloam',name:'Noctara',total:OSET.cards.length,sub:'Original set'}]},
 async cards(){return OSET.cards},
@@ -1945,6 +1998,11 @@ if(r.includes('double')||r.includes('holo'))return 4;
 if(r!=='rare')unk('pkmn',r);return 3}
 GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
 tier:tierPkmn,   /* rarity name -> tier */
+/* foils as printed: a foil-slot Common to Rare is a reverse holo, a Holo Rare has the bubbly "cosmos" picture, the
+big cards are etched with fine lines, and the top ones are rainbow or gold */
+box:[7,10.5,93,52.5],
+foil(c,t){const r=(c.rarity||'').toLowerCase();if(t<4)return'reverse';if(t===4)return'cosmos';if(t===5)return'lines';
+return/gold|hyper/.test(r)?'gold':'rainbow'},
 /* Data comes from the pokemontcg.io team's own data files on GitHub (the API is built from them).
 Their API rejects every request from a file:// page (Origin: null) with a 5xx, so it's only a fallback. */
 async sets(){let L;
@@ -1988,6 +2046,7 @@ wrapper:(set,f,art,T,n)=>html`
 function tierMtg(r){const t={common:1,uncommon:2,rare:3,mythic:5,special:6,bonus:6}[r];if(!t)unk('mtg',String(r));return t||1}
 GAMES.mtg={short:'Magic',g:['#c97a34','#2e1c3d'],
 tier:tierMtg,   /* rarity name -> tier */
+foil:(c,t)=>t>=6?'lines':'sheen',   /* a traditional foil: one smooth rainbow over the whole card; specials look etched */
 /* Default set: a regular expansion, not Universes Beyond (crossovers like Star Trek). /sets has no UB flag,
 but every UB card has promo_types "universesbeyond" (checked live 2026-12-02; security_stamp doesn't tell them apart). */
 prefer:s=>s.sub==='expansion',
@@ -2041,6 +2100,11 @@ if(/ultra|gold/.test(r))return 5;if(/super|shatterfoil|starfoil|mosaic/.test(r))
 if(/rare/.test(r)){if(r!=='rare')unk('ygo',r);return 3}if(r&&r!=='common')unk('ygo',r);return 1}
 GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
 tier:tierYgo,   /* rarity name -> tier */
+/* foils as printed: Super and Ultra have a foil picture, Secret a cross-hatched one, Starfoil glints all over,
+Gold is gold, and the rarest (Starlight, Ghost...) shine over the whole card */
+box:[12,18.5,88,70.5],
+foil(c,t){const r=(c.rarity||'').toLowerCase();if(/starfoil|shatterfoil|mosaic/.test(r))return'stars';if(/gold/.test(r))return'gold';
+if(/starlight|ghost|quarter century|ultimate|collector/.test(r))return'rainbow';if(t>=6)return'prism';return t>=4?'art':'sheen'},
 /* Default set: a core booster with Commons. Premium sets (e.g. Magnificent Maestros: Ultra and up only) make every pack all hits. */
 prefer:s=>!YGO_SPECIAL.test(s.name),
 ok:cs=>cs.some(c=>c.tier===1),
@@ -2363,6 +2427,21 @@ return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data
 shortcut('p','Packs: the Open tab',()=>{setTab('open')});
 shortcut('b','Binder',()=>{if(!hasBinder())return false;setTab('binder')});
 shortcut('s','Stats',()=>{setTab('stats')});
+/* Foils modelled on real cards (owner, 2026-12-04: "better foils... take inspiration from IRL"). Each game's descriptor
+says which kind a card gets: foil(c,t) -> a kind name, and box: where the picture sits on its cards, in % of the card
+[left,top,right,bottom]. foil.css draws the kinds. Kinds: sheen (smooth rainbow over the whole card), cosmos (bubbles
+and rings, picture only), reverse (everything but the picture), art (smooth, picture only), lines (fine etched lines),
+prism (cross-hatched sparkle, picture only), stars (small glints), rainbow (pastel wash), gold. */
+const FOILBOX={cosmos:1,art:1,prism:1,reverse:1};   /* the kinds that need the picture's place */
+function foilGame(c){return(c.sk?c.sk.split(':')[0]:'')||(st.set?st.set.game:'')}
+function foilHTML(c,on,t){
+if(!on)return'';
+const G=GAMES[foilGame(c)]||{};let k=G.foil?G.foil(c,t||c.tier):'sheen';
+const b=G.box;if(FOILBOX[k]&&!b)k='sheen';
+const box=FOILBOX[k]?`--l:${b[0]}%;--t:${b[1]}%;--r:${b[2]}%;--b:${b[3]}%`:'';
+return html`<div class="holo h-${k}" style="${box}"></div>`;
+}
+expose({foilHTML,foilGame});
 /* ---------- the pack wrapper ---------- */
 /* Crinkled-foil texture: random light and dark facets and creases, drawn once to a 150px canvas (each shape is also drawn
 at the 8 wrapped offsets so it tiles seamlessly) and reused as a data URL. No live SVG filters, so hover stays cheap. */
@@ -2577,7 +2656,7 @@ return html`
 tabindex="0" role="button"
 aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class="newb">NEW</span>`:''}
 <div class="tilt"><div class="inner"><div class="back"><i class="lit"></i></div>
-<div class="front">${face(e.c,'grid')}${e.foil?html`<div class="holo"></div>`:''}<i class="lit"></i></div>
+<div class="front">${face(e.c,'grid')}${foilHTML(e.c,e.foil,e.t)}<i class="lit"></i></div>
 </div></div>
 <div class="tag">${e.c.rarity}${e.foil&&e.t<4?' · Foil':''}</div>
 </div>`;
@@ -2898,7 +2977,7 @@ st.podAnim=0;
 const kAttr=(on,k)=>raw(`${on?'data-k':'data-kq'}="${esc(k)}"`);   /* face-down cards hide their key until they turn */
 const pc=(e,r)=>e?html`
 <div class="pc p${r} t${e.t}${anim?'':' up'}${r===1?' bestcard':''}" data-rank="${r}" ${kAttr(!anim,e.c.k)} data-foil="${e.foil?1:''}">
-<div class="inner"><div class="back"></div><div class="front">${face(e.c,'grid')}${e.foil?html`<div class="holo"></div>`:''}</div></div>
+<div class="inner"><div class="back"></div><div class="front">${face(e.c,'grid')}${foilHTML(e.c,e.foil,e.t)}</div></div>
 <div class="pl"><b class="t${e.t}" style="color:var(--tc)">${e.c.rarity}${e.foil&&e.t<4?' · Foil':''}</b><span>${e.c.name}</span></div>
 ${r===1?html`<span class="crown">Best pull</span>`:''}
 </div>`:'';
@@ -2916,7 +2995,7 @@ const head=done?html`
 const mini=e=>html`
 <div class="mini t${e.t}${done&&e.chase?' chasehit':''}" ${kAttr(done,e.c.k)} data-foil="${e.foil?1:''}"
 ${done?html`title="${e.c.name} · ${e.c.rarity}"`:''}>
-<div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${e.foil?html`<div class="holo"></div>`:''}</div></div>
+<div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${foilHTML(e.c,e.foil,e.t)}</div></div>
 ${e.isNew?html`<span class="newb">NEW</span>`:''}
 </div>`;
 const row=(E,pi)=>html`
@@ -3345,7 +3424,7 @@ if(!n)return html`
 aria-label="Missing card #${c.num}, ${c.rarity}"><span class="mn">${c.num}</span><span class="mr">${c.rarity}</span></div>`;
 return html`
 <div class="bc t${c.tier}${chased}" data-k="${c.k}" role="button" tabindex="0" title="${c.name} · ${c.rarity}">
-<div class="bface">${face(c,'thumb')}${c.tier>=4?html`<div class="holo"></div>`:''}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}
+<div class="bface">${face(c,'thumb')}${foilHTML(c,c.tier>=4)}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}
 </div>`;
 }
 /* Binder filters (st.bfl): search by name or number, rarity, duplicates only, and the game's own facets
@@ -4275,7 +4354,7 @@ const own=setCol(st.set)[c.k]||0,z=$('#zoom');
 z.innerHTML=html`
 <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
 <div class="zcard ztilt t${c.tier}${own||$('.sum.shared')?'':' zmiss'}"><div class="tilt">
-<div class="zface" style="${arOf(c).slice(1)}">${face(c,'zoom')}${foil?html`<div class="holo"></div>`:''}</div>
+<div class="zface" style="${arOf(c).slice(1)}">${face(c,'zoom')}${foilHTML(c,foil)}</div>
 </div></div>
 <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}${foil&&c.tier<4?' · Foil':''}</span>
 <span class="zm">${c.sn||st.set.name} · #${c.num} · you own ${own}</span>${panels('zoom:info',c,foil)}
@@ -4297,7 +4376,7 @@ if(!c)return;
 const z=$('#zoom');
 z.innerHTML=html`
 <div class="zwrap" role="dialog" aria-modal="true" aria-label="${c.name}">
-<div class="zcard ztilt t${c.tier}"><div class="tilt"><div class="zface">${face(c,'zoom')}${c.tier>=4?html`<div class="holo"></div>`:''}</div></div></div>
+<div class="zcard ztilt t${c.tier}"><div class="tilt"><div class="zface">${face(c,'zoom')}${foilHTML(c,c.tier>=4)}</div></div></div>
 <div class="zinfo t${c.tier}"><b>${c.name}</b><span class="zr">${c.rarity}</span><span class="zm">${B.set}</span>
 <button class="btn" data-act="closezoom">Close</button></div>
 </div>`;

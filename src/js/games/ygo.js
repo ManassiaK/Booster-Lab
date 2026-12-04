@@ -11,6 +11,11 @@ function tierYgo(r){r=(r||'').toLowerCase();if(/short print/.test(r))return 1;
   if(/rare/.test(r)){if(r!=='rare')unk('ygo',r);return 3}if(r&&r!=='common')unk('ygo',r);return 1}
 GAMES.ygo={short:'Yu-Gi-Oh!',g:['#7a45e0','#10204a'],
   tier:tierYgo,   /* rarity name -> tier */
+  /* foils as printed: Super and Ultra have a foil picture, Secret a cross-hatched one, Starfoil glints all over,
+     Gold is gold, and the rarest (Starlight, Ghost...) shine over the whole card */
+  box:[12,18.5,88,70.5],
+  foil(c,t){const r=(c.rarity||'').toLowerCase();if(/starfoil|shatterfoil|mosaic/.test(r))return'stars';if(/gold/.test(r))return'gold';
+    if(/starlight|ghost|quarter century|ultimate|collector/.test(r))return'rainbow';if(t>=6)return'prism';return t>=4?'art':'sheen'},
   /* Default set: a core booster with Commons. Premium sets (e.g. Magnificent Maestros: Ultra and up only) make every pack all hits. */
   prefer:s=>!YGO_SPECIAL.test(s.name),
   ok:cs=>cs.some(c=>c.tier===1),

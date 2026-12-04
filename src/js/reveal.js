@@ -43,7 +43,7 @@ function slotHTML(e,i,restore){
         tabindex="0" role="button"
         aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class="newb">NEW</span>`:''}
       <div class="tilt"><div class="inner"><div class="back"><i class="lit"></i></div>
-        <div class="front">${face(e.c,'grid')}${e.foil?html`<div class="holo"></div>`:''}<i class="lit"></i></div>
+        <div class="front">${face(e.c,'grid')}${foilHTML(e.c,e.foil,e.t)}<i class="lit"></i></div>
       </div></div>
       <div class="tag">${e.c.rarity}${e.foil&&e.t<4?' · Foil':''}</div>
     </div>`;

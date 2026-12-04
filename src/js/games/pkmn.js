@@ -8,6 +8,11 @@ function tierPkmn(r){r=(r||'').toLowerCase();if(!r||r==='promo')return 1;
   if(r!=='rare')unk('pkmn',r);return 3}
 GAMES.pkmn={short:'Pokémon',g:['#ff5a36','#ffb92e'],
   tier:tierPkmn,   /* rarity name -> tier */
+  /* foils as printed: a foil-slot Common to Rare is a reverse holo, a Holo Rare has the bubbly "cosmos" picture, the
+     big cards are etched with fine lines, and the top ones are rainbow or gold */
+  box:[7,10.5,93,52.5],
+  foil(c,t){const r=(c.rarity||'').toLowerCase();if(t<4)return'reverse';if(t===4)return'cosmos';if(t===5)return'lines';
+    return/gold|hyper/.test(r)?'gold':'rainbow'},
   /* Data comes from the pokemontcg.io team's own data files on GitHub (the API is built from them).
      Their API rejects every request from a file:// page (Origin: null) with a 5xx, so it's only a fallback. */
   async sets(){let L;

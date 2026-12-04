@@ -94,7 +94,7 @@ function renderBulk(restore){
   const kAttr=(on,k)=>raw(`${on?'data-k':'data-kq'}="${esc(k)}"`);   /* face-down cards hide their key until they turn */
   const pc=(e,r)=>e?html`
     <div class="pc p${r} t${e.t}${anim?'':' up'}${r===1?' bestcard':''}" data-rank="${r}" ${kAttr(!anim,e.c.k)} data-foil="${e.foil?1:''}">
-      <div class="inner"><div class="back"></div><div class="front">${face(e.c,'grid')}${e.foil?html`<div class="holo"></div>`:''}</div></div>
+      <div class="inner"><div class="back"></div><div class="front">${face(e.c,'grid')}${foilHTML(e.c,e.foil,e.t)}</div></div>
       <div class="pl"><b class="t${e.t}" style="color:var(--tc)">${e.c.rarity}${e.foil&&e.t<4?' · Foil':''}</b><span>${e.c.name}</span></div>
       ${r===1?html`<span class="crown">Best pull</span>`:''}
     </div>`:'';
@@ -112,7 +112,7 @@ function renderBulk(restore){
   const mini=e=>html`
     <div class="mini t${e.t}${done&&e.chase?' chasehit':''}" ${kAttr(done,e.c.k)} data-foil="${e.foil?1:''}"
         ${done?html`title="${e.c.name} · ${e.c.rarity}"`:''}>
-      <div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${e.foil?html`<div class="holo"></div>`:''}</div></div>
+      <div class="inner"><div class="back"></div><div class="front">${face(e.c,'thumb')}${foilHTML(e.c,e.foil,e.t)}</div></div>
       ${e.isNew?html`<span class="newb">NEW</span>`:''}
     </div>`;
   const row=(E,pi)=>html`
