@@ -143,7 +143,7 @@ async function runBulk(id){
       if(pause&&!reduced){m.classList.add('charging');S.charge(e.t,pause);await wait(pause);m.classList.remove('charging');if(!live())return}
       m.classList.add('up');m.dataset.k=m.dataset.kq;m.title=e.c.name+' · '+e.c.rarity;S.tick();
       tally[e.t]=(tally[e.t]||0)+1;if(e.isNew)nNew++;const tl=$('#btally');if(tl)tl.innerHTML=tallyChips(tally);prog(pi);
-      if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);S.chimeQ(e.t)}
+      if(e.t>=3){const r=m.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,e.t,e.t>=6?.5:.3);S.chimeQ(e.t,sp.chime)}
       if(e.t>=6){shake();S.boom()}
       emit('card:revealed',m,e,'bulk');
       await wait(sp.card);

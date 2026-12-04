@@ -1,5 +1,7 @@
 /* ---------- sound (generated, no files) ---------- */
 /* the rip sound settings are RIP in config.js */
+/* the chime notes by tier (Hz): Rare E B; Epic C E G; Ultra C E G C; Secret up three octaves to a high C */
+const CHIME={3:[659,988],4:[523,659,784],5:[523,659,784,1047],6:[523,659,784,1047,1319,1568,2093]};
 const S={ctx:null,P:RIP,
   init(){
     try{
@@ -164,23 +166,29 @@ const S={ctx:null,P:RIP,
   flipT(){const n=performance.now();if(n-(this._fl||0)<40)return;this._fl=n;this.flip()},   /* the normal flip, at most one per 40 ms */
   /* quiet flip for rapid reveals: at most one per 40 ms */
   tick(){if(!this.ok())return;const n=performance.now();if(n-(this._tk||0)<40)return;this._tk=n;this.flip(.4)},
-  /* chimes queued at least 150 ms apart, so a fast run of hits doesn't turn into noise */
-  chimeQ(tier){const n=performance.now(),at=Math.max(n,(this._ch||0)+150);this._ch=at;setTimeout(()=>this.chime(tier),at-n)},
+  /* Chimes queued so a fast run of hits doesn't turn into noise: the next one waits until most of this one has rung
+     (its notes plus a beat, at least 150 ms). rate > 1 plays them quicker (Turbo: 2), spacing included. When
+     the queue is already 1.5 s behind, a Rare or Epic chime is dropped (Ultra and Secret always play). */
+  chimeQ(tier,rate=1){
+    const n=performance.now(),at=Math.max(n,this._ch||0);if(at-n>1500&&tier<5)return;
+    const len=((CHIME[Math.min(6,tier)]||[]).length*70+250)/rate;
+    this._ch=at+Math.max(150,len);setTimeout(()=>this.chime(tier,rate),at-n);
+  },
   charge(tier,ms){
     if(!this.ok())return;
     const t=this.ctx.currentTime,d=ms/1000;
     this.tone(t,110+tier*20,d,'sawtooth',.03,330+tier*80);
     this.tone(t,220+tier*30,d,'sine',.05,660+tier*120)
   },
-  chime(tier){
+  /* a rarity's chime: its notes 70 ms apart (CHIME); rate > 1 plays it quicker, with shorter notes */
+  chime(tier,rate=1){
     if(!this.ok())return;
-    const t=this.ctx.currentTime;
-    const n={3:[659,988],4:[523,659,784],5:[523,659,784,1047],6:[523,659,784,1047,1319,1568,2093]}[Math.min(6,tier)]||[];
-    n.forEach((f,i)=>{
-      this.tone(t+i*.07,f,.5+i*.05,'sine',.12);
-      this.tone(t+i*.07,f*2,.3,'triangle',.028)
+    const t=this.ctx.currentTime,r=rate;
+    (CHIME[Math.min(6,tier)]||[]).forEach((f,i)=>{
+      this.tone(t+i*.07/r,f,(.5+i*.05)/r,'sine',.12);
+      this.tone(t+i*.07/r,f*2,.3/r,'triangle',.028)
     });
-    if(tier>=5)this.noise(t+.05,1.2,6000,9000,4,.06)
+    if(tier>=5)this.noise(t+.05/r,1.2/r,6000,9000,4,.06)
   },
   boom(){if(!this.ok())return;const t=this.ctx.currentTime;this.tone(t,90,.6,'sine',.4,40);this.noise(t,.5,400,120,.7,.35)},
   /* Simple tones of their own, not a rarity's chime (owner, 2026-12-03). 'ach': an achievement, two soft notes going up
