@@ -38,7 +38,8 @@ document.addEventListener('keydown',e=>{
     finishBulk(st.packId);
     return
   }
-  if((e.key==='Enter'||e.key===' ')&&(e.target.matches('.slot,.bc[data-k]')||e.target.id==='pack')){e.preventDefault();e.target.click()}
+  if((e.key==='Enter'||e.key===' ')&&(e.target.matches('.slot,.bc[data-k]')||e.target.id==='pack')){e.preventDefault();e.target.click();return}
+  runShortcut(e);   /* the features' single-key shortcuts (shortcuts.js) */
 });
 /* hidden window mid Open 10: finish quietly (timers are throttled in the background anyway) */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.mode==='bulk'&&!st.bulkDone)finishBulk(st.packId,true)});

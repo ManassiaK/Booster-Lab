@@ -136,3 +136,6 @@ act({
 panel('pack:below',{order:10,html:typesHTML});
 /* prefs.ptype: {game: pack type id} */
 savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(typeof p[g]!=='string')delete p[g];return p});
+/* O opens a pack; on the cards screen it goes straight on to the next one */
+shortcut('o','Open a pack (or the next one)',()=>pressAct('open')||(pressAct('another')&&(pressAct('open'),true)));
+shortcut('t','Open 10',()=>pressAct('open10'));

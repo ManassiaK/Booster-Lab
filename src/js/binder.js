@@ -91,3 +91,4 @@ onInput('[data-bq]',i=>{bfl(st.set).q=i.value;drawGrid()},true);
 onInput('[data-bsel]',i=>{const F=bfl(st.set),k=i.dataset.bsel;if(k)F.f[k]=i.value;else F.r=i.value;drawGrid()});
 onInput('[data-bdup]',i=>{bfl(st.set).d=i.checked;drawGrid()});
 expose({binderCards,rarities,facetsOf,renderBinder,setKey});
+shortcut('/','Search the Binder',()=>{if(st.tab!=='binder')setTab('binder');const q=$('#bq');if(!q)return false;q.focus();q.select()});

@@ -126,3 +126,5 @@ act({
   retry(){st.err=null;st.retry?st.retry():chooseGame(st.game)},
   mute(){prefs.muted=!prefs.muted;savePrefs();updateMute();if(!prefs.muted){S.init();S.flip()}},
 });
+shortcut('c','Choose a set',()=>pressAct('openpicker'));
+shortcut('m','Mute or unmute',()=>{ACT.mute()});

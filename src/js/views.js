@@ -30,3 +30,6 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.
 function face(c,size){
   return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
 }
+shortcut('p','Packs: the Open tab',()=>{setTab('open')});
+shortcut('b','Binder',()=>{setTab('binder')});
+shortcut('s','Stats',()=>{setTab('stats')});

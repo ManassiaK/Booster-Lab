@@ -659,7 +659,12 @@ display:flex;flex-direction:column;overflow:hidden}
 .dlg{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(420px,100%)}
 .dlg h3{margin:0 0 6px}.dlg p{color:var(--dim);margin:0}.dlg .actions{justify-content:flex-end;padding-bottom:0}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
-
+/* keyboard shortcuts list (?) */
+.keys{width:min(460px,100%)}
+.kl{overflow:auto;padding:4px 18px 18px;display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center;font-size:14px}
+.kr{display:contents}
+.kr kbd{justify-self:start;min-width:34px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--bg);
+color:var(--ink);font:700 12px Sora,sans-serif;text-align:center}
 /* the hidden dev panel (#dev at the end of the address): a small box in the bottom-left corner, under the modals */
 .devp{position:fixed;left:12px;bottom:12px;z-index:35;width:min(360px,calc(100vw - 24px));padding:10px 12px 12px;border-radius:14px;
 background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:13px}
@@ -747,6 +752,7 @@ is the build order (build.py). allowed(name, ...args) asks them all: false if an
 - act({name(button, event){…}}) adds button actions: a click on data-act="name" calls it.
 - onInput(selector, fn, live) runs fn(input) when a matching input changes; with live, on every keystroke instead.
 - panel(where, {order, html(...args)}) adds a block to a screen, and panels(where, ...args) draws them, by order.
+- shortcut(key, label, run) adds a keyboard shortcut (one key, lower case); run() returns false when it doesn't apply.
 The events, the panel slots and their arguments are listed in DEV-GUIDE section 4. */
 const HOOKS={};
 const on=(name,fn)=>{(HOOKS[name]||(HOOKS[name]=[])).push(fn)};
@@ -759,6 +765,8 @@ const onInput=(sel,fn,live)=>INPUTS.push([sel,fn,!!live]);
 const PANELS={};
 const panel=(where,p)=>{const L=PANELS[where]||(PANELS[where]=[]);L.push(p);L.sort((a,b)=>a.order-b.order)};
 const panels=(where,...a)=>html`${(PANELS[where]||[]).map(p=>p.html(...a))}`;
+const KEYS=[];
+const shortcut=(key,label,run)=>KEYS.push({key,label,run});   /* run by shortcuts.js, which also lists them (?) */
 /* Test hook: a feature adds its own functions to window.__bps with expose({name}) (events.js builds __bps) */
 const TEST={};
 const expose=o=>Object.assign(TEST,o);
@@ -1751,6 +1759,8 @@ act({
 retry(){st.err=null;st.retry?st.retry():chooseGame(st.game)},
 mute(){prefs.muted=!prefs.muted;savePrefs();updateMute();if(!prefs.muted){S.init();S.flip()}},
 });
+shortcut('c','Choose a set',()=>pressAct('openpicker'));
+shortcut('m','Mute or unmute',()=>{ACT.mute()});
 /* ---------- views ---------- */
 function setTab(t){st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage()}
 function renderStage(){
@@ -1783,6 +1793,9 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.
 function face(c,size){
 return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
 }
+shortcut('p','Packs: the Open tab',()=>{setTab('open')});
+shortcut('b','Binder',()=>{setTab('binder')});
+shortcut('s','Stats',()=>{setTab('stats')});
 /* ---------- the pack wrapper ---------- */
 /* Crinkled-foil texture: random light and dark facets and creases, drawn once to a 150px canvas (each shape is also drawn
 at the 8 wrapped offsets so it tiles seamlessly) and reused as a data URL. No live SVG filters, so hover stays cheap. */
@@ -1921,6 +1934,9 @@ ptype(b){if(st.busy||!st.set)return;setPref('ptype',Object.assign({},prefs.ptype
 panel('pack:below',{order:10,html:typesHTML});
 /* prefs.ptype: {game: pack type id} */
 savedPref('ptype',p=>{if(!isObj(p))return;for(const g in p)if(typeof p[g]!=='string')delete p[g];return p});
+/* O opens a pack; on the cards screen it goes straight on to the next one */
+shortcut('o','Open a pack (or the next one)',()=>pressAct('open')||(pressAct('another')&&(pressAct('open'),true)));
+shortcut('t','Open 10',()=>pressAct('open10'));
 /* Brand-new sets can be published before their rarities: those cards count as Common, so packs feel wrong. */
 function rarityNotice(set){
 const n=set.cards.filter(c=>c.nr).length;if(!n||n<set.cards.length*.1)return'';
@@ -2558,6 +2574,7 @@ onInput('[data-bq]',i=>{bfl(st.set).q=i.value;drawGrid()},true);
 onInput('[data-bsel]',i=>{const F=bfl(st.set),k=i.dataset.bsel;if(k)F.f[k]=i.value;else F.r=i.value;drawGrid()});
 onInput('[data-bdup]',i=>{bfl(st.set).d=i.checked;drawGrid()});
 expose({binderCards,rarities,facetsOf,renderBinder,setKey});
+shortcut('/','Search the Binder',()=>{if(st.tab!=='binder')setTab('binder');const q=$('#bq');if(!q)return false;q.focus();q.select()});
 /* Fun facts for the Stats tab. Counts that started with this update (new cards, foils) say so when older packs exist. */
 function dayRuns(days){
 const ds=Object.keys(days||{}).sort(),D=d=>Date.parse(d+'T12:00:00');let best=0,run=0,prev=null;
@@ -3085,6 +3102,44 @@ const z=$('#zoom'),c=st.zc,img=$('.zface img.ci',z),zc=$('.zcard',z);if(!c||!c.i
 st.zback=!st.zback;b.setAttribute('aria-pressed',st.zback);S.init();S.flip();zc.classList.add('zturn');
 setTimeout(()=>{IMG.set(img,st.zback?(c.imgBL||c.imgB):(c.imgL||c.img));zc.classList.remove('zturn')},reduced?0:200)},
 });
+/* ---------- keyboard shortcuts ----------
+Features register their own keys with shortcut(key, label, run) (hooks.js); this file runs them and lists them (?).
+A shortcut never fires while typing in a field, with Ctrl/Alt/Cmd held, on a held-down repeat, or while a dialog is
+open (except ?, which toggles its own list). run() returns false when it doesn't apply right now, and the key then
+does whatever it normally would. */
+/* clicks the visible, enabled button for an action, so a key does exactly what the button does */
+const pressAct=name=>{
+const b=$$('[data-act]').find(b=>b.dataset.act===name&&!b.disabled&&b.offsetParent!==null);
+if(!b)return false;
+b.click();return true;
+};
+function runShortcut(e){
+if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return false;
+if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return false;
+const k=e.key.length===1?e.key.toLowerCase():e.key;
+if(k!=='?'&&$('.modal:not([hidden])'))return false;
+for(const s of KEYS)if(s.key===k&&s.run(e)!==false){e.preventDefault();return true}
+return false;
+}
+/* the list's order (keys not named here go after them), then the built-in keys */
+const KEYS_ORDER='otpbs/cm?';
+const KEYS_FIXED=[['Space','Finish Open 10 at once'],['← ↑ → ↓','Move between cards'],['Enter','Flip or zoom the focused card'],['Esc','Close a dialog']];
+const keysSorted=()=>KEYS.slice().sort((a,b)=>(KEYS_ORDER.indexOf(a.key)+1||99)-(KEYS_ORDER.indexOf(b.key)+1||99));
+function showKeys(){
+const m=$('#picker');
+if(!m.hidden&&$('#keys',m)){m.hidden=true;return}
+closeAll();
+const row=(k,l)=>html`<div class="kr"><kbd>${k}</kbd><span>${l}</span></div>`;
+m.innerHTML=html`
+<div class="pk keys" id="keys" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+<div class="pkh"><h2>Keyboard shortcuts</h2><button class="x" data-act="closepicker" aria-label="Close">×</button></div>
+<div class="kl">${keysSorted().map(s=>row(s.key.toUpperCase(),s.label))}${KEYS_FIXED.map(([k,l])=>row(k,l))}</div>
+</div>`;
+m.hidden=false;
+$('.x',m).focus();
+}
+shortcut('?','Show these shortcuts',showKeys);
+expose({KEYS,runShortcut});
 /* ---------- the hidden dev panel: open the page with #dev at the end of the address ----------
 Buttons for the dev switches (dev.js): a god pack next, the wallet balance, a pretend date, a seed, and two test
 sets made from Noctara's cards. Everything it does is real: packs count in your stats and the wallet is your wallet.
@@ -3223,7 +3278,8 @@ e.preventDefault();
 finishBulk(st.packId);
 return
 }
-if((e.key==='Enter'||e.key===' ')&&(e.target.matches('.slot,.bc[data-k]')||e.target.id==='pack')){e.preventDefault();e.target.click()}
+if((e.key==='Enter'||e.key===' ')&&(e.target.matches('.slot,.bc[data-k]')||e.target.id==='pack')){e.preventDefault();e.target.click();return}
+runShortcut(e);   /* the features' single-key shortcuts (shortcuts.js) */
 });
 /* hidden window mid Open 10: finish quietly (timers are throttled in the background anyway) */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.mode==='bulk'&&!st.bulkDone)finishBulk(st.packId,true)});
