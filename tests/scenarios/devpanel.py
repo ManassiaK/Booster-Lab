@@ -32,14 +32,14 @@ async def s_dev_panel(b):
             s = p.locator('[data-dev=seed]'); await s.fill('7'); await s.dispatch_event('change')
             await p.click('[data-act=open]'); await p.wait_for_selector('.slot'); packs.append(await p.evaluate(KEYS))
             await p.click('[data-act=another]'); await p.wait_for_selector('#pack')
-        check(packs[0] == packs[1] and len(packs[0]) == 10 and 'packs repeat' in await p.inner_text('#devpanel'), packs)
+        check(packs[0] == packs[1] and len(packs[0]) == 8 and 'packs repeat' in await p.inner_text('#devpanel'), packs)
         # test sets: small (2 cards per tier) and hits only; their pulls count in their own set
         await p.click('[data-act=devset][data-val=small]'); await p.wait_for_function('window.__bps.st.set.id === "dev-small"')
         await p.click('[data-act=open]'); await p.wait_for_selector('.slot')
         sm = await p.evaluate('({n: window.__bps.st.set.cards.length, name: window.__bps.st.set.name, pack: window.__bps.st.pack.length, '
                               'uniq: new Set(window.__bps.st.pack.map(e => e.c.k)).size})')
-        # only 2 Commons for 5 Common slots: the tier runs out, so cards repeat (as buildPack allows)
-        check(sm['n'] == 12 and sm['name'] == 'Test: small set' and sm['pack'] == 10 and sm['uniq'] < 10, sm)
+        # only 2 Commons for 4 Common slots: the tier runs out, so cards repeat (as buildPack allows)
+        check(sm['n'] == 12 and sm['name'] == 'Test: small set' and sm['pack'] == 8 and sm['uniq'] < 8, sm)
         check('orig:dev-small' in await p.evaluate(LS('col')), 'the test set keeps its own collection')
         await p.click('[data-act=another]'); await p.click('[data-act=devset][data-val=hits]')
         await p.wait_for_function('window.__bps.st.set.id === "dev-hits"'); await p.click('[data-act=open]'); await p.wait_for_selector('.slot')

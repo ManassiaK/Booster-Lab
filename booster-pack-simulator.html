@@ -975,7 +975,7 @@ fields in a backup file. cleanData() is the one way in, for both: it fixes wrong
 migration steps from the save's version up to SCHEMA. When the saved shape changes: bump SCHEMA, add STEPS[n]
 (it turns a version n-1 save into version n, in place), and add an old-save fixture to the legacy test.
 Not here: the set-pick upgrade in chooseGame (it needs the network) and cached card data (DV, see start). */
-const SCHEMA=3;
+const SCHEMA=4;
 const STEPS={
 2(d){   /* v1 = stats saved before v2: backfill each set's spend at the default price for its game */
 let t=0,sec=0;
@@ -987,7 +987,10 @@ sec+=(ss.tiers||{})[6]||0
 d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,cents:t}},
 3(d){   /* the original set was renamed Gloamreach -> Noctara (2026-12-03): the names saved in stats follow (its key orig:gloam stays) */
 const s=d.stats,ss=s.sets['orig:gloam'];if(isObj(ss))ss.name='Noctara';
-for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'}
+for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'},
+4(d){   /* Noctara packs went from 10 cards to 8 (2026-12-04): the packs opened before count as the old type, so Stats' "expected" stays right */
+const ss=d.stats.sets['orig:gloam'];if(!isObj(ss))return;
+const pt=isObj(ss.pt)?ss.pt:(ss.pt={}),n=(ss.packs||0)-(pt.collector||0);if(n>0)pt.booster10=n}
 };
 /* Saved prefs per feature: each feature declares its own next to its code, with a check that returns the value fixed,
 or undefined to drop it: savedPref('wallet', w => ...). cleanData() runs every check (a backup restore); declaring one
@@ -1537,8 +1540,11 @@ slots:[{n:4,w:{4:55,5:45},foil:1},{n:1,w:{5:30,6:70},foil:1}]},
 {id:'core',name:'Booster',slots:[{n:7,w:{1:1}},{n:1,w:{3:1}},{n:1,w:{4:70,5:20,6:10},foil:1}]}],
 orig:[
 {
-id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]
-},   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
+id:'booster',name:'Booster',slots:[{n:4,w:{1:1}},{n:2,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]
+},   /* 8 cards (owner, 2026-12-04: one fewer Common and Uncommon; the foil and rare slots are unchanged, so the
+hits per pack are too). Secret 4% (was 5, Ultra 13) since 2026-12-03 */
+{id:'booster10',name:'Booster',pick:1,gone:1,   /* the 10-card pack before that: packs already opened keep its odds (STEPS[4]) */
+slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},
 {id:'collector',name:'Collector pack',pick:1,gone:1,   /* removed 2026-12-03 (owner); kept for packs already opened */
 slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
 chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */
@@ -2364,7 +2370,8 @@ g.style.rowGap=Math.round(Math.max(FIT.gy,Math.min(FIT.gyMax,FIT.gy+spare/best.r
 }
 addEventListener('resize',()=>{if(fitGrid.w!==innerWidth){fitGrid.w=innerWidth;fitGrid()}});
 function renderReveal(restore){
-const E=st.pack,n=E.length,cols=n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 15 cards = 3 rows of 5, 11 or 12 = rows of 6 */
+const E=st.pack,n=E.length,
+cols=n===8?4:n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 8 cards = 2 rows of 4, 15 = 3 rows of 5, 11 or 12 = rows of 6 */
 const all=E.every(e=>e.up);
 stage.innerHTML=html`
 ${E.god?godBanner():''}
@@ -3843,7 +3850,8 @@ A_('Collection','c100','🥇','Completionist','Complete a set.',X=>X.pcts.some(p
 A_('Collection','c3','🏛️','Curator','Complete 3 sets.',X=>X.pcts.filter(p=>p>=1).length>=3,40);
 A_('Collection','hoard','🐉','Hoarder','Own 5 copies of one card.',()=>Object.values(COL).some(c=>Object.values(c).some(n=>n>=5)),70);
 A_('Games','games','🌍','Globetrotter','Open a pack in every game.',X=>new Set(X.sets.map(s=>s.game)).size>=Object.keys(GAMES).length);
-A_('Games','picked','💎','High roller','Open a Collector pack.',X=>X.sets.some(s=>isObj(s.pt)&&Object.keys(s.pt).length));
+A_('Games','picked','💎','High roller','Open a Collector pack.',
+X=>X.sets.some(s=>isObj(s.pt)&&Object.keys(s.pt).some(id=>id!=='booster10')));   /* booster10: Noctara's old 10-card pack, not a pick */
 A_('Money','m100','💵','Big spender','Spend $100 (for fun) on packs.',X=>(X.S.cents||0)>=10000);
 A_('Money','m1000','💰','Whale','Spend $1,000 (for fun) on packs.',X=>(X.S.cents||0)>=100000);
 A_('Time','streak7','📅','Week streak','Open packs 7 days in a row.',X=>X.runs.best>=7);

@@ -26,7 +26,7 @@ async def s_god_pack(b):
 async def u_god_packs(p):
     """God packs: all Epic or better, all foil, no repeats, pack-sized; only in sets with enough Epic+ cards; 1 in 500."""
     g = await p.evaluate('''() => { const {buildPack, TPL, OSET, GOD, canGod, expected, cardChance} = window.__bps; let ok = 0, bad = [];
-      for (let i = 0; i < 300; i++) { const P = buildPack(OSET, TPL.orig[0], true); if (P.god && P.length === 10 && P.every(e => e.t >= 4 && e.foil) && new Set(P.map(e => e.c.k)).size === 10) ok++; else bad.push(P.map(e => e.t)) }
+      for (let i = 0; i < 300; i++) { const P = buildPack(OSET, TPL.orig[0], true); if (P.god && P.length === 8 && P.every(e => e.t >= 4 && e.foil) && new Set(P.map(e => e.c.k)).size === 8) ok++; else bad.push(P.map(e => e.t)) }
       const tiny = {game: 'orig', id: 't', name: 't', cards: OSET.cards.filter(c => c.tier <= 4).slice(0, 60)};
       return {ok, bad: bad.slice(0, 2), GOD, canTiny: canGod(tiny, TPL.orig[0]), canO: canGod(OSET, TPL.orig[0])} }''')
     print('god packs:', g)

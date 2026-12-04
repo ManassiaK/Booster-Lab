@@ -109,7 +109,7 @@ async def s_speed_changes(b):
             await p.click(f'[data-act=o10speed][data-val={v}]'); await p.wait_for_timeout(400)
         await p.click('[data-act=o10speed][data-val=turbo]'); await p.wait_for_timeout(400)
         await finish_open10(p)
-        check(await p.locator('.mini[data-k]').count() == 100, 'every mini zoomable after Turbo mid-run')
+        check(await p.locator('.mini[data-k]').count() == 80, 'every mini zoomable after Turbo mid-run')
         saved = await p.evaluate('JSON.parse(localStorage.getItem("bps.prefs"))')
         check('o10' not in saved and 'o10d' not in saved and await p.evaluate('window.__bps.st.o10') == 'turbo',
               'the bar speed lasts this visit only; Settings holds the default')

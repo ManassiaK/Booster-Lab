@@ -38,8 +38,11 @@ const TPL={
     {id:'core',name:'Booster',slots:[{n:7,w:{1:1}},{n:1,w:{3:1}},{n:1,w:{4:70,5:20,6:10},foil:1}]}],
   orig:[
     {
-      id:'booster',name:'Booster',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]
-    },   /* Secret 4% (was 5, Ultra 13) since 2026-12-03 */
+      id:'booster',name:'Booster',slots:[{n:4,w:{1:1}},{n:2,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]
+    },   /* 8 cards (owner, 2026-12-04: one fewer Common and Uncommon; the foil and rare slots are unchanged, so the
+            hits per pack are too). Secret 4% (was 5, Ultra 13) since 2026-12-03 */
+    {id:'booster10',name:'Booster',pick:1,gone:1,   /* the 10-card pack before that: packs already opened keep its odds (STEPS[4]) */
+      slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},
     {id:'collector',name:'Collector pack',pick:1,gone:1,   /* removed 2026-12-03 (owner); kept for packs already opened */
       slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
   chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */

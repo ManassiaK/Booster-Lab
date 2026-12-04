@@ -19,7 +19,7 @@ const USD=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),money
    migration steps from the save's version up to SCHEMA. When the saved shape changes: bump SCHEMA, add STEPS[n]
    (it turns a version n-1 save into version n, in place), and add an old-save fixture to the legacy test.
    Not here: the set-pick upgrade in chooseGame (it needs the network) and cached card data (DV, see start). */
-const SCHEMA=3;
+const SCHEMA=4;
 const STEPS={
   2(d){   /* v1 = stats saved before v2: backfill each set's spend at the default price for its game */
     let t=0,sec=0;
@@ -31,7 +31,10 @@ const STEPS={
     d.stats.cents=t;d.stats.dry=sec?{packs:0,cents:0,unk:1}:{packs:d.stats.packs||0,cents:t}},
   3(d){   /* the original set was renamed Gloamreach -> Noctara (2026-12-03): the names saved in stats follow (its key orig:gloam stays) */
     const s=d.stats,ss=s.sets['orig:gloam'];if(isObj(ss))ss.name='Noctara';
-    for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'}
+    for(const k of['best','bestPack'])if(isObj(s[k])&&s[k].set==='Gloamreach')s[k].set='Noctara'},
+  4(d){   /* Noctara packs went from 10 cards to 8 (2026-12-04): the packs opened before count as the old type, so Stats' "expected" stays right */
+    const ss=d.stats.sets['orig:gloam'];if(!isObj(ss))return;
+    const pt=isObj(ss.pt)?ss.pt:(ss.pt={}),n=(ss.packs||0)-(pt.collector||0);if(n>0)pt.booster10=n}
 };
 /* Saved prefs per feature: each feature declares its own next to its code, with a check that returns the value fixed,
    or undefined to drop it: savedPref('wallet', w => ...). cleanData() runs every check (a backup restore); declaring one

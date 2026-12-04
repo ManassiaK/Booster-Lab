@@ -11,7 +11,7 @@ async def s_keyboard_a11y(b):
         a = await p.evaluate('document.activeElement.dataset.i'); await p.keyboard.press('ArrowDown')
         b_ = await p.evaluate('document.activeElement.dataset.i'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowLeft')
         c = await p.evaluate('document.activeElement.dataset.i')
-        print('arrows:', a, b_, c); check((a, b_, c) == ('1', '6', '0'), (a, b_, c))
+        print('arrows:', a, b_, c); check((a, b_, c) == ('1', '5', '0'), (a, b_, c))   # rows of 4
         await p.keyboard.press('Enter'); await p.wait_for_selector('#zoom:not([hidden])'); await p.wait_for_timeout(100)
         inside = await p.evaluate('document.querySelector("#zoom").contains(document.activeElement)')
         n = await p.evaluate('document.querySelectorAll("#zoom button").length')

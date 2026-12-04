@@ -27,7 +27,7 @@ async def s_share_links(b):
         s = await p.evaluate('({n: document.querySelectorAll(".sum.shared .th").length, ks: [...document.querySelectorAll(".sum.shared .th")].map(t => t.dataset.k + (t.dataset.foil ? "*" : "")),'
                              ' text: document.querySelector(".sum.shared p").textContent, search: location.search})')
         print('shared pull:', s['n'], s['text'])
-        check(s['n'] == 10 and s['ks'] == pack and 'Noctara' in s['text'] and s['search'] == '', s)
+        check(s['n'] == 8 and s['ks'] == pack and 'Noctara' in s['text'] and s['search'] == '', s)
         check(await p.evaluate('[localStorage.getItem("bps.col"), localStorage.getItem("bps.stats")]') == before, 'a shared pull saves nothing')
         await p.wait_for_timeout(700); await x.shot('56_shared_pull')
         await p.click('.sum.shared .th'); await p.wait_for_selector('#zoom .zcard')

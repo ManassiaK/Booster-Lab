@@ -41,7 +41,7 @@ async def s_chase(b):
         n1 = (await p.evaluate(LS('prefs')))['chase']['orig:gloam']
         had = await p.evaluate(f'window.__bps.st.pack.some(e => e.c.k === "{k}")')
         check(n1['n'] == 1 and ('got' in n1) == had, f'one pack counted: {n1}, pulled: {had}')
-        if not had: await p.evaluate('(() => { const e = window.__bps.st.pack[9]; e.chase = 1; e.cs = 0 })()')   # mark one by hand (unless the real one is here)
+        if not had: await p.evaluate('(() => { const e = window.__bps.st.pack[7]; e.chase = 1; e.cs = 0 })()')   # mark one by hand (unless the real one is here)
         await reveal_all(p); await p.wait_for_selector('#ctoast.show', timeout=3000)
         t = await p.evaluate('({toast: document.querySelector("#ctoast").textContent, ring: document.querySelectorAll(".slot.chasehit").length, thumb: document.querySelectorAll(".th.chasehit").length, role: document.querySelector("#ctoast").getAttribute("role")})')
         print('single-pack celebration:', t)

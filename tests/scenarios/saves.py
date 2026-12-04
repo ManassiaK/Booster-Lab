@@ -30,7 +30,7 @@ async def s_legacy_saves(b):
         print('v1 stats backfill:', m['cents'], {k: v['cents'] for k, v in m['sets'].items()}, m['dry'])
         assert m['cents'] == 5 * 449 + 2 * 549 and m['sets']['ygo:Old Pack']['cents'] == 2245 and m['dry'] == {'packs': 0, 'cents': 0, 'unk': 1}, m
         assert m['sets']['orig:gloam']['name'] == 'Noctara' and m['best']['set'] == 'Noctara' and m['sets']['ygo:Old Pack']['name'] == 'Old Pack', 'Gloamreach is renamed Noctara in saved stats'
-        assert await p.evaluate('localStorage.getItem("bps.schema")') == '3', 'the save is marked with the current schema after migrating'
+        assert await p.evaluate('localStorage.getItem("bps.schema")') == '4', 'the save is marked with the current schema after migrating'
         await game(p, 'mtg')
         r = await p.evaluate('({name:window.__bps.st.set.name,pick:JSON.parse(localStorage.getItem("bps.prefs")).set.mtg.pick})')
         print('legacy mtg pref (not newest) ->', r)
@@ -59,7 +59,7 @@ async def s_backup(b):
         data = json.loads(open(path, encoding='utf-8').read())
         print('backup file:', name, {k: (v if not isinstance(v, dict) else len(v)) for k, v in data.items()})
         assert name.startswith('booster-lab-backup-') and name.endswith('.json'), name
-        assert data['app'] == 'Booster Lab' and data['kind'] == 'backup' and data['schema'] == 3 and data['stats']['packs'] == 1 and data['col'], data.keys()
+        assert data['app'] == 'Booster Lab' and data['kind'] == 'backup' and data['schema'] == 4 and data['stats']['packs'] == 1 and data['col'], data.keys()
         assert 'Last backup' in await p.inner_text('#bkinfo') and 'Saved booster-lab-backup' in await p.inner_text('#bkmsg')
         await x.shot('22_backup', el='#stage')
         # reset everything, then restore from the file
@@ -79,7 +79,7 @@ async def s_backup(b):
         await p.wait_for_selector('#bkmsg', timeout=15000)
         r = await p.evaluate('({tab: window.__bps.st.tab, msg: document.querySelector("#bkmsg").textContent, packs: JSON.parse(localStorage.getItem("bps.stats")).packs, col: Object.keys(JSON.parse(localStorage.getItem("bps.col"))).length, schema: localStorage.getItem("bps.schema")})')
         print('after restore:', r)
-        assert r == {'tab': 'stats', 'msg': 'Backup restored.', 'packs': 1, 'col': 1, 'schema': '3'}, r
+        assert r == {'tab': 'stats', 'msg': 'Backup restored.', 'packs': 1, 'col': 1, 'schema': '4'}, r
         # files that aren't backups, or come from a newer version, are refused with a message
         import os, tempfile
         tmp = tempfile.mkdtemp()
@@ -110,11 +110,15 @@ async def u_migrations(p):
           'ygo:Old Pack': {packs: 5, cards: 45, tiers: {1: 40, 3: 4, 6: 1}, name: 'Old Pack', game: 'ygo'},
           'orig:gloam': {packs: 0, cards: 0, tiers: {}, name: 'Gloamreach', game: 'orig'},
           'mtg:nob': {packs: 2, cards: 24, tiers: {1: 24}, name: 'No Booster Data', game: 'mtg'}}}});
-      const junk = B.cleanData('not a save'), cur = B.cleanData({schema: 3, stats: {packs: 1, cards: 10, cents: 399, sets: {}}});
+      const junk = B.cleanData('not a save'), cur = B.cleanData({schema: 4, stats: {packs: 1, cards: 10, cents: 399, sets: {}}});
+      /* v3 -> v4: Noctara packs opened as 10-card packs count as the old type (not the Collector ones) */
+      const v3 = B.cleanData({schema: 3, stats: {packs: 5, cards: 40, cents: 0, sets: {'orig:gloam': {packs: 5, cards: 40, tiers: {}, name: 'Noctara', game: 'orig', pt: {collector: 2}}}}});
+      const m8 = B.expectedMix(B.OSET, v3.stats.sets['orig:gloam']), e8 = B.expected(B.OSET, B.TPL.orig[0]);
       return {schema: v1.schema, migrated: v1.migrated, cents: v1.stats.cents, set: v1.stats.sets['ygo:Old Pack'].cents, dry: v1.stats.dry,
         name: v1.stats.sets['orig:gloam'].name, best: v1.stats.best.set, col: v1.col, prefs: v1.prefs,
-        junk: [junk.schema, junk.stats.packs, Object.keys(junk.col).length, junk.prefs.game], cur: [cur.migrated, cur.stats.cents]} }''')
-    check(r == {'schema': 3, 'migrated': True, 'cents': 5 * 449 + 2 * 549, 'set': 2245, 'dry': {'packs': 0, 'cents': 0, 'unk': 1},
+        junk: [junk.schema, junk.stats.packs, Object.keys(junk.col).length, junk.prefs.game], cur: [cur.migrated, cur.stats.cents],
+        v3: [v3.schema, v3.stats.sets['orig:gloam'].pt, Math.abs(m8[1] - 3) < .02 && Math.abs(e8[1] - 4) < .02]} }''')   # 3 old packs x 5 Commons + 2 Collector x 0, over 5
+    check(r == {'schema': 4, 'migrated': True, 'cents': 5 * 449 + 2 * 549, 'set': 2245, 'dry': {'packs': 0, 'cents': 0, 'unk': 1},
                 'name': 'Noctara', 'best': 'Noctara', 'col': {'ygo:Old Pack': {'x': 2}},
                 'prefs': {'muted': False, 'game': 'ygo', 'set': {}, 'wallet': {'bal': 0, 'daily': 0, 'last': ''}},
-                'junk': [3, 0, 0, 'orig'], 'cur': [False, 399]}, r)
+                'junk': [4, 0, 0, 'orig'], 'cur': [False, 399], 'v3': [4, {'collector': 2, 'booster10': 3}, True]}, r)

@@ -24,7 +24,7 @@ async def s_open10_flow(b):
         o = await p.evaluate('({hero:document.querySelectorAll(".bestcard").length,bar:!!document.querySelector(".bulkbar"),tally:document.querySelector("#btally").textContent,'
                              'up:document.querySelectorAll(".mini.up").length,keys:document.querySelectorAll(".mini[data-k]").length,titles:document.querySelectorAll(".mini[title]").length,n:document.querySelectorAll(".mini").length})')
         print('open 10 at start:', o)
-        assert o == {'hero': 0, 'bar': True, 'tally': '', 'up': 0, 'keys': 0, 'titles': 0, 'n': 100}, 'nothing should be revealed or spoiled at the start'
+        assert o == {'hero': 0, 'bar': True, 'tally': '', 'up': 0, 'keys': 0, 'titles': 0, 'n': 80}, 'nothing should be revealed or spoiled at the start'
         await p.wait_for_timeout(2600)
         o = await p.evaluate('({up:document.querySelectorAll(".mini.up").length,keys:document.querySelectorAll(".mini[data-k]").length,done:document.querySelectorAll(".brow.done").length,'
                              'rsum:(document.querySelector(".brow.done .rsum")||{}).textContent,tally:document.querySelector("#btally").textContent,hero:document.querySelectorAll(".bestcard").length})')
@@ -42,7 +42,7 @@ async def s_open10_flow(b):
         await p.set_viewport_size({'width': 1280, 'height': 900}); await p.wait_for_timeout(200)
         await p.click('[data-act=skip10]'); await p.wait_for_selector('.brows.static')
         o = await p.evaluate('({hero:document.querySelectorAll(".bestcard").length,keys:document.querySelectorAll(".mini[data-k]").length,bar:!!document.querySelector(".bulkbar")})')
-        assert o == {'hero': 1, 'keys': 100, 'bar': False}, o
+        assert o == {'hero': 1, 'keys': 80, 'bar': False}, o
         # finale podium: top 3 distinct cards, best in the middle, face-down and unzoomable at first, then turned #3, #2, #1
         p0 = await p.evaluate(PODIUM); print('podium at start:', p0)
         assert p0['ranks'] == [2, 1, 3] and p0['up'] == [] and p0['keys'] == 0 and p0['best1'] and p0['distinct'] == 3, p0
@@ -73,7 +73,7 @@ async def s_open10_flow(b):
             today: Object.values(s.days || {}).reduce((a, b) => a + b, 0), trk: g.trk, trkCards: g.trkCards, newOK: g.newC > 0 && g.newC <= g.trkCards,
             best: !!s.bestPack, luck: document.querySelector("#facts .mi b").textContent} }''')
         print('fun facts:', ff)
-        assert ff['tiles'] == 10 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 110 and ff['newOK'] and ff['luck'] != '', ff
+        assert ff['tiles'] == 10 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 88 and ff['newOK'] and ff['luck'] != '', ff
         # money: 1 single pack + Open 10 = 11 Noctara packs at $3.99
         s = await p.evaluate(LS('stats'))
         shown = await p.locator('#spent').inner_text()

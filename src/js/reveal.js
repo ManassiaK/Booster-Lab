@@ -77,7 +77,8 @@ function fitGrid(){
 }
 addEventListener('resize',()=>{if(fitGrid.w!==innerWidth){fitGrid.w=innerWidth;fitGrid()}});
 function renderReveal(restore){
-  const E=st.pack,n=E.length,cols=n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 15 cards = 3 rows of 5, 11 or 12 = rows of 6 */
+  const E=st.pack,n=E.length,
+    cols=n===8?4:n%5===0?5:n%6===0||n>10?6:5;   /* full rows where possible: 8 cards = 2 rows of 4, 15 = 3 rows of 5, 11 or 12 = rows of 6 */
   const all=E.every(e=>e.up);
   stage.innerHTML=html`
     ${E.god?godBanner():''}

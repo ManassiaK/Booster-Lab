@@ -36,8 +36,9 @@ async def s_milestones(b):
         await p.evaluate('''() => { const B = window.__bps, set = B.st.set, col = B.setCol(set), c1 = set.cards.filter(c => c.tier === 1)[1];
           for (const c of set.cards) if (c !== c1) col[c.k] = col[c.k] || 1; delete col[c1.k] }''')
         await pack(False)
+        await p.wait_for_function('window.toasts.some(t => t.includes("complete!"))', timeout=20000)   # queued toasts play one after another
         toasts = await p.evaluate('window.toasts'); print('toasts:', toasts)
-        check('Test: small set complete!' in toasts[-1], toasts)
+        check(any('Test: small set complete!' in t for t in toasts), toasts)
         await x.shot('47_milestone', el='#ctoast')
         await p.click('[data-tab=binder]')
         head = await p.inner_text('.bt'); print('binder head:', ascii(head))

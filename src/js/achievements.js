@@ -51,7 +51,8 @@ A_('Collection','c100','🥇','Completionist','Complete a set.',X=>X.pcts.some(p
 A_('Collection','c3','🏛️','Curator','Complete 3 sets.',X=>X.pcts.filter(p=>p>=1).length>=3,40);
 A_('Collection','hoard','🐉','Hoarder','Own 5 copies of one card.',()=>Object.values(COL).some(c=>Object.values(c).some(n=>n>=5)),70);
 A_('Games','games','🌍','Globetrotter','Open a pack in every game.',X=>new Set(X.sets.map(s=>s.game)).size>=Object.keys(GAMES).length);
-A_('Games','picked','💎','High roller','Open a Collector pack.',X=>X.sets.some(s=>isObj(s.pt)&&Object.keys(s.pt).length));
+A_('Games','picked','💎','High roller','Open a Collector pack.',
+  X=>X.sets.some(s=>isObj(s.pt)&&Object.keys(s.pt).some(id=>id!=='booster10')));   /* booster10: Noctara's old 10-card pack, not a pick */
 A_('Money','m100','💵','Big spender','Spend $100 (for fun) on packs.',X=>(X.S.cents||0)>=10000);
 A_('Money','m1000','💰','Whale','Spend $1,000 (for fun) on packs.',X=>(X.S.cents||0)>=100000);
 A_('Time','streak7','📅','Week streak','Open packs 7 days in a row.',X=>X.runs.best>=7);

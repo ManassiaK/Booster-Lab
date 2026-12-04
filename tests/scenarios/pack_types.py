@@ -67,7 +67,7 @@ async def u_pack_types(p):
       const prem = %s;
       const types = {premium: B.packTypes(prem).map(t => t.id), core: B.packTypes(sets.ygo).map(t => t.id), orig: B.packTypes(B.OSET).map(t => t.id), mtg: B.packTypes(sets.mtg).map(t => t.id)};
       /* the removed Noctara Collector pack still counts for packs already opened with it */
-      B.OSET._by = null; const b = B.expected(B.OSET, B.TPL.orig[0]), c = B.expected(B.OSET, B.TPL.orig[1]), m = B.expectedMix(B.OSET, {packs: 4, pt: {collector: 1}});
+      B.OSET._by = null; const b = B.expected(B.OSET, B.TPL.orig[0]), c = B.expected(B.OSET, B.TPL.orig.find(t => t.id === 'collector')), m = B.expectedMix(B.OSET, {packs: 4, pt: {collector: 1}});
       const mixOk = [1,2,3,4,5,6].every(t => Math.abs((m[t] || 0) - (.75 * (b[t] || 0) + .25 * (c[t] || 0))) < 1e-9);
       const plain = B.expectedMix(B.OSET, {packs: 0}), plainOk = [1,2,3,4,5,6].every(t => (plain[t] || 0) === (b[t] || 0));
       return {res, eras, types, mixOk, plainOk} }""" % (fake_set('pkmn', rarities=PK_RAR, date='2025-01-01'), fake_set('mtg', rarities=MT_RAR),

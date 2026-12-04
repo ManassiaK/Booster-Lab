@@ -104,21 +104,21 @@ async def s_single_pack(b):
         await p.mouse.move(5, 5); await p.wait_for_timeout(250)
         print('face-down tilt:', bt); assert bt['st'] == 'down' and 'rotateY' in bt['tf'] and bt['hov'], bt
         assert await p.evaluate('document.querySelector(".slot .tilt").style.transform') == '', 'tilt clears on leave'
-        # hold and drag to flip: right along row 1, down, left along row 2 (10 mouse moves in all)
-        bbs = [await p.locator('.slot').nth(i).bounding_box() for i in range(10)]
-        assert bbs[5]['y'] > bbs[4]['y'] + 50 and abs(bbs[0]['y'] - bbs[4]['y']) < 2, 'expected two rows of 5'
+        # hold and drag to flip: right along row 1, down, left along row 2 (8 cards: two rows of 4)
+        bbs = [await p.locator('.slot').nth(i).bounding_box() for i in range(8)]
+        assert bbs[4]['y'] > bbs[3]['y'] + 50 and abs(bbs[0]['y'] - bbs[3]['y']) < 2, 'expected two rows of 4'
         await p.mouse.move(*ctr(bbs[0])); await p.mouse.down()
+        await p.mouse.move(*ctr(bbs[3]), steps=4)
+        await p.mouse.move(*ctr(bbs[7]), steps=2)
         await p.mouse.move(*ctr(bbs[4]), steps=4)
-        await p.mouse.move(*ctr(bbs[9]), steps=2)
-        await p.mouse.move(*ctr(bbs[5]), steps=4)
         await p.mouse.up()
         dirs = await p.evaluate('[...document.querySelectorAll(".slot")].map(s=>s.classList.contains("fl")?"l":s.classList.contains("fu")?"u":s.classList.contains("fd")?"d":"r")')
         print('drag flip directions:', ''.join(dirs))
-        assert dirs == list('rrrrrllll') + ['d'], dirs
+        assert dirs == list('rrrrlll') + ['d'], dirs
         await p.wait_for_selector('.sum', timeout=20000)
         o = await p.evaluate('({up:document.querySelectorAll(".slot[data-state=up]").length,zoom:document.querySelector("#zoom").hidden,tip:!!document.querySelector("#swipetip"),swiping:document.body.classList.contains("swiping")})')
         print('after drag:', o)
-        assert o == {'up': 10, 'zoom': True, 'tip': False, 'swiping': False}, 'every card should flip, no zoom, tip gone'
+        assert o == {'up': 8, 'zoom': True, 'tip': False, 'swiping': False}, 'every card should flip, no zoom, tip gone'
         await p.wait_for_timeout(600)
         await x.shot('03_orig_revealed', full=True)
         last = p.locator('.slot').last
