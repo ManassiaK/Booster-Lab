@@ -96,7 +96,8 @@ function renderReveal(restore){
 /* mode: false = a click, true = Reveal all, 'swipe' = drag-to-flip (shorter suspense that doesn't block the drag, throttled sound) */
 async function flipSlot(s,e,mode){
   if(!s||s.dataset.state!=='down')return;s.dataset.state='busy';
-  const t=e.t,sw=mode==='swipe',pause=(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t];
+  const t=e.t,sw=mode==='swipe',roll=mode==='roll';   /* roll: turned by hand on the pile (stack.js), so no pause */
+  const pause=roll?0:(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t];
   if(pause&&!reduced){s.classList.add('charging');S.charge(t,pause);emit('card:charging',s,e,pause);await wait(pause);s.classList.remove('charging')}
   if(!s.isConnected)return;
   s.classList.add('flipped');sw?S.flipT():S.flip();await wait(260);
@@ -104,7 +105,7 @@ async function flipSlot(s,e,mode){
   s.classList.add('up');s.dataset.state='up';s.setAttribute('aria-label',pullText(e));
   if(t>=3){const r=$('.inner',s).getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,t);sw?S.chimeQ(t):S.chime(t)}
   if(t>=6){shake();S.boom()}
-  emit('card:revealed',s,e,sw?'swipe':mode?'all':'click');
+  emit('card:revealed',s,e,sw?'swipe':mode&&!roll?'all':'click');
   if(st.pack&&st.pack.every(x=>x.up)){const tip=$('#swipetip');if(tip)tip.remove();renderSummary(false)}
 }
 /* Hold-and-drag to flip (single pack). Left mouse button or pen held on the grid: once the pointer has moved 6 px, every

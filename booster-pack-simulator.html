@@ -543,6 +543,9 @@ transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}
 .grid.stack .slot.gone{transform:translate(-115%,-4%) rotate(-14deg);opacity:0;visibility:hidden;pointer-events:none;z-index:200;
 transition:transform .38s cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
 .grid.stack .slot:not(.cur)::before{display:none}
+/* a card being turned by hand (slow roll, peek): no text selection or phone menu from the long press */
+.grid.stack .slot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grid.stack .slot.rolling{cursor:grabbing}
 .grid.stack .slot:not(.cur) .tag,.grid.stack .slot:not(.cur) .newb{opacity:0}
 /* the pile stands on the table: the top card is highest, and the label keeps its place as the pile gets lower */
 .grid.stack .slot{top:38px}
@@ -2790,7 +2793,8 @@ if(all)renderSummary(true);
 /* mode: false = a click, true = Reveal all, 'swipe' = drag-to-flip (shorter suspense that doesn't block the drag, throttled sound) */
 async function flipSlot(s,e,mode){
 if(!s||s.dataset.state!=='down')return;s.dataset.state='busy';
-const t=e.t,sw=mode==='swipe',pause=(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t];
+const t=e.t,sw=mode==='swipe',roll=mode==='roll';   /* roll: turned by hand on the pile (stack.js), so no pause */
+const pause=roll?0:(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t];
 if(pause&&!reduced){s.classList.add('charging');S.charge(t,pause);emit('card:charging',s,e,pause);await wait(pause);s.classList.remove('charging')}
 if(!s.isConnected)return;
 s.classList.add('flipped');sw?S.flipT():S.flip();await wait(260);
@@ -2798,7 +2802,7 @@ e.up=true;if(!s.isConnected)return;   /* re-rendered meanwhile: the new view alr
 s.classList.add('up');s.dataset.state='up';s.setAttribute('aria-label',pullText(e));
 if(t>=3){const r=$('.inner',s).getBoundingClientRect();FX.burst(r.left+r.width/2,r.top+r.height/2,t);sw?S.chimeQ(t):S.chime(t)}
 if(t>=6){shake();S.boom()}
-emit('card:revealed',s,e,sw?'swipe':mode?'all':'click');
+emit('card:revealed',s,e,sw?'swipe':mode&&!roll?'all':'click');
 if(st.pack&&st.pack.every(x=>x.up)){const tip=$('#swipetip');if(tip)tip.remove();renderSummary(false)}
 }
 /* Hold-and-drag to flip (single pack). Left mouse button or pen held on the grid: once the pointer has moved 6 px, every
@@ -2910,7 +2914,8 @@ flips the card under it. After the last card the whole pack is laid out as the u
 reuses the grid's .slot cards and flipSlot, so suspense, sounds, the rare tell, chase and god packs work the same.
 On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
 `grid` forces the grid (most tests). Open 10 and boxes are not affected. */
-const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14};   /* pile: how many cards under the top one show an edge */
+const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14,   /* pile: how many cards under the top one show an edge */
+hold:260,peek:114,turn:.85,over:96,rk:230,rd:23};   /* slow roll and peek (stackSwipe); rk, rd: the spring */
 savedPref('stack',v=>v===false?false:undefined);
 function stackOn(){return prefs.stack!==false&&!DEV.grid}
 function stackGrid(){return $('.grid.stack',stage)}
@@ -2963,17 +2968,48 @@ if(had)n.focus({preventScroll:true});
 setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
 return true;
 }
-/* a sideways swipe or drag does what a tap does; the click that ends it is swallowed. (Dragging the card and flicking
-it away was built and removed: owner, 2026-12-05.) */
+/* A sideways swipe on a face-up card does what a tap does; the click that ends it is swallowed. (Dragging a face-up
+card and flicking it away was built and removed: owner, 2026-12-05.)
+A face-down top card can be turned by hand (physics; owner, 2026-12-05: "try the slow roll and peek"):
+- slow roll: drag sideways and the card turns with the drag, on a spring (STACK.turn of its width is a full turn).
+Let go past STACK.over degrees and it finishes turning and counts as revealed; before that it falls back.
+- peek: press and hold still for STACK.hold ms and the card lifts to STACK.peek degrees, just past edge-on, so a
+sliver of its face shows; let go and it drops back, not revealed. A drag can go on from a peek.
+A plain tap still flips the card with its usual pause. Not with reduced motion (a swipe is then a tap). */
 function stackSwipe(g){
-let x=null,eat=false;
+let x=null,eat=false,R=null;
+const eatClick=()=>{eat=true;setTimeout(()=>{eat=false},350)};
+const pose=(c,a)=>{const n=$('.inner',c);n.style.transition='none';n.style.transform=`rotateY(${a.toFixed(1)}deg)`};
+const free=c=>{const n=$('.inner',c);n.style.transform='';c.classList.remove('rolling');requestAnimationFrame(()=>{n.style.transition=''})};
+const begin=r=>{if(r.on)return;r.on=true;r.c.classList.add('rolling');r.sp.snap({a:0})};
+const end=()=>{   /* let go: finish the turn, or fall back */
+const r=R;if(!r)return;clearTimeout(r.t);
+if(!r.on){R=null;return}
+r.busy=true;eatClick();
+const over=r.moved&&r.a>=STACK.over&&r.c.isConnected&&r.c.dataset.state==='down';
+r.sp.done=()=>{if(over&&r.c.isConnected)flipSlot(r.c,st.pack[+r.c.dataset.i],'roll');free(r.c);if(R===r)R=null};
+r.sp.to({a:over?180:0});
+};
 g.addEventListener('dragstart',e=>e.preventDefault());
-g.addEventListener('pointerdown',e=>{x=e.isPrimary?e.clientX:null});
+g.addEventListener('pointerdown',e=>{
+x=e.isPrimary?e.clientX:null;if(x==null||R)return;
+const c=$('.slot.cur',g);if(!c||c.dataset.state!=='down'||reduced||!st.pack)return;
+S.init();
+const r=R={c,a:0,on:false,moved:false,peek:false,busy:false,sp:spring(p=>pose(c,p.a),STACK.rk,STACK.rd)};
+r.t=setTimeout(()=>{if(R===r&&!r.moved&&!r.busy){r.peek=true;begin(r);r.sp.to({a:STACK.peek})}},STACK.hold);
+});
+g.addEventListener('pointermove',e=>{
+const r=R;if(!r||r.busy||x==null)return;
+const d=Math.abs(e.clientX-x);if(d<6&&!r.moved)return;
+r.moved=true;begin(r);r.a=Math.min(180,d/(r.c.offsetWidth*STACK.turn)*180);
+r.sp.to({a:Math.max(r.a,r.peek?STACK.peek:0)});
+});
 g.addEventListener('pointerup',e=>{
 if(x==null)return;const far=Math.abs(e.clientX-x)>STACK.swipe;x=null;
-if(far){eat=true;setTimeout(()=>{eat=false},350);stackTap(g.firstElementChild)}
+if(R&&!R.busy){end();return}
+if(far){eatClick();stackTap(g.firstElementChild)}
 });
-g.addEventListener('pointercancel',()=>{x=null});
+g.addEventListener('pointercancel',()=>{x=null;if(R&&!R.busy){R.moved=false;end()}});
 g.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
 }
 on('card:revealed',()=>{const g=stackGrid();if(g)stackDraw(g)});

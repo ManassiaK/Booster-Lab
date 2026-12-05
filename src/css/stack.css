@@ -8,6 +8,9 @@
 .grid.stack .slot.gone{transform:translate(-115%,-4%) rotate(-14deg);opacity:0;visibility:hidden;pointer-events:none;z-index:200;
   transition:transform .38s cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
 .grid.stack .slot:not(.cur)::before{display:none}
+/* a card being turned by hand (slow roll, peek): no text selection or phone menu from the long press */
+.grid.stack .slot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grid.stack .slot.rolling{cursor:grabbing}
 .grid.stack .slot:not(.cur) .tag,.grid.stack .slot:not(.cur) .newb{opacity:0}
 /* the pile stands on the table: the top card is highest, and the label keeps its place as the pile gets lower */
 .grid.stack .slot{top:38px}

@@ -79,3 +79,31 @@ async def s_stack_phone(b):
         await p.evaluate('document.body.classList.add("reduce")'); await p.wait_for_timeout(500); await x.shot('59_stack_phone')
         check(not x.errors, x.errors)
 
+
+
+async def s_stack_roll(b):
+    """Physics: a face-down top card is peeked at by holding, and turned by hand with a sideways drag (slow roll)."""
+    async with Ctx(b, stack=True) as x:
+        await x.go(); p = x.p
+        await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur'); await p.wait_for_timeout(700)
+        bb = await p.locator('.slot.cur').bounding_box(); cx, cy, w = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2, bb['width']
+        get = '''(() => { const c = document.querySelector('.slot[data-i="0"]'), m = /rotateY\\(([-\\d.]+)deg/.exec(c.querySelector('.inner').style.transform);
+            return {a: m ? +m[1] : null, st: c.dataset.state, roll: c.classList.contains('rolling'), gone: c.classList.contains('gone'),
+                cur: +document.querySelector('.slot.cur').dataset.i} })()'''
+        # peek: hold still, the card lifts past edge-on; let go, it drops back and is still face-down
+        await p.mouse.move(cx, cy); await p.mouse.down(); await p.wait_for_timeout(1300)
+        s = await p.evaluate(get); check(s['st'] == 'down' and s['roll'] and 105 < s['a'] < 125, s)
+        await p.mouse.up(); await p.wait_for_timeout(1500)
+        s = await p.evaluate(get); check(s['st'] == 'down' and not s['roll'] and s['a'] is None and s['cur'] == 0, s)
+        # a short roll falls back
+        await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + w * .3, cy, steps=6); await p.wait_for_timeout(700)
+        s = await p.evaluate(get); check(s['st'] == 'down' and 45 < s['a'] < 80, s)
+        await p.mouse.up(); await p.wait_for_timeout(1500)
+        s = await p.evaluate(get); check(s['st'] == 'down' and s['a'] is None, s)
+        # a roll past the edge finishes the turn: revealed, still the top card, and the click that ends it does nothing more
+        await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx - w * .6, cy, steps=6); await p.mouse.up()
+        await p.wait_for_selector('.slot[data-i="0"][data-state=up]', timeout=8000); await p.wait_for_timeout(600)
+        s = await p.evaluate(get); check(s['st'] == 'up' and s['a'] is None and not s['gone'] and s['cur'] == 0, s)
+        # a plain click still turns the next card the usual way
+        await p.click('.slot.cur'); await p.wait_for_selector('.slot.cur[data-i="1"][data-state=up]', timeout=8000)
+        check(not x.errors, x.errors)
