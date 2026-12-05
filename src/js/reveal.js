@@ -97,7 +97,7 @@ function renderReveal(restore){
 async function flipSlot(s,e,mode){
   if(!s||s.dataset.state!=='down')return;s.dataset.state='busy';
   const t=e.t,sw=mode==='swipe',pause=(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t];
-  if(pause&&!reduced){s.classList.add('charging');S.charge(t,pause);await wait(pause);s.classList.remove('charging')}
+  if(pause&&!reduced){s.classList.add('charging');S.charge(t,pause);emit('card:charging',s,e,pause);await wait(pause);s.classList.remove('charging')}
   if(!s.isConnected)return;
   s.classList.add('flipped');sw?S.flipT():S.flip();await wait(260);
   e.up=true;if(!s.isConnected)return;   /* re-rendered meanwhile: the new view already shows it face-up */

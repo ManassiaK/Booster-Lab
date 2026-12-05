@@ -46,3 +46,6 @@ body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .lit{opacity:.8
 .x-weave{background:
     repeating-linear-gradient(52deg,rgba(255,255,255,.8) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.55) 2.4px 3.4px,transparent 3.4px 7px),
     repeating-linear-gradient(-52deg,rgba(255,255,255,.6) 0 1px,transparent 1px 2.4px,rgba(0,0,0,.45) 2.4px 3.4px,transparent 3.4px 7px)}
+/* 5. the camera (camera.js): the edges of the screen darken while the view leans in on a big pull */
+#camvig{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 35%,rgba(0,0,0,.85))}
