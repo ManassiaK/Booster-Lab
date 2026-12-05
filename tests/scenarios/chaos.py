@@ -11,7 +11,7 @@ async def s_chaos(b):
         print('chaos (Noctara only):', ascii(c)); check(c == {'info': 'Mixes Noctara', 'n': 250, 'face': True, 'btn': True}, c)
         await game(p, 'pkmn'); calls = len(x.calls); await game(p, 'chaos')
         c = await p.evaluate('({info: document.querySelector(".ptinfo").textContent, n: window.__bps.st.set.cards.length, sk: [...new Set(window.__bps.st.set.cards.map(c => c.sk))]})')
-        data = [u for u in x.calls[calls:] if not any(h in u for h in ('images.', 'cards.scryfall.io', 'svgs.scryfall.io', 'backs.scryfall.io'))]   # images from the last screen may still load
+        data = [u for u in x.calls[calls:] if not any(h in u for h in ('images.', 'cards.scryfall.io', 'svgs.scryfall.io', 'backs.scryfall.io', 'tcgplayer-cdn.', 'upload.wikimedia.org'))]   # images from the last screen may still load
         print('chaos (with Pokémon):', ascii(c), 'card-data requests:', data)
         check(c['info'] == 'Mixes Noctara · Journey Test' and c['sk'] == ['orig:gloam', 'pkmn:sv9'] and c['n'] > 250 and not data, c)
         await x.shot('38_chaos_pack', el='.packwrap')
