@@ -12,13 +12,18 @@ async def s_keyboard_a11y(b):
         b_ = await p.evaluate('document.activeElement.dataset.i'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowLeft')
         c = await p.evaluate('document.activeElement.dataset.i')
         print('arrows:', a, b_, c); check((a, b_, c) == ('1', '5', '0'), (a, b_, c))   # rows of 4
-        await p.keyboard.press('Enter'); await p.wait_for_selector('#zoom:not([hidden])'); await p.wait_for_timeout(100)
+        await p.keyboard.press('Enter'); await p.wait_for_selector('#zoom:not([hidden])')
+        # focus moves in on the next frame; GitHub's runners draw frames slowly, so wait for it instead of a fixed 100 ms
+        try: await p.wait_for_function('document.querySelector("#zoom").contains(document.activeElement)', timeout=5000)
+        except Exception: pass
         inside = await p.evaluate('document.querySelector("#zoom").contains(document.activeElement)')
         n = await p.evaluate('document.querySelectorAll("#zoom button").length')
         for _ in range(n + 1): await p.keyboard.press('Tab')
         still = await p.evaluate('document.querySelector("#zoom").contains(document.activeElement)')
         await p.keyboard.press('Shift+Tab'); still2 = await p.evaluate('document.querySelector("#zoom").contains(document.activeElement)')
-        await p.keyboard.press('Escape'); await p.wait_for_timeout(100)
+        await p.keyboard.press('Escape')
+        try: await p.wait_for_function('document.activeElement.matches(".slot")', timeout=5000)
+        except Exception: pass
         back = await p.evaluate('document.activeElement.matches(".slot") && document.activeElement.dataset.i')
         print('focus:', inside, still, still2, back); check(inside and still and still2 and back == '0', (inside, still, still2, back))
         role = await p.evaluate('[document.querySelector("#live").getAttribute("aria-live"), document.querySelector("#live").textContent]')
