@@ -6,6 +6,7 @@
      date: 'YYYY-MM-DD'  pretend today is this day (wallet allowance, chase, fun facts); null = the real date
      seed: n    Math.random becomes a seeded generator, so packs repeat
      nopre: 1   no background preloading of sets (preload.js)
+     gyro: 1    offer "Tilt cards by moving the phone" without a touch screen (gyro.js)
      grid: 1    a single pack is dealt as the grid even when "One card at a time" is on (stack.js)
    Features read DEV, or listen to 'dev:force' (the wallet does). */
 const DEV={};
