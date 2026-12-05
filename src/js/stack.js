@@ -5,8 +5,7 @@
    reuses the grid's .slot cards and flipSlot, so suspense, sounds, the rare tell, chase and god packs work the same.
    On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
    `grid` forces the grid (most tests). Open 10 and boxes are not affected. */
-const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14,   /* pile: how many cards under the top one show an edge */
-  far:.3,fast:520,lean:.06,k:260,d:19};   /* the flick: gone past `far` of the card's width or faster than `fast` px/s; lean: degrees per px dragged */
+const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14};   /* pile: how many cards under the top one show an edge */
 savedPref('stack',v=>v===false?false:undefined);
 function stackOn(){return prefs.stack!==false&&!DEV.grid}
 function stackGrid(){return $('.grid.stack',stage)}
@@ -52,56 +51,24 @@ function stackTap(s){
   if(c.dataset.state==='down'){S.init();flipSlot(c,E[i],false);return true}
   if(c.dataset.state!=='up')return true;   /* turning */
   if(i>=E.length-1){renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
-  stackAway(c,g,E,-1,0);
+  const had=document.activeElement===c;
+  c.classList.add('gone');stackDraw(g);
+  const n=$('.slot.cur',g);if(!n)return true;
+  if(had)n.focus({preventScroll:true});
+  setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
   return true;
 }
-/* the top card leaves to the left or right (dir), at speed v px/s when it was flicked, and the next one turns */
-function stackAway(c,g,E,dir,v){
-  const had=document.activeElement===c;
-  c.style.setProperty('--gx',dir);c.style.setProperty('--gt',(v>900?.22:v>STACK.fast?.3:.38)+'s');
-  c.classList.remove('drag');c.classList.add('gone');stackDraw(g);
-  const n=$('.slot.cur',g);if(!n)return;
-  if(n&&had)n.focus({preventScroll:true});
-  setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
-}
-/* The top card can be picked up (physics, owner 2026-12-04). A face-up card follows the finger or mouse, leaning as it
-   goes; let go past STACK.far of its width, or with a flick faster than STACK.fast, and it flies off that way and the
-   next card turns; otherwise a spring brings it back. A face-down card is not dragged: a sideways swipe turns it, as
-   a tap does. The click that ends a drag is swallowed. The last card stays on the pile (a tap lays out the pack). */
+/* a sideways swipe or drag does what a tap does; the click that ends it is swallowed. (Dragging the card and flicking
+   it away was built and removed: owner, 2026-12-05.) */
 function stackSwipe(g){
-  let x0=null,y0=0,c=null,eat=false,dx=0,lx=0,lt=0,vx=0,sp=null;
-  const put=p=>{if(!c)return;c.style.setProperty('--dx',p.x.toFixed(1)+'px');c.style.setProperty('--dy',p.y.toFixed(1)+'px');
-    c.style.setProperty('--dr',(p.x*STACK.lean).toFixed(2)+'deg')};
-  const eatClick=()=>{eat=true;setTimeout(()=>{eat=false},350)};
-  const back=()=>{   /* the spring takes the card home */
-    const card=c;if(!card||!sp)return;
-    sp.done=()=>{card.classList.remove('drag');for(const n of['--dx','--dy','--dr'])card.style.removeProperty(n)};
-    if(reduced){sp.snap({x:0,y:0});sp.done()}else{sp.kick({x:vx*.4});sp.to({x:0,y:0})}
-  };
+  let x=null,eat=false;
   g.addEventListener('dragstart',e=>e.preventDefault());
-  g.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary){x0=null;return}
-    x0=lx=e.clientX;y0=e.clientY;lt=e.timeStamp;dx=vx=0;c=$('.slot.cur',g);
-    if(sp)sp.stop();sp=null;
-    if(c&&c.dataset.state==='up'&&+c.dataset.i<st.pack.length-1){sp=spring(put,STACK.k,STACK.d);sp.snap({x:0,y:0})}
-  });
-  g.addEventListener('pointermove',e=>{
-    if(x0==null||!sp||!c)return;
-    dx=e.clientX-x0;const dt=e.timeStamp-lt;
-    if(dt>0){vx=vx*.5+(e.clientX-lx)/dt*500;lx=e.clientX;lt=e.timeStamp}   /* px/s, smoothed over the last moves */
-    if(Math.abs(dx)<6&&!c.classList.contains('drag'))return;
-    c.classList.add('drag');sp.snap({x:dx,y:(e.clientY-y0)*.25});
-  });
+  g.addEventListener('pointerdown',e=>{x=e.isPrimary?e.clientX:null});
   g.addEventListener('pointerup',e=>{
-    if(x0==null)return;dx=e.clientX-x0;x0=null;
-    if(e.timeStamp-lt>120)vx=0;   /* held still before letting go: not a flick */
-    const far=Math.abs(dx)>STACK.swipe;
-    if(!sp){if(far){eatClick();stackTap(g.firstElementChild)}return}   /* face-down or last: a swipe is a tap */
-    const w=c.offsetWidth||200,thrown=Math.abs(dx)>w*STACK.far||(far&&Math.abs(vx)>STACK.fast&&vx*dx>0);
-    if(far||c.classList.contains('drag'))eatClick();
-    if(thrown&&c.dataset.state==='up'){sp.stop();stackAway(c,g,st.pack,dx<0?-1:1,Math.abs(vx));sp=null}else back();
+    if(x==null)return;const far=Math.abs(e.clientX-x)>STACK.swipe;x=null;
+    if(far){eat=true;setTimeout(()=>{eat=false},350);stackTap(g.firstElementChild)}
   });
-  g.addEventListener('pointercancel',()=>{x0=null;back()});
+  g.addEventListener('pointercancel',()=>{x=null});
   g.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
 }
 on('card:revealed',()=>{const g=stackGrid();if(g)stackDraw(g)});
