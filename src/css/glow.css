@@ -1,16 +1,12 @@
-/* ---------- glow: bloom and rays, the border gleam, the god pack's light (owner, 2026-12-05: "do 2, 3, 5") ---------- */
-/* 1. bloom and rays: an Ultra or Secret single-pack card is a light source once it is face-up. i.aura (slotHTML) lies
-      behind the card: ::before is the bloom, a blurred glow past the card's edges; ::after the rays, turning slowly.
-      They burst out as the card turns (rayin) and settle. Ultra glows in its rarity color, Secret in a rainbow. */
+/* ---------- glow: rays, the border gleam, the god pack's light (owner, 2026-12-05: "do 2, 3, 5") ---------- */
+/* 1. rays: an Ultra or Secret single-pack card has rays of light behind it once it is face-up. i.aura (slotHTML) lies
+      behind the card; ::after is the rays, turning slowly. They burst out as the card turns (rayin) and settle. Ultra
+      in its rarity color, Secret in a rainbow. (A bloom, a blurred glow around the card, was removed: owner, 2026-12-05.) */
 .aura{position:absolute;left:0;top:0;width:var(--cw);aspect-ratio:var(--ar,63/88);pointer-events:none;z-index:-1;opacity:0;
   transition:opacity .5s;--ac:var(--tc,#ffc83d)}
 .slot.up .aura{opacity:1}
 .slot.up:not(.nodeal) .aura{animation:rayin 1.5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rayin{0%{transform:scale(.55);opacity:0}28%{transform:scale(1.22);opacity:1}100%{transform:scale(1);opacity:1}}
-.aura::before{content:"";position:absolute;inset:-9%;border-radius:14%;background:var(--ac);filter:blur(20px);opacity:.5;
-  animation:bloom 3.2s ease-in-out infinite}
-.t6 .aura::before{background:conic-gradient(#ff5a5a,#ffd84a,#5aff9a,#5ad2ff,#b45aff,#ff5a5a);opacity:.6}
-@keyframes bloom{50%{opacity:.75;filter:blur(26px)}}
 .aura::after{content:"";position:absolute;inset:-32% -46%;border-radius:50%;opacity:.38;mix-blend-mode:screen;
   background:repeating-conic-gradient(rgba(255,255,255,0) 0 6deg,var(--ac) 8.5deg 10.5deg,rgba(255,255,255,0) 13deg 20deg);
   --rm:radial-gradient(closest-side,#000 28%,rgba(0,0,0,.5) 55%,transparent 100%);-webkit-mask:var(--rm);mask:var(--rm);
@@ -22,8 +18,8 @@
 /* the pile: only the top card shines, and it has room for bigger rays */
 .grid.stack .slot:not(.cur) .aura{display:none}
 .grid.stack .aura::after{inset:-30% -62%}
-@media(max-width:600px){.aura::after{inset:-22% -30%}.grid.stack .aura::after{inset:-20% -24%}.aura::before{filter:blur(14px)}}
-body.reduce .aura,body.reduce .aura::before,body.reduce .aura::after{animation:none!important}
+@media(max-width:600px){.aura::after{inset:-22% -30%}.grid.stack .aura::after{inset:-20% -24%}}
+body.reduce .aura,body.reduce .aura::after{animation:none!important}
 /* 2. the gleam: a band of light runs around the border of an Ultra or Secret card, like a foil-stamped frame.
       i.gleam (foilHTML) is a ring: a turning conic light, masked to the card's edge. --ga is the light's angle. */
 @property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}

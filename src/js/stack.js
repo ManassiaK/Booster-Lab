@@ -6,7 +6,7 @@
    On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
    `grid` forces the grid (most tests). Open 10 and boxes are not affected. */
 const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14,   /* pile: how many cards under the top one show an edge */
-  turn:.85,over:96,rk:230,rd:23};   /* the slow roll (stackSwipe); rk, rd: the spring */
+  turn:.85,over:96,rk:230,rd:23,quiet:0,last:0};   /* the slow roll (stackSwipe); rk, rd: the spring */
 savedPref('stack',v=>v===false?false:undefined);
 function stackOn(){return prefs.stack!==false&&!DEV.grid}
 function stackGrid(){return $('.grid.stack',stage)}
@@ -46,12 +46,15 @@ function stackStart(restore){
 }
 /* a tap anywhere on the pile acts on its top card. True when the pile handled it (events.js then does nothing more) */
 function stackTap(s){
+  const now=Date.now(),fast=now-STACK.last<400;STACK.last=now;   /* fast: clicking in a hurry */
+  if(now<STACK.quiet)return true;   /* fast clicks just laid the pack out: don't let the next one open a card */
   const g=s&&s.closest('.grid.stack');if(!g)return false;
   const c=$('.slot.cur',g);if(!c||!st.pack)return true;
   const i=+c.dataset.i,E=st.pack;
   if(c.dataset.state==='down'){S.init();flipSlot(c,E[i],false);return true}
-  if(c.dataset.state!=='up')return true;   /* turning */
-  if(i>=E.length-1){renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
+  if(c.dataset.state!=='up'){   /* turning: a click now cuts the pause, and sends the card on once it has landed */
+    if(c._skip)c._skip();if(i<E.length-1)c._on=true;return true}
+  if(i>=E.length-1){if(fast)STACK.quiet=now+600;renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
   const had=document.activeElement===c;
   c.classList.add('gone');stackDraw(g);
   const n=$('.slot.cur',g);if(!n)return true;
@@ -103,7 +106,7 @@ function stackSwipe(g){
   g.addEventListener('pointercancel',()=>{x=null;if(R&&!R.busy){R.moved=false;end()}});
   g.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
 }
-on('card:revealed',()=>{const g=stackGrid();if(g)stackDraw(g)});
+on('card:revealed',s=>{const g=stackGrid();if(!g)return;stackDraw(g);if(s._on){s._on=false;stackTap(s)}});
 addEventListener('resize',fitStack);
 addEventListener('keydown',e=>{
   if(e.key!=='ArrowRight'||topModal()||e.target.matches('input,select,textarea'))return;

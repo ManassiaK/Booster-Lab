@@ -102,3 +102,29 @@ async def s_stack_roll(b):
         # a plain click still turns the next card the usual way
         await p.click('.slot.cur'); await p.wait_for_selector('.slot.cur[data-i="1"][data-state=up]', timeout=8000)
         check(not x.errors, x.errors)
+
+
+async def s_stack_fast(b):
+    """Fast clicks skip ahead: the tear, the pause before a big card, and on to the next card; the last ones never open the zoom."""
+    async with Ctx(b, stack=True) as x:
+        await x.go(); p = x.p
+        await p.evaluate('window.__bps.force({god: 1})')   # a god pack: every card has a pause before it turns
+        id0 = await p.evaluate('window.__bps.st.packId')
+        t0 = await p.evaluate('performance.now()')
+        await p.click('[data-act=open]'); await p.wait_for_timeout(150); await p.click('[data-act=open]')   # the second click skips the tear
+        await p.wait_for_selector('.grid.stack .slot.cur'); t1 = await p.evaluate('performance.now()')
+        check(t1 - t0 < 900, ('the tear was skipped', t1 - t0))
+        check(await p.evaluate('window.__bps.st.packId') == id0 + 1, 'only one pack was opened')
+        # eight cards by clicking as fast as the page answers: far quicker than the pauses allow (350 ms and more per card)
+        t0 = await p.evaluate('performance.now()')
+        for _ in range(60):
+            if await p.evaluate('!document.querySelector(".grid.stack")'): break
+            await p.evaluate('document.querySelector(".grid.stack .slot.cur").click()'); await p.wait_for_timeout(60)
+        t1 = await p.evaluate('performance.now()')
+        s = await p.evaluate('({up: window.__bps.st.pack.filter(e => e.up).length, stack: !!document.querySelector(".grid.stack"), zoom: !document.querySelector("#zoom").hidden})')
+        check(s['up'] == 8 and not s['stack'] and t1 - t0 < 4500, (s, t1 - t0))
+        await p.evaluate('document.querySelector(".slot").click()'); await p.wait_for_timeout(100)   # a click right after the layout
+        check(await p.evaluate('document.querySelector("#zoom").hidden'), 'a fast click after the layout must not open a card')
+        await p.wait_for_timeout(700); await p.evaluate('document.querySelector(".slot").click()')
+        await p.wait_for_selector('#zoom:not([hidden])')   # a moment later it does
+        check(not x.errors, x.errors)

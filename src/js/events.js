@@ -23,7 +23,8 @@ document.addEventListener('click',e=>{
     if(sl.dataset.state==='down'){
       S.init();
       flipSlot(sl,en,false)
-    }else if(sl.dataset.state==='up')zoom(en.c,en.foil);
+    }else if(sl._skip)sl._skip();   /* building up to its turn: a second click cuts the pause */
+    else if(sl.dataset.state==='up')zoom(en.c,en.foil);
     return
   }
   if(e.target.closest('[data-best]')){zoomBest();return}

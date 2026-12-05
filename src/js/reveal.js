@@ -26,16 +26,25 @@ function tearPack(pack,delay,sound){
   pack.classList.add('torn');
   for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);if(sound)S.tearStage(name,sound===true?1:sound)},delay+t);
 }
+/* Clicking again while something plays skips ahead (owner, 2026-12-05: "if i spam click the pack opens faster"): a
+   second click during the tear shows the cards at once (st.skipTear), a click on a card that is building up to its
+   turn cuts the pause (slot._skip), and on the pile a click during the turn itself sends the card on as soon as it
+   has landed (stack.js). One click at a time, nothing changes. */
 function openPack(){
+  if(st.busy&&st.skipTear){st.skipTear();return}
   if(st.busy||!st.set||!allowed('pack:canOpen',1))return;S.init();
   const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
   IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
   const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;
   const pre=anim&&E.god?godPrelude(pack):0;   /* a god pack holds its breath first (extras.js) */
-  if(anim){tearPack(pack,pre,true);setTimeout(()=>{if(id===st.packId)flash(E.god)},pre+760)}
+  if(anim){tearPack(pack,pre,true);setTimeout(()=>{if(id===st.packId&&st.busy===id)flash(E.god)},pre+760)}
   else S.tear();
-  setTimeout(()=>{if(st.busy===id)st.busy=0;if(id!==st.packId||st.pack!==E)return;   /* something else started meanwhile */
-    st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:shown',E)}},anim?pre+TEAR_END:60);
+  let shown=false;
+  const show=()=>{if(shown)return;shown=true;clearTimeout(tm);st.skipTear=null;
+    if(st.busy===id)st.busy=0;if(id!==st.packId||st.pack!==E)return;   /* something else started meanwhile */
+    st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:shown',E)}};
+  const tm=setTimeout(show,anim?pre+TEAR_END:60);
+  if(anim)st.skipTear=show;
 }
 function slotHTML(e,i,restore){
   const up=e.up?' flipped up':'',ch=e.chase&&e.up?' chasehit':'';
@@ -99,7 +108,8 @@ async function flipSlot(s,e,mode){
   if(!s||s.dataset.state!=='down')return;s.dataset.state='busy';
   const t=e.t,sw=mode==='swipe',roll=mode==='roll';   /* roll: turned by hand on the pile (stack.js), so no pause */
   const pause=roll?0:(sw?SUSPENSE.swipe:mode?SUSPENSE.all:SUSPENSE.click)[t];
-  if(pause&&!reduced){s.classList.add('charging');S.charge(t,pause);emit('card:charging',s,e,pause);await wait(pause);s.classList.remove('charging')}
+  if(pause&&!reduced){s.classList.add('charging');S.charge(t,pause);emit('card:charging',s,e,pause);
+    await Promise.race([wait(pause),new Promise(r=>{s._skip=r})]);s._skip=null;s.classList.remove('charging')}
   if(!s.isConnected)return;
   s.classList.add('flipped');sw?S.flipT():S.flip();await wait(260);
   e.up=true;if(!s.isConnected)return;   /* re-rendered meanwhile: the new view already shows it face-up */
