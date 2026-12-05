@@ -606,6 +606,12 @@ repeating-linear-gradient(-52deg,rgba(255,255,255,.6) 0 1px,transparent 1px 2.4p
 /* 5. the camera (camera.js): the edges of the screen darken while the view leans in on a big pull */
 #camvig{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;
 background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 35%,rgba(0,0,0,.85))}
+/* 6. curl: a foil card is never quite flat. Its long edges lift a little, drawn as light on the two edges, shade along
+the middle and a wider, softer shadow. Shading only: the card's outline stays straight (.slot.curl, set in slotHTML) */
+.slot.curl .front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 9%,rgba(0,0,0,.05) 24%,rgba(0,0,0,.14) 50%,
+rgba(0,0,0,.05) 76%,rgba(255,255,255,.05) 91%,rgba(255,255,255,.2))}
+.slot.curl.up::before{left:-1%;right:-1%;height:17%;filter:blur(9px);opacity:.85}
 /* the rare tell (tell.js): a faint band of light rising up the back of a face-down Ultra or Secret.
 It's the back's ::before: ::after draws the back's own emblem, and the box-shadow is its frame, so both stay. */
 .slot.tell[data-state=down] .back::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
@@ -2672,7 +2678,7 @@ st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:sh
 function slotHTML(e,i,restore){
 const up=e.up?' flipped up':'',ch=e.chase&&e.up?' chasehit':'';
 return html`
-<div class="slot t${e.t}${up}${ch}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}${arOf(e.c)}"
+<div class="slot t${e.t}${up}${ch}${e.foil?' curl':''}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}${arOf(e.c)}"
 tabindex="0" role="button"
 aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class="newb">NEW</span>`:''}
 <div class="tilt"><div class="inner"><div class="back"><i class="lit"></i></div>

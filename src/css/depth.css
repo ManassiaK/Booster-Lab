@@ -49,3 +49,9 @@ body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .lit{opacity:.8
 /* 5. the camera (camera.js): the edges of the screen darken while the view leans in on a big pull */
 #camvig{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;
   background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 35%,rgba(0,0,0,.85))}
+/* 6. curl: a foil card is never quite flat. Its long edges lift a little, drawn as light on the two edges, shade along
+      the middle and a wider, softer shadow. Shading only: the card's outline stays straight (.slot.curl, set in slotHTML) */
+.slot.curl .front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+  background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 9%,rgba(0,0,0,.05) 24%,rgba(0,0,0,.14) 50%,
+      rgba(0,0,0,.05) 76%,rgba(255,255,255,.05) 91%,rgba(255,255,255,.2))}
+.slot.curl.up::before{left:-1%;right:-1%;height:17%;filter:blur(9px);opacity:.85}
