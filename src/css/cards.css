@@ -3,6 +3,10 @@
 .slot{width:var(--cw);perspective:1000px;position:relative;cursor:pointer;animation:deal .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*65ms)}
 .slot.nodeal{animation:none}
 .slot>.tilt{position:relative}
+/* a card reacts (hover, click) a little outside its edge too: under half the gap between cards, so areas never overlap
+   (owner, 2026-12-05). Behind the card's own parts, so it changes nothing on the card itself. */
+.slot::after{content:"";position:absolute;inset:-6px;z-index:-1}
+.grid.stack .slot::after{inset:-14px}
 /* the table shadow sits under the card's bottom edge (the rarity label below the card stays on top of it) */
 .slot::before{content:"";position:absolute;left:6%;right:6%;bottom:12px;height:14%;border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(6px);

@@ -1,6 +1,6 @@
 @media(max-width:600px){
   :root{--cw:28vw}.grid.six{--cw:28vw}
-  .grid{gap:14px 8px}
+  .grid{gap:14px 8px}.slot::after{inset:-6px -3px}.grid.stack .slot::after{inset:-12px}
   /* Everything for opening a pack fits one phone screen, no scrolling (owner, 2026-12-04): a one-row header (the logo
      without its name), the games on one row (no color dots), a slimmer set button, a pack sized by the screen's
      height, and dealt cards sized by fitGrid() in reveal.js (.grid.fit). */

@@ -416,6 +416,10 @@ repeating-linear-gradient(45deg,transparent 0 5cqw,rgba(255,236,170,.14) 5cqw 5.
 .slot{width:var(--cw);perspective:1000px;position:relative;cursor:pointer;animation:deal .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*65ms)}
 .slot.nodeal{animation:none}
 .slot>.tilt{position:relative}
+/* a card reacts (hover, click) a little outside its edge too: under half the gap between cards, so areas never overlap
+(owner, 2026-12-05). Behind the card's own parts, so it changes nothing on the card itself. */
+.slot::after{content:"";position:absolute;inset:-6px;z-index:-1}
+.grid.stack .slot::after{inset:-14px}
 /* the table shadow sits under the card's bottom edge (the rarity label below the card stays on top of it) */
 .slot::before{content:"";position:absolute;left:6%;right:6%;bottom:12px;height:14%;border-radius:50%;
 background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(6px);
@@ -951,7 +955,7 @@ background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba
 .devp input{width:92px;padding:5px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:inherit}
 @media(max-width:600px){
 :root{--cw:28vw}.grid.six{--cw:28vw}
-.grid{gap:14px 8px}
+.grid{gap:14px 8px}.slot::after{inset:-6px -3px}.grid.stack .slot::after{inset:-12px}
 /* Everything for opening a pack fits one phone screen, no scrolling (owner, 2026-12-04): a one-row header (the logo
 without its name), the games on one row (no color dots), a slimmer set button, a pack sized by the screen's
 height, and dealt cards sized by fitGrid() in reveal.js (.grid.fit). */
