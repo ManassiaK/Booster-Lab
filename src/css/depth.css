@@ -55,3 +55,16 @@ body:not(.reduce) .grid.stack .slot.cur:not(.hov):not(.charging) .lit{opacity:.8
   background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 9%,rgba(0,0,0,.05) 24%,rgba(0,0,0,.14) 50%,
       rgba(0,0,0,.05) 76%,rgba(255,255,255,.05) 91%,rgba(255,255,255,.2))}
 .slot.curl.up::before{left:-1%;right:-1%;height:17%;filter:blur(9px);opacity:.85}
+/* 7. smooth flips (owner, 2026-12-05: "keep the card flips the same [speed] but increase the framerate"). The flip itself
+      is unchanged; what is cut is drawing work that competed with it:
+      - a foil only moves on a face-up card (before, every foil in the pack was redrawn each frame, face-down ones too),
+        and it holds still for the moment the card is turning;
+      - on the pile, the cards under the top one and the ones already sent away carry no foil, light or texture layers;
+      - the rays behind a big card start once the turn has finished, not halfway through it. */
+.slot:not(.up) :is(.holo,.gleam),.slot[data-state=busy] :is(.holo,.gleam,.front){animation-play-state:paused}
+.slot:not(.up) :is(.holo,.gleam){animation:none}
+.grid.stack .slot:not(.cur) :is(.holo,.gleam,.tex,.lit,.aura),.grid.stack .slot:not(.cur) .inner::before,
+.grid.stack .slot:not(.cur) .inner::after{display:none}
+.slot.up .aura{transition-delay:.3s}
+.slot.up:not(.nodeal) .aura{animation-delay:.3s}
+.slot .inner{will-change:transform}

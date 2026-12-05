@@ -5,6 +5,7 @@
 const CAM={from:4,in:[0,0,0,0,1.035,1.055,1.08],punch:[0,0,0,0,1.05,1.08,1.12],dark:[0,0,0,0,.25,.4,.55],out:650,a:null,v:null};
 function camVig(){return $('#camvig')||document.body.appendChild(Object.assign(document.createElement('i'),{id:'camvig'}))}
 function camOrigin(g,s){const G=g.getBoundingClientRect(),r=s.getBoundingClientRect();
+  g.style.willChange='transform';   /* drawn once and scaled as a picture, not redrawn at every size */
   g.style.transformOrigin=`${(r.left+r.width/2-G.left).toFixed(0)}px ${(r.top+r.height/2-G.top).toFixed(0)}px`}
 function camStop(){for(const k of['a','v'])if(CAM[k]){CAM[k].cancel();CAM[k]=null}}
 function camIn(s,e,ms){

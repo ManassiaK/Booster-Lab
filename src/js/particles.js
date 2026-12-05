@@ -4,7 +4,7 @@ const FX={ps:[],em:[],run:false,ring:5,motes:{from:5,ms:[0,0,0,0,0,1100,1700],ra
     this.cv=$('#fx');
     this.c=this.cv.getContext('2d');
     const rs=()=>{
-      const d=devicePixelRatio||1;
+      const d=Math.min(2,devicePixelRatio||1);   /* sparks don't need a phone's full 3x: less than half the pixels to clear and blend */
       this.cv.width=innerWidth*d;
       this.cv.height=innerHeight*d;
       this.c.setTransform(d,0,0,d,0,0)
@@ -20,7 +20,7 @@ const FX={ps:[],em:[],run:false,ring:5,motes:{from:5,ms:[0,0,0,0,0,1100,1700],ra
       const a=Math.random()*Math.PI*2,sp=2+Math.random()*(4+tier*1.3);
       this.ps.push({
         x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:1,dec:.022+Math.random()*.026,r:1.5+Math.random()*2.5,
-            c:tier>=6?`hsl(${Math.random()*360|0} 95% 65%)`:col[i%col.length],star:Math.random()<.3
+            c:tier>=6?`hsl(${(Math.random()*12|0)*30} 95% 65%)`:col[i%col.length],star:Math.random()<.3
       })
     }
     /* a big pull also sends out a ring of light */
@@ -39,22 +39,31 @@ const FX={ps:[],em:[],run:false,ring:5,motes:{from:5,ms:[0,0,0,0,0,1100,1700],ra
       if(Math.random()>m.rate*dt)continue;
       const r=m.el.getBoundingClientRect();if(!r.width)continue;
       this.ps.push({x:r.left+Math.random()*r.width,y:r.top+r.height*(.15+Math.random()*.8),vx:(Math.random()-.5)*.5,vy:-.3-Math.random()*.7,g:-.006,
-        life:1,dec:.02+Math.random()*.016,r:1+Math.random()*1.8,c:m.tier>=6?`hsl(${Math.random()*360|0} 95% 72%)`:'#ffe08a',star:Math.random()<.5})
+        life:1,dec:.02+Math.random()*.016,r:1+Math.random()*1.8,c:m.tier>=6?`hsl(${(Math.random()*12|0)*30} 95% 72%)`:'#ffe08a',star:Math.random()<.5})
     }
+  },
+  /* Drawing is kept cheap, because a burst plays while a card is turning (owner, 2026-12-05: smoother flips): each
+     spark is one drawImage of a small picture made once per color (its glow and its dot or star together), instead of
+     several paths and color changes per spark per frame. */
+  sprite(col,star){
+    const k=col+(star?'*':''),S=this.spr||(this.spr={});if(S[k])return S[k];
+    const R=32,cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=cv.height=R*2;
+    c.globalAlpha=.16;c.fillStyle=col;c.beginPath();c.arc(R,R,R,0,7);c.fill();c.globalAlpha=1;   /* the glow: 3.2 times the spark */
+    const r=R/3.2;
+    if(star){c.fillRect(R-r*1.6,R-1.5,r*3.2,3);c.fillRect(R-1.5,R-r*1.6,3,r*3.2)}else{c.beginPath();c.arc(R,R,r,0,7);c.fill()}
+    return S[k]=cv;
   },
   tick(now){
     const dt=this.lt?Math.min(3,(now-this.lt)/16.7):1;this.lt=now;   /* 1 = one 60 fps frame */
-    const c=this.c;c.clearRect(0,0,innerWidth,innerHeight);c.globalCompositeOperation='lighter';this.emit(now,dt);
-    for(const p of this.ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g??.12)*dt;
+    const c=this.c,drag=Math.pow(.985,dt);c.clearRect(0,0,innerWidth,innerHeight);c.globalCompositeOperation='lighter';this.emit(now,dt);
+    let live=0;const ps=this.ps;
+    for(let i=0;i<ps.length;i++){const p=ps[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g??.12)*dt;
       if(p.ring){p.r+=p.vr*dt;c.globalAlpha=Math.max(0,p.life)*.6;c.strokeStyle=p.c;c.lineWidth=1+p.life*3;
-        c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.stroke();
-        p.life-=p.dec*dt;continue}
-      /* a soft glow under each spark */
-      c.globalAlpha=Math.max(0,p.life)*.16;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*3.2,0,7);c.fill();
-      p.vx*=Math.pow(.985,dt);p.life-=p.dec*dt;c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.c;
-      if(p.star){c.fillRect(p.x-p.r*1.6,p.y-.6,p.r*3.2,1.2);c.fillRect(p.x-.6,p.y-p.r*1.6,1.2,p.r*3.2)}else{c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}}
-    this.ps=this.ps.filter(p=>p.life>0);c.globalAlpha=1;
-    if(this.ps.length||this.em.length)requestAnimationFrame(t=>this.tick(t));else{this.run=false;c.clearRect(0,0,innerWidth,innerHeight)}
+        c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.stroke()}
+      else{p.vx*=drag;const g=p.r*3.2;c.globalAlpha=Math.max(0,p.life);c.drawImage(p.sp||(p.sp=this.sprite(p.c,p.star)),p.x-g,p.y-g,g*2,g*2)}
+      p.life-=p.dec*dt;if(p.life>0)ps[live++]=p}
+    ps.length=live;c.globalAlpha=1;
+    if(ps.length||this.em.length)requestAnimationFrame(t=>this.tick(t));else{this.run=false;c.clearRect(0,0,innerWidth,innerHeight)}
   }
 };
 function shake(){
