@@ -19,12 +19,12 @@ const FX={ps:[],em:[],run:false,ring:5,motes:{from:5,ms:[0,0,0,0,0,1100,1700],ra
     for(let i=0;i<n;i++){
       const a=Math.random()*Math.PI*2,sp=2+Math.random()*(4+tier*1.3);
       this.ps.push({
-        x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:1,dec:.012+Math.random()*.02,r:1.5+Math.random()*2.5,
+        x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:1,dec:.022+Math.random()*.026,r:1.5+Math.random()*2.5,
             c:tier>=6?`hsl(${Math.random()*360|0} 95% 65%)`:col[i%col.length],star:Math.random()<.3
       })
     }
     /* a big pull also sends out a ring of light */
-    if(tier>=this.ring&&scale>=.8&&!reduced)this.ps.push({ring:1,x,y,vx:0,vy:0,g:0,r:14,vr:7+tier,life:1,dec:.03,c:tier>=6?'#fff':'#ffe9a8'});
+    if(tier>=this.ring&&scale>=.8&&!reduced)this.ps.push({ring:1,x,y,vx:0,vy:0,g:0,r:14,vr:8+tier,life:1,dec:.045,c:tier>=6?'#fff':'#ffe9a8'});
     this.go();
   },
   go(){if(!this.run){this.run=true;this.lt=0;requestAnimationFrame(t=>this.tick(t))}},
