@@ -101,7 +101,9 @@ async def s_single_pack(b):
         await p.mouse.move(b0['x'] + b0['width'] * .85, b0['y'] + b0['height'] * .15, steps=3); await p.wait_for_timeout(250)
         bt = await p.evaluate('({tf: document.querySelector(".slot .tilt").style.transform, st: document.querySelector(".slot").dataset.state, hov: document.querySelector(".slot").classList.contains("hov")})')
         await x.shot('02b_back_tilt')
-        await p.mouse.move(5, 5); await p.wait_for_timeout(1500)   # the spring settles
+        await p.mouse.move(5, 5)   # the spring settles
+        try: await p.wait_for_function('!document.querySelector(".slot").classList.contains("hov")', timeout=10000)
+        except Exception: pass
         print('face-down tilt:', bt); assert bt['st'] == 'down' and 'rotateY' in bt['tf'] and bt['hov'], bt
         assert await p.evaluate('document.querySelector(".slot .tilt").style.transform') == '', 'tilt clears on leave'
         # hold and drag to flip: right along row 1, down, left along row 2 (8 cards: two rows of 4)

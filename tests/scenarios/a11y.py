@@ -26,6 +26,8 @@ async def s_keyboard_a11y(b):
         except Exception: pass
         back = await p.evaluate('document.activeElement.matches(".slot") && document.activeElement.dataset.i')
         print('focus:', inside, still, still2, back); check(inside and still and still2 and back == '0', (inside, still, still2, back))
+        try: await p.wait_for_function('document.querySelector("#live").textContent.startsWith("Pack done:")', timeout=5000)   # it is written a moment later
+        except Exception: pass
         role = await p.evaluate('[document.querySelector("#live").getAttribute("aria-live"), document.querySelector("#live").textContent]')
         print('live region:', role); check(role[0] == 'polite' and role[1].startswith('Pack done:'), role)
         # binder arrows

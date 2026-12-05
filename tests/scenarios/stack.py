@@ -74,7 +74,8 @@ async def s_stack_phone(b):
         g = await p.evaluate('''async () => { const B = window.__bps, ok = await B.gyroOn(), ev = (b, g) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', {beta: b, gamma: g}));
             ev(40, 0); ev(40, 15); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
             const c = document.querySelector('.slot.cur'), t = c.querySelector('.tilt').style.transform, hov = c.classList.contains('hov');
-            B.gyroOff(); await new Promise(r => setTimeout(r, 1500)); return {ok, t, hov, after: c.querySelector('.tilt').style.transform, hov2: c.classList.contains('hov')} }''')
+            B.gyroOff(); for (let i = 0; i < 100 && c.classList.contains('hov'); i++) await new Promise(r => setTimeout(r, 100));   /* the spring settles */
+            return {ok, t, hov, after: c.querySelector('.tilt').style.transform, hov2: c.classList.contains('hov')} }''')
         check(g['ok'] and 'rotateY(' in g['t'] and 'rotateY(0.0deg)' not in g['t'] and g['hov'] and not g['after'] and not g['hov2'], g)
         await p.evaluate('document.body.classList.add("reduce")'); await p.wait_for_timeout(500); await x.shot('59_stack_phone')
         check(not x.errors, x.errors)
