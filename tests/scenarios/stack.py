@@ -82,7 +82,7 @@ async def s_stack_phone(b):
 
 
 async def s_stack_roll(b):
-    """Physics: a face-down top card is peeked at by holding, and turned by hand with a sideways drag (slow roll)."""
+    """Physics: a face-down top card is turned by hand with a sideways drag (slow roll)."""
     async with Ctx(b, stack=True) as x:
         await x.go(); p = x.p
         await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur'); await p.wait_for_timeout(700)
@@ -90,11 +90,6 @@ async def s_stack_roll(b):
         get = '''(() => { const c = document.querySelector('.slot[data-i="0"]'), m = /rotateY\\(([-\\d.]+)deg/.exec(c.querySelector('.inner').style.transform);
             return {a: m ? +m[1] : null, st: c.dataset.state, roll: c.classList.contains('rolling'), gone: c.classList.contains('gone'),
                 cur: +document.querySelector('.slot.cur').dataset.i} })()'''
-        # peek: hold still, the card lifts past edge-on; let go, it drops back and is still face-down
-        await p.mouse.move(cx, cy); await p.mouse.down(); await p.wait_for_timeout(1300)
-        s = await p.evaluate(get); check(s['st'] == 'down' and s['roll'] and 105 < s['a'] < 125, s)
-        await p.mouse.up(); await p.wait_for_timeout(1500)
-        s = await p.evaluate(get); check(s['st'] == 'down' and not s['roll'] and s['a'] is None and s['cur'] == 0, s)
         # a short roll falls back
         await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + w * .3, cy, steps=6); await p.wait_for_timeout(700)
         s = await p.evaluate(get); check(s['st'] == 'down' and 45 < s['a'] < 80, s)

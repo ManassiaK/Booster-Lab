@@ -2925,7 +2925,7 @@ reuses the grid's .slot cards and flipSlot, so suspense, sounds, the rare tell, 
 On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
 `grid` forces the grid (most tests). Open 10 and boxes are not affected. */
 const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14,   /* pile: how many cards under the top one show an edge */
-hold:260,peek:114,turn:.85,over:96,rk:230,rd:23};   /* slow roll and peek (stackSwipe); rk, rd: the spring */
+turn:.85,over:96,rk:230,rd:23};   /* the slow roll (stackSwipe); rk, rd: the spring */
 savedPref('stack',v=>v===false?false:undefined);
 function stackOn(){return prefs.stack!==false&&!DEV.grid}
 function stackGrid(){return $('.grid.stack',stage)}
@@ -2980,11 +2980,10 @@ return true;
 }
 /* A sideways swipe on a face-up card does what a tap does; the click that ends it is swallowed. (Dragging a face-up
 card and flicking it away was built and removed: owner, 2026-12-05.)
-A face-down top card can be turned by hand (physics; owner, 2026-12-05: "try the slow roll and peek"):
-- slow roll: drag sideways and the card turns with the drag, on a spring (STACK.turn of its width is a full turn).
-Let go past STACK.over degrees and it finishes turning and counts as revealed; before that it falls back.
-- peek: press and hold still for STACK.hold ms and the card lifts to STACK.peek degrees, just past edge-on, so a
-sliver of its face shows; let go and it drops back, not revealed. A drag can go on from a peek.
+A face-down top card can be turned by hand, the slow roll (physics; owner, 2026-12-05): drag sideways and the card
+turns with the drag, on a spring (STACK.turn of its width is a full turn). Let go past STACK.over degrees and it
+finishes turning and counts as revealed; before that it falls back. (Peek, hold to lift the card, was built with
+it and removed: owner, 2026-12-05.)
 A plain tap still flips the card with its usual pause. Not with reduced motion (a swipe is then a tap). */
 function stackSwipe(g){
 let x=null,eat=false,R=null;
@@ -2993,7 +2992,7 @@ const pose=(c,a)=>{const n=$('.inner',c);n.style.transition='none';n.style.trans
 const free=c=>{const n=$('.inner',c);n.style.transform='';c.classList.remove('rolling');requestAnimationFrame(()=>{n.style.transition=''})};
 const begin=r=>{if(r.on)return;r.on=true;r.c.classList.add('rolling');r.sp.snap({a:0})};
 const end=()=>{   /* let go: finish the turn, or fall back */
-const r=R;if(!r)return;clearTimeout(r.t);
+const r=R;if(!r)return;
 if(!r.on){R=null;return}
 r.busy=true;eatClick();
 const over=r.moved&&r.a>=STACK.over&&r.c.isConnected&&r.c.dataset.state==='down';
@@ -3002,17 +3001,18 @@ r.sp.to({a:over?180:0});
 };
 g.addEventListener('dragstart',e=>e.preventDefault());
 g.addEventListener('pointerdown',e=>{
-x=e.isPrimary?e.clientX:null;if(x==null||R)return;
+x=e.isPrimary?e.clientX:null;
+if(R&&!R.busy){if(R.on)free(R.c);R=null}   /* the last press ended off the pile: forget it */
+if(x==null||R)return;
 const c=$('.slot.cur',g);if(!c||c.dataset.state!=='down'||reduced||!st.pack)return;
 S.init();
-const r=R={c,a:0,on:false,moved:false,peek:false,busy:false,sp:spring(p=>pose(c,p.a),STACK.rk,STACK.rd)};
-r.t=setTimeout(()=>{if(R===r&&!r.moved&&!r.busy){r.peek=true;begin(r);r.sp.to({a:STACK.peek})}},STACK.hold);
+R={c,a:0,on:false,moved:false,busy:false,sp:spring(p=>pose(c,p.a),STACK.rk,STACK.rd)};
 });
 g.addEventListener('pointermove',e=>{
 const r=R;if(!r||r.busy||x==null)return;
 const d=Math.abs(e.clientX-x);if(d<6&&!r.moved)return;
 r.moved=true;begin(r);r.a=Math.min(180,d/(r.c.offsetWidth*STACK.turn)*180);
-r.sp.to({a:Math.max(r.a,r.peek?STACK.peek:0)});
+r.sp.to({a:r.a});
 });
 g.addEventListener('pointerup',e=>{
 if(x==null)return;const far=Math.abs(e.clientX-x)>STACK.swipe;x=null;
