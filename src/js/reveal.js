@@ -31,10 +31,11 @@ function openPack(){
   const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
   IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
   const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;
-  if(anim){tearPack(pack,0,true);setTimeout(()=>{if(id===st.packId)flash(E.god)},760)}
+  const pre=anim&&E.god?godPrelude(pack):0;   /* a god pack holds its breath first (extras.js) */
+  if(anim){tearPack(pack,pre,true);setTimeout(()=>{if(id===st.packId)flash(E.god)},pre+760)}
   else S.tear();
   setTimeout(()=>{if(st.busy===id)st.busy=0;if(id!==st.packId||st.pack!==E)return;   /* something else started meanwhile */
-    st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:shown',E)}},anim?TEAR_END:60);
+    st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:shown',E)}},anim?pre+TEAR_END:60);
 }
 function slotHTML(e,i,restore){
   const up=e.up?' flipped up':'',ch=e.chase&&e.up?' chasehit':'';
@@ -42,7 +43,7 @@ function slotHTML(e,i,restore){
     <div class="slot t${e.t}${up}${ch}${e.foil?' curl':''}${restore?' nodeal':''}" data-i="${i}" data-state="${e.up?'up':'down'}" style="--i:${i}${arOf(e.c)}"
         tabindex="0" role="button"
         aria-label="${e.up?e.c.name:'Face-down card '+(i+1)}">${e.isNew?html`<span class="newb">NEW</span>`:''}
-      <div class="tilt"><div class="inner"><div class="back"><i class="lit"></i></div>
+      ${e.t>=5?html`<i class="aura"></i>`:''}<div class="tilt"><div class="inner"><div class="back"><i class="lit"></i></div>
         <div class="front">${face(e.c,'grid')}${foilHTML(e.c,e.foil,e.t)}<i class="lit"></i></div>
       </div></div>
       <div class="tag">${e.c.rarity}${e.foil&&e.t<4?' · Foil':''}</div>

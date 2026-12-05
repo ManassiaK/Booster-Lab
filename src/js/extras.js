@@ -21,6 +21,18 @@ on('pack:done',flushLater);on('bulk:done',flushLater);on('view:stats',flushLater
 
 /* God pack (odds in odds.js): a banner over the single-pack grid, a golden flash, a charge and a chime. */
 const godBanner=()=>html`<p class="godban"><b>God pack!</b> Every card is Epic or better</p>`;
+/* The god pack's entrance (owner, 2026-12-05): before the tear the lights drop, the pack glows gold and a charge
+   builds for GODFX.pre ms; the veil lifts once the cards are out, and gold sparkles rise off the table for GODFX.rise ms.
+   Returns how long the tear must wait. glow.css draws it. */
+const GODFX={pre:1150,rise:3200};
+function godPrelude(pack){
+  const box=pack.closest('.packbox'),v=document.body.appendChild(Object.assign(document.createElement('i'),{id:'godveil'}));
+  if(box)box.classList.add('godglow');
+  S.charge(6,GODFX.pre);setTimeout(shake,GODFX.pre);
+  setTimeout(()=>godVeilOff(),GODFX.pre+TEAR_END+4000);   /* whatever happens, the lights come back */
+  return GODFX.pre;
+}
+function godVeilOff(){const v=$('#godveil');if(!v)return;v.classList.add('out');setTimeout(()=>v.remove(),1400)}
 function godFanfare(row){
   say('God pack! Every card is Epic or better.');
   if(row){S.chimeQ(6);return}
@@ -94,7 +106,7 @@ on('dev:force',o=>{
 });
 /* god packs: counted, then celebrated when the pack is shown (single) or its row's turn comes (Open 10) */
 on('pack:recorded',(E,{ss})=>{if(E.god){STATS.god=(STATS.god||0)+1;ss.god=(ss.god||0)+1}});
-on('pack:shown',E=>{if(E.god)godFanfare()});
+on('pack:shown',E=>{godVeilOff();if(E.god){godFanfare();FX.rise($('.grid',stage),5,GODFX.rise)}});
 on('bulk:row',(row,E)=>{if(E.god){row.classList.add('god');godFanfare(true)}});
 /* the wallet: pays for each pack, and can refuse one */
 on('pack:canOpen',(n,c)=>canPay(n,c));

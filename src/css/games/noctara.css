@@ -82,3 +82,9 @@ body[data-game=orig]{--g1:#2bb39a;--g2:#14213a}
   background-clip:text;color:transparent}
 .oc.ot6 .osym{background:linear-gradient(90deg,#ffc371,#5effa1,#5fd3ff,#ff5fd2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .oc.full{background:#000}.oc.full .oart{position:absolute;inset:0;border:0;border-radius:inherit}
+/* Noctara's faces are drawn in bright flat colors, which foil washes out far more than a printed picture: every foil
+   layer is much fainter here (seen 2026-12-05: a Secret was almost white) */
+.oc~.holo{opacity:.2}
+.oc~.holo.h-rainbow{opacity:.3}
+.oc~.holo.h-stars{opacity:.26}
+.oc~.tex{opacity:.16}

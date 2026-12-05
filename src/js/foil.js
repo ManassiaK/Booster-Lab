@@ -12,6 +12,6 @@ function foilHTML(c,on,t){
   const G=GAMES[foilGame(c)]||{};let k=G.foil?G.foil(c,t):'sheen';
   const b=G.box;if(FOILBOX[k]&&!b)k='sheen';
   const box=FOILBOX[k]?`--l:${b[0]}%;--t:${b[1]}%;--r:${b[2]}%;--b:${b[3]}%`:'',x=G.tex?G.tex(c,t):'';
-  return html`<div class="holo h-${k}" style="${box}"></div>${x?html`<i class="tex x-${x}"></i>`:''}`;
+  return html`<div class="holo h-${k}" style="${box}"></div>${x?html`<i class="tex x-${x}"></i>`:''}${t>=5?html`<i class="gleam"></i>`:''}`;
 }
 expose({foilHTML,foilGame});

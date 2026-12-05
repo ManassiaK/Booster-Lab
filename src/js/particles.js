@@ -29,8 +29,8 @@ const FX={ps:[],em:[],run:false,ring:5,motes:{from:5,ms:[0,0,0,0,0,1100,1700],ra
   },
   go(){if(!this.run){this.run=true;this.lt=0;requestAnimationFrame(t=>this.tick(t))}},
   /* sparkles keep rising off a top card for a while after it turns (el is measured each time, so they follow it) */
-  rise(el,tier){
-    const ms=this.motes.ms[tier];if(!ms||reduced||!el)return;
+  rise(el,tier,ms){
+    ms=ms||this.motes.ms[tier];if(!ms||reduced||!el)return;
     this.em.push({el,tier,end:performance.now()+ms,rate:this.motes.rate[tier]});this.go();
   },
   emit(now,dt){
