@@ -7,6 +7,8 @@
 .packbox{position:relative;padding-bottom:12px;--rx:0deg;--ry:0deg;--lift:0;--lx:50%;--ly:30%}
 .pack{position:relative;width:min(232px,58vw);aspect-ratio:69/124;cursor:pointer;perspective:900px;
   animation:wob 4.6s ease-in-out infinite;--fa:calc(1 - var(--lift))}
+/* the main pack reacts (hover, click) in a margin around it as well: PACKPAD in pack.js has the same sizes */
+#pack::before{content:"";position:absolute;inset:-34px -56px -14px}
 /* idle float: small, and its size fades to 0 with the hover lift (--fa), so the hover tilt shows clean */
 .ptilt{position:absolute;inset:0;
   transform:translateY(calc(var(--lift)*-8px)) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift)*.03));

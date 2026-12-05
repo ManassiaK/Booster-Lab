@@ -129,6 +129,9 @@ function renderPack(){
 /* Pack hover: lift plus a tilt toward the cursor (max 11°, 4° with reduced motion). Each frame eases toward the target
    (current += (target - current) * k), so entering and leaving rapidly can never snap; on leave it settles in ~300 ms.
    The vars go on .packbox so the contact shadow can follow the lift too. */
+/* The pack reacts in a margin around it too (PACKPAD px; pack.css #pack::before makes the area), and the tilt grows
+   across the whole area, so it can be pushed around from outside its edge (owner, 2026-12-05: a bigger "hitbox"). */
+const PACKPAD={x:56,y:34};
 function bindPackTilt(el){
   if(!el)return;const box=el.parentNode,max=reduced?4:11,rest={rx:0,ry:0,lift:0,lx:50,ly:30},tg={...rest},cur={...rest};let raf=0,last=0;
   const step=now=>{raf=0;if(!el.isConnected||el.classList.contains('torn'))return;
@@ -143,8 +146,9 @@ function bindPackTilt(el){
     if(moving)raf=requestAnimationFrame(step);else last=0};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(step)};
   el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
-    const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
-    Object.assign(tg,{rx:(.5-y)*2*max,ry:(x-.5)*2*max,lift:1,lx:x*100,ly:y*100});kick()});
+    const r=el.getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v)),x=c((e.clientX-r.left)/r.width),y=c((e.clientY-r.top)/r.height);
+    const px=c((e.clientX-r.left+PACKPAD.x)/(r.width+2*PACKPAD.x)),py=c((e.clientY-r.top+PACKPAD.y)/(r.height+2*PACKPAD.y));
+    Object.assign(tg,{rx:(.5-py)*2*max,ry:(px-.5)*2*max,lift:1,lx:x*100,ly:y*100});kick()});
   el.addEventListener('pointerleave',()=>{Object.assign(tg,rest);kick()});
 }
 /* Pack type: a switch when the set offers more than one (Collector packs), with each type's price; a line naming the
