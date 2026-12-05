@@ -1,16 +1,30 @@
 /* ---------- zoom, tilt, picker, confirm ---------- */
+/* A card leans toward the pointer on a spring (spring.js), so it has weight: it lags a little, and wobbles back to
+   flat when the pointer leaves. el._lean(rx,ry,scale%) and el._flat() are also used by gyro.js. TILT: the spring's
+   stiffness and damping. With reduced motion the card just takes the pose. */
+const TILT={k:210,d:15};
 function bindTilt(el){
-  const tg=$('.tilt',el)||el;
+  const tg=$('.tilt',el)||el;let home=true;
+  const pose=p=>{tg.style.transform=`rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) scale(${(p.s/100).toFixed(4)})`};
+  const sp=spring(pose,TILT.k,TILT.d);
+  const clear=()=>{tg.style.transform='';tg.style.transition='';el.classList.remove('hov');el.style.removeProperty('--tx');el.style.removeProperty('--ty')};
+  sp.done=()=>{if(home)clear()};
+  el._lean=(rx,ry,s)=>{
+    home=false;el.classList.add('hov');
+    if(reduced){sp.snap({rx,ry,s});return}
+    tg.style.transition='none';sp.to({rx,ry,s});
+  };
+  el._flat=()=>{if(home)return;home=true;if(reduced||!el.isConnected){sp.stop();sp.snap({rx:0,ry:0,s:100});clear()}else sp.to({rx:0,ry:0,s:100})};
   el.addEventListener('pointermove',e=>{
     /* face-up and face-down cards both follow the cursor; not while a card is turning, charging, or during a drag-to-flip */
     const cl=el.classList,live=cl.contains('up')||el.dataset.state==='down';
     if(!cl.contains('ztilt')&&(!live||cl.contains('charging')||document.body.classList.contains('swiping')))return;
     const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
-    tg.style.transform=`rotateX(${((.5-y)*18).toFixed(1)}deg) rotateY(${((x-.5)*22).toFixed(1)}deg) scale(1.04)`;
     el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
-    el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));el.classList.add('hov');   /* depth.css: the shadow slides */
+    el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));   /* depth.css: the shadow slides */
+    el._lean((.5-y)*18,(x-.5)*22,104);
   });
-  el.addEventListener('pointerleave',()=>{tg.style.transform='';el.classList.remove('hov');el.style.removeProperty('--tx');el.style.removeProperty('--ty')});
+  el.addEventListener('pointerleave',()=>el._flat());
 }
 function zoom(c,foil){
   /* a card you don't own yet shows in grey; features add lines ('zoom:info') and buttons ('zoom:buttons') */

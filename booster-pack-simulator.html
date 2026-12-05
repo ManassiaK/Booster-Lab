@@ -538,10 +538,15 @@ background:linear-gradient(115deg,#c98a12,#f1c64b 22%,#fff1b8 38%,#e2a92a 55%,#b
 animation:deal .5s cubic-bezier(.2,.8,.2,1) both}
 .grid.stack.nodeal{animation:none}
 .grid.stack .slot{position:absolute;left:50%;top:0;margin-left:calc(var(--cw)/-2);animation:none;z-index:calc(100 - var(--i));
-touch-action:pan-y;cursor:pointer;transform:translate(var(--sx,0px),calc((var(--d,0) - var(--rem,0))*2.5px)) rotate(var(--sr,0deg));
+touch-action:pan-y;cursor:pointer;
+transform:translate(calc(var(--sx,0px) + var(--dx,0px)),calc((var(--d,0) - var(--rem,0))*2.5px + var(--dy,0px)))
+rotate(calc(var(--sr,0deg) + var(--dr,0deg)));
 transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}
-.grid.stack .slot.gone{transform:translate(-115%,-4%) rotate(-14deg);opacity:0;visibility:hidden;pointer-events:none;z-index:200;
-transition:transform .38s cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
+/* a card that leaves flies off to the side it was sent (--gx: -1 left, 1 right), faster after a flick (--gt) */
+.grid.stack .slot.gone{transform:translate(calc(var(--gx,-1)*115%),-4%) rotate(calc(var(--gx,-1)*14deg));opacity:0;visibility:hidden;
+pointer-events:none;z-index:200;transition:transform var(--gt,.38s) cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
+.grid.stack .slot.drag{transition:none;cursor:grabbing;z-index:150}
+.grid.stack .slot.drag::before{opacity:.25}
 .grid.stack .slot:not(.cur)::before{display:none}
 .grid.stack .slot:not(.cur) .tag,.grid.stack .slot:not(.cur) .newb{opacity:0}
 /* the pile stands on the table: the top card is highest, and the label keeps its place as the pile gets lower */
@@ -1067,6 +1072,36 @@ const achievement=a=>ACHS.push(a);   /* checked and shown by achievements.js */
 /* Test hook: a feature adds its own functions to window.__bps with expose({name}) (events.js builds __bps) */
 const TEST={};
 const expose=o=>Object.assign(TEST,o);
+/* ---------- springs: the start of the physics (owner, 2026-12-04: "Start working on the physics") ----------
+A spring pulls a set of numbers toward their targets with weight: they lag, overshoot a little and settle, instead
+of moving at a fixed pace. spring(draw, k, d) -> s: k is the stiffness (higher = quicker), d the damping (lower =
+more wobble; 2*sqrt(k) has none). s.to({name:target}) moves there; s.snap({...}) jumps; s.kick({name:speed}) adds a
+push; draw(values) runs every frame while anything moves, and s.done() once when all is at rest. One shared frame
+loop (SPR) runs every live spring. Values are in whole units (degrees, pixels, percent), at rest within SPR.eps. */
+const SPR={live:new Set(),raf:0,lt:0,eps:.02};
+function spring(draw,k=200,d=16){
+const s={p:{},v:{},t:{},k,d,draw,done:null,
+to(t){for(const n in t){if(!(n in s.p)){s.p[n]=t[n];s.v[n]=0}s.t[n]=t[n]}draw(s.p);sprGo(s)},
+snap(t){for(const n in t){s.p[n]=s.t[n]=t[n];s.v[n]=0}draw(s.p)},
+kick(v){for(const n in v)s.v[n]=(s.v[n]||0)+v[n];sprGo(s)},
+stop(){SPR.live.delete(s)}};
+return s;
+}
+function sprGo(s){SPR.live.add(s);if(!SPR.raf){SPR.lt=0;SPR.raf=requestAnimationFrame(sprTick)}}
+function sprTick(now){
+const dt=Math.min(.032,SPR.lt?(now-SPR.lt)/1000:.016);SPR.lt=now;
+for(const s of[...SPR.live]){
+let rest=true;
+for(const n in s.t){
+s.v[n]+=(-s.k*(s.p[n]-s.t[n])-s.d*s.v[n])*dt;s.p[n]+=s.v[n]*dt;
+if(Math.abs(s.v[n])>SPR.eps*20||Math.abs(s.p[n]-s.t[n])>SPR.eps)rest=false;
+}
+if(rest){for(const n in s.t){s.p[n]=s.t[n];s.v[n]=0}SPR.live.delete(s)}
+s.draw(s.p);if(rest&&s.done)s.done();
+}
+SPR.raf=SPR.live.size?requestAnimationFrame(sprTick):0;
+}
+expose({SPR,spring});
 /* ---------- dev switches (tests, the console) ----------
 __bps.force({god:1, wallet:300, date:'2027-01-01', seed:42}), or the same object in window.__bpsDev before the page
 loads (a test's init script): start.js applies it before anything else runs.
@@ -2880,7 +2915,8 @@ flips the card under it. After the last card the whole pack is laid out as the u
 reuses the grid's .slot cards and flipSlot, so suspense, sounds, the rare tell, chase and god packs work the same.
 On by default for every game and pack size; Settings turns it off (prefs.stack = false) and the dev switch
 `grid` forces the grid (most tests). Open 10 and boxes are not affected. */
-const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14};   /* pile: how many cards under the top one show an edge */
+const STACK={max:400,min:120,wide:.8,tag:82,pad:16,swipe:28,next:170,pile:14,   /* pile: how many cards under the top one show an edge */
+far:.3,fast:520,lean:.06,k:260,d:19};   /* the flick: gone past `far` of the card's width or faster than `fast` px/s; lean: degrees per px dragged */
 savedPref('stack',v=>v===false?false:undefined);
 function stackOn(){return prefs.stack!==false&&!DEV.grid}
 function stackGrid(){return $('.grid.stack',stage)}
@@ -2926,23 +2962,56 @@ const i=+c.dataset.i,E=st.pack;
 if(c.dataset.state==='down'){S.init();flipSlot(c,E[i],false);return true}
 if(c.dataset.state!=='up')return true;   /* turning */
 if(i>=E.length-1){renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
-const had=document.activeElement===c;
-c.classList.add('gone');stackDraw(g);
-const n=$('.slot.cur',g);if(!n)return true;
-if(had)n.focus({preventScroll:true});
-setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
+stackAway(c,g,E,-1,0);
 return true;
 }
-/* a sideways swipe or drag does what a tap does; the click that ends it is swallowed */
+/* the top card leaves to the left or right (dir), at speed v px/s when it was flicked, and the next one turns */
+function stackAway(c,g,E,dir,v){
+const had=document.activeElement===c;
+c.style.setProperty('--gx',dir);c.style.setProperty('--gt',(v>900?.22:v>STACK.fast?.3:.38)+'s');
+c.classList.remove('drag');c.classList.add('gone');stackDraw(g);
+const n=$('.slot.cur',g);if(!n)return;
+if(n&&had)n.focus({preventScroll:true});
+setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
+}
+/* The top card can be picked up (physics, owner 2026-12-04). A face-up card follows the finger or mouse, leaning as it
+goes; let go past STACK.far of its width, or with a flick faster than STACK.fast, and it flies off that way and the
+next card turns; otherwise a spring brings it back. A face-down card is not dragged: a sideways swipe turns it, as
+a tap does. The click that ends a drag is swallowed. The last card stays on the pile (a tap lays out the pack). */
 function stackSwipe(g){
-let x=null,eat=false;
+let x0=null,y0=0,c=null,eat=false,dx=0,lx=0,lt=0,vx=0,sp=null;
+const put=p=>{if(!c)return;c.style.setProperty('--dx',p.x.toFixed(1)+'px');c.style.setProperty('--dy',p.y.toFixed(1)+'px');
+c.style.setProperty('--dr',(p.x*STACK.lean).toFixed(2)+'deg')};
+const eatClick=()=>{eat=true;setTimeout(()=>{eat=false},350)};
+const back=()=>{   /* the spring takes the card home */
+const card=c;if(!card||!sp)return;
+sp.done=()=>{card.classList.remove('drag');for(const n of['--dx','--dy','--dr'])card.style.removeProperty(n)};
+if(reduced){sp.snap({x:0,y:0});sp.done()}else{sp.kick({x:vx*.4});sp.to({x:0,y:0})}
+};
 g.addEventListener('dragstart',e=>e.preventDefault());
-g.addEventListener('pointerdown',e=>{x=e.isPrimary?e.clientX:null});
-g.addEventListener('pointerup',e=>{
-if(x==null)return;const far=Math.abs(e.clientX-x)>STACK.swipe;x=null;
-if(far){eat=true;setTimeout(()=>{eat=false},350);stackTap(g.firstElementChild)}
+g.addEventListener('pointerdown',e=>{
+if(!e.isPrimary){x0=null;return}
+x0=lx=e.clientX;y0=e.clientY;lt=e.timeStamp;dx=vx=0;c=$('.slot.cur',g);
+if(sp)sp.stop();sp=null;
+if(c&&c.dataset.state==='up'&&+c.dataset.i<st.pack.length-1){sp=spring(put,STACK.k,STACK.d);sp.snap({x:0,y:0})}
 });
-g.addEventListener('pointercancel',()=>{x=null});
+g.addEventListener('pointermove',e=>{
+if(x0==null||!sp||!c)return;
+dx=e.clientX-x0;const dt=e.timeStamp-lt;
+if(dt>0){vx=vx*.5+(e.clientX-lx)/dt*500;lx=e.clientX;lt=e.timeStamp}   /* px/s, smoothed over the last moves */
+if(Math.abs(dx)<6&&!c.classList.contains('drag'))return;
+c.classList.add('drag');sp.snap({x:dx,y:(e.clientY-y0)*.25});
+});
+g.addEventListener('pointerup',e=>{
+if(x0==null)return;dx=e.clientX-x0;x0=null;
+if(e.timeStamp-lt>120)vx=0;   /* held still before letting go: not a flick */
+const far=Math.abs(dx)>STACK.swipe;
+if(!sp){if(far){eatClick();stackTap(g.firstElementChild)}return}   /* face-down or last: a swipe is a tap */
+const w=c.offsetWidth||200,thrown=Math.abs(dx)>w*STACK.far||(far&&Math.abs(vx)>STACK.fast&&vx*dx>0);
+if(far||c.classList.contains('drag'))eatClick();
+if(thrown&&c.dataset.state==='up'){sp.stop();stackAway(c,g,st.pack,dx<0?-1:1,Math.abs(vx));sp=null}else back();
+});
+g.addEventListener('pointercancel',()=>{x0=null;back()});
 g.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
 }
 on('card:revealed',()=>{const g=stackGrid();if(g)stackDraw(g)});
@@ -2974,10 +3043,9 @@ function gyroDraw(){
 GYRO.raf=0;if(!GYRO.on||reduced)return;
 const x=GYRO.x,y=GYRO.y;
 for(const el of gyroCards()){
-const tg=$('.tilt',el)||el;
-tg.style.transform=`rotateX(${((.5-y)*18).toFixed(1)}deg) rotateY(${((x-.5)*22).toFixed(1)}deg)`;
 el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
-el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));el.classList.add('hov');
+el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));
+if(el._lean)el._lean((.5-y)*18,(x-.5)*22,100);
 }
 }
 function gyroMove(e){
@@ -2989,7 +3057,7 @@ if(!GYRO.raf)GYRO.raf=requestAnimationFrame(gyroDraw);
 }
 function gyroOff(){
 window.removeEventListener('deviceorientation',gyroMove);GYRO.on=false;GYRO.base=null;
-$$('.slot.hov,.zcard.hov').forEach(el=>{($('.tilt',el)||el).style.transform='';el.classList.remove('hov')});
+$$('.slot.hov,.zcard.hov').forEach(el=>{if(el._flat)el._flat()});
 }
 /* ask (an iPhone shows its own question; other phones need none) and start listening. False if refused. */
 async function gyroOn(){
@@ -4465,18 +4533,32 @@ ${ACH_G.map(g=>{const L=ACHS.filter(a=>a.g===g);return L.length?html`
 panel('stats',{order:47,html:()=>achHTML()});
 expose({ACHS,checkAch,achCtx});
 /* ---------- zoom, tilt, picker, confirm ---------- */
+/* A card leans toward the pointer on a spring (spring.js), so it has weight: it lags a little, and wobbles back to
+flat when the pointer leaves. el._lean(rx,ry,scale%) and el._flat() are also used by gyro.js. TILT: the spring's
+stiffness and damping. With reduced motion the card just takes the pose. */
+const TILT={k:210,d:15};
 function bindTilt(el){
-const tg=$('.tilt',el)||el;
+const tg=$('.tilt',el)||el;let home=true;
+const pose=p=>{tg.style.transform=`rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) scale(${(p.s/100).toFixed(4)})`};
+const sp=spring(pose,TILT.k,TILT.d);
+const clear=()=>{tg.style.transform='';tg.style.transition='';el.classList.remove('hov');el.style.removeProperty('--tx');el.style.removeProperty('--ty')};
+sp.done=()=>{if(home)clear()};
+el._lean=(rx,ry,s)=>{
+home=false;el.classList.add('hov');
+if(reduced){sp.snap({rx,ry,s});return}
+tg.style.transition='none';sp.to({rx,ry,s});
+};
+el._flat=()=>{if(home)return;home=true;if(reduced||!el.isConnected){sp.stop();sp.snap({rx:0,ry:0,s:100});clear()}else sp.to({rx:0,ry:0,s:100})};
 el.addEventListener('pointermove',e=>{
 /* face-up and face-down cards both follow the cursor; not while a card is turning, charging, or during a drag-to-flip */
 const cl=el.classList,live=cl.contains('up')||el.dataset.state==='down';
 if(!cl.contains('ztilt')&&(!live||cl.contains('charging')||document.body.classList.contains('swiping')))return;
 const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
-tg.style.transform=`rotateX(${((.5-y)*18).toFixed(1)}deg) rotateY(${((x-.5)*22).toFixed(1)}deg) scale(1.04)`;
 el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
-el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));el.classList.add('hov');   /* depth.css: the shadow slides */
+el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));   /* depth.css: the shadow slides */
+el._lean((.5-y)*18,(x-.5)*22,104);
 });
-el.addEventListener('pointerleave',()=>{tg.style.transform='';el.classList.remove('hov');el.style.removeProperty('--tx');el.style.removeProperty('--ty')});
+el.addEventListener('pointerleave',()=>el._flat());
 }
 function zoom(c,foil){
 /* a card you don't own yet shows in grey; features add lines ('zoom:info') and buttons ('zoom:buttons') */

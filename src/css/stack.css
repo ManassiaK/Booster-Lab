@@ -3,10 +3,15 @@
   animation:deal .5s cubic-bezier(.2,.8,.2,1) both}
 .grid.stack.nodeal{animation:none}
 .grid.stack .slot{position:absolute;left:50%;top:0;margin-left:calc(var(--cw)/-2);animation:none;z-index:calc(100 - var(--i));
-  touch-action:pan-y;cursor:pointer;transform:translate(var(--sx,0px),calc((var(--d,0) - var(--rem,0))*2.5px)) rotate(var(--sr,0deg));
+  touch-action:pan-y;cursor:pointer;
+  transform:translate(calc(var(--sx,0px) + var(--dx,0px)),calc((var(--d,0) - var(--rem,0))*2.5px + var(--dy,0px)))
+      rotate(calc(var(--sr,0deg) + var(--dr,0deg)));
   transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}
-.grid.stack .slot.gone{transform:translate(-115%,-4%) rotate(-14deg);opacity:0;visibility:hidden;pointer-events:none;z-index:200;
-  transition:transform .38s cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
+/* a card that leaves flies off to the side it was sent (--gx: -1 left, 1 right), faster after a flick (--gt) */
+.grid.stack .slot.gone{transform:translate(calc(var(--gx,-1)*115%),-4%) rotate(calc(var(--gx,-1)*14deg));opacity:0;visibility:hidden;
+  pointer-events:none;z-index:200;transition:transform var(--gt,.38s) cubic-bezier(.4,0,.8,.4),opacity .3s .06s,visibility 0s .4s}
+.grid.stack .slot.drag{transition:none;cursor:grabbing;z-index:150}
+.grid.stack .slot.drag::before{opacity:.25}
 .grid.stack .slot:not(.cur)::before{display:none}
 .grid.stack .slot:not(.cur) .tag,.grid.stack .slot:not(.cur) .newb{opacity:0}
 /* the pile stands on the table: the top card is highest, and the label keeps its place as the pile gets lower */

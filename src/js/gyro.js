@@ -14,10 +14,9 @@ function gyroDraw(){
   GYRO.raf=0;if(!GYRO.on||reduced)return;
   const x=GYRO.x,y=GYRO.y;
   for(const el of gyroCards()){
-    const tg=$('.tilt',el)||el;
-    tg.style.transform=`rotateX(${((.5-y)*18).toFixed(1)}deg) rotateY(${((x-.5)*22).toFixed(1)}deg)`;
     el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
-    el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));el.classList.add('hov');
+    el.style.setProperty('--tx',(x-.5).toFixed(2));el.style.setProperty('--ty',(y-.5).toFixed(2));
+    if(el._lean)el._lean((.5-y)*18,(x-.5)*22,100);
   }
 }
 function gyroMove(e){
@@ -29,7 +28,7 @@ function gyroMove(e){
 }
 function gyroOff(){
   window.removeEventListener('deviceorientation',gyroMove);GYRO.on=false;GYRO.base=null;
-  $$('.slot.hov,.zcard.hov').forEach(el=>{($('.tilt',el)||el).style.transform='';el.classList.remove('hov')});
+  $$('.slot.hov,.zcard.hov').forEach(el=>{if(el._flat)el._flat()});
 }
 /* ask (an iPhone shows its own question; other phones need none) and start listening. False if refused. */
 async function gyroOn(){

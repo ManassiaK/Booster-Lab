@@ -74,7 +74,34 @@ async def s_stack_phone(b):
         g = await p.evaluate('''async () => { const B = window.__bps, ok = await B.gyroOn(), ev = (b, g) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', {beta: b, gamma: g}));
             ev(40, 0); ev(40, 15); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
             const c = document.querySelector('.slot.cur'), t = c.querySelector('.tilt').style.transform, hov = c.classList.contains('hov');
-            B.gyroOff(); return {ok, t, hov, after: c.querySelector('.tilt').style.transform, hov2: c.classList.contains('hov')} }''')
+            B.gyroOff(); await new Promise(r => setTimeout(r, 1500)); return {ok, t, hov, after: c.querySelector('.tilt').style.transform, hov2: c.classList.contains('hov')} }''')
         check(g['ok'] and 'rotateY(' in g['t'] and 'rotateY(0.0deg)' not in g['t'] and g['hov'] and not g['after'] and not g['hov2'], g)
         await p.evaluate('document.body.classList.add("reduce")'); await p.wait_for_timeout(500); await x.shot('59_stack_phone')
+        check(not x.errors, x.errors)
+
+
+async def s_stack_flick(b):
+    """Physics: the pile's face-up top card can be dragged; a short drag springs back, a long one or a flick sends it away."""
+    async with Ctx(b, stack=True) as x:
+        await x.go(); p = x.p
+        await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur')
+        await p.click('.slot.cur'); await p.wait_for_selector('.slot.cur[data-state=up]')
+        bb = await p.locator('.slot.cur').bounding_box(); cx, cy = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+        get = '''(() => { const c = document.querySelector('.slot[data-i="0"]'); return {dx: parseFloat(c.style.getPropertyValue('--dx')) || 0,
+            drag: c.classList.contains('drag'), gone: c.classList.contains('gone'), gx: c.style.getPropertyValue('--gx'),
+            cur: +document.querySelector('.slot.cur').dataset.i} })()'''
+        # a short drag: the card follows, then the spring brings it home and it is still the top card
+        await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + 40, cy, steps=8); await p.wait_for_timeout(120)
+        s = await p.evaluate(get); check(s['drag'] and 30 < s['dx'] < 50 and not s['gone'], s)
+        await p.wait_for_timeout(400); await p.mouse.up(); await p.wait_for_timeout(1500)
+        s = await p.evaluate(get); check(not s['drag'] and s['dx'] == 0 and not s['gone'] and s['cur'] == 0, s)
+        # a long drag to the right: it flies off to the right and the next card turns
+        await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + bb['width'] * .6, cy, steps=6); await p.mouse.up()
+        await p.wait_for_selector('.slot.cur[data-i="1"][data-state=up]', timeout=8000)
+        s = await p.evaluate(get); check(s['gone'] and s['gx'] == '1' and s['cur'] == 1, s)
+        # a quick flick to the left over a short distance also sends the card away
+        await p.wait_for_timeout(500)
+        await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx - 60, cy, steps=2); await p.mouse.up()
+        await p.wait_for_selector('.slot.cur[data-i="2"]', timeout=8000)
+        g = await p.evaluate('document.querySelector(\'.slot[data-i="1"]\').style.getPropertyValue("--gx")'); check(g == '-1', g)
         check(not x.errors, x.errors)
