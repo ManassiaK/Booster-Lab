@@ -1,5 +1,5 @@
 /* ---------- particles ---------- */
-const FX={ps:[],run:false,
+const FX={ps:[],em:[],run:false,ring:5,motes:{from:5,ms:[0,0,0,0,0,2600,4200],rate:[0,0,0,0,0,.35,.6]},
   init(){
     this.cv=$('#fx');
     this.c=this.cv.getContext('2d');
@@ -23,15 +23,38 @@ const FX={ps:[],run:false,
             c:tier>=6?`hsl(${Math.random()*360|0} 95% 65%)`:col[i%col.length],star:Math.random()<.3
       })
     }
-    if(!this.run){this.run=true;this.lt=0;requestAnimationFrame(t=>this.tick(t))}
+    /* a big pull also sends out a ring of light */
+    if(tier>=this.ring&&scale>=.8&&!reduced)this.ps.push({ring:1,x,y,vx:0,vy:0,g:0,r:14,vr:7+tier,life:1,dec:.03,c:tier>=6?'#fff':'#ffe9a8'});
+    this.go();
+  },
+  go(){if(!this.run){this.run=true;this.lt=0;requestAnimationFrame(t=>this.tick(t))}},
+  /* sparkles keep rising off a top card for a while after it turns (el is measured each time, so they follow it) */
+  rise(el,tier){
+    const ms=this.motes.ms[tier];if(!ms||reduced||!el)return;
+    this.em.push({el,tier,end:performance.now()+ms,rate:this.motes.rate[tier]});this.go();
+  },
+  emit(now,dt){
+    this.em=this.em.filter(m=>now<m.end&&m.el.isConnected);
+    for(const m of this.em){
+      if(Math.random()>m.rate*dt)continue;
+      const r=m.el.getBoundingClientRect();if(!r.width)continue;
+      this.ps.push({x:r.left+Math.random()*r.width,y:r.top+r.height*(.15+Math.random()*.8),vx:(Math.random()-.5)*.5,vy:-.3-Math.random()*.7,g:-.006,
+        life:1,dec:.008+Math.random()*.008,r:1+Math.random()*1.8,c:m.tier>=6?`hsl(${Math.random()*360|0} 95% 72%)`:'#ffe08a',star:Math.random()<.5})
+    }
   },
   tick(now){
     const dt=this.lt?Math.min(3,(now-this.lt)/16.7):1;this.lt=now;   /* 1 = one 60 fps frame */
-    const c=this.c;c.clearRect(0,0,innerWidth,innerHeight);c.globalCompositeOperation='lighter';
-    for(const p of this.ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.12*dt;p.vx*=Math.pow(.985,dt);p.life-=p.dec*dt;c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.c;
+    const c=this.c;c.clearRect(0,0,innerWidth,innerHeight);c.globalCompositeOperation='lighter';this.emit(now,dt);
+    for(const p of this.ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g??.12)*dt;
+      if(p.ring){p.r+=p.vr*dt;c.globalAlpha=Math.max(0,p.life)*.6;c.strokeStyle=p.c;c.lineWidth=1+p.life*3;
+        c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.stroke();
+        p.life-=p.dec*dt;continue}
+      /* a soft glow under each spark */
+      c.globalAlpha=Math.max(0,p.life)*.16;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*3.2,0,7);c.fill();
+      p.vx*=Math.pow(.985,dt);p.life-=p.dec*dt;c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.c;
       if(p.star){c.fillRect(p.x-p.r*1.6,p.y-.6,p.r*3.2,1.2);c.fillRect(p.x-.6,p.y-p.r*1.6,1.2,p.r*3.2)}else{c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}}
     this.ps=this.ps.filter(p=>p.life>0);c.globalAlpha=1;
-    if(this.ps.length)requestAnimationFrame(t=>this.tick(t));else{this.run=false;c.clearRect(0,0,innerWidth,innerHeight)}
+    if(this.ps.length||this.em.length)requestAnimationFrame(t=>this.tick(t));else{this.run=false;c.clearRect(0,0,innerWidth,innerHeight)}
   }
 };
 function shake(){
@@ -49,3 +72,4 @@ function flash(gold){
   setTimeout(()=>f.remove(),750)
 }
 
+on('card:revealed',(s,e,how)=>{if(how==='click'||how==='swipe')FX.rise($('.inner',s),e.t)});
