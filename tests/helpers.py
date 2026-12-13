@@ -75,6 +75,29 @@ yg_shiny = [{'id': 5000 + i, 'name': f'Shiny {i}', 'type': 'Effect Monster',
              'card_images': [{'id': 5000 + i, 'image_url': f'https://images.ygoprodeck.com/images/cards/{5000 + i}.jpg'}]} for i in range(60)]
 
 CALLS = []                      # every request, all contexts (each Ctx also keeps its own list: x.calls)
+# Gwent: api.gwent.one answers every card at once; the app cuts the sets from it (the tests' copy has a few sets, plus
+# the kinds of rows that must be left out: NonOwnable cards, leader abilities, a set too small to list)
+GW_RAR = ['Common']*5 + ['Rare']*3 + ['Epic']*2 + ['Legendary']
+GW_FACTIONS = ['Neutral', 'Monster', 'Nilfgaard', 'Northern Realms', 'Scoiatael', 'Skellige', 'Syndicate']
+def gw_card(i, set_, rarity, name=None, type_='Unit', faction=None, color=None):
+    return {'id': {'art': 3000 + i, 'card': 400000 + i, 'audio': 0},
+            'attributes': {'set': set_, 'type': type_, 'armor': 0, 'color': color or ('Gold' if rarity in ('Epic', 'Legendary') else 'Bronze'),
+                           'power': 0 if type_ != 'Unit' else 3 + i % 9, 'reach': 0, 'artist': 'Mock Artist', 'rarity': rarity,
+                           'faction': faction or GW_FACTIONS[i % 7], 'related': '', 'provision': 4 + i % 11, 'factionSecondary': ''},
+            'name': name or f'Gwent {i}', 'category': ['Human, Soldier', 'Witcher', '', 'Beast'][i % 4], 'ability': 'Deploy: mock.',
+            'ability_html': '', 'keyword_html': '', 'flavor': 'Mock flavor.'}
+gw_cards = [gw_card(i, 'BaseSet', GW_RAR[i % 11]) for i in range(60)]
+gw_cards[1] = gw_card(1, 'BaseSet', 'Legendary', name='Geralt Mock')
+gw_cards[2] = gw_card(2, 'BaseSet', 'Common', name='Alzur Mock', type_='Special')
+gw_cards += [gw_card(100 + i, 'Unmillable', ['Common', 'Rare', 'Epic'][i % 3]) for i in range(6)]       # starter cards: part of the Base Set
+gw_cards += [gw_card(200 + i, 'CrimsonCurse', GW_RAR[i % 11]) for i in range(30)]
+gw_cards += [gw_card(300 + i, 'Mystery Drop', GW_RAR[i % 11]) for i in range(25)]                         # a set name the app doesn't know: listed as is, first
+gw_cards += [gw_card(400 + i, 'BaseSet', 'Legendary', type_='Ability', color='Leader') for i in range(3)]   # leader abilities: never in kegs
+gw_cards += [gw_card(500 + i, 'NonOwnable', 'Common') for i in range(5)]                                   # tokens
+gw_cards += [gw_card(600 + i, 'Tiny Set', 'Epic') for i in range(5)]                                       # too small to list
+GW_DATA = {'request': {'message': f'{len(gw_cards)} rows returned', 'status': 200, 'REQUEST': {'version': '14.12.0', 'response': 'json', 'language': 'en'}},
+           'response': {str(i): c for i, c in enumerate(gw_cards)}}
+
 FAIL_ONCE = {'scryfall_sets'}   # default for callers without a Ctx
 
 async def handle(route, calls=None, fail=None):
@@ -137,9 +160,12 @@ async def handle(route, calls=None, fail=None):
             if data is None:   # a set the mocks have no cards for (the real API also answers 400)
                 return await route.fulfill(status=400, headers=cors, content_type='application/json', body=json.dumps({'error': 'No card matching your query was found in the database.'}))
             return await route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps({'data': data}))
+    if u.netloc == 'api.gwent.one':
+        await asyncio.sleep(0.3)
+        return await route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps(GW_DATA))
     if any(h in u.netloc for h in ['images.pokemontcg.io', 'images.scrydex.com', 'cards.scryfall.io', 'svgs.scryfall.io', 'backs.scryfall.io', 'img.yugipedia.com', 'upload.wikimedia.org', 'tcgplayer-cdn.tcgplayer.com']):
         return await route.fulfill(status=200, headers=cors, content_type='image/png', body=img_for(url))
-    if 'images.ygoprodeck.com' in u.netloc:
+    if u.netloc in ('images.ygoprodeck.com', 'gwent.one'):
         # no CORS header: page must fall back to direct <img>
         return await route.fulfill(status=200, content_type='image/png', body=img_for(url))
     print('UNHANDLED', url)

@@ -42,7 +42,8 @@ const API={
   sfSets:'https://api.scryfall.com/sets',
   sfSearch:id=>`https://api.scryfall.com/cards/search?q=${encodeURIComponent('e:'+id)}&unique=prints&order=set`,
   ygSets:'https://db.ygoprodeck.com/api/v7/cardsets.php',
-  ygCards:name=>'https://db.ygoprodeck.com/api/v7/cardinfo.php?cardset='+encodeURIComponent(name)};
+  ygCards:name=>'https://db.ygoprodeck.com/api/v7/cardinfo.php?cardset='+encodeURIComponent(name),
+  gwCards:'https://api.gwent.one/?key=data&response=json&language=en'};   /* every card of the current version in one answer */
 /* The games, one file each in games/ (the game chips follow the build order). A game is
      {short, g:[two chip colors], sets(), cards(set,prog,check)}
    plus, as needed:
@@ -52,6 +53,8 @@ const API={
      art(card), artAny          the featured art on the pack wrapper (no art(): the wrapper has its own design)
      wrapper(set,f,art,T,n)     the front of its pack wrapper; packClass(set) adds classes to it
      back                       a real card back, loaded at runtime
+     face(card, size)           draws the card's face itself (Noctara in code, Gwent's frame over the bare art); else its image
+     ar                         its cards' shape ('59/86'), when not a trading card's 63/88
      col(set)                   the collection a set counts in (Chaos merges its sources)
      binder:false               no Binder tab for this game (Chaos)
      share:false                no "Share this pull" (Chaos: its cards come from sets the other person may not have)

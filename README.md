@@ -8,7 +8,7 @@ A booster pack opening simulator that runs in your browser. Tear open packs, fli
 
 ## Games
 
-- **Pokémon**, **Magic** and **Yu-Gi-Oh!**: real sets, with card data and images loaded from public card databases.
+- **Pokémon**, **Magic**, **Yu-Gi-Oh!** and **Gwent**: real sets, with card data and images loaded from public card databases.
 - **Noctara**: an original 250-card set drawn entirely in code.
 - **Chaos**: packs that mix cards from the sets you've loaded.
 
@@ -39,7 +39,7 @@ py tests/run.py
 
 ## Credits
 
-Card data and images come from the [Pokémon TCG data project](https://github.com/PokemonTCG/pokemon-tcg-data), [Scryfall](https://scryfall.com), [YGOPRODeck](https://ygoprodeck.com) and [Yugipedia](https://yugipedia.com). This is a fan project and is not affiliated with or endorsed by any card game publisher. No card art is stored in this repository.
+Card data and images come from the [Pokémon TCG data project](https://github.com/PokemonTCG/pokemon-tcg-data), [Scryfall](https://scryfall.com), [YGOPRODeck](https://ygoprodeck.com), [Yugipedia](https://yugipedia.com) and [gwent.one](https://gwent.one). This is a fan project and is not affiliated with or endorsed by any card game publisher. No card art is stored in this repository.
 
 ## Ideas and bugs
 

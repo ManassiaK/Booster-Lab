@@ -1,6 +1,6 @@
 # Booster Lab
 
-A personal booster pack opening simulator: Pokémon, Magic, Yu-Gi-Oh! and an original set called Noctara (named Gloamreach until 2026-12-03).
+A personal booster pack opening simulator: Pokémon, Magic, Yu-Gi-Oh!, Gwent and an original set called Noctara (named Gloamreach until 2026-12-03).
 The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it runs from `file://`). It's one self-contained file of vanilla HTML/CSS/JS, **built from `src/` by `py build.py`**.
 
 ## Docs
@@ -19,8 +19,9 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
   - **Size:** the file may be up to 5 MB (owner, 2026-12-04; the guards check it). Small things that make it complete go in the file: the two fonts (`src/fonts/`, built in by `build.py`), later sounds. **Big optional data** (card lists, artwork) goes in separate files next to it, which the game must work without.
   - The website adds a few small hand-written files next to it (owner-approved, 2026-12-04): `manifest.webmanifest`, `sw.js`, `index.html` (the home page), `CHANGELOG.md` and the pictures in `web/`. The HTML must keep working alone from `file://`; nothing in the game may depend on those files.
 - **Don't remove or weaken any feature** in DEV-GUIDE section 3. The owner wants all of them.
-- **Never embed real card art, logos or card backs in the file.** They load only at runtime from the card sources (the Magic back comes from Scryfall; the three games' logos on their packs come from Wikimedia Commons and the real pack photos from TCGplayer's image host, owner-approved 2026-12-04; `py packart.py` rebuilds the list of photos in `src/js/games/packimg.js` when new sets come out). Pack art, Noctara, and the Pokémon, Yu-Gi-Oh! and default backs are original CSS designs. Real logos are loaded as images, never redrawn in CSS or SVG.
+- **Never embed real card art, logos or card backs in the file.** They load only at runtime from the card sources (the Magic back comes from Scryfall; the three games' logos on their packs come from Wikimedia Commons; Gwent's keg just letters the name, as Commons has no Gwent logo and the real pack photos from TCGplayer's image host, owner-approved 2026-12-04; `py packart.py` rebuilds the list of photos in `src/js/games/packimg.js` when new sets come out). Pack art, Noctara, and the Pokémon, Yu-Gi-Oh! and default backs are original CSS designs. Real logos are loaded as images, never redrawn in CSS or SVG.
 - **Pokémon data** comes from the pokemontcg.io team's GitHub data files. Never call `api.pokemontcg.io` from `file://`: it rejects every such request.
+- **Gwent data** comes from gwent.one's API (key `data`, "no limits, please cache"): one 1.5 MB answer per visit, never one per set. Its images have no CORS, so they load as plain `<img>`.
 - **APIs:**
   - Escape every API string with `esc()`, or write the markup as an `html` template, which escapes for you.
   - Respect the limits: YGOPRODeck bans your IP for an hour above 20 requests/second, and Scryfall allows 2 searches/second.

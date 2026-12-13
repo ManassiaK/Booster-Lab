@@ -9,7 +9,7 @@ The reference for how the app works. The rules are in `CLAUDE.md`, the past chan
 
 - **The app:** `booster-pack-simulator.html`, one self-contained file of vanilla HTML/CSS/JS (~385 KB of the 5 MB budget; the two fonts in `src/fonts/` are built in as data: addresses by `build.py`, see `src/css/fonts.css`). The owner opens it by double-clicking, so it runs from `file://`.
 - **The source:** it's built from `src/` (19 CSS and 39 JS files, each game's own in `games/`, plus `shell.html`) by `py build.py`. Edit `src/`, never the built file.
-- **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), and **Noctara**, an original 250-card set drawn in code (Ember, Tide, Grove and Storm have 42: 13 Common, 10 Uncommon, 7 Rare, 3 Epic, 5 Ultra, 4 Secret; Umbra and Lumen have 41, with 3 Secrets; numbered /228 with the 22 Secrets as 229–250).
+- **Games:** Pokémon (the pokemontcg.io team's data files on GitHub), Magic (Scryfall), Yu-Gi-Oh! (YGOPRODeck), **Gwent** (gwent.one's API, since 2026-12-12: kegs of 5, the card frames drawn in code over the bare art), and **Noctara**, an original 250-card set drawn in code (Ember, Tide, Grove and Storm have 42: 13 Common, 10 Uncommon, 7 Rare, 3 Epic, 5 Ultra, 4 Secret; Umbra and Lumen have 41, with 3 Secrets; numbered /228 with the 22 Secrets as 229–250).
 - **v2 is complete** (2026-12-03), plus owner extras since then. The latest are the **Open 10 top-3 podium finale**, **touch swipe-to-flip**, and a **stress-test pass**, which fixed 7 bugs (see `HISTORY.md`). Development tooling is also done: the code split, the test runner with tiers and screenshot diff, guard checks, the visual lab and the code map (PLAN phases A–C). **Phase D** (2026-12-03) added backup files, versioned saved data, unknown-rarity reporting, older-browser color fallbacks and a frame-time budget. Since then: **pack types** (Pokémon era layouts, Yu-Gi-Oh! premium packs, Collector packs for Magic and Noctara) the **chase card**, the P3 extras (**god packs**, a **play-money wallet**, **chaos packs**) and the P2 polish (keyboard and screen-reader support, long set names). Then the **modular refactor M1–M3** (`PLAN-modular-and-features.md`): `html` templates, config in one file, feature hooks and panels, and one file per game. It changed nothing visible (zero screenshot changes). Then **M5**: tests split per feature, a 3-second unit tier, `fake_set`, and dev switches (`__bps.force`), with a hidden **dev panel** (add `#dev` to the address). Then the **first Part 2 batch** (owner-approved): the **luck meter**, the **completion forecast**, **Binder search and filters**, the **set picker** extras (completion %, favorites, recent sets), **keyboard shortcuts** and **undo for resets**, with **M4** (each feature declares its own saved prefs, `savedPref`) done alongside. Then the **second batch** (owner-picked): the **settings panel**, **the rare tell**, **set completion milestones** with the **master set**, and the **achievements wall**. Nothing is in progress.
 - **Last live checks** (Chrome on Windows 11, from `file://`):
   - **Full run, 2026-12-02:** all four games load, open, reveal, zoom and save, with no console errors. A second session makes no API calls. Fresh-profile defaults: Pokémon *Delta Reign*, Magic *Reality Fracture*, Yu-Gi-Oh! *Beyond the Brave*.
@@ -277,7 +277,7 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 | Sound (`sound.js`) | `S`: `init`, `tearStage(phase, vol)`, `tearAt`, `tear(vol)`, `noise`, `tone`, `rub`, `snap`, `bus`, `crackle`, `rip`, `thump`, `slide`, `flip(g)`, `flipT`, `tick`, `charge(tier, ms)`, `chime(tier)`, `chimeQ(tier)`, `boom` (settings: `RIP` in `config.js`) |
 | Particles (`particles.js`) | `FX.burst(x, y, tier, scale)`, `shake`, `flash` |
 | Rarity and odds (`odds.js`) | `TIERS`, `UNK` (unrecognized rarity names, per game), **`TPL`** (pack types per game), `packTypes(set)`, `packType(set)`, `packSize(type)`, `byTier`, `slotDist`, `roll`, `GOD`, `canGod(set, type)`, `godType`, `buildPack(set, type, god)`, `expSlots`, `expected(set, type)`, `expectedMix(set, ss)`, `cardChance(set, card, type)` |
-| Games (`games/*.js`) | One file per game, in chip order: `noctara` (`ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, the `goorig` button on load errors), `pkmn` (`tierPkmn`), `mtg` (`tierMtg`, the real back), `ygo` (`YGO_SPECIAL`, `YGO_NOT_PACKS`, `tierYgo`), `chaos` (`chaosSources`, `chaosCards`, `chaosInfo`). Each sets `GAMES.<id>`: the fields are listed above `GAMES` in `sources.js`. |
+| Games (`games/*.js`) | One file per game, in chip order: `noctara` (`ELEM`, `ODATA`, `OTIER`, `OFLAV`, `OSET`, `oArt` (procedural SVG), `oFace`, the `goorig` button on load errors), `pkmn` (`tierPkmn`), `mtg` (`tierMtg`, the real back), `ygo` (`YGO_SPECIAL`, `YGO_NOT_PACKS`, `tierYgo`), `gwent` (`GW` (the one fetch), `GW_SETS` (data set name → name, date), `GW_FACT` (faction colors), `tierGwent`, `gwAll`, `gwOwn`, `gwSetOf`, `gwFace` (the frame)), `chaos` (`chaosSources`, `chaosCards`, `chaosInfo`). Each sets `GAMES.<id>`: the fields are listed above `GAMES` in `sources.js`. |
 | Card sources (`sources.js`) | `getJSON` (timeout + retries), **`DV`**, **`API`** (every source address), `PKGH`, `SCRY`, the list of `GAMES` descriptor fields and `GAMES` itself (filled by `games/`), `getSets` |
 | State (`state.js`) | `st`, `setKey`, `setCol(set)` (the collection a set's cards count in), `renderControls`, `applyBack`, `updateMute`, `showLoading`, `showError` (panel `error:actions`), `selectSet(game, meta, pick)`, `autoPick`, `chooseGame` |
 | Views (`views.js`) | `setTab`, `renderStage`, `refresh()` (redraw the current view when it's safe), `setPref(key, val)` (save a pref, then refresh), `keep(name)` (a `<details>` that stays open across redraws), `face(card, size)` |
@@ -319,11 +319,13 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 - **Normalized card:** `{k, id, name, num, rarity, tier, img, imgL}`.
   - Optional fields: `art` (pack fronts), `imgB, imgBL` (Magic back face), `ub: 1` (Universes Beyond) and `nr: 1` (no rarity in the source).
   - Noctara cards add `{type, el, flavor, pw, gd, cost, numL}` and are drawn by `oFace`.
+  - Gwent cards add `{fa (faction), ty (Unit/Special/Artifact), pv (provision), cat (category), pw? (power), gold?: 1}`; `gwFace` draws the frame over the bare art (`img` is gwent.one's medium art, `imgL` the high one). `num` is the card's place in the set (by faction, then provision).
   - Chaos cards are copies with `sk` (their own set key), `sn` (set name) and `si` (source order).
 - **Card key `k`:**
   - Pokémon: the card id (`me6-1`).
   - Magic: the Scryfall id.
   - Yu-Gi-Oh!: `${id}_${set_code}_${set_rarity_code || set_rarity}`.
+  - Gwent: `gw` + the card id (`gw112101`).
   - Noctara: `o<id>` (set key `orig:gloam`, kept from its old name Gloamreach). Ids 1–78 are the original cards (fixed forever), 79–150 were added on 2026-12-03, and 151–250 later that day (each element's new cards in element order: Ember, Tide, Grove, Storm, Umbra, Lumen). The printed number is separate (`num`, `numL`).
   - **Never change how keys are built**: it orphans owned cards.
 - **Pack:** an array of entries; `.god = true` on a god pack.
@@ -376,6 +378,7 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 |---|---|---|---|
 | Pokémon | `raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master/sets/en.json`; newest first, `total ≥ 60`, no "promo" | `…/cards/en/<setId>.json` | `images.small/.large`, logo `images.logo`; hosts `images.scrydex.com` and `images.pokemontcg.io` (CORS ✅) |
 | Magic | `api.scryfall.com/sets`: not digital; expansion/core/masters/draft_innovation; `card_count ≥ 80`; released | `/cards/search?q=e:<code>&unique=prints&order=set`, following `next_page` 550 ms apart. Basic lands are dropped. Keeps `booster: true` cards, or one print per name if fewer than 40 have it. | `image_uris.normal/.large` (double-faced cards: `card_faces[0/1]`), `art_crop`, `icon_svg_uri`, back from `backs.scryfall.io` (CORS ✅) |
+| Gwent | `api.gwent.one/?key=data&response=json&language=en`: **one answer with every card** of the current version (~1.5 MB; fetched once a visit, `GW.all`). Sets are the data's `set` names counted over ownable cards (`Unmillable` starter cards count as `BaseSet`; `NonOwnable`, leader abilities and stratagems are left out; under 20 cards is skipped); names and dates from `GW_SETS`, an unknown name is listed as is, first | cut from the same answer | `gwent.one/image/card/medium/cid/png/<cardId>.png` (249×357, the bare art), `…/gwent/assets/card/art/high/<artId>.jpg` for zoom. **No CORS**: plain `<img>` |
 | Yu-Gi-Oh! | `db.ygoprodeck.com/api/v7/cardsets.php`: `num_of_cards ≥ 50`, `tcg_date` not in the future, tins/decks/promos excluded, newest first | `cardinfo.php?cardset=<name>`; each matching `card_sets` entry is a print; placeholder "New" prints are dropped | `card_images[0].image_url`, `image_url_cropped`, pack photo `set_image`. **No CORS**, so they load as plain `<img>` (cached by the browser for 31 days) |
 
 **Limits (from `CLAUDE.md`, with the detail):**
@@ -393,12 +396,13 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
   - UB is detected by `promo_types` containing `"universesbeyond"`.
   - `check` rejects a UB set from its first search page, so a skip costs 1 request plus a 550 ms wait.
 - **Yu-Gi-Oh!:** `prefer` skips premium lines by name. `ok` needs at least one Common, so a premium set the name filter misses is rejected after loading.
+- **Gwent:** `prefer` picks the Base Set.
 - Sets that were loaded and rejected stay saved, so picking one later is instant.
 
 **Image cache:**
 - `IMG.src(url)` checks IndexedDB first. Otherwise it fetches with CORS, stores the Blob, and returns a `blob:` URL.
 - A failed fetch adds the host to `IMG.noCors` for the session (a 404 doesn't).
-- `images.ygoprodeck.com` is listed as no-CORS up front.
+- `images.ygoprodeck.com` is listed as no-CORS up front; `games/gwent.js` adds `gwent.one`.
 
 ---
 
@@ -406,14 +410,14 @@ The JS files are concatenated, in `build.py` order, into one `{ … }` block. Fu
 
 Six tiers drive the odds, colors, glow, suspense, particles and sound. The tier names (`TIERS`) label chips, tallies and Stats for every game, and they are the Noctara card rarities. Real cards show their own printed rarity.
 
-| Tier | Name | Pokémon (`tierPkmn`) | Magic | Yu-Gi-Oh! (`tierYgo`) |
-|---|---|---|---|---|
-| 1 | Common | Common, Promo, missing | common | Common, Short Print, Super Short Print |
-| 2 | Uncommon | Uncommon | uncommon | (none) |
-| 3 | Rare | Rare | rare | Rare (incl. Duel Terminal/Normal Parallel) |
-| 4 | Epic (was "Holo" until 2026-12-03) | Rare Holo, Double Rare | (none) | Super, Shatterfoil, Starfoil, Mosaic |
-| 5 | Ultra | Ultra, Illustration Rare, EX/GX/V/VMAX/VSTAR, ACE SPEC, Radiant, Amazing, Trainer Gallery, … | mythic | Ultra, Gold, Premium Gold, Ultra Parallel |
-| 6 | Secret | Secret, Hyper, Rainbow, Special Illustration, Shiny Ultra, Gold, Shining, … | special, bonus | Secret, Ultimate, Ghost, Starlight, Collector's, Quarter Century, Platinum, Prismatic, Grand Master |
+| Tier | Name | Pokémon (`tierPkmn`) | Magic | Yu-Gi-Oh! (`tierYgo`) | Gwent (`tierGwent`) |
+|---|---|---|---|---|---|
+| 1 | Common | Common, Promo, missing | common | Common, Short Print, Super Short Print | Common |
+| 2 | Uncommon | Uncommon | uncommon | (none) | (none) |
+| 3 | Rare | Rare | rare | Rare (incl. Duel Terminal/Normal Parallel) | Rare |
+| 4 | Epic (was "Holo" until 2026-12-03) | Rare Holo, Double Rare | (none) | Super, Shatterfoil, Starfoil, Mosaic | Epic |
+| 5 | Ultra | Ultra, Illustration Rare, EX/GX/V/VMAX/VSTAR, ACE SPEC, Radiant, Amazing, Trainer Gallery, … | mythic | Ultra, Gold, Premium Gold, Ultra Parallel | Legendary |
+| 6 | Secret | Secret, Hyper, Rainbow, Special Illustration, Shiny Ultra, Gold, Shining, … | special, bonus | Secret, Ultimate, Ghost, Starlight, Collector's, Quarter Century, Platinum, Prismatic, Grand Master | (none) |
 
 - When a slot asks for a tier the set lacks, its weights are renormalized over the tiers that exist; if none exist, it uses the nearest tier.
 - **New rarity strings** appear with new sets. Any name a tier function doesn't recognize gets a fallback tier and is counted in `UNK`. The live test prints them under "unknown rarity names" and in `live_report.json`, so map each one in `odds.js` on purpose.
@@ -437,6 +441,8 @@ Invented, approximate odds (official rates mostly aren't published). Each game h
 | | Collector Booster (pick, $24.99) | 15 | 4×foil C · 3×foil U · 3×wildcard (U40/R50/M8/S2) · 2×rare (R86/M13/S1) · 2×foil rare (R80/M17/S3) · foil rare (R78/M18/S4) |
 | Yu-Gi-Oh! | Premium (no Commons in the set) | 5 | 4×foil (Super55/Ultra45) · foil (Ultra30/Secret70) |
 | | Booster | 9 | 7×C · 1×Rare · foil (Super70/Ultra20/Secret10) |
+| Gwent | Keg | 5 | 3×(C70/R24/Epic5/Leg1) · rare+ (R70/Epic24/Leg6) · the "pick of three" (R58/Epic30/Leg12); Epic and Legendary are premium (foil) as every Epic+ is; 20 to a box |
+| | Premium Keg (pick, $2.99) | 5 | the same, every card foil |
 | Noctara | Booster | 10 | 5×C · 3×U · foil (U40/R40/Epic20) · rare (R58/Epic24/Ultra14/Secret4) |
 | | ~~Collector pack~~ (`gone`, removed 2026-12-03) | 5 | 2×foil (R60/Epic40) · 2×foil (Epic70/Ultra30) · foil (Ultra75/Secret25); kept only for packs already opened |
 | Chaos | Chaos pack ($4.99) | 10 | 5×C · 3×U · foil (U30/R45/Epic25) · rare (R55/Epic25/Ultra15/Secret5), over all the mixed sets' cards |

@@ -134,6 +134,7 @@ function oFace(c){const E=ELEM[c.el];
     </div>`}
 GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
   fixed:{id:'gloam',name:'Noctara'},local:()=>OSET.cards,
+  face:c=>oFace(c),   /* the cards are drawn in code */
   tex:(c,t)=>t>=5?'weave':'',
   foil:(c,t)=>['sheen','sheen','sheen','sheen','stars','lines','rainbow'][t]||'sheen',
   facets:[{key:'el',label:'Element',of:c=>c.el},{key:'type',label:'Type',of:c=>c.type}],   /* Binder filters */

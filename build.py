@@ -13,10 +13,10 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'booster-pack-simulator.html'
 
-CSS = ['fonts', 'base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'tear', 'cards', 'foil', 'stack', 'depth', 'glow', 'tell', 'open10', 'box', 'chase',
+CSS = ['fonts', 'base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/gwent', 'games/chaos', 'tear', 'cards', 'foil', 'stack', 'depth', 'glow', 'tell', 'open10', 'box', 'chase',
        'extras', 'binder', 'stats', 'modals', 'settings', 'devpanel', 'responsive']
 JS = ['utils', 'hooks', 'spring', 'dev', 'config', 'storage', 'imagecache', 'lazylist', 'sound', 'music', 'particles', 'odds', 'sources',
-      'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/chaos', 'games/packimg', 'state',
+      'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/gwent', 'games/chaos', 'games/packimg', 'state',
       'views', 'foil', 'pack', 'reveal', 'camera', 'stack', 'gyro', 'open10', 'box', 'chase', 'extras', 'undo', 'binder', 'stats', 'luck', 'forecast', 'saved', 'setpicks', 'preload', 'tell', 'milestones', 'shards', 'achievements', 'modals', 'shortcuts', 'settings', 'share', 'devpanel', 'a11y', 'events', 'start']
 MARKERS = {'<!-- build:css -->': ('css', CSS), '<!-- build:js -->': ('js', JS)}
 

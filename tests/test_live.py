@@ -28,8 +28,8 @@ Output: tests/shots/live_<game>_*.png and tests/shots/live_report.json
 HERE = Path(__file__).resolve().parent
 PAGE = (HERE.parent / 'booster-pack-simulator.html').resolve().as_uri()
 OUT = HERE / 'shots'; OUT.mkdir(exist_ok=True)
-API_HOSTS = {'api.pokemontcg.io', 'api.scryfall.com', 'db.ygoprodeck.com'}
-NAMES = {'pkmn': 'Pokémon', 'mtg': 'Magic', 'ygo': 'Yu-Gi-Oh!'}
+API_HOSTS = {'api.pokemontcg.io', 'api.scryfall.com', 'db.ygoprodeck.com', 'api.gwent.one'}
+NAMES = {'pkmn': 'Pokémon', 'mtg': 'Magic', 'ygo': 'Yu-Gi-Oh!', 'gwent': 'Gwent'}
 
 
 class Net:
@@ -131,6 +131,13 @@ def shape(g, raw):
                             'n_multi_image': len(multi),
                             'multi_image_examples': [{'name': c['name'], 'id': c.get('id'),
                                                       'image_ids': [im.get('id') for im in c['card_images']]} for c in multi[:5]]}
+        elif g == 'gwent' and u.netloc == 'api.gwent.one':
+            d = list((j.get('response') or {}).values()) if isinstance(j, dict) else []
+            a = [c.get('attributes') or {} for c in d]
+            out['cards'] = {'request': j.get('request') if isinstance(j, dict) else None, 'n': len(d),
+                            'card_keys': sorted({k for c in d for k in c}), 'attribute_keys': sorted({k for x in a for k in x}),
+                            'sets': dict(Counter(x.get('set') for x in a)), 'rarities': dict(Counter(x.get('rarity') for x in a)),
+                            'types': dict(Counter(x.get('type') for x in a)), 'factions': dict(Counter(x.get('faction') for x in a))}
     return out
 
 
@@ -201,6 +208,8 @@ async def run_game(page, net, g, console):
     await page.wait_for_timeout(600)
     await page.screenshot(path=str(OUT / f'live_{g}_revealed.png'), full_page=True)
 
+    if await page.locator('.grid.stack').count():          # the pile (since 2026-12-04): a tap on its last card shows the whole pack
+        await page.click('.slot.cur', force=True); await page.wait_for_selector('.grid:not(.stack)')
     await page.locator('.slot').last.click()               # best card, zoomed (loads the large image)
     await page.wait_for_selector('#zoom:not([hidden])')
     res['zoom'] = await wait_imgs(page, '#zoom', 20)
@@ -271,7 +280,7 @@ def print_game(r):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--games', default='pkmn,mtg,ygo')
+    ap.add_argument('--games', default='pkmn,mtg,ygo,gwent')
     ap.add_argument('--profile', help='persistent browser profile dir (to test caching across runs)')
     ap.add_argument('--dump', help='save raw API JSON here (debug only)')
     ap.add_argument('--browser', default='chrome', choices=['chrome', 'msedge', 'chromium'])
@@ -321,8 +330,7 @@ async def main():
         report['console_other'] = [m for gg, m in console if gg not in games]
         # rarity names the app didn't recognize (they got a fallback tier): map them in odds.js on purpose
         report['unknown_rarities'] = await page.evaluate('window.__bps.UNK')
-        print('
-unknown rarity names (fallback tier used):', report['unknown_rarities'] or 'none')
+        print('\nunknown rarity names (fallback tier used):', report['unknown_rarities'] or 'none')
         await ctx.close()
         if browser:
             await browser.close()

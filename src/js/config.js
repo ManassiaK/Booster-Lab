@@ -5,7 +5,7 @@
 /* The game shown on a first visit. */
 const DEFAULT_GAME='orig';
 /* Default pack prices in dollars, per game (Stats can override them). Chaos: made up, a little over the average. */
-const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99,chaos:4.99};
+const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,gwent:0.99,orig:3.99,chaos:4.99};   /* a Gwent keg costs about a dollar in a bundle */
 /* Play-money wallet, in cents: the starting balance, the default daily allowance, and the Add button. */
 const WALLET={start:5000,daily:1000,add:2000};
 /* Stats suggests a backup every this many packs. */

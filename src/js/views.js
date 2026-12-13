@@ -30,9 +30,12 @@ function setPref(key,val){
 /* Panels that remember being open: <details ${keep('name')}> stays open or closed across re-renders. */
 const keep=name=>raw(` data-keep="${esc(name)}"${st.keep[name]?' open':''}`);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.keep)st.keep[d.dataset.keep]=d.open},true);
-/* a card's face: Noctara is drawn in code, real cards are their image (loaded by hydrate) */
+/* a card's face: a game that draws its own (Noctara in code, Gwent's frame over the bare art) says so with face(c, size)
+   in its descriptor; a Noctara card shown from another game (the best pull) still draws itself; the rest are their
+   image (loaded by hydrate) */
 function face(c,size){
-  return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
+  const G=GAMES[foilGame(c)],own=(G&&G.face&&G.face(c,size))||(c.el?oFace(c):null);
+  return own||html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
 }
 shortcut('p','Packs: the Open tab',()=>{setTab('open')});
 shortcut('b','Binder',()=>{if(!hasBinder())return false;setTab('binder')});

@@ -1,6 +1,6 @@
 """Pack types: every template's odds, era layouts, premium packs, the Collector switch (Magic), saved picks."""
 import json
-from helpers import Ctx, LS, MT_RAR, PK_RAR, YG_RAR, check, fake_set, finish_open10, game, reveal_all
+from helpers import Ctx, GW_RAR, LS, MT_RAR, PK_RAR, YG_RAR, check, fake_set, finish_open10, game, reveal_all
 
 
 async def s_pack_types(b):
@@ -53,7 +53,7 @@ async def s_pack_types(b):
 async def u_pack_types(p):
     """Every pack type's 6k-pack simulation matches its expected odds; Pokémon eras by release date; Yu-Gi-Oh! premium
     sets; expectedMix weights the types by the packs opened."""
-    sim = await p.evaluate("""() => { const B = window.__bps, sets = {orig: B.OSET, pkmn: %s, mtg: %s, ygo: %s}, res = {};
+    sim = await p.evaluate("""() => { const B = window.__bps, sets = {orig: B.OSET, pkmn: %s, mtg: %s, ygo: %s, gwent: %s}, res = {};
       for (const [g, set] of Object.entries(sets)) for (const t of B.TPL[g]) {
         set._by = null;
         const N = 6000, cnt = {}, size = new Set(); let dup = 0;
@@ -71,7 +71,8 @@ async def u_pack_types(p):
       const mixOk = [1,2,3,4,5,6].every(t => Math.abs((m[t] || 0) - (.75 * (b[t] || 0) + .25 * (c[t] || 0))) < 1e-9);
       const plain = B.expectedMix(B.OSET, {packs: 0}), plainOk = [1,2,3,4,5,6].every(t => (plain[t] || 0) === (b[t] || 0));
       return {res, eras, types, mixOk, plainOk} }""" % (fake_set('pkmn', rarities=PK_RAR, date='2025-01-01'), fake_set('mtg', rarities=MT_RAR),
-                                                     fake_set('ygo', rarities=YG_RAR), fake_set('ygo', rarities=['Ultra Rare', 'Secret Rare', 'Ultra Rare', 'Starlight Rare', 'Super Rare'])))
+                                                     fake_set('ygo', rarities=YG_RAR), fake_set('gwent', rarities=GW_RAR * 6),
+                                                     fake_set('ygo', rarities=['Ultra Rare', 'Secret Rare', 'Ultra Rare', 'Starlight Rare', 'Super Rare'])))
     print('PACK TYPES (cards per pack by tier, 6k packs each):', json.dumps(sim['res']))
     for k, r in sim['res'].items():
         check(r['sizes'] == [r['n']] and r['dup'] == 0, f'{k}: fixed size {r["n"]} and unique cards: {r}')

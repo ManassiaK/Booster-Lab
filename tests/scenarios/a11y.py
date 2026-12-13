@@ -40,7 +40,7 @@ async def s_keyboard_a11y(b):
         # long set names: smaller type, at most 3 lines, inside the wrapper, for every game
         await p.click('[data-tab=open]')
         L = await p.evaluate('''() => { const B = window.__bps, name = 'The Lord of the Rings: Tales of Middle-earth Remastered', out = {};
-          for (const g of ['orig', 'pkmn', 'mtg', 'ygo', 'chaos']) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:240px;height:420px';
+          for (const g of ['orig', 'pkmn', 'mtg', 'ygo', 'gwent', 'chaos']) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:240px;height:420px';
             document.body.appendChild(d); d.innerHTML = B.packHTMLFor({game: g, id: 'x', name, logo: '', cards: B.OSET.cards});
             const pf = d.querySelector('.pbody .pf'), n = pf.querySelector('.pname'), a = pf.getBoundingClientRect(), r = n.getBoundingClientRect();
             out[g] = {cls: pf.classList.contains('nm-xl'), fits: r.left >= a.left - 1 && r.right <= a.right + 1 && n.scrollHeight <= n.clientHeight + 2, lines: Math.round(r.height / parseFloat(getComputedStyle(n).lineHeight))}; d.remove() }

@@ -39,7 +39,7 @@ async def u_games(p):
         out[g] = miss }
       return {order: Object.keys(B.GAMES), miss: out} }''')
     print('games:', r)
-    check(r['order'] == ['orig', 'pkmn', 'mtg', 'ygo', 'chaos'] and all(not m for m in r['miss'].values()), r)
+    check(r['order'] == ['orig', 'pkmn', 'mtg', 'ygo', 'gwent', 'chaos'] and all(not m for m in r['miss'].values()), r)
 
 
 async def u_prices(p):

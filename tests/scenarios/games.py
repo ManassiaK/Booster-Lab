@@ -7,13 +7,16 @@ async def u_card_keys(p):
     """Card keys (k) never change: saved collections are keyed by them. Known cards from each source, and Noctara."""
     k = await p.evaluate('''async () => { const G = window.__bps.GAMES, nop = () => {};
       const pk = await G.pkmn.cards({id: 'sv9', total: 180}, nop), mt = await G.mtg.cards({id: 'tst', total: 266}, nop), yg = await G.ygo.cards({id: 'Phantom Test', name: 'Phantom Test', total: 101}, nop);
+      const gw = await G.gwent.cards({id: 'BaseSet', name: 'Base Set', total: 66}, nop);
       const O = window.__bps.OSET.cards, on = id => (O.find(c => c.k === id) || {}).name;
       return {pkmn: [pk[0].k, pk[pk.length - 1].k], mtg: [mt.find(c => c.name === 'Spell 0').k, mt.find(c => c.name === 'Day // Night').k],
               ygo: [yg.find(c => c.name === 'Duelist 2').k, yg.filter(c => c.name === 'Duelist 1').map(c => c.k).sort()],
+              gwent: [gw.find(c => c.name === 'Geralt Mock').k, gw.find(c => c.name === 'Alzur Mock').k, gw.find(c => c.name === 'Gwent 100').k],
               orig: [on('o1'), on('o78'), on('o79'), on('o150')]} }''')
     print('card keys:', k)
     check(k == {'pkmn': ['sv9-1', 'sv9-160'], 'mtg': ['mtg-0', 'mtg-dfc'],
                 'ygo': ['1002_PHTS-EN002_(X)', ['1001_PHTS-EN001_(X)', '1001_PHTS-EN001_Grand Master Rare']],
+                'gwent': ['gw400001', 'gw400002', 'gw400100'],
                 'orig': ['Cinderwick Fox', 'The Endless Morning', 'Sparkling Newt', 'Crown of First Light']},
           f'card keys changed (saved collections would lose cards): {k}')
 
@@ -166,4 +169,70 @@ async def s_yugioh_saved_data(b):
         after = len([c for c in x.calls if 'cardinfo.php' in c])
         g = await p.evaluate('window.__bps.st.game')
         assert after == before and g == 'ygo', f'reload should reuse the cached cards: cardinfo calls {before} -> {after}, game {g}'
+        return x.errors
+
+
+async def s_gwent(b):
+    """Gwent from gwent.one: one request for every card, the sets cut from it (starter cards in the Base Set; tokens,
+    leaders and tiny sets left out), the Base Set as the default, the keg, drawn card frames, plain <img> art,
+    the Faction and Type binder filters, the Premium Keg."""
+    async with Ctx(b) as x:
+        await x.go(); p = x.p
+        await game(p, 'gwent'); await p.wait_for_timeout(500)
+        s = await p.evaluate('''() => { const S = window.__bps.st.set, c = S.cards;
+          return {n: c.length, name: S.name, id: S.id, leaders: c.filter(x => x.ty === 'Ability').length, keys: c.slice(0, 2).map(x => x.k),
+                  starter: c.filter(x => x.name === 'Gwent 100').length, special: c.find(x => x.name === 'Alzur Mock'),
+                  geralt: c.find(x => x.name === 'Geralt Mock'), nums: new Set(c.map(x => x.num)).size} }''')
+        print('gwent', s)
+        assert s['name'] == 'Base Set' and s['id'] == 'BaseSet', 'the default set is the Base Set, not the newest'
+        assert s['n'] == 66 and s['leaders'] == 0 and s['starter'] == 1 and s['nums'] == 66, s
+        assert s['geralt']['tier'] == 5 and s['geralt']['gold'] == 1 and s['geralt']['pw'] == 4 and s['geralt']['fa'] == 'Monster', s['geralt']
+        assert s['special']['tier'] == 1 and 'gold' not in s['special'] and 'pw' not in s['special'] and s['special']['ty'] == 'Special', s['special']
+        assert all(k.startswith('gw4') for k in s['keys']), s['keys']
+        sets = await p.evaluate('window.__bps.GAMES.gwent.sets().then(l => l.map(s => [s.name, s.total, s.date]))')
+        print('gwent sets:', sets)
+        assert sets == [['Mystery Drop', 25, ''], ['Crimson Curse', 30, '2019-03-28'], ['Base Set', 66, '2018-10-23']], sets
+        assert len([c for c in x.calls if 'api.gwent.one' in c]) == 1, 'every set comes from the one request'
+        await x.shot('17_gwent_pack')
+        gi = await pack_check(x, '17a_gwent'); print('gwent pack:', gi)
+        assert 'g-gwent' in gi['face'] and gi['art'].startswith('https://gwent.one/'), gi
+        assert await p.locator('.ptypes button').count() == 2, 'Keg and Premium Keg'
+        assert await p.evaluate('document.body.classList.contains("realback")') is False, 'Gwent has its own drawn back'
+        await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await p.wait_for_timeout(1400)
+        await x.shot('17b_gwent_dealt_backs')
+        assert (await p.evaluate(LS('stats')))['cents'] == 99, 'one keg is $0.99'
+        await reveal_all(p); await p.wait_for_timeout(500)
+        f = await p.evaluate('''() => ({slots: document.querySelectorAll('.slot').length, frames: document.querySelectorAll('.slot .gc').length,
+          badges: document.querySelectorAll('.slot .gpw').length, names: [...document.querySelectorAll('.slot .gnm b')].map(b => b.textContent),
+          imgs: [...document.querySelectorAll('.slot .gc img')].map(i => i.src.slice(0, 22)),
+          ar: getComputedStyle(document.querySelector('.slot .inner')).aspectRatio})''')
+        print('gwent faces:', f)
+        assert f['slots'] == 5 and f['frames'] == 5 and f['badges'] == 5 and all(n.startswith(('Gwent', 'Geralt', 'Alzur')) for n in f['names']), f
+        assert all(u == 'https://gwent.one/imag' for u in f['imgs']), f'gwent art is a plain <img> (no CORS on gwent.one): {f["imgs"]}'
+        assert f['ar'].replace(' ', '') == '150/215', f['ar']
+        await x.shot('18_gwent_revealed', full=True)
+        # the zoom shows the frame too, over the large art
+        await p.click('.slot >> nth=4'); await p.wait_for_selector('#zoom:not([hidden]) .gc'); await p.wait_for_timeout(400)
+        assert (await p.evaluate('document.querySelector("#zoom .gc img").dataset.u || document.querySelector("#zoom .gc img").src')).find('/art/high/') > 0
+        await x.shot('18b_gwent_zoom'); await p.keyboard.press('Escape')
+        # the binder filters by faction and type
+        await p.click('[data-tab=binder]'); await p.wait_for_selector('.bfilt')
+        labels = await p.evaluate('[...document.querySelectorAll(".bfilt select")].map(s => s.getAttribute("aria-label"))')
+        assert labels == ['Rarity', 'Faction', 'Type'], labels
+        await p.select_option('[data-bsel=fa]', 'Monsters'); await p.wait_for_timeout(200)
+        n = await p.evaluate('window.__bps.binderCards(window.__bps.st.set, {}).length'); print('monsters:', n)
+        assert 0 < n < 66, n
+        await p.select_option('[data-bsel=fa]', ''); await p.click('[data-tab=open]')
+        # the Premium Keg: every card a foil, its own price
+        await p.click('[data-act=another]'); await p.wait_for_selector('#pack')
+        await p.click('[data-act=ptype][data-val=premium]'); await p.wait_for_selector('.pf.pt-premium')
+        await p.click('#pack', force=True); await p.wait_for_selector('.slot')
+        foils = await p.evaluate('window.__bps.st.pack.map(e => e.foil)'); assert foils == [True] * 5, foils
+        assert (await p.evaluate(LS('stats')))['cents'] == 99 + 299, 'a Premium Keg is $2.99'
+        # another set loads from the same data: no second request
+        await p.click('[data-act=another]'); await p.wait_for_selector('#pack')
+        await p.click('#setbtn'); await p.wait_for_selector('.pki'); await p.click('.pki >> text=Crimson Curse')
+        await p.wait_for_function('window.__bps.st.set && window.__bps.st.set.id === "CrimsonCurse" && !window.__bps.st.loading', timeout=10000)
+        assert len([c for c in x.calls if 'api.gwent.one' in c]) == 1, [c for c in x.calls if 'api.gwent.one' in c]
+        assert await p.evaluate('window.__bps.st.set.cards.length') == 30
         return x.errors

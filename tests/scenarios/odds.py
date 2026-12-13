@@ -1,9 +1,10 @@
 """Odds: the pack simulation, rarity tiers, card chances and the Noctara set (unit checks: no clicking)."""
 import json
-from helpers import MT_RAR, PK_RAR, YG_RAR, check, fake_set
+from helpers import GW_RAR, MT_RAR, PK_RAR, YG_RAR, check, fake_set
 
 # the mocked sets of each real game, through their own tier functions
-SETS = '{orig: B.OSET, pkmn: %s, mtg: %s, ygo: %s}' % (fake_set('pkmn', rarities=PK_RAR), fake_set('mtg', rarities=MT_RAR), fake_set('ygo', rarities=YG_RAR))
+SETS = '{orig: B.OSET, pkmn: %s, mtg: %s, ygo: %s, gwent: %s}' % (fake_set('pkmn', rarities=PK_RAR), fake_set('mtg', rarities=MT_RAR),
+                                                                 fake_set('ygo', rarities=YG_RAR), fake_set('gwent', rarities=GW_RAR * 6))
 # a set with plenty of every tier, so no slot runs short
 FULL = {1: 60, 2: 40, 3: 30, 4: 20, 5: 15, 6: 10}
 

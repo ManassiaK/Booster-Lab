@@ -347,6 +347,67 @@ box-shadow:inset 0 0 0 4px #2a1206,inset 0 0 0 7px #c06a24,inset 0 0 0 9px #2a12
 }
 body[data-game=ygo] .back::after{inset:41% 37%;border:0;border-radius:50%;transform:none;
 background:radial-gradient(circle,#ffe2a8 0,#ff9a2e 40%,rgba(255,120,30,0) 72%)}
+/* ---------- Gwent: theme colors, the keg, the card back, the card frame (the pictures are the bare art) ---------- */
+body[data-game=gwent]{--g1:#d4a84a;--g2:#3b1511}
+/* The keg: oak staves (plank seams and grain), three riveted iron hoops, the game's name burnt in at the top, the art in an
+arched window with a brass rim, the set's name on a brass plaque, the count below. The crimps stay: it's still a pack. */
+.pf.g-gwent{--gl:.3;--cr:.2;background:#3a2414}
+.g-gwent .wood{inset:0;background:
+repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 .7cqw,transparent .7cqw 14.2cqw),
+repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1.1cqw,transparent 1.1cqw 2.3cqw,rgba(0,0,0,.09) 2.3cqw 3.9cqw),
+linear-gradient(90deg,#2a160b,#6b3f1f 18%,#8a5630 42%,#7a4a27 60%,#5a3217 85%,#241108)}
+.g-gwent .hoop{left:-1%;right:-1%;height:5%;background:linear-gradient(180deg,#2a2b30,#8d9099 30%,#50535b 55%,#1d1e22);
+box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.6),inset 0 .3cqw 0 rgba(255,255,255,.25)}
+.g-gwent .hoop::before,.g-gwent .hoop::after{content:"";position:absolute;top:50%;width:2.4cqw;height:2.4cqw;border-radius:50%;
+transform:translateY(-50%);background:radial-gradient(circle at 35% 35%,#d2d5dc,#3a3c42 72%)}
+.g-gwent .hoop::before{left:16%}.g-gwent .hoop::after{right:16%}
+.g-gwent .h1{top:12.2%}.g-gwent .h2{top:62%}.g-gwent .h3{bottom:8.4%}
+.g-gwent .gtitle{left:0;right:0;top:19%;font:700 10.5cqw/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-indent:.2em;
+background:linear-gradient(180deg,#fff0c4,#d8a94a 55%,#8a5a16);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.85))}
+.g-gwent .gwin{left:19%;right:19%;top:28.5%;height:31%;overflow:hidden;border-radius:50% 50% 7% 7%/36% 36% 5% 5%;background:#1a1008;
+box-shadow:0 0 0 1.3cqw #c9a24a,0 0 0 2.1cqw #3a1d0c,0 .8cqw 2cqw rgba(0,0,0,.7)}
+.g-gwent .gwin .art{position:absolute;inset:0}.g-gwent .gwin .art img{object-position:50% 18%}
+.g-gwent .plaque{left:9%;right:9%;top:68.5%;height:11.5%;border-radius:1.6cqw;display:grid;place-items:center;
+background:linear-gradient(180deg,#eccf84,#b8862c 52%,#8a5f14);
+box-shadow:inset 0 .4cqw 0 rgba(255,255,255,.5),inset 0 -.4cqw 0 rgba(0,0,0,.35),0 .6cqw 1.2cqw rgba(0,0,0,.6)}
+.g-gwent .pname{position:relative;left:auto;right:auto;padding:0 3cqw;font:800 6.4cqw/1.08 Cinzel,Georgia,serif;color:#2a1604;
+text-shadow:0 .3cqw 0 rgba(255,255,255,.35)}
+.pf.g-gwent.nm-l .pname{font-size:5cqw}.pf.g-gwent.nm-xl .pname{font-size:4cqw}
+.g-gwent .psub{left:0;right:0;top:82.5%;font:600 3.3cqw/1 Sora,system-ui,sans-serif;letter-spacing:.3em;color:rgba(255,230,180,.8)}
+.g-gwent .pbadge{display:none}
+/* Gwent's card back, an original: oxblood leather with a cross-hatched grain, a gold double rule and a lozenge */
+body[data-game=gwent] .back{background:
+radial-gradient(ellipse at 50% 50%,rgba(255,210,120,.16),transparent 55%),
+repeating-linear-gradient(45deg,rgba(0,0,0,.12) 0 2px,transparent 2px 7px),
+repeating-linear-gradient(-45deg,rgba(0,0,0,.12) 0 2px,transparent 2px 7px),
+linear-gradient(160deg,#5e1c15,#2c0b08 60%,#160504);
+box-shadow:inset 0 0 0 4px #1a0806,inset 0 0 0 6px #c9a24a,inset 0 0 0 8px #1a0806,inset 0 0 0 9px rgba(201,162,74,.45),
+inset 0 0 30px 8px rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+body[data-game=gwent] .back::after{inset:37% 31%;border:2.5px solid #d8b35c;border-radius:0;transform:rotate(45deg);
+box-shadow:inset 0 0 0 3px #2c0b08,inset 0 0 0 4.5px #d8b35c}
+/* The card: the art under a frame. Bronze or gold rim like the real cards, the faction's color inside it, a round power
+badge top left (a glyph on specials and artifacts), the provision cost bottom left, the name on a dark band. */
+.gc{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#1a1410;color:#fff;text-align:left}
+.gc .ci{position:absolute;inset:0}
+.gc.bronze{--fr:#b8743a;--frk:#f1c08a}.gc.gold{--fr:#d9a83e;--frk:#fff0b8}
+.gfr{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+box-shadow:inset 0 0 0 1.4cqw var(--fr),inset 0 0 0 2.3cqw var(--fc),inset 0 0 0 2.9cqw rgba(0,0,0,.55),inset 0 0 6cqw rgba(0,0,0,.35)}
+.gc.gold .gfr{box-shadow:inset 0 0 0 .5cqw #fff3c8,inset 0 0 0 1.6cqw var(--fr),inset 0 0 0 2.5cqw var(--fc),inset 0 0 0 3.1cqw rgba(0,0,0,.55),
+inset 0 0 6cqw rgba(0,0,0,.35)}
+.gpw{position:absolute;left:4.5cqw;top:4.5cqw;width:16cqw;height:16cqw;border-radius:50%;display:grid;place-items:center;
+background:radial-gradient(circle at 35% 30%,var(--fk),var(--fc) 72%);box-shadow:0 0 0 1.2cqw var(--fr),0 .8cqw 1.6cqw rgba(0,0,0,.6);
+font:800 8.5cqw/1 Sora,system-ui,sans-serif;color:#fff;text-shadow:0 .4cqw .6cqw rgba(0,0,0,.7)}
+.gpw.gsp{font-size:7.5cqw;color:var(--frk)}
+.gpv{position:absolute;left:4.5cqw;bottom:18cqw;min-width:12cqw;height:10.5cqw;padding:0 2cqw;border-radius:2cqw;display:grid;place-items:center;
+background:linear-gradient(180deg,#2b2b30,#0f0f12);box-shadow:0 0 0 1cqw var(--fr);font:700 6cqw/1 Sora,system-ui,sans-serif;color:var(--frk)}
+.gnm{position:absolute;left:0;right:0;bottom:0;padding:5cqw 4.5cqw 3.6cqw;
+background:linear-gradient(transparent,rgba(0,0,0,.72) 40%,rgba(0,0,0,.92))}
+.gnm b{display:block;font:700 5.6cqw/1.15 Cinzel,Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+text-shadow:0 .3cqw .6cqw rgba(0,0,0,.8)}
+.gnm span{display:block;margin-top:.8cqw;font:600 3.5cqw/1.2 Sora,system-ui,sans-serif;color:var(--frk);opacity:.85;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.gc~.holo{opacity:.3}.gc~.holo.h-rainbow{opacity:.42}.gc~.tex{opacity:.16}
 /* ---------- Chaos: theme colors, pack wrapper ---------- */
 body[data-game=chaos]{--g1:#7a45e0;--g2:#ff5a36}
 /* Chaos wrapper: an original design. A slow swirl of the four games' colors behind a big gold question mark */
@@ -1088,7 +1149,7 @@ body.reduce.shake .app{animation:none}
     <button class="setbtn" id="setbtn" data-act="openpicker"><span>Set</span><b id="setname">Loading…</b><span aria-hidden="true">▾</span></button>
   </div>
   <main id="stage"></main>
-  <p class="foot">Card data and images load from the Pokémon TCG API project's data files (pokemontcg.io), Scryfall and YGOPRODeck, and are saved in this browser after the first load. Pack photos come from TCGplayer, the logos from Wikimedia Commons. Noctara is an original set made for this simulator. Not affiliated with any card game publisher.</p>
+  <p class="foot">Card data and images load from the Pokémon TCG API project's data files (pokemontcg.io), Scryfall, YGOPRODeck and gwent.one, and are saved in this browser after the first load. Pack photos come from TCGplayer, the logos from Wikimedia Commons. Noctara is an original set made for this simulator. Not affiliated with any card game publisher.</p>
 </div>
 <div class="modal" id="zoom" hidden></div>
 <div class="modal" id="picker" hidden></div>
@@ -1210,7 +1271,7 @@ The odds are not here: they live in TPL and GOD (odds.js). */
 /* The game shown on a first visit. */
 const DEFAULT_GAME='orig';
 /* Default pack prices in dollars, per game (Stats can override them). Chaos: made up, a little over the average. */
-const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,orig:3.99,chaos:4.99};
+const PRICE={pkmn:4.49,mtg:5.49,ygo:4.49,gwent:0.99,orig:3.99,chaos:4.99};   /* a Gwent keg costs about a dollar in a bundle */
 /* Play-money wallet, in cents: the starting balance, the default daily allowance, and the Add button. */
 const WALLET={start:5000,daily:1000,add:2000};
 /* Stats suggests a backup every this many packs. */
@@ -1871,6 +1932,10 @@ hits per pack are too). Secret 4% (was 5, Ultra 13) since 2026-12-03 */
 slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},
 {id:'collector',name:'Collector pack',pick:1,gone:1,   /* removed 2026-12-03 (owner); kept for packs already opened */
 slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
+gwent:[   /* a keg: 5 cards, at least one Rare, and the fifth is picked from three (so it leans up); 20 kegs to a bundle */
+{id:'keg',name:'Keg',box:20,slots:[{n:3,w:{1:70,3:24,4:5,5:1}},{n:1,w:{3:70,4:24,5:6}},{n:1,w:{3:58,4:30,5:12}}]},
+{id:'premium',name:'Premium Keg',pick:1,price:2.99,box:20,   /* every card premium (animated): the foils here */
+slots:[{n:3,w:{1:70,3:24,4:5,5:1},foil:1},{n:1,w:{3:70,4:24,5:6},foil:1},{n:1,w:{3:58,4:30,5:12},foil:1}]}],
 chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */
 {id:'chaos',name:'Chaos pack',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:30,3:45,4:25},foil:1},{n:1,w:{3:55,4:25,5:15,6:5}}]}]
 };
@@ -1970,7 +2035,8 @@ pkApiCards:(id,page)=>`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent
 sfSets:'https://api.scryfall.com/sets',
 sfSearch:id=>`https://api.scryfall.com/cards/search?q=${encodeURIComponent('e:'+id)}&unique=prints&order=set`,
 ygSets:'https://db.ygoprodeck.com/api/v7/cardsets.php',
-ygCards:name=>'https://db.ygoprodeck.com/api/v7/cardinfo.php?cardset='+encodeURIComponent(name)};
+ygCards:name=>'https://db.ygoprodeck.com/api/v7/cardinfo.php?cardset='+encodeURIComponent(name),
+gwCards:'https://api.gwent.one/?key=data&response=json&language=en'};   /* every card of the current version in one answer */
 /* The games, one file each in games/ (the game chips follow the build order). A game is
 {short, g:[two chip colors], sets(), cards(set,prog,check)}
 plus, as needed:
@@ -1980,6 +2046,8 @@ fixed:{id,name}, local()   one built-in set: no set picker, nothing downloaded (
 art(card), artAny          the featured art on the pack wrapper (no art(): the wrapper has its own design)
 wrapper(set,f,art,T,n)     the front of its pack wrapper; packClass(set) adds classes to it
 back                       a real card back, loaded at runtime
+face(card, size)           draws the card's face itself (Noctara in code, Gwent's frame over the bare art); else its image
+ar                         its cards' shape ('59/86'), when not a trading card's 63/88
 col(set)                   the collection a set counts in (Chaos merges its sources)
 binder:false               no Binder tab for this game (Chaos)
 share:false                no "Share this pull" (Chaos: its cards come from sets the other person may not have)
@@ -2130,6 +2198,7 @@ return html`
 </div>`}
 GAMES.orig={short:'Noctara',g:['#2bb39a','#14213a'],
 fixed:{id:'gloam',name:'Noctara'},local:()=>OSET.cards,
+face:c=>oFace(c),   /* the cards are drawn in code */
 tex:(c,t)=>t>=5?'weave':'',
 foil:(c,t)=>['sheen','sheen','sheen','sheen','stars','lines','rainbow'][t]||'sheen',
 facets:[{key:'el',label:'Element',of:c=>c.el},{key:'type',label:'Type',of:c=>c.type}],   /* Binder filters */
@@ -2308,6 +2377,93 @@ wrapper:(set,f,art,T,n)=>html`
 <div class="pname">${set.name}</div><div class="pper">${n} Cards<br>Per Pack</div>
 ${set.logo?html`<div class="print"><img alt="" data-nofb data-src="${set.logo}"></div>`:''}<div class="holo2"></div>`
 };
+/* ---------- GWENT: The Witcher Card Game ---------- */
+/* Card data and art come from gwent.one's public API (api.gwent.one, key "data": "no limits", "please cache your
+results"). One request returns every card of the current game version (about 1.5 MB), so it's fetched once a visit
+(GW.all) and each set is cut from it; the set list and each set's cards are then saved like the other games'. The art
+is served by gwent.one without CORS headers, so it loads as a plain <img>, like Yu-Gi-Oh!'s. The pictures are the
+bare art, by art id (its /image/card/…/cid/ renders by card id are missing for some cards, checked live 2026-12-12):
+the frame (bronze or gold, the faction's color, power, provision, name) is drawn here (gwFace).
+A Gwent pack is a keg: 5 cards. Premium (animated) cards are the foils. */
+IMG.noCors.add('gwent.one');
+const GW={all:null};
+const GWIMG='https://gwent.one/image/';
+/* the sets as the data names them -> what the keg says, when the expansion came out (newest first in the picker) and
+the picker's subtitle. A set name the data adds later is listed as it is, first. The starter cards ("Unmillable")
+count as Base Set; NonOwnable cards (tokens, spawned cards), leader abilities and stratagems never come in kegs. */
+const GW_SETS={BaseSet:['Base Set','2018-10-23','Base set'],Thronebreaker:['Thronebreaker','2018-10-23','Bonus cards'],
+CrimsonCurse:['Crimson Curse','2019-03-28'],Novigrad:['Novigrad','2019-06-28'],'Iron Judgment':['Iron Judgment','2019-10-02'],
+'Merchants of Ofir':['Merchants of Ofir','2019-12-10'],'Master Mirror':['Master Mirror','2020-06-30'],
+'Way of the Witcher':['Way of the Witcher','2020-12-08'],'Price of Power':['Price of Power','2021-06-08'],
+'Cursed Toad':['Cursed Toad','2022-06-07'],Uroboros:['Uroboros','2023-06-06']};
+/* faction -> [frame color, bright accent, name as written] */
+const GW_FACT={Neutral:['#6b6253','#e3d4ae','Neutral'],Monster:['#8c1f1f','#ff9a84','Monsters'],Nilfgaard:['#24222a','#d9b65c','Nilfgaard'],
+'Northern Realms':['#24478f','#9fc3ff','Northern Realms'],Scoiatael:['#3c6b2a','#bde07f','Scoia\'tael'],
+Skellige:['#4f2b84','#cdaaff','Skellige'],Syndicate:['#a86512','#ffd47a','Syndicate']};
+const GW_ORDER=Object.keys(GW_FACT);
+const GW_GLYPH={Special:'✦',Artifact:'⚙'};   /* the power badge of a card with no power */
+/* rarity -> tier: Gwent has four. Epic is Epic; Legendary is the Ultra of a keg (about 1 keg in 5) */
+function tierGwent(r){const t={common:1,rare:3,epic:4,legendary:5}[(r||'').toLowerCase()];if(!t)unk('gwent',String(r));return t||1}
+async function gwAll(){
+if(!GW.all)GW.all=getJSON(API.gwCards,{timeout:60000}).then(j=>{
+const L=Object.values((j&&j.response)||{});if(!L.length)throw new Error('No cards in the Gwent data');return L
+}).catch(e=>{GW.all=null;throw e});
+return GW.all;
+}
+const gwOwn=c=>{const a=c.attributes||{};return a.set!=='NonOwnable'&&/^(Unit|Special|Artifact)$/.test(a.type)};
+const gwSetOf=c=>c.attributes.set==='Unmillable'?'BaseSet':c.attributes.set;
+/* the card frame over the art: bronze or gold like the real cards, the faction's color along the edge, the power (or a
+glyph for specials and artifacts) top left, the provision cost bottom left, and the name on a dark band */
+function gwFace(c,size){
+const F=GW_FACT[c.fa];if(!F)return null;const unit=c.ty==='Unit';
+return html`
+<div class="gc ${c.gold?'gold':'bronze'}" style="--fc:${F[0]};--fk:${F[1]}">
+<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">
+<div class="gfr"></div>
+<div class="gpw${unit?'':' gsp'}">${unit?c.pw:GW_GLYPH[c.ty]||'✦'}</div>
+${c.pv?html`<div class="gpv">${c.pv}</div>`:''}
+<div class="gnm"><b>${c.name}</b>${c.cat?html`<span>${c.cat}</span>`:''}</div>
+</div>`;
+}
+GAMES.gwent={short:'Gwent',g:['#d4a84a','#3b1511'],
+tier:tierGwent,   /* rarity name -> tier */
+/* premium cards are animated in the game: the Epics get etched lines, the Legendaries a rainbow wash */
+foil:(c,t)=>t>=5?'rainbow':t>=4?'lines':'sheen',
+tex:(c,t)=>t>=5?'weave':'',
+ar:'150/215',   /* the art's own shape, a little narrower than a trading card */
+face:gwFace,   /* the frame is drawn here: the pictures are the bare art */
+facets:[{key:'fa',label:'Faction',of:c=>(GW_FACT[c.fa]||[])[2]||c.fa},{key:'ty',label:'Type',of:c=>c.ty}],   /* Binder filters */
+prefer:s=>s.id==='BaseSet',   /* the default set: the Base Set, the one every player starts from */
+async sets(){
+const all=await gwAll(),n={};
+for(const c of all)if(gwOwn(c)){const s=gwSetOf(c);n[s]=(n[s]||0)+1}
+return Object.keys(n).map(id=>{const m=GW_SETS[id]||[id,''];return{id,name:m[0],date:m[1],total:n[id],logo:'',sub:m[2]||'Expansion'}})
+.filter(s=>s.total>=20).sort((a,b)=>(b.date||'9').localeCompare(a.date||'9'));
+},
+async cards(set,prog){
+prog(0,set.total);const all=await gwAll();
+const L=all.filter(c=>gwOwn(c)&&gwSetOf(c)===set.id),ord=c=>{const i=GW_ORDER.indexOf(c.attributes.faction);return i<0?9:i};
+L.sort((a,b)=>ord(a)-ord(b)||b.attributes.provision-a.attributes.provision||a.name.localeCompare(b.name));
+prog(L.length,L.length);
+return L.map((c,i)=>{const a=c.attributes,o={
+k:'gw'+c.id.card,id:c.id.card,name:c.name,num:String(i+1),rarity:a.rarity,tier:tierGwent(a.rarity),
+img:GWIMG+'gwent/assets/card/art/medium/'+c.id.art+'.jpg',imgL:GWIMG+'gwent/assets/card/art/high/'+c.id.art+'.jpg',
+fa:a.faction,ty:a.type,pv:a.provision,cat:c.category||''
+};
+if(a.type==='Unit')o.pw=a.power;if(a.color==='Gold')o.gold=1;return o});
+},
+art:c=>c.img,   /* the keg's window shows a card's art */
+flat:1,
+/* a keg: oak staves under three iron hoops, the game's name burnt in at the top, the featured art in an arched
+window, the set's name on a brass plaque and the count below. (No logo: the game's name is just lettered.) */
+wrapper:(set,f,art,T,n)=>html`
+<div class="wood"></div><div class="hoop h1"></div><div class="hoop h2"></div><div class="hoop h3"></div>
+<div class="gtitle">GWENT</div><div class="gwin">${art}</div>
+<div class="plaque"><div class="pname">${set.name}</div></div>
+<div class="psub">${n} CARD ${T.name.toUpperCase()}</div>`
+};
+achievement({g:'Games',id:'gwent',icon:'🛢️',name:'Tap the keg',desc:'Open a Gwent keg.',
+test:X=>Object.keys(X.S.sets).some(k=>k.startsWith('gwent:')&&(X.S.sets[k].packs||0)>0)});
 /* ---------- Chaos ---------- */
 /* Chaos pack: a fifth "game" whose one set mixes Noctara with the remembered set of each real game whose cards are
 already saved in this browser (it never downloads anything). Each card keeps its own set: c.sk (set key), c.sn (set
@@ -2590,9 +2746,12 @@ savePrefs();refresh();
 /* Panels that remember being open: <details ${keep('name')}> stays open or closed across re-renders. */
 const keep=name=>raw(` data-keep="${esc(name)}"${st.keep[name]?' open':''}`);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.keep)st.keep[d.dataset.keep]=d.open},true);
-/* a card's face: Noctara is drawn in code, real cards are their image (loaded by hydrate) */
+/* a card's face: a game that draws its own (Noctara in code, Gwent's frame over the bare art) says so with face(c, size)
+in its descriptor; a Noctara card shown from another game (the best pull) still draws itself; the rest are their
+image (loaded by hydrate) */
 function face(c,size){
-return c.el?oFace(c):html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
+const G=GAMES[foilGame(c)],own=(G&&G.face&&G.face(c,size))||(c.el?oFace(c):null);
+return own||html`<img class="ci" alt="${c.name}" draggable="false" data-src="${size==='zoom'?(c.imgL||c.img):c.img}">`;
 }
 shortcut('p','Packs: the Open tab',()=>{setTab('open')});
 shortcut('b','Binder',()=>{if(!hasBinder())return false;setTab('binder')});

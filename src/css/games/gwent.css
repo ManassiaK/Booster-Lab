@@ -1,0 +1,61 @@
+/* ---------- Gwent: theme colors, the keg, the card back, the card frame (the pictures are the bare art) ---------- */
+body[data-game=gwent]{--g1:#d4a84a;--g2:#3b1511}
+/* The keg: oak staves (plank seams and grain), three riveted iron hoops, the game's name burnt in at the top, the art in an
+   arched window with a brass rim, the set's name on a brass plaque, the count below. The crimps stay: it's still a pack. */
+.pf.g-gwent{--gl:.3;--cr:.2;background:#3a2414}
+.g-gwent .wood{inset:0;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 .7cqw,transparent .7cqw 14.2cqw),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1.1cqw,transparent 1.1cqw 2.3cqw,rgba(0,0,0,.09) 2.3cqw 3.9cqw),
+  linear-gradient(90deg,#2a160b,#6b3f1f 18%,#8a5630 42%,#7a4a27 60%,#5a3217 85%,#241108)}
+.g-gwent .hoop{left:-1%;right:-1%;height:5%;background:linear-gradient(180deg,#2a2b30,#8d9099 30%,#50535b 55%,#1d1e22);
+  box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.6),inset 0 .3cqw 0 rgba(255,255,255,.25)}
+.g-gwent .hoop::before,.g-gwent .hoop::after{content:"";position:absolute;top:50%;width:2.4cqw;height:2.4cqw;border-radius:50%;
+  transform:translateY(-50%);background:radial-gradient(circle at 35% 35%,#d2d5dc,#3a3c42 72%)}
+.g-gwent .hoop::before{left:16%}.g-gwent .hoop::after{right:16%}
+.g-gwent .h1{top:12.2%}.g-gwent .h2{top:62%}.g-gwent .h3{bottom:8.4%}
+.g-gwent .gtitle{left:0;right:0;top:19%;font:700 10.5cqw/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-indent:.2em;
+  background:linear-gradient(180deg,#fff0c4,#d8a94a 55%,#8a5a16);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.85))}
+.g-gwent .gwin{left:19%;right:19%;top:28.5%;height:31%;overflow:hidden;border-radius:50% 50% 7% 7%/36% 36% 5% 5%;background:#1a1008;
+  box-shadow:0 0 0 1.3cqw #c9a24a,0 0 0 2.1cqw #3a1d0c,0 .8cqw 2cqw rgba(0,0,0,.7)}
+.g-gwent .gwin .art{position:absolute;inset:0}.g-gwent .gwin .art img{object-position:50% 18%}
+.g-gwent .plaque{left:9%;right:9%;top:68.5%;height:11.5%;border-radius:1.6cqw;display:grid;place-items:center;
+  background:linear-gradient(180deg,#eccf84,#b8862c 52%,#8a5f14);
+  box-shadow:inset 0 .4cqw 0 rgba(255,255,255,.5),inset 0 -.4cqw 0 rgba(0,0,0,.35),0 .6cqw 1.2cqw rgba(0,0,0,.6)}
+.g-gwent .pname{position:relative;left:auto;right:auto;padding:0 3cqw;font:800 6.4cqw/1.08 Cinzel,Georgia,serif;color:#2a1604;
+  text-shadow:0 .3cqw 0 rgba(255,255,255,.35)}
+.pf.g-gwent.nm-l .pname{font-size:5cqw}.pf.g-gwent.nm-xl .pname{font-size:4cqw}
+.g-gwent .psub{left:0;right:0;top:82.5%;font:600 3.3cqw/1 Sora,system-ui,sans-serif;letter-spacing:.3em;color:rgba(255,230,180,.8)}
+.g-gwent .pbadge{display:none}
+/* Gwent's card back, an original: oxblood leather with a cross-hatched grain, a gold double rule and a lozenge */
+body[data-game=gwent] .back{background:
+  radial-gradient(ellipse at 50% 50%,rgba(255,210,120,.16),transparent 55%),
+  repeating-linear-gradient(45deg,rgba(0,0,0,.12) 0 2px,transparent 2px 7px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.12) 0 2px,transparent 2px 7px),
+  linear-gradient(160deg,#5e1c15,#2c0b08 60%,#160504);
+  box-shadow:inset 0 0 0 4px #1a0806,inset 0 0 0 6px #c9a24a,inset 0 0 0 8px #1a0806,inset 0 0 0 9px rgba(201,162,74,.45),
+      inset 0 0 30px 8px rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.45),0 16px 28px -4px rgba(0,0,0,.75)}
+body[data-game=gwent] .back::after{inset:37% 31%;border:2.5px solid #d8b35c;border-radius:0;transform:rotate(45deg);
+  box-shadow:inset 0 0 0 3px #2c0b08,inset 0 0 0 4.5px #d8b35c}
+/* The card: the art under a frame. Bronze or gold rim like the real cards, the faction's color inside it, a round power
+   badge top left (a glyph on specials and artifacts), the provision cost bottom left, the name on a dark band. */
+.gc{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#1a1410;color:#fff;text-align:left}
+.gc .ci{position:absolute;inset:0}
+.gc.bronze{--fr:#b8743a;--frk:#f1c08a}.gc.gold{--fr:#d9a83e;--frk:#fff0b8}
+.gfr{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1.4cqw var(--fr),inset 0 0 0 2.3cqw var(--fc),inset 0 0 0 2.9cqw rgba(0,0,0,.55),inset 0 0 6cqw rgba(0,0,0,.35)}
+.gc.gold .gfr{box-shadow:inset 0 0 0 .5cqw #fff3c8,inset 0 0 0 1.6cqw var(--fr),inset 0 0 0 2.5cqw var(--fc),inset 0 0 0 3.1cqw rgba(0,0,0,.55),
+  inset 0 0 6cqw rgba(0,0,0,.35)}
+.gpw{position:absolute;left:4.5cqw;top:4.5cqw;width:16cqw;height:16cqw;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--fk),var(--fc) 72%);box-shadow:0 0 0 1.2cqw var(--fr),0 .8cqw 1.6cqw rgba(0,0,0,.6);
+  font:800 8.5cqw/1 Sora,system-ui,sans-serif;color:#fff;text-shadow:0 .4cqw .6cqw rgba(0,0,0,.7)}
+.gpw.gsp{font-size:7.5cqw;color:var(--frk)}
+.gpv{position:absolute;left:4.5cqw;bottom:18cqw;min-width:12cqw;height:10.5cqw;padding:0 2cqw;border-radius:2cqw;display:grid;place-items:center;
+  background:linear-gradient(180deg,#2b2b30,#0f0f12);box-shadow:0 0 0 1cqw var(--fr);font:700 6cqw/1 Sora,system-ui,sans-serif;color:var(--frk)}
+.gnm{position:absolute;left:0;right:0;bottom:0;padding:5cqw 4.5cqw 3.6cqw;
+  background:linear-gradient(transparent,rgba(0,0,0,.72) 40%,rgba(0,0,0,.92))}
+.gnm b{display:block;font:700 5.6cqw/1.15 Cinzel,Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  text-shadow:0 .3cqw .6cqw rgba(0,0,0,.8)}
+.gnm span{display:block;margin-top:.8cqw;font:600 3.5cqw/1.2 Sora,system-ui,sans-serif;color:var(--frk);opacity:.85;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.gc~.holo{opacity:.3}.gc~.holo.h-rainbow{opacity:.42}.gc~.tex{opacity:.16}

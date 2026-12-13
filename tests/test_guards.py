@@ -27,7 +27,7 @@ LINE_MAX = 160
 # handlers reached some other way than a data-act button (name: how)
 ACT_OK = {}
 # the game ids, and the files outside games/ allowed to name one (name: why)
-GAME_IDS = ['orig', 'pkmn', 'mtg', 'ygo', 'chaos']
+GAME_IDS = ['orig', 'pkmn', 'mtg', 'ygo', 'gwent', 'chaos']
 GAME_OK = {'config.js': 'DEFAULT_GAME', 'odds.js': "TPL: the Chaos pack type's id is 'chaos'"}
 # API text fields that must be escaped when they go into HTML
 RISKY = r'(?:name|rarity|type|title|series|artist|text|flavor|set_name|sub|logo)'

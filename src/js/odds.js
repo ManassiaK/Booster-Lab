@@ -45,6 +45,10 @@ const TPL={
       slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:40,3:40,4:20},foil:1},{n:1,w:{3:58,4:24,5:14,6:4}}]},
     {id:'collector',name:'Collector pack',pick:1,gone:1,   /* removed 2026-12-03 (owner); kept for packs already opened */
       slots:[{n:2,w:{3:60,4:40},foil:1},{n:2,w:{4:70,5:30},foil:1},{n:1,w:{5:75,6:25},foil:1}]}],
+  gwent:[   /* a keg: 5 cards, at least one Rare, and the fifth is picked from three (so it leans up); 20 kegs to a bundle */
+    {id:'keg',name:'Keg',box:20,slots:[{n:3,w:{1:70,3:24,4:5,5:1}},{n:1,w:{3:70,4:24,5:6}},{n:1,w:{3:58,4:30,5:12}}]},
+    {id:'premium',name:'Premium Keg',pick:1,price:2.99,box:20,   /* every card premium (animated): the foils here */
+      slots:[{n:3,w:{1:70,3:24,4:5,5:1},foil:1},{n:1,w:{3:70,4:24,5:6},foil:1},{n:1,w:{3:58,4:30,5:12},foil:1}]}],
   chaos:[   /* drawn from every mixed set at once, so a bigger set turns up more often */
     {id:'chaos',name:'Chaos pack',slots:[{n:5,w:{1:1}},{n:3,w:{2:1}},{n:1,w:{2:30,3:45,4:25},foil:1},{n:1,w:{3:55,4:25,5:15,6:5}}]}]
 };
