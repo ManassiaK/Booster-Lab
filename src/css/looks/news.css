@@ -1,0 +1,494 @@
+/* look: The Daily Pull (looks.js). Every rule sits under body[data-look=news].
+   The front page of a slightly unhinged local newspaper that reports on nothing but your pack openings. Newsprint, ink
+   that is not quite black, one spot red; hairlines, double rules and column rules instead of boxes. news.js adds the
+   masthead (.lk-news-mast), the banner headline (.lk-news-head) and the filler stories beside the pack (.lk-news-cols).
+   The pack screen is the front page, with the full masthead; every other screen is an inside page with a running head. */
+@keyframes news-rb{
+  0%,100%{box-shadow:0 0 0 3px #c1121f,0 0 0 5px #efe9dc,0 0 0 7px #1a4f9c,var(--news-sh)}
+  25%{box-shadow:0 0 0 3px #8f5f00,0 0 0 5px #efe9dc,0 0 0 7px #c4126a,var(--news-sh)}
+  50%{box-shadow:0 0 0 3px #1b6b3c,0 0 0 5px #efe9dc,0 0 0 7px #c1121f,var(--news-sh)}
+  75%{box-shadow:0 0 0 3px #1a4f9c,0 0 0 5px #efe9dc,0 0 0 7px #8f5f00,var(--news-sh)}
+}
+@keyframes news-rbs{
+  0%,100%{box-shadow:0 0 0 2px #c1121f,0 0 0 3px #1a4f9c}
+  25%{box-shadow:0 0 0 2px #8f5f00,0 0 0 3px #c4126a}
+  50%{box-shadow:0 0 0 2px #1b6b3c,0 0 0 3px #c1121f}
+  75%{box-shadow:0 0 0 2px #1a4f9c,0 0 0 3px #8f5f00}
+}
+@keyframes news-rbz{
+  0%,100%{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 4px #ff5f5f}
+  25%{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 4px #ffd84a}
+  50%{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 4px #4affb0}
+  75%{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 4px #5fa8ff}
+}
+/* no background here: the body's then covers the whole window, and the frame behind the pack (z-index:-1) lies on it */
+html:has(body[data-look=news]){color-scheme:light}
+body[data-look=news]{
+  --bg:#efe9dc;--panel:#f4efe4;--panel2:#e4dccb;--ink:#1a1714;--dim:#5b554c;--line:rgba(26,23,20,.3);--acc:#c1121f;
+  --t1:#57524a;--t2:#1b6b3c;--t3:#1a4f9c;--t4:#6b2a93;--t5:#8f5f00;--t6:#c4126a;
+  --news-red:#c1121f;--news-clip:#f4efe4;
+  --news-serif:Georgia,"Times New Roman",serif;
+  --news-sans:"Franklin Gothic Medium","Arial Narrow","Avenir Next Condensed",sans-serif;
+  --news-head:"Sitka Banner","Sitka Display",ui-serif,"New York","Times New Roman",Georgia,serif;
+  --news-mast:"Old English Text MT",Cinzel,Georgia,serif;
+  --news-sh:0 1px 2px rgba(26,23,20,.4),0 9px 14px -7px rgba(26,23,20,.55);
+  --news-dots:radial-gradient(circle,rgba(26,23,20,.34) 1px,transparent 1.3px) 0 0/5px 5px,
+    radial-gradient(circle,rgba(26,23,20,.34) 1px,transparent 1.3px) 2.5px 2.5px/5px 5px;
+  --news-grain:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .1 0 0 0 0 .07 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-color:#efe9dc;background-attachment:scroll;
+  background-image:linear-gradient(180deg,transparent,rgba(26,23,20,.07) 49%,rgba(255,255,255,.3) 51%,transparent 80%),var(--news-grain);
+  background-size:100% 110px,240px 240px;background-position:0 700px,0 0;background-repeat:no-repeat,repeat;
+  color:var(--ink);font:16px/1.5 var(--news-serif);font-synthesis-weight:none;
+  & ::selection{background:var(--ink);color:#efe9dc}
+  & :focus-visible{outline:3px solid var(--news-red);outline-offset:2px}
+  & .lk{pointer-events:none}
+  & .dim{color:var(--dim)}
+  & .err{color:var(--news-red);font-style:italic}
+  & .hint{font:italic 14px/1.4 var(--news-serif);color:var(--dim)}
+  & .foot{margin-top:34px;padding:10px 0 0;border-top:3px double var(--ink);font:italic 12px/1.5 var(--news-serif);color:var(--dim)}
+  & .foot::before{content:"Colophon";display:block;margin-bottom:3px;font:600 11px/1 var(--news-sans);letter-spacing:.3em;text-transform:uppercase;
+    font-style:normal;color:var(--ink)}
+  & .spin{border-color:rgba(26,23,20,.18);border-top-color:var(--news-red)}
+  & .center{font-style:italic}
+
+  /* ---- the masthead (news.js). An inside page has a running head: the date, the title small, the edition ---- */
+  & .lk-news-mast{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:16px;
+    padding:9px 0 5px;border-bottom:3px double var(--ink)}
+  & .news-ear,& .news-pub,& .news-a{display:none}
+  & .news-mid{grid-area:1/2;text-align:center;white-space:nowrap}
+  & .news-title{font:900 30px/1 var(--news-mast);font-synthesis:none}
+  & .news-dl{font:600 11px/1.3 var(--news-sans);letter-spacing:.18em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  & .news-b{grid-area:1/1}
+  & .news-c{grid-area:1/3;text-align:right}
+  /* the front page (the pack, or a set on its way): the full masthead */
+  &:is(:has(#stage>.packwrap),:has(#stage>.center)) .lk-news-mast{column-gap:0;row-gap:9px;padding:14px 0 0;border-bottom:0}
+  &:is(:has(#stage>.packwrap),:has(#stage>.center)){
+    & .news-ear{display:block;width:214px;padding:7px 10px 8px;border:1px solid var(--ink);font:italic 12.5px/1.3 var(--news-serif);text-align:center}
+    & .news-ear b{display:block;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--ink);font:600 11px/1 var(--news-sans);
+      letter-spacing:.26em;text-transform:uppercase;font-style:normal}
+    & .news-ear.news-r{justify-self:end}
+    & .news-pub{display:block;font:600 11px/1 var(--news-sans);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase}
+    & .news-title{display:block;font-size:clamp(56px,7.2vw,90px);line-height:1.02}
+    & .news-a{display:block}
+    & .news-dl{grid-row:2;padding:5px 2px 4px;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+    & .news-a{grid-column:1}
+    & .news-b{grid-column:2;text-align:center;padding-left:18px;padding-right:18px}
+    & .news-c{grid-column:3}
+  }
+
+  /* ---- the section bar: the publisher's line, the sections (tabs), the two small buttons ---- */
+  & .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:6px 0;
+    border-bottom:1px solid var(--ink)}
+  & .brand{margin:0;gap:8px;font:600 12px/1 var(--news-sans);letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+  & .brand .lg{flex:none;width:10px;height:14px;border-radius:1px;background:var(--ink);box-shadow:none}
+  & .brand::after{content:"\00b7\2002 All the pulls that are fit to print";font:italic 12.5px/1 var(--news-serif);letter-spacing:0;text-transform:none;
+    color:var(--dim)}
+  & .tabs{background:none;border:0;border-radius:0;padding:0}
+  & .tabs button{min-height:36px;padding:6px 22px;border-radius:0;border-left:1px solid var(--ink);color:var(--ink);
+    font:600 14px/1 var(--news-sans);letter-spacing:.24em;text-indent:.24em;text-transform:uppercase}
+  & .tabs button:first-child{border-left:0}
+  & .tabs button:hover{background:rgba(26,23,20,.1)}
+  & .tabs button.on{background:var(--ink);color:#f4efe4}
+  & .iconbtn{width:38px;height:38px;border-radius:0;background:none;border:1px solid var(--ink);color:var(--ink)}
+  & .iconbtn:hover{background:var(--ink);color:#f4efe4}
+  & #setsbtn{justify-self:end}
+
+  /* ---- the editions bar: the games as text links between column rules, the set as a dateline field ---- */
+  & .controls{gap:6px 10px;padding:5px 0;border-bottom:3px double var(--ink)}
+  & .games{gap:0;align-items:center}
+  & .games::before{content:"Editions";padding-right:12px;font:600 11px/1 var(--news-sans);letter-spacing:.26em;text-transform:uppercase;
+    color:var(--news-red)}
+  & .gchip{gap:7px;min-height:34px;padding:4px 13px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;
+    color:var(--ink);font:16px/1 var(--news-serif)}
+  & .gchip i{width:7px;height:7px;border-radius:0;background:var(--c1)}
+  & .gchip:hover{text-decoration:underline;text-underline-offset:4px}
+  & .gchip.on{background:none;border-color:var(--line);font-weight:700;box-shadow:inset 0 -3px 0 var(--news-red)}
+  & .setbtn{gap:8px;min-height:34px;padding:4px 2px;border:0;border-bottom:1px dotted var(--ink);border-radius:0;background:none;
+    font:italic 700 16px/1 var(--news-serif)}
+  & .setbtn span{font:600 11px/1 var(--news-sans);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+  & .setbtn:not(:disabled):hover{border-bottom-style:solid;color:var(--news-red)}
+
+  /* ---- the banner headline (news.js): kicker, headline, deck ---- */
+  & .lk-news-head{display:grid;justify-items:center;gap:5px;padding:16px 0 4px;text-align:center}
+  & .news-kick{font:600 11px/1 var(--news-sans);letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:var(--news-red)}
+  & .news-hl{max-width:21em;font:700 clamp(30px,4.5vw,54px)/.98 var(--news-head);letter-spacing:-.012em;text-wrap:balance}
+  & .news-deck{max-width:48em;font:italic 16px/1.35 var(--news-serif);color:var(--dim);text-wrap:balance}
+  /* a running story (cards on the table): one tight line and its deck */
+  & .lk-news-head.news-run{display:block;padding:10px 0 12px}
+  & .news-run .news-kick{margin-right:12px;vertical-align:.3em}
+  & .news-run .news-hl{font-size:clamp(21px,2.4vw,29px);line-height:1.05}
+  & .news-run .news-deck{display:block;margin:3px auto 0;font-size:14px}
+  & .news-xtra .news-kick{display:inline-block;padding:4px 7px 3px;background:var(--news-red);color:#fff;rotate:-3deg;vertical-align:.5em;
+    box-shadow:2px 2px 0 rgba(26,23,20,.85)}
+  & .news-xtra .news-hl{font-size:clamp(24px,3.2vw,40px);text-transform:uppercase;letter-spacing:0;text-shadow:1.5px 1px 0 rgba(193,18,31,.3)}
+  /* a section head (Binder, Stats): the title between double rules */
+  & .lk-news-head.news-sec{justify-items:stretch;gap:6px;padding:14px 0 2px}
+  & .news-sec .news-hl{display:flex;align-items:center;gap:20px;max-width:none;font-size:clamp(28px,3.8vw,46px);text-transform:uppercase;
+    letter-spacing:.05em;white-space:nowrap}
+  & .news-sec .news-hl::before,& .news-sec .news-hl::after{content:"";flex:1;height:7px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink)}
+  & .news-sec .news-kick,& .news-sec .news-deck{justify-self:center}
+
+  /* ---- the front page: the pack is the photograph, with a halftone field behind it and a caption under it ---- */
+  & .packwrap{position:relative}
+  & .ptilt{filter:drop-shadow(0 calc(10px + var(--lift)*14px) calc(9px + var(--lift)*12px) rgba(26,23,20,.5))}
+  & .pshadow{background:radial-gradient(closest-side,rgba(26,23,20,.55),transparent)}
+  & .packbox::before{content:"";position:absolute;inset:-12px -50px 0;pointer-events:none;background:var(--news-dots);
+    -webkit-mask:linear-gradient(180deg,rgba(0,0,0,.3),#000);mask:linear-gradient(180deg,rgba(0,0,0,.3),#000)}
+  & .packbox::after{content:"";position:absolute;inset:-12px -50px 0;pointer-events:none;border:1px solid var(--ink);z-index:-1}
+  & .packwrap>p.hint:first-of-type{max-width:440px;margin-top:2px;color:var(--ink);text-align:center;text-wrap:balance}
+  & .packwrap>p.hint:first-of-type::before{content:"Above: a sealed booster, moments before it was torn open. "}
+  & .packwrap>p.hint:first-of-type::after{content:" \00b7  Staff photo";font:600 11px/1 var(--news-sans);letter-spacing:.14em;text-transform:uppercase;
+    font-style:normal;color:var(--dim)}
+  /* the filler stories beside it (news.js), on a wide screen only */
+  & .lk-news-cols{display:none;position:relative;height:0}
+  & .news-col{position:absolute;top:20px;width:calc(50% - 268px);font:13.5px/1.42 var(--news-serif);text-align:justify;hyphens:auto}
+  & .news-col.news-l{left:0;padding-right:20px;border-right:1px solid var(--line)}
+  & .news-col.news-r{right:0;padding-left:20px;border-left:1px solid var(--line)}
+  & .news-col h4{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--ink);font:700 22px/1.04 var(--news-head);text-align:left;hyphens:manual;
+    text-wrap:balance}
+  & .news-col h4:first-of-type{margin-top:5px;padding-top:0;border-top:0}
+  & .news-col p{margin:0 0 7px}
+  & .news-k{display:block;font:600 11px/1 var(--news-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--news-red)}
+  & .news-drop::first-letter{float:left;padding:5px 6px 0 0;font:700 47px/.78 var(--news-head)}
+  & .news-jump{font-style:italic;font-size:12px;text-align:right}
+  & .news-box{margin:13px 0 0;padding:8px 11px 9px;border:1px solid var(--ink);font-size:12.5px;line-height:1.38;text-align:center;hyphens:manual}
+  & .news-box b{display:block;margin-bottom:4px;font:600 11px/1 var(--news-sans);letter-spacing:.3em;text-transform:uppercase}
+  & .news-ad{border:3px double var(--ink);font-style:italic}
+  & .news-idx{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left}
+  & .news-idx b{grid-column:1/-1;text-align:center}
+  & .news-idx i{font-style:normal;border-bottom:1px dotted var(--ink)}
+  & .news-idx u{text-decoration:none;font-weight:700}
+  @media(min-width:1080px){
+    &:has(#stage>.packwrap) .lk-news-cols{display:block}
+    &:has(#stage>.packwrap) .packwrap>:is(p,.actions,.notice,.chase,.seg){max-width:500px}
+  }
+
+  /* ---- buttons: classified-ad boxes; the main one a black slug over a red rule ---- */
+  & .btn{min-height:42px;padding:10px 17px 9px;border:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);
+    font:600 13px/1.1 var(--news-sans);letter-spacing:.16em;text-transform:uppercase}
+  & .btn:hover{background:var(--ink);color:#f4efe4;border-color:var(--ink)}
+  & .btn.primary{background:var(--ink);color:#f4efe4;box-shadow:inset 0 -4px 0 var(--news-red)}
+  & .btn.primary:hover{background:var(--news-red);border-color:var(--news-red);box-shadow:inset 0 -4px 0 var(--ink)}
+  & .btn.danger{background:var(--news-red);border-color:var(--news-red);color:#fff}
+  & .btn.danger:hover{background:var(--ink);border-color:var(--ink)}
+  & .btn:disabled,& .btn:disabled:hover{background:none;color:var(--ink);border-style:dashed;box-shadow:none;opacity:.42}
+  & .boxbtn span,& .ptypes button span{font-weight:600;letter-spacing:.06em;opacity:.8}
+  & .linkbtn{color:var(--news-red)}
+  & .seg{padding:0;border:1px solid var(--ink);border-radius:0;background:none}
+  & .seg button{min-height:36px;padding:6px 13px;border-radius:0;border-left:1px solid var(--ink);color:var(--ink);
+    font:600 12px/1 var(--news-sans);letter-spacing:.14em;text-transform:uppercase}
+  & .seg button:first-child{border-left:0}
+  & .seg button:hover{background:rgba(26,23,20,.1)}
+  & .seg button.on{background:var(--ink);color:#f4efe4}
+  & .chasepick{min-height:38px;padding:6px 14px;border:1px dashed var(--ink);border-radius:0;color:var(--ink);
+    font:600 12px/1 var(--news-sans);letter-spacing:.16em;text-transform:uppercase}
+  & .chasepick:hover{color:var(--news-red);border-color:var(--news-red)}
+  & .chase{border:1px solid var(--ink);border-left:5px solid var(--news-red);border-radius:0;background:var(--news-clip);box-shadow:none}
+  & .chase .ctx b{font:700 17px/1.1 var(--news-head)}
+  & .chase .clab{font:600 11px/1 var(--news-sans);letter-spacing:.22em}
+  & .chase.got{background:var(--news-clip);border-color:var(--news-red)}
+  & .wallet{font:italic 14px/1.4 var(--news-serif)}
+  & .wallet b{font-style:normal}
+  & .wallet.empty,& .wallet.empty b{color:var(--news-red)}
+  & .notice{border:1px solid var(--ink);border-left:5px solid var(--news-red);border-radius:0;background:none;color:var(--ink);
+    font:italic 13.5px/1.4 var(--news-serif)}
+
+  /* ---- the cards on the table: a photo spread in a double-rule box; captions under each ---- */
+  & .slot::before{background:radial-gradient(closest-side,rgba(26,23,20,.5),transparent)}
+  & .front,& .back{box-shadow:var(--news-sh)}
+  & .back:not(#x){box-shadow:inset 0 0 0 5px #0c0e16,inset 0 0 0 7px rgba(255,255,255,.25),var(--news-sh)}
+  &.realback .back:not(#x){box-shadow:var(--news-sh)}
+  & .slot.charging .back:not(#x){box-shadow:inset 0 0 0 5px #0c0e16,0 0 0 3px var(--tc),0 0 0 6px var(--bg),0 0 0 7px var(--tc)}
+  & .grid.godpack .slot[data-state=down] .back:not(#x){box-shadow:0 0 0 3px #b8860b,var(--news-sh)}
+  & .grid::before{content:"";border:3px double var(--ink);border-radius:0;background:none;box-shadow:none;box-sizing:border-box}
+  & .grid:not(.stack)::before{content:"Today\2019s pulls \00b7  photographs by our staff";inset:-5px -22px -8px;padding:4px 9px;
+    font:600 11px/1 var(--news-sans);letter-spacing:.26em;text-transform:uppercase;color:var(--ink)}
+  & .grid.godpack::before{border-color:#8f5f00;background:rgba(214,160,23,.14);box-shadow:none}
+  & .grid.godpack:not(.stack)::before{content:"God pack \00b7  every card Epic or better";color:#8f5f00}
+  & .slot.up.t3 .front{box-shadow:0 0 0 2px var(--tc),var(--news-sh)}
+  & .slot.up.t4 .front{box-shadow:0 0 0 2px var(--tc),0 0 0 4px var(--bg),0 0 0 5px var(--tc),var(--news-sh)}
+  & .slot.up.t5 .front{box-shadow:0 0 0 3px var(--tc),0 0 0 5px var(--bg),0 0 0 6px var(--tc),0 0 0 8px var(--bg),0 0 0 9px var(--news-red),
+    var(--news-sh)}
+  & .slot.up.t6 .front{animation-name:news-rb}
+  & .tag{margin-top:10px;font:italic 13px/1.2 var(--news-serif);color:var(--tc)}
+  & .slot.t3 .tag,& .slot.t4 .tag,& .slot.t5 .tag,& .slot.t6 .tag{font-family:var(--news-sans);font-style:normal;font-weight:600;
+    letter-spacing:.16em;text-transform:uppercase;text-shadow:none}
+  & .slot.t5 .tag::before{content:"\2605\2002";color:var(--news-red)}
+  & .slot.t6 .tag::before{content:"Extra!";margin-right:6px;padding:1px 5px;background:var(--news-red);color:#fff;letter-spacing:.1em}
+  & .newb{border-radius:0;background:var(--news-red);color:#fff;font:600 11px/1 var(--news-sans);letter-spacing:.12em;padding:3px 5px 2px;
+    box-shadow:1.5px 1.5px 0 rgba(26,23,20,.85);rotate:4deg}
+  & .stkbar{font:600 12px/1 var(--news-sans);letter-spacing:.2em;text-transform:uppercase}
+  & .stkbar .hint,& .stkbar p{font:inherit;letter-spacing:inherit;color:var(--ink)}
+  & .stkdots i{width:9px;height:9px;border-radius:0;background:rgba(26,23,20,.2)}
+  & .stkdots i.on{background:var(--tc,var(--ink));box-shadow:none}
+  & .stkdots i.cur{outline:2px solid var(--ink);outline-offset:2px}
+  & .godban{border-radius:0;background:var(--ink);color:#f3d27a;box-shadow:inset 0 -4px 0 var(--news-red);font:italic 15px/1.3 var(--news-serif)}
+  & .godban b{font:700 22px/1 var(--news-head);font-style:normal;color:#fff}
+
+  /* ---- the pack summary: a boxed brief ---- */
+  & .sum{margin-top:14px;padding:12px 2px 14px;border:0;border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);border-radius:0;background:none}
+  & .sum h3{font:700 25px/1 var(--news-head)}
+  & .sum h3::before{content:"In brief";display:block;margin-bottom:5px;font:600 11px/1 var(--news-sans);letter-spacing:.3em;
+    text-transform:uppercase;color:var(--news-red)}
+  & .sum p{color:var(--ink);font-size:15px}
+  & .tf{box-shadow:0 0 0 2px var(--tc),0 3px 5px -2px rgba(26,23,20,.5)}
+  & .shardnote,& .shardline b{color:#6b2a93}
+
+  /* ---- Open 10: the bar is a running head, each pack a ruled row ---- */
+  & .bulkbar{padding:9px 4px 10px;border:0;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);border-radius:0;
+    background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  & .bulkbar h2{font:700 26px/1 var(--news-head)}
+  & .bulkbar p{font-style:italic;color:var(--dim)}
+  & .brow{padding:8px 2px 12px;border:0;border-top:1px solid var(--ink);border-radius:0;background:none}
+  & .brows.live .brow.cur{border-color:var(--news-red);box-shadow:inset 0 2px 0 var(--news-red)}
+  & .brows .brow.god{background:rgba(214,160,23,.14);box-shadow:none}
+  & .bn{font:600 12px/1 var(--news-sans);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+  & .rsum{font:italic 13px/1 var(--news-serif);color:var(--dim)}
+  & .godtag{border-radius:0;background:var(--ink);color:#f3d27a;letter-spacing:.14em}
+  & .chip{padding:3px 8px 2px;border:1px solid var(--tc);border-radius:0;background:none;color:var(--tc);
+    font:600 11px/1.2 var(--news-sans);letter-spacing:.12em;text-transform:uppercase}
+  & .chip.godchip{background:var(--ink);border-color:var(--ink);color:#f3d27a}
+  & .bulkhead h2{font:700 clamp(30px,4vw,48px)/1 var(--news-head);letter-spacing:-.01em}
+  & .bulkhead p{color:var(--ink)}
+  & .mini .front{box-shadow:0 2px 4px -1px rgba(26,23,20,.5)}
+  & .mini.t3 .front,& .mini.t4 .front,& .mini.t5 .front{box-shadow:0 0 0 2px var(--tc),0 2px 4px -1px rgba(26,23,20,.5)}
+  & .mini.t5 .front{box-shadow:0 0 0 2px var(--tc),0 0 0 3px var(--news-red)}
+  & .mini.t6 .front{animation-name:news-rbs}
+  & .pc.up.t3 .front,& .pc.up.t4 .front,& .pc.up.t5 .front{box-shadow:0 0 0 2px var(--tc),0 0 0 4px var(--bg),0 0 0 5px var(--tc),var(--news-sh)}
+  & .pc.up.t6 .front{animation-name:news-rb}
+  & .pl b{font:600 11px/1.3 var(--news-sans);letter-spacing:.16em;text-transform:uppercase}
+  & .pl span{font:italic 13px/1.3 var(--news-serif)}
+  & .crown{border-radius:0;background:var(--news-red);color:#fff;font:600 11px/1 var(--news-sans);letter-spacing:.2em;
+    box-shadow:2px 2px 0 rgba(26,23,20,.85)}
+  & .bf{box-shadow:0 0 0 2px var(--tc),0 0 0 4px var(--bg),0 0 0 5px var(--tc),var(--news-sh)}
+
+  /* ---- the Binder: a gallery; a card not yet found is an empty halftone ---- */
+  & .bhead{padding-top:12px}
+  & .bt h2{font:700 clamp(28px,3.6vw,44px)/1 var(--news-head);letter-spacing:-.01em}
+  & .bt p{color:var(--ink)}
+  & .bar{height:9px;border:1px solid var(--ink);border-radius:0;background:none}
+  & .bar i{border-radius:0;background:var(--ink)}
+  & .msline{color:var(--dim);font-style:italic}
+  & .msline b{color:var(--ink)}
+  & .msfoil:not(#x){color:#8f5f00!important}
+  & .mscomplete{border-radius:0;background:var(--news-red);color:#fff;font:600 11px/1.4 var(--news-sans);letter-spacing:.16em;text-transform:uppercase}
+  & .bfilt input[type=search]{padding:7px 4px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);
+    font:italic 15px var(--news-serif)}
+  & .bfilt select{border:1px solid var(--ink);border-radius:0;background:var(--news-clip);color:var(--ink);
+    font:600 12px var(--news-sans);letter-spacing:.1em;text-transform:uppercase}
+  & .bdup{font:italic 14px var(--news-serif);color:var(--ink)}
+  & .bdup input{accent-color:var(--news-red)}
+  & .btip{font-style:italic}
+  & .bface{box-shadow:0 0 0 1.5px var(--tc),0 3px 6px -2px rgba(26,23,20,.55)}
+  & .bc.miss{border:1px solid rgba(26,23,20,.4);border-radius:2px;background:var(--news-dots);color:var(--ink)}
+  & .bc.miss[data-k]:hover{border-color:var(--news-red)}
+  & .bc.miss .mn,& .bc.miss .mr{padding:1px 4px;background:var(--bg)}
+  & .mn{font:700 14px/1.1 var(--news-head)}
+  & .mr{font:italic 11px/1.2 var(--news-serif)}
+  & .cnt{border-radius:0;background:var(--ink);color:#f4efe4;font:600 11px/1 var(--news-sans)}
+
+  /* ---- Stats: the business page. Index figures, columns between rules, listings with ruled rows ---- */
+  & .stats{padding-top:12px}
+  & .kpis{gap:0;padding:12px 0 10px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+  & .kpi{padding:0 18px;border:0;border-left:1px solid var(--line);border-radius:0;background:none}
+  & .kpi:first-child{border-left:0;padding-left:2px}
+  & .kpi b{font:700 62px/.92 var(--news-head);letter-spacing:-.02em}
+  & .kpi span{display:block;margin-top:5px;font:600 11px/1.25 var(--news-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+  & .money,& .bestever{margin-top:26px;padding:10px 0 0;border:0;border-top:3px solid var(--ink);border-radius:0;background:none}
+  & .money::before{display:block;margin-bottom:6px;font:600 11px/1 var(--news-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--news-red)}
+  & #sets::before{content:"Listings"}
+  & #money::before{content:"The till"}
+  & #facts::before{content:"By the numbers"}
+  & #luck::before{content:"The weather"}
+  & #ach::before{content:"Honours list"}
+  & .mtop b{font:700 34px/1 var(--news-head);letter-spacing:-.01em}
+  & .facts .mtop b{font-size:34px}
+  & #money .mtop b{font-size:56px}
+  & .mtop span,& .mtop p{font:italic 14px/1.3 var(--news-serif);color:var(--dim)}
+  & .mgrid{gap:14px 0}
+  & .mi{padding:1px 14px 2px;border:0;border-left:1px solid var(--line);border-radius:0}
+  & .mi span{font:600 11px/1.3 var(--news-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  & .mi b{font:700 22px/1.15 var(--news-serif)}
+  & .mi em{font:italic 12.5px/1.3 var(--news-serif)}
+  & .shead{padding:0 4px 5px;border-bottom:2px solid var(--ink);font:600 11px/1 var(--news-sans);letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink)}
+  & .setr{border-bottom:1px dotted rgba(26,23,20,.55)}
+  & .setr>summary{padding:9px 4px;border-radius:0}
+  & .setr>summary:hover,& .setr[open]>summary{background:rgba(26,23,20,.07)}
+  & .setr .sn b{font-size:16px}
+  & .setr .sn em{font-style:italic}
+  & .sbar{height:4px;border-radius:0;background:rgba(26,23,20,.18)}
+  & .sbar i{border-radius:0;background:var(--ink)}
+  & .sh{font:700 18px/1.1 var(--news-head)}
+  & .prices summary,& .achd summary{font:italic 14px var(--news-serif);color:var(--ink)}
+  & .prices summary:hover,& .achd summary:hover{color:var(--news-red)}
+  & .pgrid label{font:600 11px/1.3 var(--news-sans);letter-spacing:.14em;text-transform:uppercase}
+  & .pin input{padding:6px 4px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);
+    font:15px var(--news-serif);font-variant-numeric:tabular-nums}
+  /* the luck meter: a barometer strip, with its scale named under it */
+  & .lbar{height:11px;margin:8px 0 20px;border:1px solid var(--ink);border-radius:0;
+    background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%),linear-gradient(90deg,rgba(26,23,20,.3),rgba(26,23,20,0) 55%)}
+  & .lbar::after{content:"Gloomy Unsettled Fair Glorious";position:absolute;left:0;right:0;top:15px;font:600 11px/1 var(--news-sans);
+    letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:justify;text-align-last:justify;pointer-events:none}
+  & .lbar i{width:5px;height:23px;margin-left:-2.5px;border-radius:0;background:var(--news-red);box-shadow:0 0 0 2px var(--bg)}
+  /* the best pull: a boxed feature */
+  & .bestever{gap:20px;padding:14px 16px;border:3px double var(--ink)}
+  & .bestever p{font:italic 14px/1.3 var(--news-serif)}
+  & .bestever p:first-child{margin-bottom:6px;font:600 11px/1 var(--news-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--news-red)}
+  & .bestever b{font:700 34px/1 var(--news-head)}
+  /* achievements: small boxed notices */
+  & .at{padding:7px 9px;border:1px solid var(--ink);border-radius:0;background:none;opacity:.5}
+  & .at.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--news-red);opacity:1}
+  & .at .ai,& .at.on .ai{filter:grayscale(1) contrast(1.15)}
+  & .at b{font:600 12.5px/1.2 var(--news-sans);letter-spacing:.12em;text-transform:uppercase}
+  & .at em{font:italic 12px/1.3 var(--news-serif)}
+  & .ag{font:600 11px/1 var(--news-sans);letter-spacing:.3em;color:var(--news-red)}
+  /* the odds table: a stock listing */
+  & .stats h3{margin-top:30px;padding-top:9px;border-top:3px solid var(--ink);font:700 30px/1 var(--news-head)}
+  & .stats>p{font-style:italic}
+  & .odds th{padding:7px 6px 5px;border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);font:600 11px/1.2 var(--news-sans);
+    letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+  & .odds td{border-bottom:1px dotted rgba(26,23,20,.55)}
+  & .odds td.r{font:600 13px/1 var(--news-sans);letter-spacing:.16em;text-transform:uppercase}
+  & .bars i{height:7px;border-radius:0}
+  & .bars i.e{opacity:1;background:repeating-linear-gradient(135deg,var(--dim) 0 1.5px,transparent 1.5px 4px)}
+  & .legend{font:600 11px/1 var(--news-sans);letter-spacing:.14em;text-transform:uppercase}
+  & .legend span::before{border-radius:0;background:var(--ink)}
+  & .legend span.e::before{opacity:1;background:repeating-linear-gradient(135deg,var(--dim) 0 1.5px,transparent 1.5px 4px)}
+  & .danger{border-top:1px solid var(--ink)}
+  & .bkdue,& .bkdue b{color:var(--news-red)}
+
+  /* ---- dialogs: a clipped notice on the page; the card you zoom on gets a caption slip ---- */
+  & .modal{background:rgba(34,27,18,.8);-webkit-backdrop-filter:none;backdrop-filter:none}
+  & .pk,& .dlg{border:4px double var(--ink);border-radius:0;background:var(--news-clip) var(--news-grain);color:var(--ink);
+    box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  & .pkh{margin:0 14px;padding:14px 0 8px 4px;border-bottom:1px solid var(--ink)}
+  & .pkh h2,& .dlg h3{font:700 27px/1.05 var(--news-head)}
+  & .pkh h2::before,& .dlg h3::before{content:"Public notice";display:block;margin-bottom:5px;font:600 11px/1 var(--news-sans);
+    letter-spacing:.3em;text-transform:uppercase;color:var(--news-red)}
+  & .x{border-radius:0;color:var(--ink)}
+  & .x:hover{background:var(--ink);color:#f4efe4}
+  & #pkq{margin:10px 16px;padding:8px 4px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:var(--ink);
+    font:italic 17px var(--news-serif)}
+  & .pki{border-radius:0;border-bottom:1px dotted rgba(26,23,20,.5)}
+  & .pki:hover{background:rgba(26,23,20,.08)}
+  & .pki.on{background:var(--ink);color:#f4efe4}
+  & .pki.on .pkm{color:#cfc7b6}
+  & .pkn{font:700 16px/1.25 var(--news-serif)}
+  & .pkm{font:italic 12.5px/1.3 var(--news-serif)}
+  & .pks{padding-bottom:4px;border-bottom:1px solid var(--ink);font:600 11px/1 var(--news-sans);letter-spacing:.3em;color:var(--news-red)}
+  & .pkfav{border-radius:0;color:var(--dim)}
+  & .pkfav:hover{background:rgba(26,23,20,.1)}
+  & .pkfav.on{color:var(--news-red)}
+  & .pkpct{color:var(--ink);font-family:var(--news-serif)}
+  & .pkpct.done{color:var(--news-red)}
+  & .dlg p{color:var(--ink)}
+  & .srow{border-bottom:1px dotted rgba(26,23,20,.55)}
+  & .slab b{font:700 16px/1.25 var(--news-serif)}
+  & .slab span{font:italic 12.5px/1.35 var(--news-serif)}
+  & .sctl select{border:1px solid var(--ink);border-radius:0;background:var(--news-clip);color:var(--ink);
+    font:600 13px var(--news-sans);letter-spacing:.08em;text-transform:uppercase}
+  & .sctl input[type=range]{accent-color:var(--ink)}
+  & .sctl input[type=checkbox]{accent-color:var(--news-red)}
+  & .mtoggle{font:italic 13px var(--news-serif)}
+  & .sfoot{font-style:italic}
+  & .sfoot kbd,& .kr kbd{border:1px solid var(--ink);border-bottom-width:3px;border-radius:2px;background:var(--bg);color:var(--ink);
+    font:600 12px var(--news-sans);font-style:normal}
+  & .zinfo{padding:15px 18px 17px;border:4px double var(--ink);background:var(--news-clip) var(--news-grain);color:var(--ink);
+    box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  & .zinfo::before{content:"Exhibit";font:600 11px/1 var(--news-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--news-red)}
+  & .zinfo>b{font:700 32px/1 var(--news-head);letter-spacing:-.01em}
+  & .zinfo .zr{font:600 12px/1 var(--news-sans);letter-spacing:.2em;text-transform:uppercase}
+  & .zinfo .zm{font:italic 13px/1.35 var(--news-serif)}
+  /* on the dark wash the card's ring keeps the bright rarity colors */
+  & .zcard{--t1:#a3abbd;--t2:#4fd18b;--t3:#4aa8ff;--t4:#b67cff;--t5:#ffc83d;--t6:#ff5fd2}
+  & .zface{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 3px var(--tc)}
+  & .zcard.t1 .zface,& .zcard.t2 .zface{box-shadow:0 26px 50px rgba(0,0,0,.55)}
+  & .zcard.t6 .zface{animation-name:news-rbz}
+  & .devp{border:1px solid var(--ink);border-radius:0;background:var(--news-clip);box-shadow:0 8px 20px rgba(26,23,20,.4)}
+  & .devp input{border-radius:0;background:var(--bg);border-color:var(--ink)}
+
+  /* ---- toasts: stop-press slips ---- */
+  & #ctoast,& #ctoast.undo,& #ctoast.warn,& #ctoast.ach{gap:11px;padding:10px 16px 10px 10px;border:1px solid var(--ink);border-top:5px solid var(--news-red);
+    border-radius:0;background:var(--news-clip);color:var(--ink);box-shadow:0 10px 24px rgba(26,23,20,.4)}
+  & #ctoast::before{content:"Stop press";align-self:flex-start;padding:3px 6px 2px;background:var(--news-red);color:#fff;
+    font:600 11px/1 var(--news-sans);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+  & #ctoast.undo{border-top-color:var(--ink)}
+  & #ctoast.undo::before{content:"Notice";background:var(--ink)}
+  & #ctoast.warn::before{content:"Bulletin"}
+  & #ctoast.ach::before{content:"Honours"}
+  & #ctoast b{font:700 17px/1.1 var(--news-head)}
+  & #ctoast.ach b{font-size:15px}
+  & #ctoast span{font:italic 13px/1.3 var(--news-serif)}
+  & #ctoast.warn b,& #ctoast.warn{color:var(--news-red)}
+  & #ctoast .btn{background:var(--ink);color:#f4efe4;border-color:var(--ink)}
+  & #ctoast .tgt{color:var(--news-red)}
+  & #ctoast .msbadge{border-radius:0;background:var(--ink);color:#f4efe4;font:600 13px/1 var(--news-sans)}
+  & #ctoast .aico{filter:grayscale(1) contrast(1.15)}
+
+  /* ---- less motion ---- */
+  &.reduce .slot.up.t6 .front,&.reduce .pc.up.t6 .front,&.reduce .mini.t6 .front,&.reduce .zcard.t6 .zface{animation:none}
+  &.reduce .slot.up.t6 .front,&.reduce .pc.up.t6 .front{box-shadow:0 0 0 3px #c1121f,0 0 0 5px var(--bg),0 0 0 7px #1a4f9c,var(--news-sh)}
+  &.reduce .mini.t6 .front{box-shadow:0 0 0 2px #c1121f,0 0 0 3px #1a4f9c}
+  &.reduce .zcard.t6 .zface{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 4px #ff5fd2}
+  @media(prefers-reduced-motion:reduce){
+    & .slot.up.t6 .front,& .pc.up.t6 .front,& .mini.t6 .front,& .zcard.t6 .zface{animation:none}
+    & .slot.up.t6 .front,& .pc.up.t6 .front{box-shadow:0 0 0 3px #c1121f,0 0 0 5px var(--bg),0 0 0 7px #1a4f9c,var(--news-sh)}
+    & .mini.t6 .front{box-shadow:0 0 0 2px #c1121f,0 0 0 3px #1a4f9c}
+    & .zcard.t6 .zface{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 4px #ff5fd2}
+  }
+
+  /* ---- a narrow window: no ears ---- */
+  /* the front page fits one screen: the photograph gives way to the masthead on a short window */
+  @media(min-width:601px){
+    & .pack{width:auto;height:clamp(240px,100vh - 580px,417px)}
+  }
+  @media(max-width:900px){
+    &:is(:has(#stage>.packwrap),:has(#stage>.center)) .news-ear{display:none}
+    &:is(:has(#stage>.packwrap),:has(#stage>.center)) .news-mid{grid-column:1/-1}
+    & .brand::after{display:none}
+  }
+  /* ---- a phone: the title moves into the header row, and the page stays one screen tall ---- */
+  @media(max-width:600px){
+    & .lk-news-mast{display:none}
+    & .top{display:flex;gap:6px;padding:8px 0 6px}
+    & .brand{margin-right:auto;font-size:0;letter-spacing:0;gap:0;overflow:visible}
+    & .brand .lg{display:none}
+    & .brand::after{content:"The Daily Pull";display:block;max-width:92px;white-space:normal;color:var(--ink);
+      font:900 21px/.88 var(--news-mast);font-synthesis:none;font-style:normal}
+    & .tabs button{min-height:40px;padding:6px 9px;font-size:12.5px;letter-spacing:.12em;text-indent:.12em}
+    & .iconbtn{width:40px;height:40px}
+    & .controls{gap:4px;padding:3px 0 5px}
+    & .games::before{display:none}
+    & .gchip{min-height:40px;padding:4px 9px;font-size:14.5px}
+    & .gchip:first-child{border-left:0}
+    & .setbtn{min-height:38px;padding:4px 2px;font-size:16px}
+    & .lk-news-head{gap:2px;padding:7px 0 0}
+    & .news-kick,& .news-deck{display:none}
+    & .news-hl{font-size:20px;line-height:1.04}
+    & .lk-news-head.news-sec{padding:8px 0 0}
+    & .news-sec .news-hl{gap:10px;font-size:22px}
+    & .news-sec .news-deck{display:block;font-size:13px}
+    & .lk-news-head.news-run{padding:6px 0}
+    & .news-run .news-hl,& .news-xtra .news-hl{font-size:19px}
+    &:has(#stage>.grid) .lk-news-head{display:none}
+    & .pack{height:clamp(190px,100vh - 440px,520px)}
+    & .pack{height:clamp(190px,100dvh - 440px,520px)}
+    & .packbox::before,& .packbox::after{inset:-8px -30px 0}
+    & .packwrap>p.hint:first-of-type::before,& .packwrap>p.hint:first-of-type::after{content:none}
+    & .grid:not(.stack)::before{content:"";inset:2px -8px -4px;padding:0}
+    & .grid.godpack:not(.stack)::before{content:""}
+    & .kpis{grid-template-columns:1fr 1fr;row-gap:14px}
+    & .kpi{padding:0 12px}
+    & .kpi:nth-child(odd){border-left:0;padding-left:2px}
+    & .kpi b{font-size:48px}
+    & #money .mtop b{font-size:44px}
+    & .mtop b{font-size:28px}
+    & .mi{padding:1px 10px 2px}
+    & .bfilt input[type=search],& .bfilt select,& .sctl select{font-size:16px}
+    & .bestever b{font-size:26px}
+    & .zinfo>b{font-size:26px}
+    & #ctoast::before{display:none}
+  }
+}

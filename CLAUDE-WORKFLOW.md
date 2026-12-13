@@ -56,6 +56,7 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
   - Mid-animation shots have a looser threshold. The two mid-tear close-ups (`01c`, `01d`) aren't compared.
 - **The dev panel** (open the file with `#dev` at the end of the address) forces a god pack, sets the wallet or date, fixes the seed and loads test sets: the quick way to see a rare state by hand.
 - **The visual lab** shows one state without a test run: `py tests/lab.py rarities | zoom 6 | pack mtg | open10-live | podium | binder | stats` (add `--phone`). It writes `tests/shots/lab_*.png`.
+- **The look lab** shows one look's screens: `py tests/looks.py zine pack cards stats` (`--phone`, `--all`; `--sheet` for every look side by side). It writes `tests/shots/looks/<look>/`.
 
 **Writing tests** (helpers in `tests/helpers.py`):
 - **Where tests live:** `tests/scenarios/<feature>.py`, found automatically. A new feature gets its own file; nothing to register.

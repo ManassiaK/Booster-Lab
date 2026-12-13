@@ -7,6 +7,7 @@
    - panel(where, {order, html(...args)}) adds a block to a screen, and panels(where, ...args) draws them, by order.
    - shortcut(key, label, run) adds a keyboard shortcut (one key, lower case); run() returns false when it doesn't apply.
    - achievement({id, g, icon, name, desc, test(X)}) adds a badge; achievements.js checks it and lists it.
+   - look({id, name, bar, on(), off()}) adds a look: the whole interface in another style (looks.js).
    The events, the panel slots and their arguments are listed in DEV-GUIDE section 4. */
 const HOOKS={};
 const on=(name,fn)=>{(HOOKS[name]||(HOOKS[name]=[])).push(fn)};
@@ -23,6 +24,8 @@ const KEYS=[];
 const shortcut=(key,label,run)=>KEYS.push({key,label,run});   /* run by shortcuts.js, which also lists them (?) */
 const ACHS=[];
 const achievement=a=>ACHS.push(a);   /* checked and shown by achievements.js */
+const LOOKS=[];
+const look=l=>LOOKS.push(l);   /* applied and listed by looks.js */
 /* Test hook: a feature adds its own functions to window.__bps with expose({name}) (events.js builds __bps) */
 const TEST={};
 const expose=o=>Object.assign(TEST,o);

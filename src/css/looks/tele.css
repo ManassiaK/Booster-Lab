@@ -1,0 +1,369 @@
+/* look: Teletext (looks.js). Every rule sits under body[data-look=tele].
+   The app as page 100 of a 1980s television text service: black, the eight teletext colours and nothing between them,
+   one monospaced face, block mosaics for rules and frames, double-height headings (scaleY(2), the authentic way), and
+   the four Fastext colour keys along the bottom of the screen: red Open, green Binder, yellow Stats, cyan settings and
+   sound. tele.js writes the header row with its clock, and snaps the current game's colour to the nearest teletext
+   colour: --tele-g (the title band, the mat's border) with --tele-gt for the text on it. */
+@keyframes tele-rb{
+  0%{box-shadow:0 0 0 3px #f00,0 0 0 6px #ff0}
+  20%{box-shadow:0 0 0 3px #ff0,0 0 0 6px #0f0}
+  40%{box-shadow:0 0 0 3px #0f0,0 0 0 6px #0ff}
+  60%{box-shadow:0 0 0 3px #0ff,0 0 0 6px #f0f}
+  80%,100%{box-shadow:0 0 0 3px #f0f,0 0 0 6px #f00}
+}
+@keyframes tele-ring{0%,100%{box-shadow:0 0 0 3px #ff0}50%{box-shadow:0 0 0 3px #ff0,0 0 0 7px #fff}}
+@keyframes tele-march{to{background-position:16px 0}}
+html:has(body[data-look=tele]){background:#000;color-scheme:dark;scrollbar-color:#0ff #000}
+body[data-look=tele]{
+  --bg:#000;--panel:#000;--panel2:#00f;--ink:#fff;--dim:#0ff;--line:#00f;--acc:#ff0;
+  --t1:#fff;--t2:#0f0;--t3:#0ff;--t4:#f0f;--t5:#ff0;--t6:#f00;
+  --tele-g:#00f;--tele-gt:#ff0;
+  --tele-f:"Cascadia Mono",Consolas,"Lucida Console",Menlo,"Courier New",monospace;
+  --tele-dots:"........................................................................................";
+  /* a row of separated mosaic blocks, and a two-row checker of them */
+  --tele-rule:repeating-linear-gradient(90deg,#00f 0 10px,transparent 10px 14px);
+  --tele-chk:repeating-conic-gradient(var(--tele-gt) 0 25%,transparent 0 50%);
+  background:#000;color:#fff;font:700 15px/1.3 var(--tele-f);letter-spacing:0;
+  & ::selection{background:#ff0;color:#000}
+  & button:focus-visible,& .slot:focus-visible,& .pack:focus-visible,& summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  & input:focus-visible,& select:focus-visible{outline:3px solid #ff0;outline-offset:1px}
+  & .app{padding-bottom:76px}
+  & .dim{color:#0ff}
+  & .hint{color:#0ff}
+  & .err{color:#fff;background:#f00;padding:4px 1ch}
+  & .foot{color:#0f0;font-size:12px;line-height:1.4;padding-top:30px}
+
+  /* ---- the header: the page row (tele.js), then the service title, double height on a band ---- */
+  /* a picture tube's scanlines, faint, over the whole page */
+  &::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
+  & .top{gap:0;padding:6px 0 0}
+  & .lk-tele-hdr{order:-1;flex:0 0 100%;display:flex;justify-content:space-between;gap:1ch;white-space:nowrap;overflow:hidden;
+    font-size:17px;line-height:1.3;color:#fff}
+  & .lk-tele-hdr>*{font-style:normal;font-weight:700}
+  & .lk-tele-hdr i{color:#ff0}
+  & .brand{flex:0 0 100%;margin:0 0 29px;gap:0;height:29px;justify-content:center;background:var(--tele-g);color:var(--tele-gt);
+    font:700 25px/29px var(--tele-f);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;white-space:nowrap;
+    transform:scaleY(2);transform-origin:0 0}
+  & .brand .lg{display:none}
+  & .brand::before,& .brand::after{content:"";flex:1;align-self:stretch;margin:5px 3ch;background:var(--tele-chk) 0 0/19px 9.5px}
+
+  /* ---- Fastext: the four colour keys along the bottom of the screen ---- */
+  & .tabs{position:fixed;z-index:30;left:0;bottom:0;width:75%;background:#000;border:0;border-radius:0;padding:0}
+  & .tabs button{flex:1;min-height:48px;padding:0 4px env(safe-area-inset-bottom);border-radius:0;border-top:6px solid var(--k);
+    background:#000;color:var(--k);font-size:17px;text-transform:uppercase}
+  & .tabs [data-tab=open]{--k:#f00}
+  & .tabs [data-tab=binder]{--k:#0f0}
+  & .tabs [data-tab=stats]{--k:#ff0}
+  & .tabs button:hover{background:#00f;color:#fff}
+  & .tabs button.on{background:var(--k);color:#000}
+  & .iconbtn{position:fixed;z-index:30;bottom:0;width:12.5%;height:auto;min-height:48px;padding:0 0 env(safe-area-inset-bottom);
+    border:0;border-top:6px solid #0ff;border-radius:0;background:#000;color:#0ff}
+  & .iconbtn:hover{background:#0ff;color:#000}
+  & #setsbtn{left:75%}
+  & #mute{left:87.5%}
+  /* the shake moves .app, which would carry the fixed keys with it: shake the stage instead */
+  &.shake .app{animation:none}
+  &.shake #stage{animation:shake .55s}
+  &.reduce.shake #stage{animation:none}
+  /* the pile of cards sizes itself to the room under it: keep the colour keys' height free there */
+  &:has(#stage>.grid.stack) #stage{padding-bottom:56px}
+  & .devp{bottom:60px;border:2px solid #fff;border-radius:0;box-shadow:none}
+
+  /* ---- the index: each game is a page ---- */
+  & .controls{align-items:flex-start;gap:6px 3ch;padding:8px 0 4px}
+  /* a row of mosaic blocks closes the index, on every page but the dealt cards (which want the height) */
+  &:not(:has(#stage>.grid)) .controls{padding-bottom:18px;background:var(--tele-rule) 0 100%/100% 8px no-repeat}
+  & .games{display:grid;grid-template-columns:repeat(3,auto);gap:0 3ch;counter-reset:telepg 100}
+  & .gchip{counter-increment:telepg;align-items:baseline;gap:0;width:21ch;min-height:27px;padding:2px 1ch;border:0;border-radius:0;
+    background:none;color:#fff;font-size:16px;font-weight:700;text-transform:uppercase;white-space:nowrap}
+  & .gchip i{flex:none;align-self:center;width:1ch;height:.75em;margin-right:1ch;border-radius:0;background:var(--tele-c,#fff)}
+  & .gchip::before{content:var(--tele-dots);order:2;flex:1;overflow:hidden;color:#0ff}
+  & .gchip::after{content:counter(telepg);order:3;color:#ff0}
+  & .gchip:hover{color:#ff0}
+  & .gchip.on{background:#0ff;color:#000}
+  & .gchip.on::before,& .gchip.on::after{color:#000}
+  & .gchip.on i{background:#000}
+  & .setbtn{gap:1ch;min-height:27px;padding:2px 1ch;border:0;border-radius:0;background:none;color:#ff0;font-size:16px;
+    text-transform:uppercase}
+  & .setbtn span{color:#fff;font-size:16px}
+  & .setbtn span:first-child::after{content:">"}
+  & .setbtn span:last-child{color:#0ff}
+  & .setbtn:not(:disabled):hover{background:#ff0;color:#000}
+  & .setbtn:not(:disabled):hover span{color:#000}
+
+  /* ---- buttons: flat colour bands, inverse video on hover ---- */
+  & .btn{--k:#0ff;min-height:40px;padding:6px 2ch;border:2px solid var(--k);border-radius:0;background:var(--k);color:#000;
+    font-weight:700;text-transform:uppercase}
+  & .btn:hover{background:#000;color:var(--k);border-color:var(--k)}
+  & .btn.primary{--k:#ff0;color:#000}
+  & .btn.primary:hover{color:#ff0}
+  & .btn.danger{--k:#f00;margin-top:0;padding-top:6px;color:#fff}
+  & .btn.danger:hover{background:#fff;color:#f00;border-color:#fff}
+  & .btn:disabled,& .btn:disabled:hover{background:#000;color:#0ff;border-style:dotted;opacity:.6}
+  & .boxbtn span{font-weight:700;opacity:1}
+  & .zbtns .btn.on{--k:#ff0;background:#000;color:#ff0}
+  & .linkbtn{color:#0ff}
+  & .seg{gap:0;padding:0;border:0;border-radius:0;background:none}
+  & .seg button{min-height:36px;margin-left:-2px;padding:4px 1.5ch;border:2px solid #0ff;border-radius:0;color:#0ff;
+    font-weight:700;text-transform:uppercase}
+  & .seg button:first-child{margin-left:0}
+  & .seg button:hover{color:#fff}
+  & .seg button.on{background:#0ff;color:#000}
+  & .ptypes button span{font-weight:700;opacity:1}
+
+  /* ---- the pack screen ---- */
+  & .packbox::before,& .packbox::after{content:"";position:absolute;top:calc(50% - 46px);width:140px;height:80px;pointer-events:none;
+    --c:var(--tele-g);
+    background:repeating-linear-gradient(90deg,transparent 0 12px,#000 12px 16px),repeating-linear-gradient(0deg,transparent 0 12px,#000 12px 16px),
+      linear-gradient(90deg,var(--c) 0 16px,transparent 16px) 0 0/48px 80px,
+      linear-gradient(90deg,transparent 0 16px,var(--c) 16px 32px,transparent 32px) 0 16px/48px 48px repeat-x,
+      linear-gradient(90deg,transparent 0 32px,var(--c) 32px) 0 32px/48px 16px repeat-x}
+  & .packbox::before{right:calc(100% + 64px)}
+  & .packbox::after{left:calc(100% + 64px);transform:scaleX(-1)}
+  & .chasepick{min-height:36px;padding:4px 1ch;border:0;border-radius:0;color:#f0f;text-transform:uppercase}
+  & .chasepick:hover{background:#f0f;color:#000;border:0}
+  & .chase{border:2px solid #ff0;border-radius:0;background:#000;box-shadow:none}
+  & .chase.got{border:6px double #ff0;background:#000}
+  & .chase .clab,& .chase .cgot{color:#ff0}
+  & .chase .dim{color:#0ff}
+  & .wallet{color:#0ff}
+  & .wallet b{color:#fff}
+  & .wallet.low b{color:#ff0}
+  & .wallet.empty,& .wallet.empty b{color:#f00}
+  & .notice{border:2px solid #ff0;border-radius:0;background:#000;color:#ff0}
+  & .spin{width:64px;height:12px;border:0;border-radius:0;background:repeating-linear-gradient(90deg,#0ff 0 12px,#000 12px 16px);
+    animation:tele-march .8s steps(4) infinite}
+  &.reduce .spin{animation:none}
+
+  /* ---- dealt cards: a black mat inside a mosaic border, hard rings in the rarity's colour ---- */
+  & .grid::before{border-radius:0;box-shadow:none;--c:var(--tele-g);
+    background:repeating-linear-gradient(90deg,var(--c) 0 12px,#000 12px 16px) 0 0/100% 8px no-repeat,
+      repeating-linear-gradient(90deg,var(--c) 0 12px,#000 12px 16px) 0 100%/100% 8px no-repeat,
+      repeating-linear-gradient(0deg,var(--c) 0 8px,#000 8px 12px) 0 0/12px 100% no-repeat,
+      repeating-linear-gradient(0deg,var(--c) 0 8px,#000 8px 12px) 100% 0/12px 100% no-repeat,#000}
+  & .grid.godpack::before{--c:#ff0}
+  & .grid.godpack::after{opacity:.2;background:repeating-conic-gradient(#ff0 0 4deg,transparent 4deg 18deg)}
+  & .godban{border-radius:0;background:#ff0;color:#000;box-shadow:none;text-transform:uppercase}
+  & .grid.godpack .slot[data-state=down] .back{box-shadow:0 0 0 3px #ff0}
+  & .slot.up:is(.t3,.t4,.t5) .front,& .pc.up:is(.t3,.t4,.t5) .front{box-shadow:0 0 0 3px var(--tc)}
+  & .mini:is(.t3,.t4,.t5) .front{box-shadow:0 0 0 2px var(--tc)}
+  & .slot.up.t6 .front,& .mini.t6 .front,& .pc.up.t6 .front,& .zcard.t6 .zface{animation:tele-rb 3s steps(1) infinite}
+  &.reduce :is(.slot.up.t6 .front,.mini.t6 .front,.pc.up.t6 .front,.zcard.t6 .zface){animation:none;box-shadow:0 0 0 3px #f00,0 0 0 6px #ff0}
+  & .slot.charging .back{box-shadow:inset 0 0 0 5px #0c0e16,0 0 0 4px var(--tc)}
+  &.realback .slot.charging .back{box-shadow:0 0 0 4px var(--tc)}
+  & .slot.chasehit .inner,& .mini.chasehit .inner,& .th.chasehit .tf{box-shadow:0 0 0 3px #ff0}
+  & .slot.chasehit .inner,& .mini.chasehit .inner{animation:tele-ring 1.1s steps(1) 3}
+  & .tag{font-weight:700;letter-spacing:0;text-transform:uppercase}
+  & .slot:is(.t4,.t5,.t6) .tag{letter-spacing:0;text-shadow:none;background:var(--tc);color:#000}
+  & .slot.t6 .tag{color:#ff0}
+  & .newb{padding:2px 4px;border-radius:0;background:#fff;color:#000;box-shadow:none;outline:2px solid #000;
+    font:700 11px/1 var(--tele-f)}
+  & .mini .newb{font-size:11px;padding:1px 3px}
+  & .stkdots i{width:12px;height:9px;border-radius:0;background:#00f}
+  & .stkdots i.on{background:var(--tc,#fff);box-shadow:none}
+  & .stkdots i.cur{outline:2px solid #fff;outline-offset:2px}
+
+  /* ---- the pack summary, Open 10 ---- */
+  & .sum{padding:22px 0 8px;border:0;border-radius:0;background:var(--tele-rule) 0 0/100% 8px no-repeat}
+  & .sum h3{color:#0ff}
+  & .sum p{color:#fff}
+  & .sum p b{color:#ff0}
+  & .tf{box-shadow:0 0 0 2px var(--tc)}
+  & .bulkbar{border:0;border-radius:0;background:var(--tele-rule) 0 100%/100% 8px no-repeat #000;padding-bottom:18px;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  & .bulkbar h2{color:#ff0;text-transform:uppercase}
+  & .bulkbar p{color:#fff}
+  & .bulkhead h2{color:#0ff}
+  & .bulkhead p{color:#fff}
+  & .bulkhead p b{color:#ff0}
+  & .chip{padding:0;border:0;border-radius:0;background:none;font-size:14px;font-weight:700;text-transform:uppercase}
+  & .chip::before{content:"";display:inline-block;width:1ch;height:.7em;margin-right:.6ch;background:var(--tc)}
+  & .chip.godchip{padding:0 1ch;background:#ff0;color:#000}
+  & .chip.godchip::before{display:none}
+  & .brow{padding:0 0 12px;border:0;border-radius:0;background:none}
+  & .bhd{min-height:24px}
+  & .bn{padding:1px 1ch;background:#00f;color:#ff0;font-size:14px;text-transform:uppercase}
+  & .rsum{color:#fff;font-size:13px}
+  & .brows.live .brow.cur .bn{background:#ff0;color:#000}
+  & .brows .brow.god{border:0!important;box-shadow:none}
+  & .brow.god .bn{background:#ff0;color:#000}
+  & .godtag{border-radius:0;background:#000;color:#ff0}
+  & .pc.p1::before{display:none}
+  & .pl span{color:#fff}
+  & .crown{border-radius:0;background:#ff0;color:#000;font:700 12px/1 var(--tele-f)}
+  & .bf{box-shadow:0 0 0 3px var(--tc)}
+  & .shardnote,& .shardline b{color:#f0f}
+
+  /* ---- double-height headings ---- */
+  & :is(.bt h2,.bulkhead h2,.sum h3,.stats h3,.mtop b,.pkh h2,.dlg h3){display:block;margin:0 0 1.15em;font-size:19px;
+    line-height:1.15;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transform:scaleY(2);transform-origin:0 0}
+
+  /* ---- the Binder: page 200 ---- */
+  & .bt h2{color:#ff0}
+  & .bt p{color:#fff}
+  & .bt p b{color:#ff0}
+  & .bar,& .sbar{height:12px;border-radius:0;background:repeating-linear-gradient(90deg,#00f 0 8px,#000 8px 11px)}
+  & .bar i,& .sbar i{border-radius:0;background:repeating-linear-gradient(90deg,#0f0 0 8px,#000 8px 11px)}
+  & .sbar{height:8px}
+  & .msline b{color:#fff}
+  & .bfilt input[type=search],& .bfilt select,& .sctl select,& #pkq,& .pin input,& .devp input{border:2px solid #0ff;border-radius:0;
+    background:#000;color:#fff;font:700 16px var(--tele-f)}
+  & .bfilt input[type=search]::placeholder,& #pkq::placeholder{color:#0ff;opacity:1}
+  & .bdup{color:#0ff}
+  & input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid #0ff;
+    border-radius:0;background:#000;cursor:pointer}
+  & input[type=checkbox]:checked{border-color:#ff0;background:#ff0;box-shadow:inset 0 0 0 4px #000}
+  & input[type=range]{accent-color:#ff0}
+  & .bface{box-shadow:0 0 0 2px var(--tc)}
+  & .bc.miss{gap:3px;border:0;border-radius:0;color:#fff;
+    background:linear-gradient(#000,#000) 50% 0/4px 100% no-repeat,linear-gradient(#000,#000) 0 33.3%/100% 4px no-repeat,
+      linear-gradient(#000,#000) 0 66.6%/100% 4px no-repeat,#00f}
+  & .bc.miss[data-k]:hover{outline:3px solid #ff0;outline-offset:-3px}
+  & .mn{padding:1px 4px;background:#000;color:#ff0;font-size:13px}
+  & .mr{padding:0 3px;background:#000;color:#fff;font-size:11px;text-transform:uppercase}
+  & .cnt{border-radius:0;background:#fff;color:#000;outline:2px solid #000;font:700 11px/1 var(--tele-f)}
+  & .bc.chased{outline:3px solid #ff0;border-radius:0}
+  & .bc.chased::after{border-radius:0;box-shadow:none}
+  & .btip{color:#0ff}
+
+  /* ---- Stats: the results page. Rows with dotted leaders, figures in yellow ---- */
+  & .stats{max-width:920px}
+  & .kpis{display:grid;grid-template-columns:1fr 1fr;gap:2px 4ch;padding-top:6px}
+  & .kpi{display:flex;align-items:baseline;gap:1ch;padding:0;border:0;border-radius:0;background:none}
+  & .kpi span{order:1;color:#fff;font-size:16px;text-transform:uppercase;white-space:nowrap}
+  & .kpi::before{content:var(--tele-dots);order:2;flex:1;overflow:hidden;color:#0ff}
+  & .kpi b{order:3;color:#ff0;font-size:16px;line-height:1.3}
+  & .money,& .bestever{margin-top:26px;padding:22px 0 0;border:0;border-radius:0;background:var(--tele-rule) 0 0/100% 8px no-repeat}
+  & .mtop{align-items:flex-start}
+  & .mtop b{color:#0ff;margin-right:0}
+  & .mtop #spent{color:#ff0}
+  & .mtop span,& .mtop p{color:#0f0;font-size:13px}
+  & .mgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 4ch;margin-top:6px}
+  & .mi{display:grid;grid-template-columns:auto 1fr auto;gap:0 1ch;align-items:baseline;padding:0;border:0;border-radius:0}
+  & .mi::before{content:var(--tele-dots);grid-area:1/2;overflow:hidden;white-space:nowrap;color:#0ff}
+  & .mi span{grid-area:1/1;color:#fff;font-size:15px;text-transform:uppercase}
+  & .mi b{grid-area:1/3;color:#ff0;font-size:15px}
+  & .mi em{grid-area:2/1/3/4;color:#0f0;font-size:13px}
+  & .luckmi .lbar{grid-area:2/1/3/4}
+  & .luckmi em{grid-area:3/1/4/4}
+  & summary{color:#0ff}
+  & summary:hover{color:#fff}
+  & .prices summary,& .achd summary{color:#0ff;font-size:14px;text-transform:uppercase}
+  & .pgrid label{color:#0ff}
+  & .pin{color:#fff}
+  & .shead{padding:2px 1ch;border:0;background:#00f;color:#fff;font-size:13px;text-transform:uppercase}
+  & .setr{border:0}
+  & .setr>summary{padding:6px 1ch;border-radius:0;color:#fff}
+  & .setr>summary:hover,& .setr[open]>summary{background:#00f}
+  & .setr>summary .n{color:#ff0}
+  & .setr .sn em{color:#0f0}
+  & .setr.cur .sn em{color:#ff0}
+  & .sown{color:#fff}
+  & .sh span{color:#0ff}
+  & .lbar{height:14px;margin:8px 0 6px;border-radius:0;
+    background:repeating-linear-gradient(90deg,transparent 0 9px,#000 9px 12px),linear-gradient(90deg,#f00 0 33.4%,#fff 33.4% 66.6%,#0f0 66.6%)}
+  & .lbar i{width:10px;height:28px;margin-left:-5px;border-radius:0;background:#f0f;box-shadow:none;outline:3px solid #000}
+  & .bestever{align-items:center}
+  & .bestever p{color:#0ff}
+  & .bestever b{font-size:19px;text-transform:uppercase}
+  & .at{padding:4px 0;border:0;border-radius:0;background:none}
+  & .at b{font-size:14px;text-transform:uppercase}
+  & .at em{color:#0ff;font-size:12px}
+  & .at.on b{color:#ff0}
+  & .at.on em{color:#fff}
+  & .ag{color:#fff;background:#00f;padding:1px 1ch;font-size:13px}
+  /* the rule above these headings is drawn on the heading, so it is stretched with it: 4px shows as 8px */
+  & .stats h3{margin:40px 0 calc(1.15em + 12px);padding-top:12px;color:#0ff;background:var(--tele-rule) 0 0/100% 4px no-repeat;
+    overflow:visible}
+  & .stats>p{color:#fff}
+  & .odds th{border:0;background:#00f;color:#fff;text-transform:uppercase}
+  & .odds td{border-bottom:2px dotted #00f}
+  & .odds td.n{color:#ff0}
+  & .bars i{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,var(--tc) 0 6px,#000 6px 8px)}
+  & .bars i.e{opacity:1;background:repeating-linear-gradient(90deg,var(--tc) 0 2px,#000 2px 8px)}
+  & .legend{color:#0ff}
+  & .legend span::before{width:24px;height:8px;border-radius:0;background:repeating-linear-gradient(90deg,#fff 0 6px,#000 6px 8px)}
+  & .legend span.e::before{opacity:1;background:repeating-linear-gradient(90deg,#fff 0 2px,#000 2px 8px)}
+  & .danger:not(.btn){border-top:4px dotted #f00}
+  & .danger.soft:not(.btn){border-top:0}
+  & .danger:not(.btn,.soft) .btn{--k:#f00;color:#fff}
+  & .danger:not(.btn,.soft) .btn:hover{background:#fff;color:#f00;border-color:#fff}
+  & .bkdue{color:#ff0}
+  & .bkdue b{color:#fff}
+
+  /* ---- sub-pages: the zoom, the set list, Settings, the shortcuts, the confirm box ---- */
+  & .modal{background:rgba(0,0,0,.86);-webkit-backdrop-filter:none;backdrop-filter:none}
+  & .zface{box-shadow:0 0 0 4px var(--tc)}
+  & .zinfo b{color:#ff0;font-size:24px;text-transform:uppercase}
+  & .zinfo .zm,& .zinfo .zo{color:#0ff}
+  & .zinfo .zo{color:#fff}
+  & .pk,& .dlg{border:2px solid #fff;border-radius:0;background:#000}
+  & .pkh{padding:8px 8px 8px 2ch;background:#00f}
+  & .pkh h2{color:#ff0;margin-bottom:1.15em}
+  & .pkh h2::before{content:"P110 ";color:#fff}
+  & #settings .pkh h2::before{content:"P190 "}
+  & .keys .pkh h2::before{content:"P199 "}
+  & .x{flex:none;width:44px;height:44px;border-radius:0;color:#fff;font-family:var(--tele-f)}
+  & .x:hover{background:#fff;color:#00f}
+  & #pkq{margin:12px 2ch 10px}
+  & .pki{border-radius:0}
+  & .pki:hover,& .pki.on{background:#00f}
+  & .pkn{font-weight:700;text-transform:uppercase}
+  & .pki.on .pkn{color:#ff0}
+  & .pkm{color:#0ff}
+  & .pks{margin-top:14px;padding:1px 1ch;background:#00f;color:#fff;font-size:13px}
+  & .pkfav{border-radius:0;color:#0ff}
+  & .pkfav:hover{background:#00f}
+  & .pkfav.on{color:#ff0}
+  & .pkpct{color:#ff0}
+  & .slist{padding-top:10px}
+  & .srow{border-bottom:2px dotted #00f}
+  & .slab b{text-transform:uppercase}
+  & .slab span{color:#0ff}
+  & .sfoot{padding-top:10px;color:#0ff}
+  & kbd,& .kr kbd,& .sfoot kbd{border:0;border-radius:0;background:#fff;color:#000;font:700 13px var(--tele-f)}
+  & .dlg{padding:20px 2ch;border:6px double #fff}
+  & .dlg h3{color:#ff0}
+  & .dlg p{color:#fff}
+
+  /* ---- newsflash: the toasts ---- */
+  & #ctoast{border:6px double #fff;border-radius:0;background:#000;color:#fff;box-shadow:none}
+  & #ctoast b{color:#ff0;text-transform:uppercase}
+  & #ctoast.undo{border:6px double #0ff;background:#000;color:#fff}
+  & #ctoast .btn{--k:#ff0;border:2px solid #ff0;background:#ff0;color:#000}
+  & #ctoast.warn{border-color:#fff;background:#f00;color:#fff}
+  & #ctoast.ach{border-color:#f0f;border-radius:0;background:#000;color:#fff}
+  & #ctoast .msbadge{border-radius:0;background:#ff0;color:#000;font:700 13px/1 var(--tele-f)}
+  & .mscomplete{border-radius:0;background:#ff0;color:#000}
+  & .msfoil,& .pkpct.done{color:#ff0!important}
+
+  /* ---- phones: the header shrinks to two short rows; the colour keys stay at the bottom ---- */
+  @media(max-width:600px){
+    font-size:14px;
+    & .app{padding-bottom:62px}
+    &:has(#stage>.grid.stack) #stage{padding-bottom:0}
+    &:not(:has(#stage>.grid)) .controls{padding-bottom:12px;background-size:100% 6px}
+    & .top{flex-wrap:wrap;gap:0;padding:4px 0 0}
+    & .lk-tele-hdr{font-size:14px;line-height:1.4}
+    & .brand{height:19px;margin-bottom:21px;font:700 15px/19px var(--tele-f);letter-spacing:.25em;text-indent:.25em}
+    & .brand::before,& .brand::after{margin:3px 2ch;background-size:16px 8px}
+    & .tabs button{min-height:46px;padding:0 2px env(safe-area-inset-bottom);font-size:15px}
+    & .iconbtn{width:12.5%;height:auto;min-height:46px}
+    & .controls{gap:4px;padding:4px 0 2px}
+    & .games{display:flex;gap:0;width:100%}
+    & .gchip{flex:1 0 auto;justify-content:center;width:auto;min-height:40px;padding:6px 8px;font-size:13px}
+    & .gchip i,& .gchip::before,& .gchip::after{display:none}
+    & .setbtn{width:100%;margin-left:0;min-height:40px;padding:4px 1ch;font-size:15px}
+    & .pack{height:clamp(190px,100vh - 432px,520px)}
+    & .pack{height:clamp(190px,100dvh - 432px,520px)}
+    & .packbox::before,& .packbox::after{display:none}
+    & .btn{padding:6px 1.2ch}
+    & .kpis{grid-template-columns:1fr}
+    & .mgrid{grid-template-columns:1fr}
+    & :is(.bt h2,.bulkhead h2,.sum h3,.stats h3,.mtop b,.pkh h2,.dlg h3){font-size:17px}
+    & .bulkhead h2{transform-origin:50% 0}
+    & .seg button{padding:4px 1ch}
+  }
+}

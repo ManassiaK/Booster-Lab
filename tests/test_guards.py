@@ -15,6 +15,9 @@
    string literal (an inline icon) is allowed.
 10. Every data-act="x" in the markup has a handler (in ACT or an act({...}) call), and every handler is used.
 11. Game names ('chaos', 'ygo'...) appear only in src/js/games/: the rest of the code reads the game's descriptor.
+12. A look's CSS (src/css/looks/<id>.css) can't leak into the Classic page or another look: everything in it sits inside
+    body[data-look=<id>]{...}, each nested selector starting with &; outside that only its own @keyframes and @property
+    (named <id>-...) and html:has(body[data-look=<id>]). Its src/js/looks/<id>.js registers that id.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -108,6 +111,42 @@ def object_keys(text, i):
         j += 1
     return keys
 
+def look_leaks(lid, text):
+    """What in a look's CSS could reach beyond the look (check 12): a list of messages."""
+    text = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), text, flags=re.S)
+    text = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', lambda m: '"' + ' ' * (len(m.group(0)) - 2) + '"', text)   # strings may hold braces
+    out = []; body = f'body[data-look={lid}]'
+    def parts(sel):   # split on the commas that are not inside brackets
+        d = 0; cur = ''; res = []
+        for c in sel:
+            if c in '([': d += 1
+            elif c in ')]': d -= 1
+            if c == ',' and d == 0: res.append(cur.strip()); cur = ''
+            else: cur += c
+        return res + [cur.strip()]
+    def walk(i, depth, amp):
+        """Reads from i to the end of the block it is in; returns the index after its closing brace."""
+        start = i
+        while i < len(text):
+            c = text[i]
+            if c == ';': start = i + 1
+            elif c == '}': return i + 1
+            elif c == '{':
+                pre = ' '.join(text[start:i].split()); ln = text.count('\n', 0, i) + 1; inner = amp
+                if depth == 0:
+                    inner = pre == body
+                    if not (inner or pre == f'html:has({body})' or re.fullmatch(rf'@keyframes {lid}-[\w-]+|@property --{lid}-[\w-]+', pre)):
+                        out.append(f'line {ln}: "{pre[:60]}" is outside {body} (allowed at the top: that block, html:has({body}), '
+                                   f'@keyframes {lid}-..., @property --{lid}-...)')
+                elif amp and not pre.startswith('@'):
+                    for sel in parts(pre):
+                        if not sel.startswith('&'): out.append(f'line {ln}: the nested selector "{sel[:60]}" must start with &')
+                i = walk(i + 1, depth + 1, inner); start = i; continue
+            i += 1
+        return i
+    walk(0, 0, False)
+    return out
+
 def main():
     # names relative to src/js or src/css: 'state.js', 'games/pkmn.js'
     js = {p.relative_to(SRC / 'js').as_posix(): p.read_text(encoding='utf-8') for p in sorted((SRC / 'js').rglob('*.js'))}
@@ -192,6 +231,15 @@ def main():
         if name.startswith('games/'): continue
         for m in re.finditer(r'\.g-(?:' + '|'.join(GAME_IDS) + r')\b|data-game=', text):
             fail(f'src/css/{name}:{text.count(chr(10), 0, m.start()) + 1}: {m.group(0)} outside games/: move the rule to src/css/games/')
+
+    # 12. looks can't leak, and each has its two files
+    looks = sorted(n[6:-4] for n in css if n.startswith('looks/'))
+    for lid in looks:
+        for msg in look_leaks(lid, css[f'looks/{lid}.css']): fail(f'src/css/looks/{lid}.css: {msg}')
+        if not re.search(r"\blook\(\{id:'" + re.escape(lid) + "'", js.get(f'looks/{lid}.js', '')):
+            fail(f"src/js/looks/{lid}.js must register the look: look({{id:'{lid}',name:...,bar:...}})")
+    for name in js:
+        if name.startswith('looks/') and name[6:-3] not in looks: fail(f'src/js/{name} has no src/css/looks/{name[6:-3]}.css')
 
     # 7. size budget
     kb = HTML.stat().st_size / 1024

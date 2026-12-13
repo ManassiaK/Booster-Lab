@@ -1,0 +1,591 @@
+/* look: The Counter (looks.js). Every rule sits under body[data-look=shop].
+   A card shop's counter at closing time, and every part is an object from it: a walnut counter under a lamp, label-maker
+   tape for headings, manila divider tabs, kraft price tags for the games, a chalkboard for the set, cash-register keys
+   for buttons, a felt playmat under the pack and the cards (tinted by the game), a thermal receipt for the pack summary
+   and the whole Stats page (with a loyalty punch card for the achievements), a ring binder with pocket pages for the
+   Binder, and a clipboard, a sticky note and paper slips for the dialogs and toasts.
+   Paper objects set --ink, --dim, --line, --panel, --acc and --t1..--t6 again for dark print on white. */
+html:has(body[data-look=shop]){color-scheme:dark;scrollbar-color:#6a4e36 #20150e}
+
+/* ---------- the counter ---------- */
+body[data-look=shop]{
+  --shop-hand:"Segoe Print","Bradley Hand","Marker Felt","Comic Sans MS",cursive;
+  --shop-mono:"Courier New","Cascadia Mono",Menlo,monospace;
+  --shop-tape:"Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif;
+  --shop-paper:#f7f5ee;--shop-print:#2a2c3b;--shop-manila:#e8d5a3;--shop-kraft:#c9a66b;--shop-brass:#c9a24b;
+  --shop-red:#c8372d;--shop-orange:#ff7a1a;--shop-green:#1d6e45;
+  --shop-felt:#1f5d43;
+  --shop-felt:color-mix(in srgb,var(--g1) 44%,#0d1512);
+  --shop-rim:#143d2c;
+  --shop-rim:color-mix(in srgb,var(--g1) 26%,#080c0a);
+  --bg:#2a1d14;--panel:#3a291b;--panel2:#4a3524;--ink:#f6ead2;--dim:#cfb892;--line:#6a4e36;--acc:#ff8a2a;
+  --t1:#cfc7b8;--t2:#5fd195;--t3:#5cb0ff;--t4:#c08bff;--t5:#ffc83d;--t6:#ff6ad5;
+  --shop-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.005 .15' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.25 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --shop-nap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-color:#2a1d14;
+  background-image:radial-gradient(ellipse 70% 62% at 50% 8%,rgba(255,206,140,.2),rgba(255,190,120,.06) 46%,transparent 76%),
+    radial-gradient(ellipse 130% 100% at 50% 30%,transparent 52%,rgba(0,0,0,.5)),
+    radial-gradient(circle closest-side,transparent 76%,rgba(14,7,2,.42) 79%,rgba(14,7,2,.16) 85%,rgba(14,7,2,.3) 88%,transparent 91%),
+    linear-gradient(101deg,transparent calc(50% - 1px),rgba(255,236,200,.07) 50%,transparent calc(50% + 1px)),
+    linear-gradient(74deg,transparent calc(50% - 1px),rgba(0,0,0,.22) 50%,transparent calc(50% + 1px)),
+    var(--shop-grain),
+    repeating-linear-gradient(180deg,transparent 0 236px,rgba(0,0,0,.42) 236px 238px,rgba(255,220,170,.06) 238px 239px,transparent 239px 240px),
+    repeating-linear-gradient(180deg,rgba(255,220,170,.035) 0 240px,rgba(0,0,0,.07) 240px 480px),
+    linear-gradient(180deg,#3d2a1b,#2a1d14 70%);
+  background-size:auto,auto,124px 118px,340px 220px,260px 300px,640px 320px,auto,auto,auto;
+  background-position:0 0,0 0,calc(50% + 500px) 470px,8% 520px,86% 190px,0 0,0 0,0 0,0 0;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat,repeat,repeat,no-repeat;
+  background-attachment:fixed,fixed,scroll,scroll,scroll,scroll,scroll,scroll,fixed;
+  color:var(--ink);font:700 14px/1.5 var(--shop-mono);
+
+  & :focus-visible{outline:3px solid #ffb35c;outline-offset:3px}
+  & :is(.sum,.stats,.pk,.zinfo,.dlg,.chase,#ctoast) :focus-visible{outline-color:#1c63c4}
+  & ::selection{background:#ffd76b;color:#26262b}
+  & .dim{color:var(--dim)}
+  & .err{color:#ffb9ad}
+  & .foot{color:#b99f7c;font:700 12px/1.5 var(--shop-mono);padding-top:34px}
+  & .center{font:700 16px/1.4 var(--shop-hand)}
+  & .spin{border-color:#5a4126;border-top-color:var(--shop-brass);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+  & .linkbtn{color:var(--acc);font-weight:700}
+
+  /* ---------- header: a strip of label tape, three manila divider tabs, two brass knobs ---------- */
+  & .top{position:relative;align-items:flex-end;padding:16px 0 7px;gap:12px 14px}
+  & .top::after{content:"";position:absolute;left:-6px;right:-6px;bottom:0;height:7px;border-radius:3px 3px 1px 1px;pointer-events:none;
+    background:linear-gradient(180deg,#f3e3b4,#d8c48d);box-shadow:0 3px 5px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+  & .brand{margin-bottom:11px;padding:8px 16px 8px 9px;gap:11px;border-radius:2px;color:#f6f3ec;rotate:-1.3deg;
+    font:700 15px/1 var(--shop-tape);letter-spacing:.26em;text-transform:uppercase;
+    background:linear-gradient(180deg,#3a3a41,#17171a 44%,#0c0c0f 56%,#26262b);
+    box-shadow:0 3px 4px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2);
+    text-shadow:0 0 1px #fff,0 1px 1px rgba(0,0,0,.9),0 -1px 0 rgba(255,255,255,.3)}
+  & .brand .lg{width:19px;height:26px;border-radius:3px;rotate:6deg;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 1px 2px rgba(0,0,0,.7)}
+  & .tabs{background:none;border:0;border-radius:0;padding:0;gap:4px;align-items:flex-end}
+  & .tabs button{padding:8px 20px 6px;min-height:40px;border-radius:10px 10px 0 0;color:#57452a;
+    font:700 15px/1.15 var(--shop-hand);background:linear-gradient(180deg,#d6c18b,#c4ae78);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 8px -8px rgba(0,0,0,.45),0 -1px 3px rgba(0,0,0,.4)}
+  & .tabs button:hover{background:linear-gradient(180deg,#e6d29c,#d3bd86);color:#2b2217}
+  & .tabs button.on{padding-top:13px;color:#22201c;background:linear-gradient(180deg,#f8ebc2,#ecdaa9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -2px 5px rgba(0,0,0,.45);
+    text-decoration:underline;text-decoration-color:var(--shop-red);text-decoration-thickness:2px;text-underline-offset:4px}
+  & .iconbtn{margin-bottom:9px;color:#3b2a08;border:1px solid #5c4212;
+    background:radial-gradient(circle at 36% 28%,#fbeab4,#d9b45a 38%,#a87f2c 72%,#6f5014);
+    box-shadow:0 3px 0 #3a2909,0 5px 7px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.7)}
+  & .iconbtn:hover{filter:brightness(1.08)}
+  & .iconbtn:active{translate:0 2px;box-shadow:0 1px 0 #3a2909,0 2px 3px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.5)}
+
+  /* ---------- controls: a kraft price tag per game, a chalkboard for the set ---------- */
+  & .controls{padding:16px 0 8px;gap:12px}
+  & .games{gap:10px 13px;padding-left:8px}
+  & .gchip{position:relative;isolation:isolate;border:0;border-radius:0;background:none;min-height:40px;padding:5px 14px 5px 28px;gap:8px;
+    color:#2f2417;font:700 14px/1.15 var(--shop-hand);rotate:-1deg;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)) brightness(.8);transition:rotate .16s,translate .16s,filter .16s}
+  & .gchip::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);
+    background:radial-gradient(circle at 16px 50%,#170f09 0 3px,rgba(70,46,20,.55) 3.5px 5px,transparent 5.5px),
+      repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#d9bc85,#c7a469)}
+  & .gchip::after{content:"";position:absolute;left:-11px;top:calc(50% - 10px);width:27px;height:17px;border-radius:50%;
+    border:1.5px solid #efe6d0;border-right-color:transparent;rotate:-14deg;pointer-events:none}
+  & .gchip i{width:13px;height:13px;flex:none;background:var(--c1);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),inset 0 2px 2px rgba(255,255,255,.35),0 1px 1px rgba(0,0,0,.35)}
+  & .gchip:nth-child(2n){rotate:1.2deg}
+  & .gchip:nth-child(3n){rotate:-.4deg}
+  & .gchip:hover{filter:drop-shadow(0 3px 3px rgba(0,0,0,.6)) brightness(.95);translate:0 -1px}
+  & .gchip.on{background:none;color:#1a130d;rotate:-4deg;translate:0 -4px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.55)) brightness(1.06)}
+  & .gchip.on::before{background:radial-gradient(circle at 16px 50%,#170f09 0 3px,rgba(70,46,20,.55) 3.5px 5px,transparent 5.5px),
+      linear-gradient(0deg,var(--c1) 0 4px,transparent 4px),linear-gradient(180deg,#f3dcaa,#e2c488)}
+  & .setbtn{min-height:46px;padding:5px 14px;gap:9px;color:#f5f2e7;border:4px solid #7a5633;border-color:#8c653d #6d4b2c #5b3e23 #7c5835;
+    border-radius:3px;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.09),transparent 60%),linear-gradient(160deg,#30383a,#1d2324);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 2px 8px rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.55),0 0 0 1px #33220f;
+    font:700 15px/1.2 var(--shop-hand)}
+  & .setbtn>span:first-child{font-size:0}
+  & .setbtn>span:first-child::before{content:"Now opening:";font:700 12px/1 var(--shop-hand);color:#aebab4}
+  & .setbtn b{color:#fffbea;text-shadow:0 0 1px rgba(255,255,255,.5)}
+  & .setbtn>span[aria-hidden]{color:#ffb35c}
+  & .setbtn:hover:not(:disabled){border-color:#a27748 #7d5733 #694828 #8f6740}
+
+  /* ---------- buttons: cash-register keys ---------- */
+  & .btn{position:relative;padding:10px 20px;min-height:44px;border-radius:9px;border:1px solid #8f8366;color:#2b241a;
+    font:700 13px/1.1 var(--shop-tape);letter-spacing:.08em;text-transform:uppercase;
+    background:linear-gradient(180deg,#fffdf4,#f1e8d2 58%,#dfd3b4);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.1),0 4px 0 #5d5340,0 4px 0 1px #2a2318,0 8px 9px rgba(0,0,0,.5);
+    transition:translate .06s,box-shadow .06s}
+  & .btn:hover{border-color:#8f8366;background:linear-gradient(180deg,#fff,#f8f0dc 58%,#e9ddc0)}
+  & .btn:active:not(:disabled),& .seg button.on{translate:0 3px;
+    box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.1),0 1px 0 #5d5340,0 1px 0 1px #2a2318,0 2px 3px rgba(0,0,0,.5)}
+  & .btn.primary{color:#fff;border-color:#0f432a;background:linear-gradient(180deg,#39a56b,#22794c 58%,#19603b);
+    text-shadow:0 1px 0 rgba(0,0,0,.45);padding-left:26px;padding-right:26px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 4px 0 #0d3a24,0 4px 0 1px #071c11,0 8px 9px rgba(0,0,0,.5)}
+  & .btn.primary:hover{background:linear-gradient(180deg,#44b578,#288655 58%,#1c6a42)}
+  & .btn.primary:active:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 0 #0d3a24,0 1px 0 1px #071c11,0 2px 3px rgba(0,0,0,.5)}
+  & .btn.danger{color:#fff;border-color:#5e1410;background:linear-gradient(180deg,#e05a4d,#c0362c 58%,#9f261e);
+    text-shadow:0 1px 0 rgba(0,0,0,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 4px 0 #5a120e,0 4px 0 1px #2c0806,0 8px 9px rgba(0,0,0,.5)}
+  & .btn.danger:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 0 #5a120e,0 1px 0 1px #2c0806,0 2px 3px rgba(0,0,0,.5)}
+  & .btn:disabled{translate:0 3px;opacity:.6;filter:grayscale(.55);
+    box-shadow:inset 0 2px 3px rgba(0,0,0,.25),0 1px 0 #5d5340,0 1px 0 1px #2a2318}
+  & .boxbtn span,& .ptypes button span{font:700 11px/1 var(--shop-mono);letter-spacing:0;text-transform:none;opacity:.8}
+  & .actions{gap:14px 16px;padding:18px 0 16px}
+  /* a bank of small keys: the one that is down is lit */
+  & .seg{gap:5px;padding:5px 6px 9px;border:0;border-radius:8px;background:linear-gradient(180deg,#241a12,#150e09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 6px rgba(0,0,0,.5),0 0 0 1px #0d0805}
+  & .seg button{padding:6px 12px;min-height:34px;border-radius:6px;border:1px solid #8f8366;color:#3a3122;
+    font:700 12px/1.1 var(--shop-tape);letter-spacing:.06em;text-transform:uppercase;
+    background:linear-gradient(180deg,#fbf7ea,#e4dac0);box-shadow:inset 0 1px 0 #fff,0 3px 0 #5d5340,0 3px 0 1px #2a2318;
+    transition:translate .06s,box-shadow .06s}
+  & .seg button.on{color:#3a1c00;border-color:#8a4a10;background:linear-gradient(180deg,#ffd9a3,#ffb866)}
+
+  /* ---------- the pack screen: the pack lies on a felt playmat ---------- */
+  & .packwrap{gap:18px;padding:40px 0 6px}
+  & .packbox::before{content:"\2605  Booster Lab house mat";position:absolute;box-sizing:border-box;left:50%;top:-28px;bottom:-16px;width:min(824px,94vw);
+    translate:-50% 0;pointer-events:none;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 24px 20px;white-space:nowrap;
+    color:rgba(255,255,255,.3);font:700 11px/1 var(--shop-tape);letter-spacing:.28em;text-transform:uppercase;
+    border-radius:20px;border:8px solid var(--shop-rim);outline:2px dashed rgba(255,255,255,.34);outline-offset:-12px;
+    background-color:var(--shop-felt);
+    background-image:radial-gradient(ellipse 62% 70% at 50% 30%,rgba(255,244,214,.16),transparent 72%),var(--shop-nap);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 46px rgba(0,0,0,.4),0 14px 24px -8px rgba(0,0,0,.75),0 2px 0 rgba(0,0,0,.6)}
+  /* a sign taped to the counter, where there is room beside the mat */
+  & .packbox::after{content:"Please do NOT weigh the packs.\A\A \2014  the mgmt";position:absolute;right:calc(50% + 404px);top:54px;width:164px;
+    padding:26px 14px 16px;white-space:pre-wrap;rotate:-4deg;pointer-events:none;color:#2b2a26;font:700 15px/1.35 var(--shop-hand);
+    background:linear-gradient(rgba(238,222,170,.9),rgba(238,222,170,.9)) 50% 0/74px 18px no-repeat,linear-gradient(180deg,#fbf8ee,#efe9d8);
+    box-shadow:0 5px 9px rgba(0,0,0,.55)}
+  @media(max-width:1239px){
+    & .packbox::after{display:none}
+  }
+  & .ptilt{filter:drop-shadow(0 calc(10px + var(--lift)*16px) calc(12px + var(--lift)*14px) rgba(0,0,0,.6))}
+  & .hint{color:#f3e2c2;font:700 15px/1.3 var(--shop-hand);rotate:-.8deg}
+  & .ptinfo{rotate:none;font:700 13px/1.4 var(--shop-mono);color:var(--dim)}
+  & .wallet{font:700 14px/1.4 var(--shop-mono);color:var(--dim)}
+  & .wallet b{color:#ffe7b3}
+  & .wallet.low b{color:var(--acc)}
+  /* a note taped to the counter */
+  & .notice{position:relative;max-width:460px;padding:16px 16px 12px;border:0;border-radius:1px;rotate:.7deg;color:#2b2a26;
+    background:linear-gradient(180deg,#fbf8ee,#f1ecdd);font:700 13px/1.45 var(--shop-hand);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+  & .notice::before{content:"";position:absolute;left:50%;top:-9px;width:86px;height:20px;translate:-50% 0;rotate:-3deg;pointer-events:none;
+    background:rgba(238,222,170,.82);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  /* "pick a chase card": a coupon; the chase card itself: a ruled index card, the want list */
+  & .chasepick{min-height:40px;padding:6px 16px;border-radius:2px;border:2px dashed #8d7a52;color:#3a2f1c;rotate:.6deg;
+    background:#efe2bd;font:700 14px/1.2 var(--shop-hand);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+  & .chasepick:hover{color:#8a2a22;border-color:#8a2a22}
+  & .chase{--ink:#26262b;--dim:#5c5e6c;--line:#b9b6aa;--panel:#fbf8ee;--acc:#c8372d;color:#26262b;padding:12px 10px 10px 12px;
+    border:0;border-radius:2px;rotate:-.6deg;font-family:var(--shop-hand);box-shadow:0 4px 8px rgba(0,0,0,.55);
+    background:linear-gradient(#e58f8a,#e58f8a) 0 9px/100% 1.5px no-repeat,
+      repeating-linear-gradient(180deg,transparent 0 21px,#c5d8e8 21px 22px) 0 12px,#fbf8ee}
+  & .chase.got{background:linear-gradient(#e58f8a,#e58f8a) 0 9px/100% 1.5px no-repeat,
+      repeating-linear-gradient(180deg,transparent 0 21px,#c5d8e8 21px 22px) 0 12px,#fff3c9}
+  & .chase .clab{font:700 11px/1 var(--shop-tape);color:var(--shop-red)}
+  & .chase .cgot{color:#1d6e45}
+  & .chase .x{color:#8a2a22;font-family:var(--shop-hand)}
+  & .godban{border-radius:3px;padding:10px 30px;color:#2a1b05;font:700 13px/1.3 var(--shop-tape);letter-spacing:.06em;
+    background:radial-gradient(circle at 12px 50%,#5a430f 0 3px,#f6e2a0 3.5px 4.5px,transparent 5px),
+      radial-gradient(circle at calc(100% - 12px) 50%,#5a430f 0 3px,#f6e2a0 3.5px 4.5px,transparent 5px),
+      linear-gradient(170deg,#fdf0bd,#d9b65c 45%,#b08a32 70%,#f1d88c);
+    box-shadow:0 3px 0 #5c440e,0 6px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+
+  /* ---------- the dealt cards: the same playmat, label stickers, a price-gun NEW ---------- */
+  & .grid::before{inset:0 -26px -8px;border-radius:20px;border:8px solid var(--shop-rim);outline:2px dashed rgba(255,255,255,.34);
+    outline-offset:-12px;background-color:var(--shop-felt);
+    background-image:radial-gradient(ellipse 70% 60% at 50% 12%,rgba(255,244,214,.14),transparent 72%),var(--shop-nap);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 60px rgba(0,0,0,.42),0 16px 26px -10px rgba(0,0,0,.8),0 2px 0 rgba(0,0,0,.6)}
+  & .grid.stack::before{inset:-16px auto -6px 50%;width:min(calc(var(--cw) + 300px),96vw)}
+  & .grid.godpack::before{border-color:#5c440e;outline-color:rgba(255,240,190,.7);background-color:#8d6d1f;
+    background-image:radial-gradient(ellipse 70% 60% at 50% 12%,rgba(255,244,190,.4),transparent 72%),var(--shop-nap);
+    box-shadow:inset 0 0 0 1px rgba(255,240,190,.4),inset 0 0 60px rgba(60,40,0,.5),0 0 0 2px #c9a24b,0 16px 26px -10px rgba(0,0,0,.8)}
+  & .tag{width:max-content;max-width:100%;margin-left:auto;margin-right:auto;padding:1px 9px 2px;border-radius:2px;rotate:-1.4deg;
+    color:#26262b;background:#fbf9f1;font:700 12px/1.35 var(--shop-hand);box-shadow:0 1px 2px rgba(0,0,0,.55)}
+  & .slot:nth-child(2n) .tag{rotate:1.2deg}
+  & .slot:nth-child(3n) .tag{rotate:-.3deg}
+  & .tag::before{content:"";display:inline-block;width:.72em;height:.72em;margin-right:.45em;border-radius:50%;background:var(--tc);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+  & .slot.t4 .tag,& .slot.t5 .tag,& .slot.t6 .tag{text-shadow:none;letter-spacing:.04em;font-family:var(--shop-tape)}
+  & .slot.t4 .tag::before,& .slot.t5 .tag::before,& .slot.t6 .tag::before{content:"\2605";width:auto;height:auto;background:none;
+    box-shadow:none;color:#7a3fd1;border-radius:0}
+  & .slot.t5 .tag{background:linear-gradient(120deg,#fdf0bd,#e3bf63 40%,#c59a3a 62%,#f6e2a0);color:#2a1b05}
+  & .slot.t5 .tag::before{color:#7a4b00}
+  & .slot.t6 .tag{background:linear-gradient(110deg,#ffd1ea,#ffe9a8 28%,#bdf5d6 52%,#b9dcff 74%,#e5c6ff);color:#2a1030}
+  & .slot.t6 .tag::before{color:#c0188a}
+  & .grid.stack .tag{font-size:15px;padding:2px 13px 3px}
+  & .newb{top:-9px;right:-9px;padding:6px 6px 5px;border-radius:50%;rotate:9deg;color:#3a1500;background:#ff8a2a;
+    font:700 11px/1 var(--shop-mono);letter-spacing:.02em;box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,40,0,.35)}
+  & .grid.stack .newb{font-size:13px;padding:8px 8px 7px}
+  & .mini .newb,& .th .newb{font-size:11px;padding:4px 4px 3px;top:-6px;right:-6px}
+  & .cnt{bottom:-7px;right:-7px;padding:3px 7px 4px;border-radius:50%;rotate:-6deg;color:#26262b;background:#fbf9f1;
+    font:700 12px/1 var(--shop-hand);box-shadow:0 2px 3px rgba(0,0,0,.55)}
+  & .swipetip{position:relative;z-index:1;margin-top:16px;rotate:none}
+  /* a pegboard: one hole per card, a coloured peg once it has turned */
+  & .stkdots{gap:7px}
+  & .stkdots i{width:10px;height:10px;background:#140d08;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,220,170,.14)}
+  & .stkdots i.on{background:var(--tc,#fff);box-shadow:inset 0 -2px 2px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.6)}
+  & .stkdots i.cur{outline:2px solid #f6ead2;outline-offset:2px}
+
+  /* ---------- paper: what every receipt, slip and form shares ---------- */
+  & .sum,& .stats,& .pk,& .zinfo{--ink:#26262b;--dim:#585a69;--line:#b9b6aa;--panel:#f7f5ee;--panel2:#e8e5d8;--bg:#fff;--acc:#c8372d;
+    --t1:#62605b;--t2:#187a48;--t3:#1c63c4;--t4:#7438cc;--t5:#9a6800;--t6:#c4178c;color:var(--shop-print)}
+
+  /* ---------- the pack summary: a till receipt ---------- */
+  & #summary{padding-bottom:12px}
+  & .sum{position:relative;max-width:560px;margin:16px auto 10px;padding:16px 24px 18px;flex-direction:column;align-items:stretch;gap:10px;
+    border:0;border-radius:0;font:700 13px/1.45 var(--shop-mono);
+    background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 5%,transparent 93%,rgba(0,0,0,.09)),var(--shop-paper);
+    box-shadow:0 10px 18px -8px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.45)}
+  & .sum::before{content:"* * *  BOOSTER LAB  * * *\A CUSTOMER COPY";white-space:pre;text-align:center;letter-spacing:.08em;
+    padding-bottom:9px;border-bottom:2px dashed var(--line)}
+  & .sum::after,& .stats::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px;pointer-events:none;
+    background:conic-gradient(from -45deg at 50% 100%,var(--shop-paper) 90deg,transparent 0) 0 0/16px 8px repeat-x}
+  & .sum h3{font:700 15px/1.3 var(--shop-mono);letter-spacing:.14em;text-transform:uppercase}
+  & .sum p{color:var(--shop-print)}
+  & .thumbs{justify-content:center;gap:11px;padding-top:10px;border-top:2px dashed var(--line)}
+  & .sum.boxsum{align-items:stretch}
+
+  /* ---------- Open 10: a wooden rail, felt-lined trays, sticker tallies ---------- */
+  & .bulkbar{padding:12px 16px;border:0;border-radius:3px;-webkit-backdrop-filter:none;backdrop-filter:none;
+    background:var(--shop-grain),linear-gradient(180deg,#4a3422,#2f2116);
+    box-shadow:inset 0 1px 0 rgba(255,220,170,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.55)}
+  & .bulkbar h2,& .bulkhead h2,& .bt h2{display:inline-block;padding:7px 14px;border-radius:2px;color:#f6f3ec;
+    font:700 17px/1.1 var(--shop-tape);letter-spacing:.2em;text-transform:uppercase;
+    background:linear-gradient(180deg,#3a3a41,#17171a 44%,#0c0c0f 56%,#26262b);
+    box-shadow:0 3px 4px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2);
+    text-shadow:0 0 1px #fff,0 1px 1px rgba(0,0,0,.9),0 -1px 0 rgba(255,255,255,.3)}
+  & .bulkbar h2{font-size:14px}
+  & .bulkbar p{color:var(--dim);font:700 13px/1.3 var(--shop-mono);margin-top:7px}
+  & .bulkhead h2{rotate:-1deg;background:linear-gradient(180deg,#d1493d,#a9281f 44%,#8e1f18 56%,#bb3329)}
+  & .bulkhead p{color:#ead9b8;margin-top:10px}
+  & .chip{padding:2px 9px 3px;border:0;border-radius:2px;color:#26262b;background:#fbf9f1;font:700 12px/1.35 var(--shop-hand);
+    box-shadow:0 1px 2px rgba(0,0,0,.55)}
+  & .chip::before{content:"";display:inline-block;width:.72em;height:.72em;margin-right:.45em;border-radius:50%;background:var(--tc);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+  & .chip:nth-child(2n){rotate:1deg}
+  & .chip:nth-child(2n+1){rotate:-1deg}
+  & .chip.godchip{color:#2a1b05;background:linear-gradient(120deg,#fdf0bd,#e3bf63 40%,#c59a3a 62%,#f6e2a0)}
+  & .chip.godchip::before{display:none}
+  & .brows{gap:18px}
+  & .brow{padding:10px 12px 12px;border:0;border-radius:7px;background-color:var(--shop-felt);background-image:var(--shop-nap);
+    box-shadow:inset 0 3px 10px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.4),0 0 0 5px #4b3423,0 0 0 6px #1c120b,0 8px 12px rgba(0,0,0,.5)}
+  & .brows.live .brow.cur{box-shadow:inset 0 3px 10px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.4),0 0 0 5px #a9843a,0 0 0 6px #3f2e0c,
+      0 8px 12px rgba(0,0,0,.5)}
+  & .brows .brow.god{background-color:#8d6d1f;
+    box-shadow:inset 0 3px 10px rgba(60,40,0,.55),0 0 0 5px #c9a24b,0 0 0 6px #5c440e,0 8px 12px rgba(0,0,0,.5)}
+  & .bn{color:#f6ead2;font:700 14px/1.2 var(--shop-hand)}
+  & .rsum{color:#eadcbf;font:700 12px/1.2 var(--shop-mono)}
+  & .godtag{border-radius:2px;font:700 11px/1.4 var(--shop-tape)}
+  & .podium{padding-top:34px}
+  & .pl b{font:700 12px/1.3 var(--shop-tape);letter-spacing:.05em;text-transform:uppercase}
+  & .pl span{color:#f3e2c2;font:700 13px/1.3 var(--shop-hand)}
+  & .crown{top:-27px;padding:4px 11px 3px;border-radius:2px;color:#2a1b05;font:700 11px/1.2 var(--shop-tape);letter-spacing:.12em;
+    background:linear-gradient(120deg,#fdf0bd,#e3bf63 40%,#c59a3a 62%,#f6e2a0);box-shadow:0 2px 3px rgba(0,0,0,.6)}
+  & .shardnote{color:#d9c8ff}
+
+  /* ---------- Binder: a ring binder with pocket pages ---------- */
+  & .bhead{padding:22px 0 16px}
+  & .bt h2{font-size:18px;rotate:-.8deg;background:linear-gradient(180deg,#3567c1,#1f4a9b 44%,#173b80 56%,#2a57ab)}
+  & .bt p{margin:10px 0 9px;color:#f1dfbd;font:700 14px/1.3 var(--shop-hand)}
+  & .bt p b{color:#ffe7b3}
+  & .bar{height:11px;border-radius:2px;background:linear-gradient(180deg,#150e09,#2a1c12);
+    box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,220,170,.16)}
+  & .bar i{border-radius:1px;background:linear-gradient(180deg,#ffb35c,#ff7a1a 55%,#c95506);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+  & .msline{color:var(--dim)}
+  & .msline b{color:#ffe7b3}
+  & .segs{gap:10px}
+  & .bfilt{gap:10px 12px;margin-bottom:16px}
+  & .bfilt input[type=search]{min-height:40px;padding:6px 12px;border:0;border-bottom:2px solid #9d998c;border-radius:1px;color:#26262b;
+    background:var(--shop-paper);font:700 14px/1.2 var(--shop-mono);box-shadow:0 3px 5px rgba(0,0,0,.5);rotate:-.4deg}
+  & .bfilt input[type=search]::placeholder{color:#74727c}
+  & .bfilt select{min-height:38px;padding:6px 10px;border:0;border-radius:2px;color:#f6f3ec;background:#17171a;
+    font:700 12px/1.1 var(--shop-tape);letter-spacing:.08em;text-transform:uppercase;
+    box-shadow:0 3px 4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+  & .bfilt select option{background:#17171a;color:#f6f3ec;text-transform:none}
+  & .bdup{color:#f1dfbd;font:700 14px/1.2 var(--shop-hand)}
+  & .bdup input{width:18px;height:18px;accent-color:var(--shop-orange)}
+  & .btip{color:#e3cfa9;font:700 13px/1.4 var(--shop-hand)}
+  & .binder{position:relative;padding:26px 22px 28px 74px;gap:18px 14px;border-radius:5px 16px 16px 5px;
+    border:10px solid #101012;border-left-width:14px;background-color:#1d1e23;
+    background-image:radial-gradient(circle at 34px 110px,#0a0a0c 0 9px,#3a3b42 9.5px 11px,transparent 11.5px),
+      linear-gradient(180deg,transparent 101px,#70757e 102px,#e8ecf0 106px,#a7adb6 112px,#4d5159 118px,transparent 119px),var(--shop-nap);
+    background-size:68px 300px,34px 300px,160px 160px;background-repeat:repeat-y,repeat-y,repeat;
+    box-shadow:inset 3px 0 0 #2e2f35,inset 0 0 40px rgba(0,0,0,.5),0 18px 30px -10px rgba(0,0,0,.8),0 0 0 1px #000}
+  /* a pocket: the weld around the card, the open top edge and a streak of light on the plastic */
+  & .bc::before{content:"";position:absolute;inset:-8px -6px -5px;z-index:2;border-radius:3px;pointer-events:none;
+    border:1px solid rgba(255,255,255,.2);border-top:2px solid rgba(255,255,255,.5);
+    background:linear-gradient(116deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.03) 20%,transparent 34%,transparent 76%,rgba(255,255,255,.09))}
+  & .bc.miss{border:0;border-radius:2px;background:rgba(255,255,255,.025);color:#b8b4a8;gap:5px}
+  & .bc.miss .mn{padding:1px 7px 2px;border-radius:1px;rotate:-3deg;color:#26262b;background:#f4f1e6;
+    font:700 13px/1.25 var(--shop-hand);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+  & .bc.miss:nth-child(2n) .mn{rotate:2deg}
+  & .bc.miss .mr{font:700 11px/1.2 var(--shop-mono);color:#aaa69a}
+  & .bc.miss[data-k]:hover{background:rgba(255,255,255,.08)}
+  & .bc.chased{outline-color:var(--shop-orange);border-radius:2px}
+  & .binder>p.dim{color:#d9d5c8;font:700 15px/1.4 var(--shop-hand)}
+
+  /* ---------- Stats: one long thermal receipt hanging out of the printer ---------- */
+  & #stage:has(>.stats)::before{content:"";display:block;width:min(680px,100%);height:26px;margin:14px auto 0;border-radius:8px 8px 3px 3px;
+    background:linear-gradient(180deg,#34343a,#1a1a1d 55%,#050506 56%,#050506 78%,#2b2b30 79%);
+    box-shadow:0 6px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+  & .stats{position:relative;max-width:600px;margin:-7px auto 34px;padding:26px 30px 26px;font:700 13px/1.5 var(--shop-mono);
+    background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 5%,transparent 93%,rgba(0,0,0,.1)),
+      linear-gradient(180deg,rgba(0,0,0,.16),transparent 22px),var(--shop-paper);
+    box-shadow:0 14px 22px -10px rgba(0,0,0,.8),0 1px 3px rgba(0,0,0,.45)}
+  & .stats::before{content:"BOOSTER LAB";display:block;text-align:center;font:700 26px/1.1 var(--shop-mono);letter-spacing:.3em;
+    margin-right:-.3em}
+  & .kpis{display:block;margin-bottom:6px}
+  & .kpis::before{content:"CARDS \B7  PACKS \B7  SLEEVES\A REGISTER 01 \B7  " var(--shop-stamp,"OPEN LATE") "\A\A ITEMS";display:block;
+    white-space:pre-wrap;text-align:center;font-size:12px;letter-spacing:.06em;color:var(--dim);
+    margin:4px 0 8px;padding-bottom:6px;border-bottom:2px dashed var(--line)}
+  & .kpi{display:flex;flex-direction:row-reverse;align-items:baseline;gap:8px;padding:1px 0;border:0;border-radius:0;background:none}
+  & .kpi b{font-size:17px}
+  & .kpi span,& .stats .mi>span{flex:1;display:flex;align-items:baseline;gap:8px;overflow:hidden;white-space:nowrap;
+    color:var(--shop-print);font-size:13px;text-transform:uppercase}
+  & .kpi span::after,& .stats .mi>span::after{content:"";flex:1;min-width:14px;border-bottom:2px dotted #8a8c98;translate:0 -3px}
+  & .stats .money{margin-top:16px;padding:14px 0 2px;border:0;border-top:2px dashed var(--line);border-radius:0;background:none}
+  & .stats .mtop b{font-size:16px;letter-spacing:.14em;text-transform:uppercase}
+  & .stats .mtop span,& .stats .mtop p{font-size:12px;color:var(--dim)}
+  & #money .mtop>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+  & #money .mtop>div::before{content:"TOTAL";font:700 24px/1.1 var(--shop-mono);letter-spacing:.12em;margin-right:auto}
+  & #money .mtop b{font-size:34px;letter-spacing:0;margin-right:0}
+  & #money .mtop>div>span{flex:0 0 100%;text-align:right}
+  & #money .mtop>div{flex:1 1 100%}
+  & .stats .mgrid{display:block;margin-top:8px}
+  & .stats .mi{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;padding:3px 0;border:0;border-radius:0}
+  & .stats .mi b{grid-column:2;text-align:right;font-size:15px}
+  & .stats .mi em{grid-column:1/-1;padding-left:16px;font-size:12px;color:var(--dim)}
+  & .stats .mi .lbar{grid-column:1/-1}
+  & .stats details>summary{color:var(--shop-print);font:700 13px/1.4 var(--shop-mono)}
+  & .stats .prices summary:hover{color:var(--shop-red)}
+  & .pgrid label{color:var(--dim);font-weight:700}
+  & .pin input{padding:5px 4px;border:0;border-bottom:2px dotted var(--shop-print);border-radius:0;background:none;
+    font:700 14px/1.2 var(--shop-mono);color:var(--shop-print)}
+  /* your sets: itemised lines */
+  & .shead{padding:0 4px 5px;border-bottom:2px solid var(--shop-print);color:var(--shop-print);font-size:11px;text-transform:uppercase}
+  & .setr{border-bottom:1px dashed var(--line)}
+  & .setr>summary{padding:8px 4px;border-radius:0;font-size:13px}
+  & .setr>summary:hover,& .setr[open]>summary{background:linear-gradient(transparent 10%,rgba(255,226,92,.55) 10% 90%,transparent 90%)}
+  & .setr .sn em{font-size:11px;color:var(--dim)}
+  & .setr.cur .sn em{color:var(--shop-red)}
+  & .sown{font-size:12px}
+  & .sbar{height:6px;border-radius:0;background:repeating-linear-gradient(90deg,#a9a79c 0 2px,transparent 2px 5px)}
+  & .sbar i{border-radius:0;background:var(--shop-print)}
+  & .sbody{padding:4px 4px 16px}
+  & .sh{font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+  /* the luck meter: a printed scale and a red pointer */
+  & .lbar{height:12px;margin:10px 0 6px;border-radius:0;border-right:2px solid var(--shop-print);
+    background:linear-gradient(var(--shop-print),var(--shop-print)) 0 100%/100% 2px no-repeat,
+      repeating-linear-gradient(90deg,var(--shop-print) 0 2px,transparent 2px 10%)}
+  & .lbar i{top:-9px;width:0;height:0;margin-left:-7px;border:7px solid transparent;border-top:10px solid var(--shop-red);border-radius:0;
+    background:none;box-shadow:none;transform:none}
+  /* the best pull: a coupon to cut out */
+  & .bestever{position:relative;margin-top:20px;padding:16px;border:2px dashed var(--shop-print);border-radius:0;background:none}
+  & .bestever::before{content:"\2702";position:absolute;left:14px;top:-13px;padding:0 5px;background:var(--shop-paper);font-size:17px;line-height:1.3}
+  & .bestever>div>p,& .bestever>p{color:var(--dim);text-transform:uppercase;font-size:12px}
+  & .bestever>div>b{font:700 19px/1.2 var(--shop-hand)}
+  /* achievements: a loyalty punch card stapled to the receipt */
+  & .stats .achwall{--ink:#2b2418;--dim:#5d4f33;--line:#b59f6b;position:relative;margin:22px -12px 4px;padding:18px 18px 12px;border:0;
+    border-radius:9px;rotate:-.7deg;color:#2b2418;background:linear-gradient(170deg,#f1e0b1,#e2cd98);
+    box-shadow:0 3px 7px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.4)}
+  & .achwall::before{content:"";position:absolute;left:50%;top:-5px;width:30px;height:9px;translate:-50% 0;border-radius:2px;pointer-events:none;
+    background:linear-gradient(180deg,#f1f3f5,#8c9199);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+  & .achwall .mtop b{font:700 15px/1.2 var(--shop-tape);letter-spacing:.16em}
+  & .achwall .mtop>div::after{content:"loyalty card \B7  one stamp per feat";display:block;font:700 12px/1.4 var(--shop-hand);color:var(--dim)}
+  & .achwall .mtop span{color:#5d4f33}
+  & .stats .abar{height:8px;margin:8px 0 12px;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,#9c8958 0 2px,transparent 2px 5px)}
+  & .stats .abar i{border-radius:0;box-shadow:none;background:#2b2418}
+  & .agrid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px 8px}
+  & .at{flex-direction:column;gap:6px;padding:4px 2px;border:0;border-radius:0;background:none;opacity:1;text-align:center}
+  & .at .ai{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px dashed #a8935f;font-size:21px;
+    filter:grayscale(1) opacity(.34)}
+  & .at div{align-items:center}
+  & .at b{font:700 12px/1.25 var(--shop-mono)}
+  & .at em{font:700 11px/1.3 var(--shop-mono);color:#6a5a39}
+  & .at:not(.on) b,& .at:not(.on) em{color:#7c6c48}
+  & .at.on .ai{border:3px double var(--shop-red);rotate:-9deg;filter:none;background:rgba(200,55,45,.1);
+    box-shadow:0 0 0 2px rgba(200,55,45,.28),inset 0 0 6px rgba(200,55,45,.25)}
+  & .at.on:nth-child(2n) .ai{rotate:7deg}
+  & .achd summary{color:#2b2418;font:700 13px/1.4 var(--shop-mono);padding:6px 0}
+  & .ag{margin:14px 0 8px;padding-bottom:3px;border-bottom:1px dashed #a8935f;color:#5d4f33;font:700 11px/1.3 var(--shop-tape)}
+  /* the odds: itemised, with printed bars */
+  & .stats h3{margin:22px 0 4px;padding-top:16px;border-top:2px dashed var(--line);font:700 16px/1.3 var(--shop-mono);letter-spacing:.14em;
+    text-transform:uppercase}
+  & .stats>p{color:var(--dim);font-size:12px}
+  & table.odds{font-size:12px}
+  & .odds th{padding:7px 3px;border-bottom:2px solid var(--shop-print);color:var(--shop-print);font-size:11px;text-transform:uppercase}
+  & .odds td{padding:8px 3px;border-bottom:1px dashed var(--line)}
+  & .bars{min-width:56px}
+  & .bars i{height:7px;border-radius:0}
+  & .legend{color:var(--dim);font-size:11px}
+  & .legend span::before{border-radius:0;background:var(--shop-print)}
+  & .stats .small{font-size:12px}
+  & .bkdue{color:#8a5a00}
+  & .bkdue b{color:var(--shop-red)}
+  & .stats .shardline b,& .stats .shardnote{color:#6a3fc0}
+  & .stats .msfoil{color:#9a6800!important}
+  & .btnrow{gap:14px;margin:12px 0 10px}
+  & .danger{gap:14px;margin-top:26px;padding:18px 0 8px;border-top:2px dashed var(--line)}
+  & .danger.soft{margin-top:12px;padding-top:0;border-top:0}
+  & .stats>.danger:last-child .btn{color:#fff;border-color:#5e1410;background:linear-gradient(180deg,#e05a4d,#c0362c 58%,#9f261e);
+    text-shadow:0 1px 0 rgba(0,0,0,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 4px 0 #5a120e,0 4px 0 1px #2c0806,0 8px 9px rgba(0,0,0,.5)}
+  /* the foot of the receipt: a barcode and the goodbye */
+  & .stats>.danger:last-child::after{content:"THANK YOU \B7  COME AGAIN\A NO REFUNDS ON OPENED PACKS";flex:0 0 100%;white-space:pre;
+    text-align:center;margin-top:22px;padding-top:66px;font-size:12px;letter-spacing:.08em;color:var(--shop-print);
+    background:repeating-linear-gradient(90deg,var(--shop-print) 0 2px,transparent 2px 4px,var(--shop-print) 4px 5px,transparent 5px 9px,
+        var(--shop-print) 9px 12px,transparent 12px 14px,var(--shop-print) 14px 15px,transparent 15px 17px) 50% 0/238px 52px no-repeat}
+
+  /* ---------- dialogs: a clipboard, a sticky note, an index card ---------- */
+  & .modal{background:rgba(16,9,4,.8);-webkit-backdrop-filter:none;backdrop-filter:none}
+  & .pk{position:relative;padding:54px 14px 14px;border:0;border-radius:12px 12px 8px 8px;
+    background:var(--shop-nap),linear-gradient(170deg,#a9763f,#8a5a2c 60%,#7a4d24);
+    box-shadow:0 26px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,230,190,.35),inset 0 -3px 0 rgba(0,0,0,.3)}
+  & .pk::before{content:"";position:absolute;left:50%;top:7px;z-index:2;width:164px;height:42px;translate:-50% 0;pointer-events:none;
+    border-radius:12px 12px 5px 5px;
+    background:radial-gradient(circle at 50% 13px,#5b3a1c 0 6px,#6f747c 6.5px 8px,transparent 8.5px),
+      linear-gradient(180deg,#f4f6f8,#c3c8cf 34%,#8b9099 58%,#dfe3e8 62%,#aab0b8);
+    box-shadow:0 4px 6px rgba(0,0,0,.5),inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.2)}
+  & .pk::after{content:"";position:absolute;inset:32px 14px 14px;z-index:0;border-radius:2px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.1),transparent 30px),#fbf9f2;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  & .pk>*{position:relative;z-index:1}
+  & .pkh{padding:8px 12px 2px 20px}
+  & .pkh h2{padding-bottom:3px;border-bottom:3px double var(--shop-print);font:700 17px/1.3 var(--shop-mono);letter-spacing:.16em;
+    text-transform:uppercase}
+  & .x{color:#8a2a22;font:700 28px/1 var(--shop-hand);border-radius:50%}
+  & .x:hover{background:rgba(200,55,45,.12)}
+  & #pkq{margin:8px 20px 12px;padding:10px 4px 6px;border:0;border-bottom:2px solid var(--shop-print);border-radius:0;background:none;
+    color:var(--shop-print);font:700 16px/1.2 var(--shop-mono)}
+  & #pkq::placeholder{color:#74727c}
+  & .pkl{padding:0 14px 14px}
+  & .pki{padding:9px 10px;border-radius:0;border-bottom:1px solid #c9dae9}
+  & .pki:hover,& .pki.on{background:linear-gradient(transparent 14%,rgba(255,226,92,.62) 14% 86%,transparent 86%)}
+  & .pkn{font:700 15px/1.3 var(--shop-hand);color:#26262b}
+  & .pki.on .pkn::after{content:"  \2713";color:#1d6e45}
+  & .pkm{font:700 12px/1.3 var(--shop-mono);color:var(--dim)}
+  & .pks{margin:14px 10px 2px;padding-bottom:3px;border-bottom:2px solid var(--shop-print);color:var(--shop-print);
+    font:700 11px/1.3 var(--shop-tape);letter-spacing:.14em}
+  & .pkfav{color:#8e8b7f}
+  & .pkfav:hover{background:rgba(0,0,0,.07)}
+  & .pkfav.on{color:var(--shop-orange)}
+  & .pkpct{color:var(--shop-red);font:700 13px/1 var(--shop-hand)}
+  & .pkpct.done{color:#9a6800}
+  & .pkl .err{color:var(--shop-red)}
+  & .pkl .dim{color:var(--dim)}
+  & .pk .spin{border-color:#d9d5c8;border-top-color:var(--shop-red);box-shadow:none}
+  /* settings and the shortcut list: a form on the clipboard */
+  & .slist{padding:4px 20px 8px}
+  & .srow{border-bottom:1px dashed var(--line)}
+  & .slab b{font:700 14px/1.3 var(--shop-mono);letter-spacing:.04em;text-transform:uppercase}
+  & .slab span{font:700 12px/1.4 var(--shop-mono);color:var(--dim)}
+  & .sctl select{min-height:38px;padding:6px 10px;border:2px solid var(--shop-print);border-radius:2px;background:#fff;color:var(--shop-print);
+    font:700 14px/1.2 var(--shop-mono)}
+  & .sctl input[type=range]{accent-color:var(--shop-red)}
+  & .sctl input[type=checkbox]{accent-color:var(--shop-green)}
+  & .mtoggle{font:700 12px/1.2 var(--shop-mono)}
+  & .sfoot{padding:4px 20px 14px;color:var(--dim)}
+  & .sfoot kbd,& .kr kbd{padding:3px 8px;border:1px solid #8f8366;border-bottom-width:3px;border-radius:5px;color:#2b241a;
+    background:linear-gradient(180deg,#fffdf4,#e4dac0);font:700 12px/1.2 var(--shop-tape)}
+  & .kl{padding:6px 20px 18px;font:700 13px/1.4 var(--shop-mono)}
+  /* the confirm dialog: a sticky note */
+  & .dlg{padding:26px 24px 20px;border:0;border-radius:1px 1px 1px 18px/1px 1px 1px 6px;rotate:-1.6deg;color:#2b2a22;
+    background:linear-gradient(180deg,#f3d955 0,#ffe873 26px,#ffe566 70%,#f7d94e);
+    box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 26px -8px rgba(0,0,0,.7),-6px 22px 18px -14px rgba(0,0,0,.6)}
+  & .dlg h3{font:700 21px/1.25 var(--shop-hand);color:#26241c}
+  & .dlg p{color:#3b3722;font:700 15px/1.5 var(--shop-hand)}
+  & .dlg .actions{padding-top:20px}
+  /* the zoomed card: its details on a ruled index card */
+  & .zface{box-shadow:0 28px 50px rgba(0,0,0,.7),0 0 0 2px var(--tc),0 0 34px var(--tc)}
+  & .zcard.t1 .zface,& .zcard.t2 .zface{box-shadow:0 28px 50px rgba(0,0,0,.7)}
+  & .zinfo{gap:7px;max-width:380px;padding:24px 20px 20px;border-radius:2px;rotate:.8deg;box-shadow:0 14px 24px -6px rgba(0,0,0,.7);
+    background:linear-gradient(#e58f8a,#e58f8a) 0 16px/100% 1.5px no-repeat,
+      repeating-linear-gradient(180deg,transparent 0 25px,#c9dae9 25px 26px) 0 20px,#fbf8ee}
+  & .zinfo b{font:700 22px/1.2 var(--shop-hand);color:#26262b}
+  & .zinfo .zr{font:700 13px/1.3 var(--shop-tape);letter-spacing:.1em;text-transform:uppercase}
+  & .zinfo .zm,& .zinfo .dim{color:var(--dim);font-size:12px}
+  & .zinfo .zo{color:var(--shop-print)}
+  & .zbtns{gap:12px;margin-top:10px;padding-bottom:6px}
+  & .zbtns .btn.on{border-color:var(--shop-red);color:var(--shop-red)}
+
+  /* ---------- toasts: notes dropped on the counter ---------- */
+  & #ctoast{top:20px;padding:14px 20px 12px 16px;border-radius:1px 1px 1px 14px/1px 1px 1px 5px;color:#2b2a22;
+    background:linear-gradient(180deg,#f3d955 0,#ffe873 18px,#ffe566);font-family:var(--shop-hand);
+    box-shadow:0 14px 22px -6px rgba(0,0,0,.65),-4px 16px 12px -10px rgba(0,0,0,.5);
+    transform:translate(-50%,-160%) rotate(-1.4deg)}
+  & #ctoast.show{transform:translate(-50%,0) rotate(-1.4deg)}
+  & #ctoast b{font-size:16px}
+  & #ctoast span{font-size:13px;font-weight:700}
+  & #ctoast.undo{border:0;border-radius:0;color:var(--shop-print);font-family:var(--shop-mono);
+    background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 6%,transparent 92%,rgba(0,0,0,.09)),var(--shop-paper)}
+  & #ctoast.warn{border-radius:2px;color:#fff;background:linear-gradient(180deg,#d8473c,#a82a22);font-family:var(--shop-tape)}
+  & #ctoast.ach{border-radius:8px;color:#2b2418;background:linear-gradient(170deg,#f1e0b1,#e2cd98);font-family:var(--shop-mono);
+    box-shadow:0 10px 18px -6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.4)}
+  & #ctoast.ach .aico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:3px double var(--shop-red);rotate:-9deg;
+    background:rgba(200,55,45,.1)}
+  & #ctoast .btn{min-height:36px;padding:6px 14px;color:#fff;border-color:#0f432a;background:linear-gradient(180deg,#39a56b,#22794c 58%,#19603b)}
+  & #ctoast .msbadge{background:#2b2418;color:#ffe873}
+  & .devp{font-family:var(--shop-mono)}
+
+  /* ---------- phones: the same chrome heights as Classic, so a pack still fits one screen ---------- */
+  @media(max-width:600px){
+    & .top{padding:10px 0 6px;gap:8px}
+    & .top::after{height:6px}
+    & .brand{margin-bottom:6px;padding:6px 9px;letter-spacing:0}
+    & .tabs button{padding:7px 12px 5px;min-height:38px;font-size:14px}
+    & .tabs button.on{padding-top:10px}
+    & .iconbtn{margin-bottom:3px;width:40px;height:40px}
+    & .controls{padding:6px 0 2px;gap:6px}
+    & .games{gap:5px;padding-left:0}
+    & .gchip{padding:5px 9px 5px 20px;font-size:13px;rotate:none}
+    & .gchip::before{clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);
+      background:radial-gradient(circle at 12px 50%,#170f09 0 2.5px,rgba(70,46,20,.55) 3px 4px,transparent 4.5px),linear-gradient(180deg,#d9bc85,#c7a469)}
+    & .gchip.on::before{background:radial-gradient(circle at 12px 50%,#170f09 0 2.5px,rgba(70,46,20,.55) 3px 4px,transparent 4.5px),
+        linear-gradient(0deg,var(--c1) 0 4px,transparent 4px),linear-gradient(180deg,#f3dcaa,#e2c488)}
+    & .gchip::after{display:none}
+    & .gchip:nth-child(n){rotate:none}
+    & .gchip.on{rotate:-2deg;translate:0 -2px}
+    & .setbtn{min-height:40px;padding:2px 12px;border-width:3px}
+    & .packwrap{gap:10px;padding:18px 0 4px}
+    & .packbox::before{top:-12px;bottom:-10px;width:calc(100vw - 14px);border-width:6px;border-radius:16px;outline-offset:-10px;
+      padding:0 16px 14px;font-size:11px;letter-spacing:.2em}
+    & .swipetip{margin-top:10px}
+    & .hint{font-size:14px}
+    & .actions{padding:8px 0 10px;gap:10px}
+    & .btn{padding:9px 14px}
+    & .btn.primary{padding-left:18px;padding-right:18px}
+    & .grid::before{inset:0 -5px -6px;border-width:6px;border-radius:16px;outline-offset:-10px}
+    & .grid.stack::before{inset:-10px auto -4px 50%;width:calc(100vw - 14px)}
+    & .tag{font-size:11px}
+    & .grid.fit .tag{font-size:clamp(11px,var(--cw)*.115,12px);padding:0 6px 1px}
+    & .grid.fit .newb{font-size:11px;padding:4px 4px 3px;top:-6px;right:-5px}
+    & .grid.stack .tag{font-size:15px}
+    & .sum{margin:14px 4px 10px;padding:14px 14px 16px}
+    & .bulkbar{padding:8px 10px}
+    & .bulkbar h2{font-size:12px;padding:5px 9px;letter-spacing:.14em}
+    & .bulkbar p{font-size:12px;margin-top:5px}
+    & .bulkbar .chip{padding:1px 7px 2px;font-size:11px}
+    & .bulkhead h2{font-size:15px}
+    & .bbctl .seg button{min-height:30px;padding:4px 9px;font-size:11px}
+    & .bbctl .btn{min-height:34px;padding:5px 14px}
+    & .brows{gap:16px}
+    & .brow{padding:8px 8px 10px}
+    & .binder{padding:16px 10px 18px;gap:16px 12px;border-width:6px;border-radius:5px 10px 10px 5px;background-image:var(--shop-nap);
+      background-size:160px 160px;background-repeat:repeat}
+    & .bfilt input[type=search],& .bfilt select,& .sctl select{font-size:16px}
+    & .bfilt select{letter-spacing:0;text-transform:none}
+    & .seg button{min-height:38px}
+    & .stats{margin:-7px 2px 30px;padding:22px 14px 22px}
+    & .stats::before{font-size:21px}
+    & .stats .achwall{margin:20px -6px 4px;padding:16px 12px 10px}
+    & .agrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+    & .pk{padding:52px 9px 9px}
+    & .pk::after{inset:32px 9px 9px}
+    & .slist{padding:4px 12px 8px}
+    & .pkh{padding:8px 6px 2px 12px}
+    & #pkq{margin:8px 12px 12px}
+    & .pkl{padding:0 8px 10px}
+    & .zinfo{padding:22px 16px 16px}
+    &:has(#stage>.grid) .controls{padding-top:8px;gap:5px}
+    &:has(#stage>.grid) .gchip{min-height:30px;padding:2px 8px 2px 18px;font-size:12px}
+    &:has(#stage>.grid) .setbtn{min-height:30px;padding:0 12px;font-size:13px;border-width:2px}
+  }
+  @media(max-width:640px){
+    & .setr>summary [data-l]::before{color:var(--dim)}
+  }
+
+  /* ---------- less motion: nothing here moves by itself; the keys just stop travelling ---------- */
+  &.reduce .btn,&.reduce .seg button,&.reduce .gchip,&.reduce .iconbtn{transition:none}
+  @media(prefers-reduced-motion:reduce){
+    & .btn,& .seg button,& .gchip,& .iconbtn{transition:none}
+  }
+}
