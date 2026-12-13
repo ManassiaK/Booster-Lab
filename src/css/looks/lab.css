@@ -442,7 +442,8 @@ body[data-look=lab]{
     & .btn{padding:9px 14px;letter-spacing:.1em}
     & .grid:not(.stack)::before{font-size:0;padding:0}
     & .grid.fit .tag::before{display:none}
-    & .grid.fit .tag{letter-spacing:.08em}
+    /* three across: sized so "Uncommon · Foil" fits under its card on a narrow phone too */
+    & .grid.fit .tag{letter-spacing:.08em;font-size:clamp(9px,var(--cw)*.1,12px)}
     & .grid.fit .slot.t4 .tag,& .grid.fit .slot.t5 .tag,& .grid.fit .slot.t6 .tag{padding:1px 4px 0;letter-spacing:.08em;border-width:1px}
     & .sum{padding-top:18px}
     & .kpis{gap:16px 14px}

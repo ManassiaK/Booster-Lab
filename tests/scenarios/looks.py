@@ -142,3 +142,22 @@ async def s_looks_tear(b):
             await p.keyboard.press(' '); await p.wait_for_function('window.__bps.st.bulkDone', timeout=30000)
         check(not bad, '\n  '.join(['ten packs tearing:'] + bad))
         return x.errors
+
+
+async def s_looks_labels(b):
+    """A narrow phone, cards three across: the label under a card is not cut off under any look. "Uncommon · Foil" is the
+    longest one in Noctara, and a look that letters it in capitals or pads it once showed "UNCOMMON · FO…"."""
+    async with Ctx(b, viewport={'width': 360, 'height': 780}, device_scale_factor=1, has_touch=True, is_mobile=True) as x:
+        await x.go(); p = x.p
+        await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await reveal_all(p)
+        check(await p.evaluate('document.querySelector(".grid").classList.contains("fit")'), 'the dealt cards are in the phone layout')
+        await p.evaluate('''() => { const t = document.querySelector('.slot.up:not(.t4):not(.t5):not(.t6) .tag');
+            t.textContent = 'Uncommon \\u00b7 Foil'; t.id = 'longtag' }''')
+        ids = await p.evaluate('window.__bps.LOOKS.map(l => l.id)')
+        bad = []
+        for i in ['classic'] + ids:
+            await p.evaluate('id => window.__bps.setLook(id)', i); await p.wait_for_timeout(150)
+            over = await p.evaluate('(() => { const t = document.querySelector("#longtag"); return t.scrollWidth - t.clientWidth })()')
+            if over > 0: bad.append(f'{i}: {over}px too wide')
+        check(not bad, '\n  '.join(['the label under a card is cut off:'] + bad))
+        return x.errors
