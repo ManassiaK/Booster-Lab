@@ -9,11 +9,13 @@
     py tests/run.py full podium     only scenarios whose name contains a word (any tier)
     py tests/run.py diff            screenshot diff only (against tests/baseline/)
     py tests/run.py --accept        make the current screenshots the new baseline (after you've checked them)
+    py tests/run.py full --look classic   the same tests with the page opening in another look (a look's id, or
+                                    classic), not the default one; no screenshot diff, the baseline is the default look's
 
 Before testing it rebuilds booster-pack-simulator.html from src/ if src/ is newer. If the HTML itself was edited
 by hand (newer than src/ and different from a build), it stops instead of overwriting that edit.
 """
-import shutil, subprocess, sys, time
+import os, shutil, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -50,7 +52,8 @@ def suite(name, script, args=()):
                            env={**__import__('os').environ, 'PYTHONIOENCODING': 'utf-8'})
     lines = log.read_text(encoding='utf-8', errors='replace').splitlines()
     keep = [l for l in lines if l.startswith(('PASS', 'FAIL', '      ', 'guards:', 'STOP')) or 'scenarios passed' in l or 'checks passed' in l or 'Traceback' in l or 'Error' in l[:40]]
-    for l in keep: print('  ' + l[:400])
+    enc = sys.stdout.encoding or 'utf-8'   # a Windows console can't print every character a failure may quote (an emoji)
+    for l in keep: print(('  ' + l[:400]).encode(enc, 'replace').decode(enc))
     print(f'{"OK  " if r.returncode == 0 else "BAD "} {name} ({time.time() - t0:.0f}s, log: tests/logs/{log.name})')
     return r.returncode == 0
 
@@ -100,6 +103,11 @@ def accept():
 
 def main(args):
     if '--accept' in args: accept(); return 0
+    look = ''
+    if '--look' in args:
+        i = args.index('--look'); look = args[i + 1] if i + 1 < len(args) else ''; args = args[:i] + args[i + 2:]
+        if not look: print('--look needs a look: its id (src/css/looks/<id>.css) or classic'); return 1
+        os.environ['BPS_LOOK'] = look; print(f'look: {look}')
     tier = args[0] if args and args[0] in ('smoke', 'unit', 'full', 'stress', 'all', 'live', 'diff') else 'smoke'
     words = [a for a in args if a != tier]
     if tier == 'diff': diff_shots(); return 0
@@ -112,7 +120,7 @@ def main(args):
         ok &= suite('mocked', 'test_mocked.py', words or (SMOKE if tier == 'smoke' else []))
     if tier in ('stress', 'all'):
         ok &= suite('stress', 'test_stress.py', words)
-    if tier in ('full', 'all') and not words: diff_shots()
+    if tier in ('full', 'all') and not words and not look: diff_shots()
     print('ALL PASS' if ok else 'SOMETHING FAILED (details above and in tests/logs/)')
     return 0 if ok else 1
 

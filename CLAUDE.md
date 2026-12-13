@@ -14,7 +14,7 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
 - **Edit `src/`, never the built HTML.**
   - `src/shell.html` is the page. `src/css/*.css` and `src/js/*.js` are listed in page order in `build.py`.
   - Each game's own code and look live in `src/js/games/` and `src/css/games/`. Features plug in through the hooks in `hooks.js` (DEV-GUIDE section 4).
-  - Each look (the whole interface in another style: Settings > Look, or the L key) lives in `src/css/looks/<id>.css` and `src/js/looks/<id>.js`, listed in `LOOKS` in `build.py`. Its CSS stays under `body[data-look=<id>]`, so it can't change Classic (the guards check). The owner kept all six (2026-12-13), so none may be removed or weakened; **Classic is the default**.
+  - Each look (the whole interface in another style: Settings > Look, or the L key) lives in `src/css/looks/<id>.css` and `src/js/looks/<id>.js`, listed in `LOOKS` in `build.py`. Its CSS stays under `body[data-look=<id>]`, so it can't change Classic (the guards check). The owner kept all six (2026-12-13), so none may be removed or weakened. **Cut & Paste (`zine`) is the default** (owner, 2026-12-13); Classic is one of the choices in Settings, and the tests run in the default look.
   - `py tests/run.py` rebuilds before testing. The guards fail if the HTML and `src/` differ.
 - **The deliverable stays one file.** No frameworks, npm or server. `build.py` is the only build step (owner-approved, 2026-12-03).
   - **Size:** the file may be up to 5 MB (owner, 2026-12-04; the guards check it). Small things that make it complete go in the file: the two fonts (`src/fonts/`, built in by `build.py`), later sounds. **Big optional data** (card lists, artwork) goes in separate files next to it, which the game must work without.
@@ -41,6 +41,7 @@ py tests/run.py unit          # unit checks only (~3 s): odds, saved data, helpe
 py tests/run.py full          # unit + all mocked scenarios + screenshot diff (~2 min). Before saying "done".
 py tests/run.py stress        # after changes to flows, timers or saved data (~1 min)
 py tests/run.py full podium   # only the scenarios whose name matches (tests are in tests/scenarios/<feature>.py)
+py tests/run.py full --look classic   # the same tests with the page opening in another look (after changes to shared CSS or to a look)
 py tests/run.py live          # real APIs, sparingly (--games pkmn|mtg|ygo, --profile <dir>)
 ```
 Pass means `ALL PASS`. After each change, follow `CLAUDE-WORKFLOW.md` section 5: tests, changed screenshots only, docs if behavior changed, and a short "what to try" for the owner.

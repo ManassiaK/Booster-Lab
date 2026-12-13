@@ -1,5 +1,5 @@
 """The chase card."""
-from helpers import Ctx, LS, check, reveal_all
+from helpers import Ctx, LS, check, reveal_all, text
 
 
 async def s_chase(b):
@@ -33,7 +33,7 @@ async def s_chase(b):
         await p.keyboard.press('Escape')
         check(await p.locator(f'.bc.chased[data-k={k}]').count() == 1 and await p.locator('.btip').count() == 0, 'the binder marks the chase card')
         await p.click('[data-tab=open]'); await p.wait_for_selector('.chase')
-        ch = await p.inner_text('.chase'); print('chip:', ascii(ch.replace('\n', ' | ')))
+        ch = await text(p, '.chase'); print('chip:', ascii(ch.replace('\n', ' | ')))
         check('Cinderwick Fox' in ch and f'1 in {exp} packs' in ch and '50% chance within' in ch and 'not pulled yet' in ch, ch)
         await x.shot('33_chase_chip', el='.packwrap')
         # a pack without it counts; the single-pack celebration plays when a chase card flips (marked by hand here)
@@ -66,7 +66,7 @@ async def s_chase(b):
             await p.click('[data-act=another]')
         else:
             await p.click('[data-act=another]')
-        ch = await p.inner_text('.chase'); print('chip after:', ascii(ch.replace('\n', ' | ')))
+        ch = await text(p, '.chase'); print('chip after:', ascii(ch.replace('\n', ' | ')))
         check('Pulled after' in ch and await p.locator('.chase.got [data-act=chasebinder]').count() == 1, ch)
         # chase again, then stop from the chip
         await p.click('[data-act=chasebinder]'); await p.click(f'.bc[data-k=o2]'); await p.click('[data-act=chase]'); await p.keyboard.press('Escape')

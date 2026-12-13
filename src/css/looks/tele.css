@@ -340,6 +340,10 @@ body[data-look=tele]{
   & .msfoil,& .pkpct.done{color:#ff0!important}
 
   /* ---- phones: the header shrinks to two short rows; the colour keys stay at the bottom ---- */
+  /* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+  & .r10 .pack{width:100%;height:auto}
+  & .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
   @media(max-width:600px){
     font-size:14px;
     & .app{padding-bottom:62px}

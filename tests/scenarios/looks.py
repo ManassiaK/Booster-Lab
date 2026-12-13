@@ -1,4 +1,5 @@
 """Looks (looks.js): the whole interface in another style, picked in Settings or with the L key."""
+import os
 from helpers import Ctx, LS, check, reveal_all
 
 # on screen, not covered by anything, big enough to press: checked for the main controls under every look, and under
@@ -23,34 +24,53 @@ PACK_CONTROLS = ['.tabs button', '#setsbtn', '#mute', '.gchip', '#setbtn', '#pac
 
 
 async def u_looks(p):
-    """Every look has a name, a bar color and its two files; picking one marks the page, saves, and Classic undoes it."""
-    r = await p.evaluate('''() => { const B = window.__bps, bar = () => document.querySelector('meta[name=theme-color]').content, bar0 = bar(), out = [];
+    """Every look has a name, a bar color and its two files; picking one marks the page and saves; Classic undoes it and is
+    saved too; with nothing saved the page is in the default look."""
+    r = await p.evaluate("""() => { const B = window.__bps, bar = () => document.querySelector('meta[name=theme-color]').content, out = [];
+      B.setLook('classic'); const bar0 = bar();
       for (const l of B.LOOKS) { B.setLook(l.id);
         out.push([l.id, !!l.name, /^#[0-9a-f]{6}$/i.test(l.bar || ''), document.body.dataset.look === l.id, B.prefs.look === l.id, bar() === l.bar]) }
       B.setLook('');
-      return {out, off: !('look' in document.body.dataset) && !('look' in B.prefs) && bar() === bar0, left: document.querySelectorAll('.lk').length,
-              ids: B.LOOKS.map(l => l.id), bad: B.cleanData({v: 1, prefs: {look: 'nope'}}).prefs.look, ok: B.cleanData({v: 1, prefs: {look: B.LOOKS[0].id}}).prefs.look} }''')
+      const off = !('look' in document.body.dataset) && B.prefs.look === 'classic' && bar() === bar0, left = document.querySelectorAll('.lk').length;
+      delete B.prefs.look; B.force({look: null}); const fresh = document.body.dataset.look;
+      B.force({look: 'classic'}); const dev = document.body.dataset.look || 'classic';
+      B.force({look: null}); const back = document.body.dataset.look;
+      B.force({look: (window.__bpsDev || {}).look || null});   /* as this run started (py tests/run.py --look), for the checks after this one */
+      return {out, off, left, fresh, dev, back, def: B.LOOK0, ids: B.LOOKS.map(l => l.id), bars: B.LOOKS.map(l => l.bar).includes(bar0),
+              bad: B.cleanData({v: 1, prefs: {look: 'nope'}}).prefs.look, ok: B.cleanData({v: 1, prefs: {look: B.LOOKS[0].id}}).prefs.look,
+              cl: B.cleanData({v: 1, prefs: {look: 'classic'}}).prefs.look} }""")
     check(len(r['ids']) >= 1 and len(set(r['ids'])) == len(r['ids']), r['ids'])
     check(all(all(row[1:]) for row in r['out']), r['out'])
-    check(r['off'] and r['left'] == 0, f"Classic again: {r['off']}, {r['left']} look elements left behind")
-    check(r['bad'] is None and r['ok'] == r['ids'][0], 'an unknown look is dropped from the saved prefs')
+    check(r['off'] and r['left'] == 0 and not r['bars'], f"Classic again: {r['off']}, {r['left']} look elements left behind")
+    check(r['def'] in r['ids'] and r['fresh'] == r['def'] and r['back'] == r['def'], f"with nothing saved the page is in the default look: {r['fresh']}, {r['back']}")
+    check(r['dev'] == 'classic', 'the dev switch `look` stands in for the default')
+    check(r['bad'] is None and r['ok'] == r['ids'][0] and r['cl'] == 'classic', 'an unknown look is dropped from the saved prefs; Classic is kept')
 
 
 async def s_looks(b):
-    """Under every look: a pack opens and is revealed, Binder, Stats, Settings and the set picker draw, the main controls
-    are on screen and not covered, and nothing errors. The Settings row and the L key switch looks; the choice is saved."""
+    """A fresh page opens in the default look. The Settings row and the L key switch looks, Classic among them, and the
+    choice is saved. Under every look: a pack opens and is revealed, Binder, Stats and Settings draw, the main controls
+    are on screen and not covered, and nothing errors."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
-        ids = await p.evaluate('window.__bps.LOOKS.map(l => l.id)')
+        look = lambda: p.evaluate('document.body.dataset.look || "classic"')
+        ids, def0 = await p.evaluate('[window.__bps.LOOKS.map(l => l.id), window.__bps.LOOK0]')
+        if not os.environ.get('BPS_LOOK'): check(await look() == def0 and 'look' not in await p.evaluate(LS('prefs')), 'a fresh page opens in the default look')
+        other = [i for i in ids if i != def0][0]
         await p.click('#setsbtn'); await p.wait_for_selector('#settings')
-        await p.select_option('[data-look]', ids[0])
-        check(await p.evaluate('document.body.dataset.look') == ids[0] and (await p.evaluate(LS('prefs'))).get('look') == ids[0], 'the Settings row picks a look')
+        await p.select_option('[data-setting=look]', other)
+        check(await look() == other and (await p.evaluate(LS('prefs'))).get('look') == other, 'the Settings row picks a look')
         await p.keyboard.press('Escape')
         await p.reload(); await p.wait_for_selector('#pack')
-        check(await p.evaluate('document.body.dataset.look') == ids[0], 'the look is back after a reload')
+        check(await look() == other, 'the look is back after a reload')
         await p.locator('body').click(position={'x': 3, 'y': 3})
-        for _ in range(len(ids)): await p.keyboard.press('l')
-        check(await p.evaluate('document.body.dataset.look || ""') == '', 'L goes through every look and back to Classic')
+        seen = []
+        for _ in range(len(ids) + 1): await p.keyboard.press('l'); seen.append(await look())
+        check(seen[-1] == other and sorted(seen) == sorted(ids + ['classic']), f'L goes through every look and Classic, and comes back: {seen}')
+        await p.click('#setsbtn'); await p.wait_for_selector('#settings')
+        await p.select_option('[data-setting=look]', 'classic'); await p.keyboard.press('Escape')
+        await p.reload(); await p.wait_for_selector('#pack')
+        check(await look() == 'classic' and (await p.evaluate(LS('prefs'))).get('look') == 'classic', 'Classic is a choice that stays, not the lack of one')
         bad = []
         async def hit(i, where, sels):
             bad.extend(f'{i or "classic"}, {where}: {m}' for m in await p.evaluate(HIT, sels))
@@ -101,4 +121,24 @@ async def s_looks_phone(b):
             wide = await p.evaluate(WIDE); bad += [f'{n}, pile: the page slides {wide}px sideways'] if wide > 0 else []
         check(not bad, '\n  '.join(['on a phone:'] + bad))
         await p.evaluate('window.__bps.setLook("")')
+        return x.errors
+
+
+async def s_looks_tear(b):
+    """Ten packs tearing at once (Open 10), on a phone, under every look and Classic: each pack keeps a pack's shape
+    (a phone's single-pack sizing once stretched them tall), and the single pack's set dressing is not repeated ten times."""
+    async with Ctx(b, viewport={'width': 440, 'height': 860}, device_scale_factor=1, has_touch=True, is_mobile=True) as x:
+        await x.go(); p = x.p
+        ids = await p.evaluate('window.__bps.LOOKS.map(l => l.id)')
+        bad = []
+        for i in ['classic'] + ids:
+            await p.evaluate('id => { const B = window.__bps; B.setLook(id); B.st.mode = "pack"; B.renderPack(); scrollTo(0, 0) }', i)
+            await p.wait_for_selector('#pack'); await p.click('[data-act=open10]'); await p.wait_for_selector('.rip10 .r10 .pack')
+            r = await p.evaluate('''() => { const P = [...document.querySelectorAll('.r10 .pack')], show = (e, ps) => { const s = getComputedStyle(e, ps); return s.content !== 'none' && s.display !== 'none' };
+              return {n: P.length, tall: P.map(e => e.offsetHeight / e.offsetWidth).filter(a => a < 1.6 || a > 2).map(a => +a.toFixed(2)),
+                      extra: [...document.querySelectorAll('.r10 .packbox')].filter(e => show(e, '::before') || show(e, '::after')).length} }''')
+            if r['n'] < 5 or r['tall']: bad.append(f"{i}: {r['n']} packs, height / width {r['tall']}")   # the second row comes a moment later
+            if r['extra']: bad.append(f"{i}: {r['extra']} of the packs carry the single pack's decoration")
+            await p.keyboard.press(' '); await p.wait_for_function('window.__bps.st.bulkDone', timeout=30000)
+        check(not bad, '\n  '.join(['ten packs tearing:'] + bad))
         return x.errors

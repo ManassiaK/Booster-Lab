@@ -1,5 +1,5 @@
 """The Binder: search and filters (rarity, duplicates, the game's own facets like Noctara's element)."""
-from helpers import Ctx, check
+from helpers import Ctx, check, text
 
 # a few owned Noctara cards, two of them more than once
 SEED_COL = '''if (!localStorage.getItem("bps.seeded")) { localStorage.setItem("bps.seeded", "1");
@@ -40,7 +40,7 @@ async def s_binder_search(b):
         await p.click('#bq'); await p.keyboard.type('fox', delay=30)
         n = await p.locator('#bgrid .bc').count()
         focus = await p.evaluate('document.activeElement && document.activeElement.id')
-        shown = await p.inner_text('#bshown')
+        shown = await text(p, '#bshown')
         check(1 <= n < 250 and focus == 'bq' and shown == f'Showing {n} of 250', (n, focus, shown))
         await p.fill('#bq', '')
         await p.select_option('[data-bsel=el]', 'Ember'); await p.check('[data-bdup]')
@@ -50,7 +50,7 @@ async def s_binder_search(b):
         await p.uncheck('[data-bdup]'); await p.select_option('[data-bsel=el]', 'Tide'); await p.select_option('[data-bsel=""]', 'Secret')
         check(await p.locator('#bgrid .bc').count() == 4, 'Tide Secrets: 4')
         await p.fill('#bq', 'zzzz')
-        check('No cards match' in await p.inner_text('#bgrid'), 'the empty message')
+        check('No cards match' in await text(p, '#bgrid'), 'the empty message')
         await p.click('[data-act=bclear]')
         check(await p.locator('#bgrid .bc').count() == 250 and await p.input_value('#bq') == '', 'Clear filters resets everything')
         check(await p.is_hidden('[data-act=bclear]'), 'Clear hides again')
@@ -69,7 +69,7 @@ async def s_big_binder(b):
           for (let i = 0; i < 4; i++) for (const c of B.OSET.cards.slice(0, 150)) cards.push(Object.assign({}, c, {k: c.k + 'x' + i, num: String(cards.length + 1)}));
           return B.selectSet('orig', {id: 'big', name: 'Big set', cards}) }''')
         await p.click('[data-tab=binder]'); await p.wait_for_selector('#bgrid .bc')
-        first = await p.evaluate('({n: document.querySelectorAll("#bgrid .bc").length, drawn: document.querySelector("#bgrid").dataset.drawn, head: document.querySelector(".bt p").innerText})')
+        first = await p.evaluate('({n: document.querySelectorAll("#bgrid .bc").length, drawn: document.querySelector("#bgrid").dataset.drawn, head: __plain(document.querySelector(".bt p"))})')
         print('big binder at first:', first)
         check(first['n'] % 120 == 0 and first['n'] < 600 and first['drawn'] == str(first['n']) and 'of 600' in first['head'], first)
         await p.evaluate('window.scrollTo(0, document.body.scrollHeight)')
@@ -79,7 +79,7 @@ async def s_big_binder(b):
             await p.evaluate('window.scrollTo(0, document.body.scrollHeight)'); await p.wait_for_timeout(250)
         check(await p.locator('#bgrid .bc').count() == 600 and await p.locator('.lazysen').count() == 0, 'all drawn at the end')
         await p.select_option('[data-bsel=""]', 'Common')
-        n = await p.locator('#bgrid .bc').count(); shown = await p.inner_text('#bshown')
+        n = await p.locator('#bgrid .bc').count(); shown = await text(p, '#bshown')
         check(n == 208 and shown == 'Showing 208 of 600' and await p.locator('.lazysen').count() == 0, (n, shown))   # 52 Commons in the first 150 cards, x4: under 400, so drawn at once
         await p.select_option('[data-bsel=""]', '')
         check(await p.locator('#bgrid .bc').count() < 600, 'back to chunks when the filter is cleared')

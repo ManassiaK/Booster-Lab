@@ -1,5 +1,5 @@
 """Booster boxes: sizes per pack type, the discount, the Ultra-or-better guarantee, and a box opened on the Open 10 engine."""
-from helpers import Ctx, LS, MT_RAR, PK_RAR, check, fake_set, finish_open10
+from helpers import Ctx, LS, MT_RAR, PK_RAR, check, fake_set, finish_open10, text
 
 
 async def u_box(p):
@@ -21,11 +21,11 @@ async def s_box(b):
     guarantee and the top 10, Open another box, the badge; the wallet greys the button out when it can't pay."""
     async with Ctx(b) as x:
         await x.go(); p = x.p
-        btn = await p.inner_text('[data-act=openbox]'); check('24 packs' in btn and '$81.36' in btn, btn)
+        btn = await text(p, '[data-act=openbox]'); check('24 packs' in btn and '$81.36' in btn, btn)
         await p.click('[data-act=openbox]')
         # all 24 packs tear at the start (owner, 2026-12-03), every one on screen
         await p.wait_for_function('document.querySelectorAll(".r10grid .pack").length === 24', timeout=2000)
-        check(await p.inner_text('.rip10 h2') == 'Tearing 24 packs…', 'the tear scene names 24 packs')
+        check(await text(p, '.rip10 h2') == 'Tearing 24 packs…', 'the tear scene names 24 packs')
         await p.wait_for_timeout(420); await x.shot('54_box_tear', el='.r10grid')   # floated in, about to tear
         await p.wait_for_function('document.querySelectorAll(".r10grid .pack.rip").length === 24', timeout=3000)
         await p.wait_for_timeout(250)
@@ -38,7 +38,7 @@ async def s_box(b):
         check(bar == {'h': 'Opening a box of 24 packs…', 'fast': True, 'rip': 0, 'rows': 24}, bar)
         s = await p.evaluate(LS('stats')); check(s['packs'] == 24 and s['cents'] == 24 * 339, (s['packs'], s['cents']))
         await p.click('[data-act=skip10]'); await finish_open10(p); await p.wait_for_selector('#boxsum')
-        head = await p.inner_text('.bulkhead h2'); summ = await p.inner_text('#boxsum'); print('box summary:', ascii(summ))
+        head = await text(p, '.bulkhead h2'); summ = await text(p, '#boxsum'); print('box summary:', ascii(summ))
         check(head == 'Box opened: 24 packs' and 'Guarantee: at least' in summ and '$14.40 less' in summ, (head, summ))
         check(await p.locator('#boxsum .th').count() == 10 and await p.locator('[data-act=openbox]').count() == 1, 'top 10 and Open another box')
         await p.wait_for_timeout(1200)

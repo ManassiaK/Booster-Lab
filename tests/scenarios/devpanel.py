@@ -1,5 +1,5 @@
 """The hidden dev panel (#dev): god pack on demand, wallet, pretend date, seed, test sets."""
-from helpers import Ctx, LS, check, days_from_today
+from helpers import Ctx, LS, check, days_from_today, text
 
 KEYS = '[...document.querySelectorAll(".slot")].map(s => s.dataset.k)'
 
@@ -13,18 +13,18 @@ async def s_dev_panel(b):
         await x.shot('38_dev_panel', el='#devpanel')
         # a god pack next
         await p.click('[data-act=devgod]'); await p.click('[data-act=devgod]')
-        check('2 queued' in await p.inner_text('#devpanel'), await p.inner_text('#devpanel'))
+        check('2 queued' in await text(p, '#devpanel'), await text(p, '#devpanel'))
         await p.click('[data-act=open]'); await p.wait_for_selector('.godban', timeout=4000)
-        check('1 queued' in await p.inner_text('#devpanel') and await p.evaluate('window.__bps.st.pack.god'), 'the god pack was used')
+        check('1 queued' in await text(p, '#devpanel') and await p.evaluate('window.__bps.st.pack.god'), 'the god pack was used')
         await p.click('[data-act=another]'); await p.wait_for_selector('#pack')
         # wallet: set $1.00 (opening is blocked), then a day later the allowance arrives, then back to the real date
         i = p.locator('[data-dev=wallet]'); await i.fill('1'); await i.dispatch_event('change'); await p.wait_for_timeout(100)
         w = (await p.evaluate(LS('prefs')))['wallet']
         check(w['bal'] == 100 and await p.evaluate('document.querySelector("[data-act=open]").disabled'), w)
         await p.click('[data-act=devday]')
-        t = await p.inner_text('#devpanel')
+        t = await text(p, '#devpanel')
         check(days_from_today(1) + ' (pretend)' in t and (await p.evaluate(LS('prefs')))['wallet']['bal'] == 100 + w['daily'], t)
-        await p.click('[data-act=devrealdate]'); check(days_from_today(0) in await p.inner_text('#devpanel'), 'real date again')
+        await p.click('[data-act=devrealdate]'); check(days_from_today(0) in await text(p, '#devpanel'), 'real date again')
         await p.click('[data-act=devwalletoff]'); check('wallet' not in await p.evaluate(LS('prefs')), 'wallet off')
         # seed: the same seed gives the same pack
         packs = []
@@ -32,7 +32,7 @@ async def s_dev_panel(b):
             s = p.locator('[data-dev=seed]'); await s.fill('7'); await s.dispatch_event('change')
             await p.click('[data-act=open]'); await p.wait_for_selector('.slot'); packs.append(await p.evaluate(KEYS))
             await p.click('[data-act=another]'); await p.wait_for_selector('#pack')
-        check(packs[0] == packs[1] and len(packs[0]) == 8 and 'packs repeat' in await p.inner_text('#devpanel'), packs)
+        check(packs[0] == packs[1] and len(packs[0]) == 8 and 'packs repeat' in await text(p, '#devpanel'), packs)
         # test sets: small (2 cards per tier) and hits only; their pulls count in their own set
         await p.click('[data-act=devset][data-val=small]'); await p.wait_for_function('window.__bps.st.set.id === "dev-small"')
         await p.click('[data-act=open]'); await p.wait_for_selector('.slot')

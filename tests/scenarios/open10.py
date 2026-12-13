@@ -1,6 +1,6 @@
 """Open 10: the tear scene, rows, the podium, on desktop and phone."""
 import asyncio
-from helpers import Ctx, LS, PHONE, PODIUM, check, reveal_all
+from helpers import Ctx, LS, PHONE, PODIUM, check, reveal_all, text
 
 SERIAL = {'phone_open10', 'open10_flow'}   # timing checks: run alone so CPU load can't skew them
 
@@ -65,7 +65,7 @@ async def s_open10_flow(b):
         await p.click('[data-tab=stats]'); await p.wait_for_timeout(500)
         await x.shot('08_stats', full=True)
         # tier 4 is called Epic (owner, 2026-12-03: "a foil Holo" was confusing); no "Holo" left in the Stats text
-        ep = await p.evaluate('({row: [...document.querySelectorAll(".odds td.r")].map(td => td.textContent), holo: document.querySelector("#stage").innerText.includes("Holo")})')
+        ep = await p.evaluate('({row: [...document.querySelectorAll(".odds td.r")].map(td => td.textContent), holo: __plain(document.querySelector("#stage")).includes("Holo")})')
         print('tier 4 name in Stats:', ep); assert 'Epic' in ep['row'] and not ep['holo'], ep
         # fun facts (QOL): 10 tiles; today's packs and the tracked counts match the 11 packs opened so far
         ff = await p.evaluate('''() => { const s = JSON.parse(localStorage.getItem("bps.stats")), g = s.sets["orig:gloam"];
@@ -76,7 +76,7 @@ async def s_open10_flow(b):
         assert ff['tiles'] == 10 and ff['owned'] >= 5 and ff['today'] == 11 and ff['trk'] == 11 and ff['trkCards'] == 88 and ff['newOK'] and ff['luck'] != '', ff
         # money: 1 single pack + Open 10 = 11 Noctara packs at $3.99
         s = await p.evaluate(LS('stats'))
-        shown = await p.locator('#spent').inner_text()
+        shown = await text(p, '#spent')
         print('money after 11 orig packs:', s['cents'], shown, '| set:', s['sets']['orig:gloam']['cents'], '| drought:', s['dry'])
         assert s['packs'] == 11 and s['cents'] == 11 * 399 and s['sets']['orig:gloam']['cents'] == 11 * 399 and shown == '$43.89', s
         assert s['dry']['packs'] + 0 <= 11 and 'unk' not in s['dry'], s['dry']

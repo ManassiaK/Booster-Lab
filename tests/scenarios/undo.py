@@ -1,5 +1,5 @@
 """Undo for Reset this set and Reset everything (a toast with an Undo button for 15 seconds)."""
-from helpers import Ctx, LS, SEED_STATS, check
+from helpers import Ctx, LS, SEED_STATS, check, text
 
 
 async def reset(p, which):
@@ -15,14 +15,14 @@ async def s_undo_reset(b):
         await x.go(SEED_STATS); p = x.p
         await reset(p, 'resetset')
         check('orig:gloam' not in await p.evaluate(LS('col')), 'the set was reset')
-        check('Noctara was reset' in await p.inner_text('#ctoast'), 'the toast names it')
+        check('Noctara was reset' in await text(p, '#ctoast'), 'the toast names it')
         await x.shot('44_undo_toast', el='#ctoast')
         await p.click('#ctoast [data-act=undo]')
         col, stats = await p.evaluate(LS('col')), await p.evaluate(LS('stats'))
         check(col.get('orig:gloam') == {'o1': 2, 'o2': 1, 'o3': 1} and stats['packs'] == 20 and stats['sets']['orig:gloam']['luck']['n'] == 8,
               (col, stats['packs']))
-        check('Restored' in await p.inner_text('#ctoast'), 'Restored toast')
-        check('in 8 packs' in await p.inner_text('#luck'), 'Stats redrawn with the restored data')
+        check('Restored' in await text(p, '#ctoast'), 'Restored toast')
+        check('in 8 packs' in await text(p, '#luck'), 'Stats redrawn with the restored data')
         await reset(p, 'resetall')
         check(await p.evaluate(LS('col')) == {} and (await p.evaluate(LS('stats')))['packs'] == 0, 'everything reset')
         await p.evaluate('document.activeElement && document.activeElement.blur()')

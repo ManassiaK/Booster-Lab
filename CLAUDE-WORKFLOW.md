@@ -61,6 +61,7 @@ py tests/run.py --accept        # after checking changed shots: make them the ba
 **Writing tests** (helpers in `tests/helpers.py`):
 - **Where tests live:** `tests/scenarios/<feature>.py`, found automatically. A new feature gets its own file; nothing to register.
 - **A unit check** is `async def u_<name>(p)`: pure logic on the one shared page (`window.__bps` holds the functions), checked with `check()`. Use it whenever no clicking is needed: it costs milliseconds instead of seconds. Leave the page as you found it (undo pref changes).
+- **Reading the page's words in a test:** `await text(p, '#ctoast')` or `await texts(p.locator('.pkn'))` (from `helpers.py`), not `inner_text`. A look may letter a heading, a button or a toast in capitals, and `innerText` follows that; `text()` gives the words as written, whatever the look.
 - **Made-up sets:** `fake_set('pkmn', rarities=PK_RAR)` or `fake_set(tiers={1: 60, 2: 30, 6: 5})` gives a JS expression for a set to use inside `p.evaluate`.
 - **Dev switches:** `await x.force({'god': 1})` (the next pack is a god pack), `{'wallet': 300}` (cents), `{'date': days_from_today(3)}`, `{'seed': 42}`. `reload=True` sets them before the page loads (needed for the date, which the wallet reads at startup). `x.go(dev={...})` does the same on the first load.
 - **A scenario** is `async def s_<name>(b)` that opens `async with Ctx(b) as x`, then `await x.go()`, checks things, and returns `x.errors`. The runner picks it up automatically.

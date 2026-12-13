@@ -450,7 +450,8 @@ transform:perspective(700px) translate(58%,-62%) rotate(30deg) rotateX(62deg);op
 /* Open 10: ten packs tearing at once */
 .rip10{cursor:pointer}
 .r10grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:clamp(10px,2.4vw,30px) clamp(8px,2vw,26px);padding:18px 0 10px}
-.r10 .pack{width:100%;animation-delay:calc(var(--i)*-.37s)}
+/* height:auto: on a phone the single pack is sized by its height (responsive.css), which stretched these ones tall */
+.r10 .pack{width:100%;height:auto;animation-delay:calc(var(--i)*-.37s)}
 .r10{animation:r10in .45s calc(var(--i)*var(--fl,35ms)) cubic-bezier(.2,.8,.3,1) both}
 /* a box: every pack on screen, in 3 rows */
 /* a box: fitR10 sets the columns so every pack is on screen; the gaps match R10.fit */
@@ -1577,6 +1578,10 @@ font-family:var(--zf-type)}
 & .devp input{border-radius:0}
 
 /* ---- phones: the same scraps, no taller than Classic's ---- */
+/* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+& .r10 .pack{width:100%;height:auto}
+& .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
 @media(max-width:600px){
 &::after,& .app::before,& .top::after{display:none}
 & .top{gap:8px;padding:10px 0 6px}
@@ -2058,6 +2063,10 @@ letter-spacing:.06em;background:var(--tv-red);clip-path:polygon(0 0,100% 0,calc(
 
 /* ---- less motion: nothing blinks or crawls; the ticker shows a still line ---- */
 &.reduce .lk-tv-live i,&.reduce .lk-tv-crawl{animation:none}
+/* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+& .r10 .pack{width:100%;height:auto}
+& .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
 @media(prefers-reduced-motion:reduce){
 & .lk-tv-live i,& .lk-tv-crawl{animation:none}
 }
@@ -2522,6 +2531,10 @@ border-right:1px solid var(--lab-ln);border-bottom:1px solid var(--lab-ln)}
 & .lk-lab-tb .lk-lab-w{grid-column:span 4}
 & .lk-lab-tb .lk-lab-tt b{font-size:15px;letter-spacing:.24em}
 
+/* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+& .r10 .pack{width:100%;height:auto}
+& .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
 @media(max-width:1180px){
 & #stage:has(.packwrap)::before,& #stage:has(.packwrap)::after{display:none}
 }
@@ -2915,6 +2928,10 @@ overflow:visible}
 & .msfoil,& .pkpct.done{color:#ff0!important}
 
 /* ---- phones: the header shrinks to two short rows; the colour keys stay at the bottom ---- */
+/* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+& .r10 .pack{width:100%;height:auto}
+& .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
 @media(max-width:600px){
 font-size:14px;
 & .app{padding-bottom:62px}
@@ -3091,6 +3108,10 @@ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 46px rgba(0,0,0,.4),0
 padding:26px 14px 16px;white-space:pre-wrap;rotate:-4deg;pointer-events:none;color:#2b2a26;font:700 15px/1.35 var(--shop-hand);
 background:linear-gradient(rgba(238,222,170,.9),rgba(238,222,170,.9)) 50% 0/74px 18px no-repeat,linear-gradient(180deg,#fbf8ee,#efe9d8);
 box-shadow:0 5px 9px rgba(0,0,0,.55)}
+/* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+& .r10 .pack{width:100%;height:auto}
+& .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
 @media(max-width:1239px){
 & .packbox::after{display:none}
 }
@@ -3694,6 +3715,10 @@ text-wrap:balance}
 & .news-idx b{grid-column:1/-1;text-align:center}
 & .news-idx i{font-style:normal;border-bottom:1px dotted var(--ink)}
 & .news-idx u{text-decoration:none;font-weight:700}
+/* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+& .r10 .pack{width:100%;height:auto}
+& .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
 @media(min-width:1080px){
 &:has(#stage>.packwrap) .lk-news-cols{display:block}
 &:has(#stage>.packwrap) .packwrap>:is(p,.actions,.notice,.chase,.seg){max-width:500px}
@@ -4029,7 +4054,7 @@ font:900 21px/.88 var(--news-mast);font-synthesis:none;font-style:normal}
 }
 </style>
 </head>
-<body data-game="orig">
+<body data-game="orig" data-look="zine">
 <div class="app">
   <header class="top">
     <div class="brand"><span class="lg"></span>Booster Lab</div>
@@ -4148,6 +4173,7 @@ seed: n    Math.random becomes a seeded generator, so packs repeat
 nopre: 1   no background preloading of sets (preload.js)
 gyro: 1    offer "Tilt cards by moving the phone" without a touch screen (gyro.js)
 grid: 1    a single pack is dealt as the grid even when "One card at a time" is on (stack.js)
+look: id   the look a page opens in when none is saved, instead of the default; 'classic' for none (looks.js)
 Features read DEV, or listen to 'dev:force' (the wallet does). */
 const DEV={};
 function force(o){
@@ -8197,9 +8223,15 @@ The whole interface in another style: Settings > Look, or the L key for the next
 - src/js/looks/<id>.js, which names it: look({id, name, bar, on(), off()}). bar is the phone's browser-bar color;
 on() and off() add and remove whatever extra elements the look draws (a ticker, a clock). lookEl() makes one.
 No look at all is "Classic": the page as base.css draws it. A look restyles what is around the cards and packs
-(the header, buttons, panels, tables, dialogs, the table under the cards), never the cards and packs themselves. */
-savedPref('look',v=>LOOKS.some(l=>l.id===v)?v:undefined);
-const curLook=()=>LOOKS.find(l=>l.id===prefs.look)||null;
+(the header, buttons, panels, tables, dialogs, the table under the cards), never the cards and packs themselves.
+The page opens in LOOK0 until a look is picked (owner, 2026-12-13: "make cut & paste the default"); shell.html's
+<body data-look> names the same look, so the page is drawn in it before this script runs. prefs.look is a look's id,
+or CLASSIC for no look; unset means LOOK0. The dev switch `look` stands in for LOOK0 (the tests run under another). */
+const LOOK0='zine',CLASSIC='classic';
+savedPref('look',v=>v===CLASSIC||LOOKS.some(l=>l.id===v)?v:undefined);
+const lookId=()=>{const id=prefs.look||DEV.look||LOOK0;return LOOKS.some(l=>l.id===id)?id:CLASSIC};
+const curLook=()=>LOOKS.find(l=>l.id===lookId())||null;
+const lookName=()=>curLook()?curLook().name:'Classic';
 const lookIs=id=>document.body.dataset.look===id;
 /* an element of a look's own, added to the page (or to `into`); lookClear() removes them all when the look goes */
 function lookEl(cls,inner,into){
@@ -8217,20 +8249,22 @@ if(m){if(!applyLook.bar0)applyLook.bar0=m.content;m.content=(L&&L.bar)||applyLoo
 applyLook.cur=L;applyLook.done=true;
 if(L&&L.on)L.on();
 }
+/* anything that is not a look's id means Classic */
 function setLook(id){
-if(id&&LOOKS.some(l=>l.id===id))prefs.look=id;else delete prefs.look;
+prefs.look=LOOKS.some(l=>l.id===id)?id:CLASSIC;
 savePrefs();applyLook();refresh();drawSettings();
 }
 panel('settings',{order:5,html:()=>setRow('Look',
-selectHTML('data-look','Look',[['','Classic']].concat(LOOKS.map(l=>[l.id,l.name])),prefs.look||''),
+selectHTML('data-setting="look"','Look',LOOKS.map(l=>[l.id,l.name]).concat([[CLASSIC,'Classic']]),lookId()),
 'the style of the whole page · the L key switches to the next one')});
-onInput('[data-look]',i=>setLook(i.value));
+onInput('[data-setting=look]',i=>setLook(i.value));
 shortcut('l','Next look',()=>{
-const ids=[''].concat(LOOKS.map(l=>l.id)),id=ids[(ids.indexOf(prefs.look||'')+1)%ids.length];
+const ids=LOOKS.map(l=>l.id).concat(CLASSIC),id=ids[(ids.indexOf(lookId())+1)%ids.length];
 setLook(id);
-toast(html`<div><b>${id?curLook().name:'Classic'}</b><span>Look ${ids.indexOf(id)+1} of ${ids.length} · L for the next</span></div>`,'undo',1800);
+toast(html`<div><b>${lookName()}</b><span>Look ${ids.indexOf(id)+1} of ${ids.length} · L for the next</span></div>`,'undo',1800);
 });
-expose({setLook,LOOKS});
+on('dev:force',o=>{if('look' in o)applyLook()});
+expose({setLook,applyLook,LOOKS,LOOK0});
 applyLook();
 /* ---------- share links (the game is also a website since 2026-12-04) ----------
 A link opens Booster Lab on a set (?g=<game>&s=<set id>), or shows a pull (&p=<card keys joined by |, a * after a

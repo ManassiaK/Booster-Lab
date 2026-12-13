@@ -8,6 +8,7 @@
      nopre: 1   no background preloading of sets (preload.js)
      gyro: 1    offer "Tilt cards by moving the phone" without a touch screen (gyro.js)
      grid: 1    a single pack is dealt as the grid even when "One card at a time" is on (stack.js)
+     look: id   the look a page opens in when none is saved, instead of the default; 'classic' for none (looks.js)
    Features read DEV, or listen to 'dev:force' (the wallet does). */
 const DEV={};
 function force(o){

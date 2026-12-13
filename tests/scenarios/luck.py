@@ -1,5 +1,5 @@
 """The luck meter and the completion forecast on the Stats page."""
-from helpers import Ctx, LS, SEED_STATS, check, fake_set
+from helpers import Ctx, LS, SEED_STATS, check, fake_set, text
 
 
 async def u_luck_math(p):
@@ -37,7 +37,7 @@ async def s_luck_forecast(b):
         await x.go(SEED_STATS); p = x.p
         await p.click('[data-tab=stats]'); await p.wait_for_selector('#luck')
         await p.click('.setr[data-sk="orig:gloam"] summary'); await p.wait_for_selector('.setr[open] .forecast')
-        luck = await p.inner_text('#luck'); row = await p.inner_text('.setr[data-sk="orig:gloam"] .sbody'); fc = await p.inner_text('.setr[open] .forecast')
+        luck = await text(p, '#luck'); row = await text(p, '.setr[data-sk="orig:gloam"] .sbody'); fc = await text(p, '.setr[open] .forecast')
         print('luck:', ascii(luck.replace('\n', ' | '))); print('forecast:', ascii(fc.replace('\n', ' | ')))
         check('Overall' in luck and 'Epic+ vs' in luck and '(since the luck meter arrived)' in luck and 'in 8 packs' in luck, luck)
         check('Luck here' in row and 'in 20 packs' in row and 'Most pulled here' in row and 'Expected / pack' in row, row)

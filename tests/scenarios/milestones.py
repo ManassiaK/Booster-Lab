@@ -1,5 +1,5 @@
 """Set completion milestones (25/50/75/100%, after the cards are shown) and the master set (every foil-able card as a foil)."""
-from helpers import WATCH_TOASTS, Ctx, check
+from helpers import Ctx, WATCH_TOASTS, check, text
 
 
 async def u_milestones(p):
@@ -41,7 +41,7 @@ async def s_milestones(b):
         check(any('Test: small set complete!' in t for t in toasts), toasts)
         await x.shot('47_milestone', el='#ctoast')
         await p.click('[data-tab=binder]')
-        head = await p.inner_text('.bt'); print('binder head:', ascii(head))
+        head = await text(p, '.bt'); print('binder head:', ascii(head))
         check('Complete' in head and 'Master set:' in head, head)
         return x.errors
 

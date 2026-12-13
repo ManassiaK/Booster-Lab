@@ -1,6 +1,6 @@
 """The real games: card keys, and loading Pokémon, Magic and Yu-Gi-Oh! from the mocked sources."""
 from urllib.parse import urlparse, parse_qs
-from helpers import Ctx, LS, check, ctr, game, pack_check, pk_cards, reveal_all
+from helpers import Ctx, LS, check, ctr, game, pack_check, pk_cards, reveal_all, text, texts
 
 
 async def u_card_keys(p):
@@ -58,13 +58,13 @@ async def s_pokemon(b):
         await x.shot('10_pkmn_revealed', full=True)
         # set picker
         await p.click('#setbtn'); await p.wait_for_selector('.pki'); await p.wait_for_timeout(200)
-        names = await p.locator('.pkn').all_inner_texts(); print('pkmn picker sets', names)
+        names = await texts(p.locator('.pkn')); print('pkmn picker sets', names)
         assert names == ['Journey Test', 'Journey Test', 'Rarity Pending'], names   # Recent (the auto-picked set), then all sets
         await x.shot('11_picker')
         # set with missing rarities -> notice on the pack screen
         await p.click('.pki >> text=Rarity Pending')
         await p.wait_for_selector('#pack', timeout=10000); await p.wait_for_timeout(500)
-        notice = await p.locator('.notice').inner_text(); print('rarity notice:', notice[:70])
+        notice = await text(p, '.notice'); print('rarity notice:', notice[:70])
         await x.shot('11b_pkmn_notice')
         assert not [c for c in x.calls if 'api.pokemontcg.io' in c], 'pokemon must load from GitHub, not the API'
         return x.errors
@@ -135,7 +135,7 @@ async def s_yugioh_saved_data(b):
         assert imgs and all(s.startswith('https:') for s in imgs), f'ygo images should be plain <img> (known no-CORS host): {imgs[:3]}'
         # saved data, shown in Stats
         await p.click('[data-tab=stats]'); await p.wait_for_timeout(800)
-        print('saved data:', await p.locator('#saved').inner_text())
+        print('saved data:', await text(p, '#saved'))
         await x.shot('15b_saved_data', full=True)
         s = await p.evaluate(LS('stats'))
         assert s['cents'] == 449 and s['sets']['ygo:Phantom Test']['cents'] == 449, s
@@ -155,7 +155,7 @@ async def s_yugioh_saved_data(b):
         # "Clear saved images" empties IndexedDB
         await p.click('[data-act=clearimgs]'); await p.wait_for_selector('#confirm:not([hidden])')
         await p.click('#confirm [data-r="1"]'); await p.wait_for_timeout(800)
-        saved = await p.locator('#saved').inner_text(); print('after clearing images:', saved)
+        saved = await text(p, '#saved'); print('after clearing images:', saved)
         assert ' 0 saved images' in saved, saved
         # reset this set (its row's button), with the in-page confirm
         await p.click('[data-act=resetset]'); await p.wait_for_selector('#confirm:not([hidden])')

@@ -1,6 +1,6 @@
 """Pack types: every template's odds, era layouts, premium packs, the Collector switch (Magic), saved picks."""
 import json
-from helpers import Ctx, GW_RAR, LS, MT_RAR, PK_RAR, YG_RAR, check, fake_set, finish_open10, game, reveal_all
+from helpers import Ctx, GW_RAR, LS, MT_RAR, PK_RAR, YG_RAR, check, fake_set, finish_open10, game, reveal_all, text
 
 
 async def s_pack_types(b):
@@ -40,7 +40,7 @@ async def s_pack_types(b):
         await i.fill('9.5'); await i.dispatch_event('change'); await p.wait_for_timeout(100)
         check(await i.input_value() == '9.50' and (await p.evaluate(LS('prefs')))['prices'] == {'mtg-collector': 9.5}, 'Collector price saved')
         await p.click(f'.setr[data-sk="{sk}"] summary'); await p.wait_for_selector('.setr[open] .odds')
-        check('averaged over the pack types' in await p.inner_text('.setr[open]'), "the set's odds table explains the mix")
+        check('averaged over the pack types' in await text(p, '.setr[open]'), "the set's odds table explains the mix")
         await p.click('[data-tab=open]'); await p.click('[data-act=ptype][data-val=collector]')
         c0 = (await p.evaluate(LS('stats')))['cents']; await p.click('[data-act=open]'); await p.wait_for_timeout(300)
         check((await p.evaluate(LS('stats')))['cents'] - c0 == 950, 'the edited Collector price is used')

@@ -1,5 +1,5 @@
 """The set picker extras: completion per set, favorites, recent sets."""
-from helpers import Ctx, LS, check, game
+from helpers import Ctx, LS, check, game, text
 
 
 async def u_setpicks_prefs(p):
@@ -26,12 +26,12 @@ async def s_set_picker(b):
         await p.click('#setbtn'); await p.wait_for_selector('.pki'); await p.wait_for_timeout(150)
         heads = await p.locator('.pks').all_text_contents()
         check(heads == ['Recent', 'All sets'], heads)
-        pct = await p.locator(f'.pkr:has(.pkn:text-is("{first}")) .pkpct').first.inner_text()
+        pct = await text(p.locator(f'.pkr:has(.pkn:text-is("{first}")) .pkpct'))
         check(pct.endswith('%') and 0 < int(pct[:-1]) <= 100, pct)
         await p.click('.pkr:has(.pkn:text-is("Crossover Test")) [data-act=favset]')
         heads = await p.locator('.pks').all_text_contents()
         check(heads == ['Favorites', 'Recent', 'All sets'], heads)
-        check(await p.locator('.pkn').first.inner_text() == 'Crossover Test', 'favorite on top')
+        check(await text(p.locator('.pkn')) == 'Crossover Test', 'favorite on top')
         check((await p.evaluate(LS('prefs')))['fav'] == ['mtg:ubx'], 'saved')
         await x.shot('42_picker_extras', el='.pk')
         await p.fill('#pkq', 'cross')

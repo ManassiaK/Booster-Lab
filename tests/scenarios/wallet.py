@@ -1,5 +1,5 @@
 """The play-money wallet."""
-from helpers import Ctx, LS, check, days_from_today
+from helpers import Ctx, LS, check, days_from_today, text
 
 
 async def s_wallet(b):
@@ -12,7 +12,7 @@ async def s_wallet(b):
         w = (await p.evaluate(LS('prefs')))['wallet']; check(w['bal'] == 5000 and w['daily'] == 1000 and w['last'], w)
         await x.shot('36_wallet_stats', el='#money')
         await p.click('[data-tab=open]'); await p.wait_for_selector('.wallet')
-        check('$50.00' in await p.inner_text('.wallet') and '12 packs left' in await p.inner_text('.wallet'), await p.inner_text('.wallet'))
+        check('$50.00' in await text(p, '.wallet') and '12 packs left' in await text(p, '.wallet'), await text(p, '.wallet'))
         await p.click('[data-act=open]'); await p.wait_for_selector('.slot')
         check((await p.evaluate(LS('prefs')))['wallet']['bal'] == 5000 - 399, 'a pack costs its price')
         # 3 days later (the date dev switch, set before the page loads): +$30
@@ -23,7 +23,7 @@ async def s_wallet(b):
         d = await p.evaluate('({open: document.querySelector("[data-act=open]").disabled, ten: document.querySelector("[data-act=open10]").disabled, cls: document.querySelector(".wallet").className})')
         check(d == {'open': True, 'ten': True, 'cls': 'wallet empty'}, d)
         n0 = (await p.evaluate(LS('stats')))['packs']; await p.evaluate('document.querySelector("#pack").click()'); await p.wait_for_selector('#ctoast.show.warn', timeout=2000)
-        check('Not enough play money' in await p.inner_text('#ctoast') and (await p.evaluate(LS('stats')))['packs'] == n0 and await p.locator('#pack').count() == 1, 'blocked without money')
+        check('Not enough play money' in await text(p, '#ctoast') and (await p.evaluate(LS('stats')))['packs'] == n0 and await p.locator('#pack').count() == 1, 'blocked without money')
         await x.shot('37_wallet_empty')
         await p.click('[data-tab=stats]'); await p.evaluate('document.querySelector("details.wallet").open = true')
         i = p.locator('[data-wallet=daily]'); await i.fill('5'); await i.dispatch_event('change')

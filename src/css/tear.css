@@ -23,7 +23,8 @@
 /* Open 10: ten packs tearing at once */
 .rip10{cursor:pointer}
 .r10grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:clamp(10px,2.4vw,30px) clamp(8px,2vw,26px);padding:18px 0 10px}
-.r10 .pack{width:100%;animation-delay:calc(var(--i)*-.37s)}
+/* height:auto: on a phone the single pack is sized by its height (responsive.css), which stretched these ones tall */
+.r10 .pack{width:100%;height:auto;animation-delay:calc(var(--i)*-.37s)}
 .r10{animation:r10in .45s calc(var(--i)*var(--fl,35ms)) cubic-bezier(.2,.8,.3,1) both}
 /* a box: every pack on screen, in 3 rows */
 /* a box: fitR10 sets the columns so every pack is on screen; the gaps match R10.fit */

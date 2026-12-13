@@ -1,5 +1,5 @@
 """Achievements: the registry, quiet unlocks from older saves, the announcement after a pack, and the wall on Stats."""
-from helpers import WATCH_TOASTS, Ctx, LS, check
+from helpers import Ctx, LS, WATCH_TOASTS, check, text
 
 SEED_99 = '''if (!localStorage.getItem("bps.seeded")) { localStorage.setItem("bps.seeded", "1");
   localStorage.setItem("bps.stats", JSON.stringify({packs: 99, cards: 990, cents: 39501, best: null, bestPack: null, days: {}, longest: 0,
@@ -38,7 +38,7 @@ async def s_achievements(b):
         check((await p.evaluate(LS('stats')))['ach']['p100'] == today, 'dated today')
         await p.click('[data-tab=stats]'); await p.wait_for_selector('#ach')
         await p.click('#ach summary')
-        wall = await p.inner_text('#ach'); print('wall:', ascii(wall[:200]))
+        wall = await text(p, '#ach'); print('wall:', ascii(wall[:200]))
         check('Centurion' in wall and today in wall and 'earned earlier' in wall, wall[:300])
         await x.shot('48_achievements', el='#ach')
         return x.errors

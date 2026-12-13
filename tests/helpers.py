@@ -199,9 +199,11 @@ class Ctx:
         self._cdp = None
     async def __aenter__(self):
         self.c = await self.b.new_context(**({'viewport': {'width': 1280, 'height': 900}} | self.opts))
+        await self.c.add_init_script(PLAIN_JS)
         if self.seed is not None: await self.c.add_init_script(SEED_JS % self.seed)
         if not self.stack: await self.c.add_init_script(DEV_JS % '{"grid": 1}')
         if not self.preload: await self.c.add_init_script(DEV_JS % '{"nopre": 1}')
+        if os.environ.get('BPS_LOOK'): await self.c.add_init_script(DEV_JS % json.dumps({'look': os.environ['BPS_LOOK']}))   # py tests/run.py full --look classic
         self.p = await self.c.new_page()
         self.p.on('pageerror', lambda e: self.errors.append(f'pageerror: {e}'))
         self.p.on('console', lambda m: self.errors.append(f'console {m.type}: {m.text}') if m.type in ('error', 'warning') and not any(x in m.text for x in EXPECTED) else None)
@@ -375,7 +377,18 @@ SEED_STATS = '''if (!localStorage.getItem("bps.seeded")) { localStorage.setItem(
   localStorage.setItem("bps.col", JSON.stringify({"orig:gloam": {o1: 2, o2: 1, o3: 1}}));
   localStorage.setItem("bps.prefs", JSON.stringify({game: "orig", set: {}, chase: {"orig:gloam": {k: "o150", n: 4}}})); }'''
 
+# The words on the page as written, not as a look letters them: innerText follows text-transform, and a look may set
+# headings, buttons and toasts in capitals. Every Ctx page has __plain(el); text() and texts() read through it.
+PLAIN_JS = """window.__plain = e => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{text-transform:none!important}';
+  document.head.appendChild(s); const t = e.innerText; s.remove(); return t };"""
+async def text(p, sel=None):
+    """The innerText of a selector's first match on the page p (or of a locator's first match), in the words as written."""
+    return await (p.locator(sel) if sel else p).first.evaluate('e => __plain(e)')
+async def texts(loc):
+    """The same for every match of a locator."""
+    return await loc.evaluate_all('L => L.map(e => __plain(e))')
+
 # For the toast scenarios (milestones, achievements): records every toast, in order, as text
 WATCH_TOASTS = '''() => { window.toasts = []; new MutationObserver(() => { const t = document.querySelector('#ctoast');
-  if (t && t.classList.contains('show')) { const s = t.innerText.replace(/\\s+/g, ' '); if (window.toasts.at(-1) !== s) window.toasts.push(s) } })
+  if (t && t.classList.contains('show')) { const s = __plain(t).replace(/\\s+/g, ' '); if (window.toasts.at(-1) !== s) window.toasts.push(s) } })
   .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['class']}) }'''

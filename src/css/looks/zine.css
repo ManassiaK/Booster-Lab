@@ -443,6 +443,10 @@ body[data-look=zine]{
   & .devp input{border-radius:0}
 
   /* ---- phones: the same scraps, no taller than Classic's ---- */
+  /* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+  & .r10 .pack{width:100%;height:auto}
+  & .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
   @media(max-width:600px){
     &::after,& .app::before,& .top::after{display:none}
     & .top{gap:8px;padding:10px 0 6px}

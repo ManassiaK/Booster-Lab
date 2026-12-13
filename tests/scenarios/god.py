@@ -1,5 +1,5 @@
 """God packs."""
-from helpers import Ctx, LS, check
+from helpers import Ctx, LS, check, text
 
 
 async def s_god_pack(b):
@@ -14,7 +14,7 @@ async def s_god_pack(b):
         await x.shot('35_god_pack')
         st_ = await p.evaluate(LS('stats')); check(st_['god'] == 1 and st_['sets']['orig:gloam']['god'] == 1, st_.get('god'))
         await p.click('[data-tab=stats]'); await p.wait_for_selector('#facts')
-        check('God packs' in await p.inner_text('#facts'), 'the God packs fun fact')
+        check('God packs' in await text(p, '#facts'), 'the God packs fun fact')
         await p.click('[data-tab=open]')
         await x.force({'god': 1}); await p.click('[data-act=open10]'); await p.wait_for_timeout(300); await p.keyboard.press(' ')
         await p.wait_for_function('window.__bps.st.bulkDone', timeout=30000); await p.wait_for_timeout(500)

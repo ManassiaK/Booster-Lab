@@ -1,7 +1,7 @@
 """Share links (share.js): a link to a set, a link that shows a pull, and the Share buttons."""
 import json
 from urllib.parse import parse_qs, urlparse
-from helpers import PAGE, Ctx, LS, check, game, reveal_all
+from helpers import Ctx, LS, PAGE, check, game, reveal_all, text
 
 SITE = 'https://manassiak.github.io/Booster-Lab/booster-pack-simulator.html'
 GRAB = '''() => { window.__copied = []; navigator.clipboard.writeText = async t => { window.__copied.push(t) } }'''
@@ -19,7 +19,7 @@ async def s_share_links(b):
         url = (await p.evaluate('window.__copied'))[-1]; q = parse_qs(urlparse(url).query)
         print('pull link:', url)
         check(url.startswith(SITE + '?') and q['g'] == ['orig'] and 's' not in q and q['p'][0].split('|') == pack, url)
-        check('Link copied' in await p.inner_text('#ctoast'), 'a toast confirms the copy')
+        check('Link copied' in await text(p, '#ctoast'), 'a toast confirms the copy')
         await x.shot('55_share_button', el='#summary')
         before = await p.evaluate('[localStorage.getItem("bps.col"), localStorage.getItem("bps.stats")]')
         # opening the link: the pull is shown, nothing is saved, and the address is cleaned

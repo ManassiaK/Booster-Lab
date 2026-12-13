@@ -1,6 +1,6 @@
 """Saved data: old saves, migrations, backup files."""
 import json
-from helpers import Ctx, LS, check, game, reveal_all
+from helpers import Ctx, LS, check, game, reveal_all, text
 
 
 LEGACY = '''if(!localStorage.getItem("bps.seeded")){localStorage.setItem("bps.seeded","1");
@@ -52,7 +52,7 @@ async def s_backup(b):
         await x.go(); p = x.p
         await p.click('#pack', force=True); await p.wait_for_selector('.slot'); await reveal_all(p)
         await p.click('[data-tab=stats]'); await p.wait_for_selector('#bkinfo')
-        assert 'No backup yet' in await p.inner_text('#bkinfo')
+        assert 'No backup yet' in await text(p, '#bkinfo')
         async with p.expect_download() as dl:
             await p.click('[data-act=export]')
         d = await dl.value; path = await d.path(); name = d.suggested_filename
@@ -60,7 +60,7 @@ async def s_backup(b):
         print('backup file:', name, {k: (v if not isinstance(v, dict) else len(v)) for k, v in data.items()})
         assert name.startswith('booster-lab-backup-') and name.endswith('.json'), name
         assert data['app'] == 'Booster Lab' and data['kind'] == 'backup' and data['schema'] == 4 and data['stats']['packs'] == 1 and data['col'], data.keys()
-        assert 'Last backup' in await p.inner_text('#bkinfo') and 'Saved booster-lab-backup' in await p.inner_text('#bkmsg')
+        assert 'Last backup' in await text(p, '#bkinfo') and 'Saved booster-lab-backup' in await text(p, '#bkmsg')
         await x.shot('22_backup', el='#stage')
         # reset everything, then restore from the file
         await p.click('[data-act=resetall]'); await p.click('#confirm [data-r="1"]'); await p.wait_for_timeout(200)
@@ -70,7 +70,7 @@ async def s_backup(b):
                 await p.click('[data-act=import]')
             await (await fc.value).set_files(file_path)
             if confirm:
-                await p.wait_for_selector('#confirm:not([hidden])'); txt = await p.inner_text('#confirm')
+                await p.wait_for_selector('#confirm:not([hidden])'); txt = await text(p, '#confirm')
                 async with p.expect_navigation():
                     await p.click('#confirm [data-r="1"]')
                 return txt
@@ -87,7 +87,7 @@ async def s_backup(b):
                                   ('newer.json', json.dumps(dict(data, schema=99)), 'newer version')]:
             fp = os.path.join(tmp, fname); open(fp, 'w', encoding='utf-8').write(body)
             await restore(fp, confirm=False); await p.wait_for_timeout(200)
-            m = await p.inner_text('#bkmsg'); assert want in m, (fname, m)
+            m = await text(p, '#bkmsg'); assert want in m, (fname, m)
             assert await p.locator('#confirm').is_hidden()
         # a v1 backup (before spend tracking) is upgraded on restore, like an old save
         old = dict(data, schema=1, stats={'packs': 5, 'cards': 50, 'best': None, 'sets': {'orig:gloam': {'packs': 5, 'cards': 50, 'tiers': {'1': 50}, 'name': 'Gloamreach', 'game': 'orig'}}})
@@ -97,7 +97,7 @@ async def s_backup(b):
         # 100+ packs since the last backup: Stats suggests one
         await p.evaluate('(() => { const s = JSON.parse(localStorage.getItem("bps.stats")); s.packs = 140; localStorage.setItem("bps.stats", JSON.stringify(s)); })()')
         await p.reload(); await p.wait_for_selector('#pack'); await p.click('[data-tab=stats]'); await p.wait_for_selector('#bkinfo')
-        info = await p.inner_text('#bkinfo'); print('backup hint:', info[:90])
+        info = await text(p, '#bkinfo'); print('backup hint:', info[:90])
         assert 'Back up your collection?' in info and await p.locator('#bkinfo.bkdue').count() == 1, info
         return x.errors
 

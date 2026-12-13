@@ -159,6 +159,10 @@ body[data-look=news]{
   & .news-idx b{grid-column:1/-1;text-align:center}
   & .news-idx i{font-style:normal;border-bottom:1px dotted var(--ink)}
   & .news-idx u{text-decoration:none;font-weight:700}
+  /* ---- ten packs (or a box) tearing at once: each keeps its own size, and the single pack's set dressing stays off ---- */
+  & .r10 .pack{width:100%;height:auto}
+  & .r10 .packbox::before,& .r10 .packbox::after{display:none}
+
   @media(min-width:1080px){
     &:has(#stage>.packwrap) .lk-news-cols{display:block}
     &:has(#stage>.packwrap) .packwrap>:is(p,.actions,.notice,.chase,.seg){max-width:500px}
