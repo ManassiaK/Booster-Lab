@@ -26,7 +26,8 @@ function bindTilt(el){
   });
   el.addEventListener('pointerleave',()=>el._flat());
 }
-function zoom(c,foil){
+/* el: the card on the page it was opened from, if any (browse.js: it grows out of it, and the cards around it follow) */
+function zoom(c,foil,el){
   /* a card you don't own yet shows in grey; features add lines ('zoom:info') and buttons ('zoom:buttons') */
   const own=setCol(st.set)[c.k]||0,z=$('#zoom');
   z.innerHTML=html`
@@ -45,6 +46,7 @@ function zoom(c,foil){
     </div>`;
   st.zc=c;st.zfoil=foil;st.zback=false;z.hidden=false;hydrate(z);bindTilt($('.zcard',z));
   if(c.imgB)IMG.prefetch([c.imgBL||c.imgB]);
+  emit('zoom:drawn',c,foil,el);
 }
 function zoomBest(){
   const B=STATS.best;

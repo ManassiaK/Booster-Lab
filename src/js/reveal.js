@@ -24,7 +24,8 @@ function record(entries,later,type=packType(st.set),cents){
 /* The tear plays in phases (TEAR in config.js), each one telling the sound engine. */
 function tearPack(pack,delay,sound){
   pack.classList.add('torn');
-  for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);if(sound)S.tearStage(name,sound===true?1:sound)},delay+t);
+  for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);
+    if(sound)S.tearStage(name,sound===true?1:sound);if(sound===true&&name==='rip')buzz('tear')},delay+t);
 }
 /* Clicking again while something plays skips ahead (owner, 2026-12-05: "if i spam click the pack opens faster"): a
    second click during the tear shows the cards at once (st.skipTear), a click on a card that is building up to its
@@ -35,7 +36,7 @@ function openPack(){
   if(st.busy||!st.set||!allowed('pack:canOpen',1))return;S.init();
   const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
   IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
-  const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;
+  const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;if(pack&&pack._drop)pack._drop.finish();
   const pre=anim&&E.god?godPrelude(pack):0;   /* a god pack holds its breath first (extras.js) */
   if(anim){tearPack(pack,pre,true);setTimeout(()=>{if(id===st.packId&&st.busy===id)flash(E.god)},pre+760)}
   else S.tear();
@@ -160,7 +161,7 @@ document.addEventListener('pointermove',e=>{
   if(!SW.raf)SW.raf=requestAnimationFrame(swipeStep)
 });
 document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
-document.addEventListener('click',e=>{if(SW.suppress){SW.suppress=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(SW.suppress&&!e.target.closest('.hap')){SW.suppress=false;e.stopImmediatePropagation();e.preventDefault()}},true);
 /* Flips every face-down card in turn. No button since the owner removed Reveal all (2026-12-03): the tests use it via window.__bps. */
 async function revealAll(){
   if(st.revealing)return;st.revealing=true;const id=st.packId;S.init();
@@ -192,6 +193,6 @@ function renderSummary(quiet){
 }
 act({
   open:openPack,
-  another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage()},
+  another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage();dropPack()},
 });
 panel('pack:above',{order:10,html:rarityNotice});

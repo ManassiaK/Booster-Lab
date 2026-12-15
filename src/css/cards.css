@@ -24,8 +24,7 @@
 .slot.fu.flipped .inner{transform:rotateX(180deg)}.slot.fd.flipped .inner{transform:rotateX(-180deg)}
 .grid{-webkit-user-select:none;user-select:none}
 .slot[data-state=down]{cursor:grab}.slot.up{cursor:zoom-in}body.swiping,body.swiping .slot{cursor:grabbing}
-.swipetip{margin:4px 0 0;text-align:center}.swipetip .tt{display:none}
-@media(hover:none){.swipetip .tm{display:none}.swipetip .tt{display:inline}}
+.swipetip{margin:4px 0 0;text-align:center}   /* .tm and .tt, its mouse and touch words: feel.css */
 /* touch: a finger that lands on a face-down card swipes instead of scrolling; face-up cards and the gaps still scroll */
 .slot[data-state=down]{touch-action:none;-webkit-touch-callout:none}
 .back,.front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6%/4.3%;overflow:hidden}

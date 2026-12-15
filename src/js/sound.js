@@ -162,6 +162,8 @@ const S={ctx:null,P:RIP,
   /* the whole tear in one go (reduced motion, Open 10 skipped) */
   tear(vol=1){if(!this.ok())return;const t=this.ctx.currentTime;this.tearAt('pinch',t,vol);this.tearAt('rip',t+.12,vol)},
   slide(){if(!this.ok())return;const t=this.ctx.currentTime;this.rub(t,.18+Math.random()*.1,2200,900,.13)},
+  /* one card sliding off the pile: a short, quiet brush of paper, under the next card's flip */
+  swish(){if(!this.ok())return;this.rub(this.ctx.currentTime,.14+Math.random()*.04,2800,1200,.055)},
   flip(g=1){if(!this.ok())return;const t=this.ctx.currentTime;this.snap(t,.22*g,null,.004,1800);this.tone(t,150+Math.random()*30,.05,'sine',.1*g,90)},
   flipT(){const n=performance.now();if(n-(this._fl||0)<40)return;this._fl=n;this.flip()},   /* the normal flip, at most one per 40 ms */
   /* quiet flip for rapid reveals: at most one per 40 ms */

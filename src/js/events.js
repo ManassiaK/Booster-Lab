@@ -24,12 +24,12 @@ document.addEventListener('click',e=>{
       S.init();
       flipSlot(sl,en,false)
     }else if(sl._skip)sl._skip();   /* building up to its turn: a second click cuts the pause */
-    else if(sl.dataset.state==='up')zoom(en.c,en.foil);
+    else if(sl.dataset.state==='up')zoom(en.c,en.foil,sl);
     return
   }
   if(e.target.closest('[data-best]')){zoomBest();return}
   const k=e.target.closest('[data-k]');
-  if(k&&st.set){const c=st.set.cards.find(x=>x.k===k.dataset.k);if(c)zoom(c,k.dataset.foil?true:c.tier>=4)}
+  if(k&&st.set){const c=st.set.cards.find(x=>x.k===k.dataset.k);if(c)zoom(c,k.dataset.foil?true:c.tier>=4,k)}
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeAll();return}

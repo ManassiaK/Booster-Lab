@@ -38,7 +38,7 @@ The owner opens **`booster-pack-simulator.html`** by double-clicking it (so it r
 ```bash
 py tests/run.py               # smoke (~20 s): guards + unit + 4 quick scenarios. After every change.
 py tests/run.py unit          # unit checks only (~3 s): odds, saved data, helpers. Try these first.
-py tests/run.py full          # unit + all mocked scenarios + screenshot diff (~2 min). Before saying "done".
+py tests/run.py full          # unit + all mocked scenarios + screenshot diff (~3 min). Before saying "done".
 py tests/run.py stress        # after changes to flows, timers or saved data (~1 min)
 py tests/run.py full podium   # only the scenarios whose name matches (tests are in tests/scenarios/<feature>.py)
 py tests/run.py full --look classic   # the same tests with the page opening in another look (after changes to shared CSS or to a look)

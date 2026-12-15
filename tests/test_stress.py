@@ -197,7 +197,7 @@ async def s_keyboard(b):
         check(await p.locator('.slot[data-state=up]').count() >= 1, 'Enter flips a focused card')
         await p.focus('.slot[data-state=up]'); await p.keyboard.press('Enter'); await p.wait_for_timeout(200)
         check(await p.locator('#zoom').is_visible(), 'Enter on a revealed card zooms')
-        await p.keyboard.press('Escape'); await p.wait_for_timeout(100)
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(300)   # it fades out
         check(await p.locator('#zoom').is_hidden(), 'Escape closes zoom')
         return x.errors
 

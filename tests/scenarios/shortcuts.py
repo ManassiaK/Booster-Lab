@@ -35,6 +35,7 @@ async def s_shortcuts(b):
         check(rows >= 13, f'{rows} rows in the list')
         await x.shot('43_shortcuts', el='#keys')
         await kb.press('b'); check(await p.evaluate('window.__bps.st.tab') == 'open', 'no shortcuts behind a dialog')
-        await kb.press('Shift+?'); check(await p.locator('#picker').is_hidden(), '? closes its list')
+        await kb.press('Shift+?'); check(await p.evaluate('document.querySelector("#picker").hidden'), '? closes its list')
+        await p.wait_for_selector('#picker', state='hidden', timeout=2000)   # it fades out first
         await kb.press('t'); await p.wait_for_function('window.__bps.st.mode === "bulk"')
         return x.errors

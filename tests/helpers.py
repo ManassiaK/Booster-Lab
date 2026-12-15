@@ -14,7 +14,9 @@ from playwright.async_api import async_playwright
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PAGE = (ROOT / 'booster-pack-simulator.html').resolve().as_uri()
-SHOTS = HERE / 'shots'; SHOTS.mkdir(exist_ok=True)
+SHOTS = HERE / 'shots'
+if os.environ.get('BPS_LOOK'): SHOTS /= 'look'   # a run in another look (--look) must not end up in the baseline
+SHOTS.mkdir(parents=True, exist_ok=True)
 OUT = SHOTS   # old name
 EXPECTED = ('ERR_FAILED', 'status of 503')   # fonts blocked on purpose; the deliberate one-time Scryfall 503
 
@@ -224,6 +226,10 @@ class Ctx:
     async def shot(self, name, el=None, full=False):
         """Saves tests/shots/<name>.png: the page (full=True: whole page) or one element (a selector)."""
         path = str(SHOTS / f'{name}.png')
+        # a dialog fading in or out, or the next pack dropping in: take the picture once it's there
+        await self.p.evaluate('''() => Promise.race([new Promise(r => setTimeout(r, 900)), Promise.all(document.getAnimations()
+            .filter(a => { const t = a.effect && a.effect.target; return t && a.effect.getTiming().iterations === 1 && (t.closest('.modal') || t.id === 'pack') && a.playState === 'running' })
+            .map(a => a.finished.catch(() => 0)))])''')
         # queued milestone/achievement toasts arrive on their own timing: keep them out of other shots
         hide = el != '#ctoast' and await self.p.evaluate('''() => { const s = document.createElement('style'); s.id = 'shothide';
             s.textContent = '#ctoast.ach,#ctoast.ms{visibility:hidden!important}'; document.head.appendChild(s); return true }''')

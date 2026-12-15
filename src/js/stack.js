@@ -44,6 +44,22 @@ function stackStart(restore){
   fitStack();stackDraw(g);stackSwipe(g);
   const c=$('.slot.cur',g);if(c&&!restore)c.focus({preventScroll:true});
 }
+/* after the last card the pack spreads out into the grid: every card starts under the last one, where the pile was (from:
+   its place on the screen), and slides to its own spot, the first cards first */
+const FAN={ms:480,step:34,all:300};
+function fanOut(from){
+  const g=$('.grid',stage),L=$$('.grid .slot',stage);if(reduced||!from.width||!L.length)return;
+  const step=Math.min(FAN.step,FAN.all/L.length),X=from.left+from.width/2,Y=from.top+from.height/2;
+  g.classList.add('fan');S.riffle(.34);
+  /* measure them all first, then move them all */
+  L.map(s=>[s.getBoundingClientRect(),$('.inner',s).getBoundingClientRect()]).forEach(([a,b],i)=>{
+    const k=from.width/b.width,ox=a.left+a.width/2,oy=a.top+a.height/2;   /* the slot scales about its own middle, not the card's */
+    const x=X-ox-(b.left+b.width/2-ox)*k,y=Y-oy-(b.top+b.height/2-oy)*k,r=i===L.length-1?0:((i*37%7)-3)*1.1;
+    L[i].animate([{transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)}) rotate(${r.toFixed(1)}deg)`},{}],
+      {duration:FAN.ms,delay:i*step,easing:'cubic-bezier(.3,.9,.25,1.03)',fill:'backwards'});
+  });
+  setTimeout(()=>g.classList.remove('fan'),FAN.ms+L.length*step);
+}
 /* a tap anywhere on the pile acts on its top card. True when the pile handled it (events.js then does nothing more) */
 function stackTap(s){
   const now=Date.now(),fast=now-STACK.last<400;STACK.last=now;   /* fast: clicking in a hurry */
@@ -54,9 +70,14 @@ function stackTap(s){
   if(c.dataset.state==='down'){S.init();flipSlot(c,E[i],false);return true}
   if(c.dataset.state!=='up'){   /* turning: a click now cuts the pause, and sends the card on once it has landed */
     if(c._skip)c._skip();if(i<E.length-1)c._on=true;return true}
-  if(i>=E.length-1){if(fast)STACK.quiet=now+600;renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
+  if(i>=E.length-1){
+    if(fast)STACK.quiet=now+600;
+    const from=$('.inner',c).getBoundingClientRect();renderReveal(true);fanOut(from);
+    const f=$('.slot',stage);if(f)f.focus({preventScroll:true});
+    return true;
+  }
   const had=document.activeElement===c;
-  c.classList.add('gone');stackDraw(g);
+  c.classList.add('gone');S.swish();stackDraw(g);
   const n=$('.slot.cur',g);if(!n)return true;
   if(had)n.focus({preventScroll:true});
   setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);

@@ -43,7 +43,8 @@ function rip10(id,n=10){
      doesn't show. */
   stage.innerHTML=html`
     <div class="rip10" data-act="skiprip" title="Click to skip the tearing">
-      <div class="bulkbar"><div><h2>Tearing ${n} packs…</h2><p>Click to skip to the cards · Space skips to the summary</p></div>
+      <div class="bulkbar"><div><h2>Tearing ${n} packs…</h2>
+        <p><span class="tm">Click to skip to the cards · Space skips to the summary</span><span class="tt">Tap to skip to the cards</span></p></div>
         <div class="bbctl"><button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div>
       <div class="r10grid${n>10?' many':''}" style="--fl:${fl}">
         ${Array.from({length:n},(_,i)=>html`<div class="r10" style="--i:${i}">${i<first?pk(i):''}</div>`)}</div>
@@ -104,7 +105,7 @@ function renderBulk(restore){
       <div><h2>${K.done(P.length)}</h2>
         <p>${all.length} cards · <b>${nNew}</b> new · best pull:
           <b class="t${best.t}" style="color:var(--tc)">${best.c.name}</b> (${best.c.rarity})</p>
-        <div class="chips">${gods?html`<span class="chip godchip">God pack${gods>1?' ×'+gods:''}</span>`:''}${tallyChips(counts)}</div>
+        <div class="chips">${gods?html`<span class="chip godchip">God pack${gods>1?' ×'+gods:''}</span>`:''}${tallyChips(counts)}</div>${panels('bulk:head',P)}
       </div>
     </div>${panels('bulk:summary',P,K)}`:html`
     <div class="bulkbar"><div><h2>${K.busy(P.length)}</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div>

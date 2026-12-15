@@ -505,8 +505,7 @@ transition:transform .25s ease-out,opacity .25s,filter .25s;pointer-events:none}
 .slot.fu.flipped .inner{transform:rotateX(180deg)}.slot.fd.flipped .inner{transform:rotateX(-180deg)}
 .grid{-webkit-user-select:none;user-select:none}
 .slot[data-state=down]{cursor:grab}.slot.up{cursor:zoom-in}body.swiping,body.swiping .slot{cursor:grabbing}
-.swipetip{margin:4px 0 0;text-align:center}.swipetip .tt{display:none}
-@media(hover:none){.swipetip .tm{display:none}.swipetip .tt{display:inline}}
+.swipetip{margin:4px 0 0;text-align:center}   /* .tm and .tt, its mouse and touch words: feel.css */
 /* touch: a finger that lands on a face-down card swipes instead of scrolling; face-up cards and the gaps still scroll */
 .slot[data-state=down]{touch-action:none;-webkit-touch-callout:none}
 .back,.front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6%/4.3%;overflow:hidden}
@@ -1075,6 +1074,58 @@ color:var(--ink);font:700 12px Sora,sans-serif;text-align:center}
 .linkbtn{color:var(--acc);text-decoration:underline;font:inherit;padding:0}
 /* music.js: the on/off box next to its volume slider */
 .mctl{display:flex;align-items:center;gap:10px}.mtoggle{display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
+/* the feel of the page: presses, dialogs that come and go, moving between zoomed cards, what's new in the collection.
+The looks restyle the parts; the movement here uses translate and scale, so it adds to a look's own transform. */
+/* phones: no grey flash on a tap, and quick taps never zoom the page */
+html{-webkit-tap-highlight-color:transparent}
+button,a,label,select,summary,.bc,.th,.mini,.pc,.pack,.slot.up{touch-action:manipulation}
+/* a control gives a little under the finger and springs back */
+:is(.btn,.iconbtn,.gchip,.setbtn,.tabs button,.seg button,.pki,.pkfav,.x){transition:scale .2s cubic-bezier(.3,1.8,.5,1)}
+:is(.btn,.iconbtn,.gchip,.setbtn,.tabs button,.seg button,.pki,.pkfav,.x):active:not(:disabled){scale:.95;transition-duration:.05s}
+:is(.bc,.th,.mini[data-k]):active{scale:.96}
+/* "Click" with a mouse, "Tap" on a touch screen */
+.tt{display:none}
+@media(hover:none){.tm{display:none}.tt{display:inline}}
+/* dialogs fade in and out. A browser without allow-discrete drops the line and closes them at once, as before. */
+.modal{animation:modalin .16s ease-out;transition:opacity .16s,display .16s allow-discrete}
+.modal[hidden]{opacity:0;pointer-events:none}
+.modal>*{transition:scale .16s}
+.modal[hidden]>*{scale:.97}
+.modal>:is(.pk,.dlg){animation:dlgin .24s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes modalin{from{opacity:0}}
+@keyframes dlgin{from{translate:0 18px;scale:.97}}
+/* the page behind a dialog stays put (only where scroll bars take no room, so nothing shifts) */
+.pkl,.slist,.kl{overscroll-behavior:contain}
+@media(hover:none){html:has(.modal:not([hidden])){overflow:hidden}}
+/* browse.js: the arrows beside a zoomed card */
+#zoom .zcard{touch-action:pan-y pinch-zoom}
+#zoom .znav{position:absolute;top:50%;bottom:auto;translate:0 -50%;width:46px;height:66px;min-height:0;margin:0;padding:0;
+display:grid;place-items:center;z-index:2}
+#zoom .zprev{left:max(10px,50% - 520px);right:auto}#zoom .znext{right:max(10px,50% - 520px);left:auto}
+#zoom .znav:disabled{opacity:.22;cursor:default}
+/* collect.js: the dot on the Binder tab, NEW in the Binder, and how far the set is */
+.tabs button{position:relative}
+.newdot{position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff3d71;box-shadow:0 0 0 2px #fff;
+pointer-events:none;animation:dotin .45s cubic-bezier(.3,1.9,.5,1)}
+@keyframes dotin{from{scale:0}}
+.bc .newb{top:-7px;right:-5px;font-size:9px;padding:3px 5px}
+.sumprog{margin-top:8px;font-size:13px;color:var(--dim)}
+.sumprog b{color:var(--ink)}.sumprog em{font-style:normal;font-weight:700;color:var(--ink);margin-left:4px}
+.sumprog .bar{width:min(260px,100%);height:8px;margin-top:5px}
+.bulkhead .sumprog{margin-top:12px}
+/* the foils hold still while the cards fly out to the grid */
+.grid.fan :is(.holo,.gleam,.aura){animation-play-state:paused}
+/* Settings: a wide control goes under its label instead of squashing it */
+.srow{flex-wrap:wrap}.slab{flex:1 1 180px}
+@media(max-width:600px){
+/* a pack leaning as it drops in (or its shine) reaches past the screen's edge: without this a phone zooms the page out */
+.app{overflow-x:clip}
+.bulkhead .sumprog{display:grid;justify-items:center}
+#zoom .znav{width:32px;height:58px;top:42%}
+#zoom .zprev{left:2px}#zoom .znext{right:2px}
+.newdot{top:3px;right:4px;width:9px;height:9px}
+}
+body.reduce :is(.modal,.modal>*,.newdot){animation:none!important;transition:none!important}
 /* the hidden dev panel (#dev at the end of the address): a small box in the bottom-left corner, under the modals */
 .devp{position:fixed;left:12px;bottom:12px;z-index:35;width:min(360px,calc(100vw - 24px));padding:10px 12px 12px;border-radius:14px;
 background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:13px}
@@ -1361,9 +1412,9 @@ font:400 13.5px/1.35 var(--zf-cond);letter-spacing:.16em;text-shadow:none;clip-p
 & .slot.t6 .tag{box-shadow:none;font-size:15px}
 & .newb{display:grid;place-items:center;top:-15px;right:-15px;width:38px;height:38px;padding:0;border-radius:0;background:var(--zp);color:#000;
 box-shadow:none;font:400 11.5px/1 var(--zf-cond);letter-spacing:.04em;clip-path:var(--zine-star)}
-& .slot.up .newb,& .mini.up .newb,& .static .mini .newb,& .th .newb{transform:rotate(14deg)}
+& .slot.up .newb,& .mini.up .newb,& .static .mini .newb,& .th .newb,& .bc .newb{transform:rotate(14deg)}
 & .grid.stack .newb{top:-22px;right:-22px;width:58px;height:58px;padding:0;font-size:17px}
-& .mini .newb,& .th .newb{top:-10px;right:-10px;width:30px;height:30px;padding:0;font-size:11px}
+& .mini .newb,& .th .newb,& .bc .newb{top:-10px;right:-10px;width:30px;height:30px;padding:0;font-size:11px}
 & .stkdots i{width:11px;height:11px;border:2px solid var(--zk);border-radius:0;background:none}
 & .stkdots i.on{background:var(--tc,var(--zk));box-shadow:none}
 & .stkdots i.cur{outline:2px solid var(--zp);outline-offset:2px}
@@ -1813,7 +1864,7 @@ font:italic 800 13px/1 var(--tv-hf);font-synthesis:style;letter-spacing:.02em;ba
 & .grid.stack .newb{width:62px;height:62px;top:-20px;right:-20px;padding:0;font-size:19px}
 & .mini .newb{width:30px;height:30px;top:-9px;right:-9px;padding:0;font-size:10px}
 & .mini.up .newb,& .static .mini .newb{transform:rotate(12deg)}
-& .th .newb{width:28px;height:28px;top:-9px;right:-9px;font-size:9.5px;transform:rotate(12deg)}
+& .th .newb,& .bc .newb{width:28px;height:28px;top:-9px;right:-9px;font-size:9.5px;transform:rotate(12deg)}
 & .swipetip{margin-top:14px}
 & .stkbar .hint{color:#ffd23e;font:700 12px/1.3 var(--tv-bf);text-transform:uppercase;letter-spacing:.18em;text-align:center}
 & .stkdots i{width:14px;height:8px;border-radius:2px;background:#030a33;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.25)}
@@ -3175,7 +3226,7 @@ box-shadow:none;color:#7a3fd1;border-radius:0}
 & .newb{top:-9px;right:-9px;padding:6px 6px 5px;border-radius:50%;rotate:9deg;color:#3a1500;background:#ff8a2a;
 font:700 11px/1 var(--shop-mono);letter-spacing:.02em;box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,40,0,.35)}
 & .grid.stack .newb{font-size:13px;padding:8px 8px 7px}
-& .mini .newb,& .th .newb{font-size:11px;padding:4px 4px 3px;top:-6px;right:-6px}
+& .mini .newb,& .th .newb,& .bc .newb{font-size:11px;padding:4px 4px 3px;top:-6px;right:-6px}
 & .cnt{bottom:-7px;right:-7px;padding:3px 7px 4px;border-radius:50%;rotate:-6deg;color:#26262b;background:#fbf9f1;
 font:700 12px/1 var(--shop-hand);box-shadow:0 2px 3px rgba(0,0,0,.55)}
 & .swipetip{position:relative;z-index:1;margin-top:16px;rotate:none}
@@ -3382,7 +3433,7 @@ text-transform:uppercase}
 & .bkdue{color:#8a5a00}
 & .bkdue b{color:var(--shop-red)}
 & .stats .shardline b,& .stats .shardnote{color:#6a3fc0}
-& .stats .msfoil{color:#9a6800!important}
+& .stats .msfoil,& .zinfo .msfoil{color:#9a6800!important}
 & .btnrow{gap:14px;margin:12px 0 10px}
 & .danger{gap:14px;margin-top:26px;padding:18px 0 8px;border-top:2px dashed var(--line)}
 & .danger.soft{margin-top:12px;padding-top:0;border-top:0}
@@ -3966,6 +4017,8 @@ box-shadow:0 14px 34px rgba(0,0,0,.45)}
 & .zinfo>b{font:700 32px/1 var(--news-head);letter-spacing:-.01em}
 & .zinfo .zr{font:600 12px/1 var(--news-sans);letter-spacing:.2em;text-transform:uppercase}
 & .zinfo .zm{font:italic 13px/1.35 var(--news-serif)}
+& #zoom .znav{background:var(--news-clip);color:var(--ink);border:1px solid var(--ink)}
+& #zoom .znav:hover:not(:disabled){background:var(--ink);color:#f4efe4}
 /* on the dark wash the card's ring keeps the bright rarity colors */
 & .zcard{--t1:#a3abbd;--t2:#4fd18b;--t3:#4aa8ff;--t4:#b67cff;--t5:#ffc83d;--t6:#ff5fd2}
 & .zface{box-shadow:0 26px 50px rgba(0,0,0,.55),0 0 0 3px var(--tc)}
@@ -4178,6 +4231,7 @@ seed: n    Math.random becomes a seeded generator, so packs repeat
 nopre: 1   no background preloading of sets (preload.js)
 gyro: 1    offer "Tilt cards by moving the phone" without a touch screen (gyro.js)
 grid: 1    a single pack is dealt as the grid even when "One card at a time" is on (stack.js)
+haptic: 1  act as a phone that can vibrate, and write the ticks down instead (haptics.js)
 look: id   the look a page opens in when none is saved, instead of the default; 'classic' for none (looks.js)
 Features read DEV, or listen to 'dev:force' (the wallet does). */
 const DEV={};
@@ -4568,6 +4622,8 @@ else if(n==='peek')this.rub(t,.16,1600,700,P.peek*vol)},
 /* the whole tear in one go (reduced motion, Open 10 skipped) */
 tear(vol=1){if(!this.ok())return;const t=this.ctx.currentTime;this.tearAt('pinch',t,vol);this.tearAt('rip',t+.12,vol)},
 slide(){if(!this.ok())return;const t=this.ctx.currentTime;this.rub(t,.18+Math.random()*.1,2200,900,.13)},
+/* one card sliding off the pile: a short, quiet brush of paper, under the next card's flip */
+swish(){if(!this.ok())return;this.rub(this.ctx.currentTime,.14+Math.random()*.04,2800,1200,.055)},
 flip(g=1){if(!this.ok())return;const t=this.ctx.currentTime;this.snap(t,.22*g,null,.004,1800);this.tone(t,150+Math.random()*30,.05,'sine',.1*g,90)},
 flipT(){const n=performance.now();if(n-(this._fl||0)<40)return;this._fl=n;this.flip()},   /* the normal flip, at most one per 40 ms */
 /* quiet flip for rapid reveals: at most one per 40 ms */
@@ -4625,6 +4681,39 @@ html`<input type="range" min="0" max="100" step="5" value="${Math.round((prefs.v
 prefs.muted?'muted now: the speaker button turns sound back on':'')});
 onInput('[data-vol]',i=>{prefs.vol=+i.value/100;if(S.master)S.master.gain.value=S.gain()},true);
 onInput('[data-vol]',()=>{savePrefs();if(!prefs.muted){S.init();S.flip()}});
+/* ---------- haptics: cards you can feel ----------
+On a phone the tear and every card that turns give a tick, and the better cards a stronger one. Android: the
+Vibration API. iPhone: Safari has none, but a page's own switch control ticks when it is flipped, so a hidden one is
+(it does nothing on an iPhone too old for it). On by default where the phone can; Settings turns it off
+(prefs.haptic = false). The dev switch `haptic` counts the ticks instead (__bps.HAPTIC.log). */
+const HAPTIC={
+tear:[10,40,8,30,12,25,30],1:8,2:8,3:14,4:[14,50,18],5:[18,50,18,50,34],6:[24,50,24,50,24,50,70],   /* ms on, off, on… by rarity tier */
+gap:90,log:[]};   /* gap: ms between an iPhone's ticks, which have no length of their own */
+savedPref('haptic',v=>v===false?false:undefined);
+const hapticIOS=()=>'switch' in HTMLInputElement.prototype;
+const hapticCan=()=>!!DEV.haptic||(navigator.maxTouchPoints>0&&(hapticIOS()||('vibrate' in navigator&&matchMedia('(pointer:coarse)').matches)));
+function hapticTick(){
+const l=document.createElement('label'),i=document.createElement('input');
+l.className='hap';l.style.display='none';l.setAttribute('aria-hidden','true');i.type='checkbox';i.setAttribute('switch','');
+l.append(i);document.head.append(l);l.click();l.remove();
+}
+function buzz(kind){
+const p=HAPTIC[kind];if(!p||prefs.haptic===false||!hapticCan())return;
+if(DEV.haptic){HAPTIC.log.push(kind);return}
+if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;   /* a browser refuses before the first tap */
+try{
+if(!hapticIOS()){navigator.vibrate(p);return}
+const n=Array.isArray(p)?Math.min(3,(p.length+1)/2):1;
+for(let k=0;k<n;k++)setTimeout(hapticTick,k*HAPTIC.gap);
+}catch{}
+}
+/* in a fast Open 10 only the big ones, or it would never stop */
+on('card:revealed',(el,e,how)=>{if(how!=='bulk'||e.t>=5)buzz(e.t)});
+panel('settings',{order:26,html:()=>hapticCan()?setRow('Vibration',
+html`<input type="checkbox" data-haptic aria-label="Vibration" ${prefs.haptic===false?'':'checked'}>`,
+'a small tick as a pack tears and a card turns, stronger for the better ones'):''});
+onInput('[data-haptic]',i=>{if(i.checked)delete prefs.haptic;else prefs.haptic=false;savePrefs();buzz(4)});
+expose({HAPTIC,buzz});
 /* ---------- background music (generated, no files) ----------
 An ambient loop (owner, 2026-12-03; it replaced the lo-fi beat): slow-swelling pads (Fmaj7 Em7 Dm7 Cmaj7) that
 overlap from bar to bar, a soft low drone, now and then a far-off pentatonic bell, all through a warm low-pass and a
@@ -5599,7 +5688,7 @@ if(tk!==st.token)return;
 st.set={game,id:meta.id,name:meta.name,logo:meta.logo||'',date:meta.date||'',cards};   /* date picks the Pokémon era template */
 if(!G.fixed){prefs.set[game]=pick?Object.assign({},meta,{pick}):meta;savePrefs()}
 emit('set:selected',st.set);
-st.loading=false;renderControls();renderStage();
+st.loading=false;renderControls();renderStage();dropPack();
 }catch(e){if(tk!==st.token)return;st.loading=false;st.err=e;renderControls();showError(e)}
 }
 /* No remembered set: pick a normal one, newest first. Sets passing GAMES[g].prefer are tried first; GAMES[g].check can
@@ -5646,7 +5735,15 @@ expose({selectSet});
 /* ---------- views ---------- */
 /* a game with binder:false (Chaos: its cards live in their own sets' binders) has no Binder tab */
 const hasBinder=()=>GAMES[st.game].binder!==false;
-function setTab(t){if(t==='binder'&&!hasBinder())t='open';st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage()}
+/* each tab keeps its place: it comes back where it was left (the Binder per set). The tab you're on scrolls to the top. */
+const SCROLL={},scrollKey=t=>t==='binder'&&st.set?t+setKey(st.set):t;
+function setTab(t){
+if(t==='binder'&&!hasBinder())t='open';
+const was=st.tab;SCROLL[scrollKey(was)]=scrollY;
+st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage();
+if(t===was)scrollTo({top:0,behavior:reduced?'auto':'smooth'});else scrollTo(0,SCROLL[scrollKey(t)]||0);
+emit('tab:changed',t,was);
+}
 function renderStage(){
 document.body.dataset.game=st.game;
 const bt=$('.tabs [data-tab=binder]');if(bt)bt.hidden=!hasBinder();
@@ -5821,7 +5918,7 @@ function renderPack(){
 const set=st.set;
 stage.innerHTML=html`
 <div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}
-<p class="hint">Click the pack to tear it open</p>${panels('pack:above',set)}
+<p class="hint"><span class="tm">Click</span><span class="tt">Tap</span> the pack to tear it open</p>${panels('pack:above',set)}
 <div class="actions">
 <button class="btn primary" data-act="open"${allowed('pack:canAfford',1)?'':raw(' disabled')}>Open pack</button>
 <button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>${panels('pack:actions',set)}
@@ -5829,6 +5926,12 @@ stage.innerHTML=html`
 ${panels('pack:below',set)}
 </div>`;
 hydratePack(stage);bindPackTilt($('#pack'));
+}
+/* the next pack drops onto the table (Open another, a newly picked set); opening it at once cuts that short */
+function dropPack(){
+const p=$('#pack');if(!p||reduced)return;
+p._drop=p.animate([{translate:'0 -90px',rotate:'-3deg',opacity:0},{translate:'0 7px',rotate:'.6deg',opacity:1,offset:.62},
+{translate:'0 -2px',offset:.82},{translate:'0 0'}],{duration:430,easing:'ease-out'});
 }
 /* Pack hover: lift plus a tilt toward the cursor (max 11°, 4° with reduced motion). Each frame eases toward the target
 (current += (target - current) * k), so entering and leaving rapidly can never snap; on leave it settles in ~300 ms.
@@ -5901,7 +6004,8 @@ if(!later)save();
 /* The tear plays in phases (TEAR in config.js), each one telling the sound engine. */
 function tearPack(pack,delay,sound){
 pack.classList.add('torn');
-for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);if(sound)S.tearStage(name,sound===true?1:sound)},delay+t);
+for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);
+if(sound)S.tearStage(name,sound===true?1:sound);if(sound===true&&name==='rip')buzz('tear')},delay+t);
 }
 /* Clicking again while something plays skips ahead (owner, 2026-12-05: "if i spam click the pack opens faster"): a
 second click during the tear shows the cards at once (st.skipTear), a click on a card that is building up to its
@@ -5912,7 +6016,7 @@ if(st.busy&&st.skipTear){st.skipTear();return}
 if(st.busy||!st.set||!allowed('pack:canOpen',1))return;S.init();
 const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
 IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
-const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;
+const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;if(pack&&pack._drop)pack._drop.finish();
 const pre=anim&&E.god?godPrelude(pack):0;   /* a god pack holds its breath first (extras.js) */
 if(anim){tearPack(pack,pre,true);setTimeout(()=>{if(id===st.packId&&st.busy===id)flash(E.god)},pre+760)}
 else S.tear();
@@ -6037,7 +6141,7 @@ SW.cy=e.clientY;
 if(!SW.raf)SW.raf=requestAnimationFrame(swipeStep)
 });
 document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
-document.addEventListener('click',e=>{if(SW.suppress){SW.suppress=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(SW.suppress&&!e.target.closest('.hap')){SW.suppress=false;e.stopImmediatePropagation();e.preventDefault()}},true);
 /* Flips every face-down card in turn. No button since the owner removed Reveal all (2026-12-03): the tests use it via window.__bps. */
 async function revealAll(){
 if(st.revealing)return;st.revealing=true;const id=st.packId;S.init();
@@ -6069,7 +6173,7 @@ emit('pack:done',E,quiet);
 }
 act({
 open:openPack,
-another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage()},
+another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage();dropPack()},
 });
 panel('pack:above',{order:10,html:rarityNotice});
 /* Camera moves (the graphics list, owner 2026-12-04): the view leans in on a big pull. While an Epic or better card
@@ -6145,6 +6249,22 @@ if(restore)g.classList.add('nodeal');
 fitStack();stackDraw(g);stackSwipe(g);
 const c=$('.slot.cur',g);if(c&&!restore)c.focus({preventScroll:true});
 }
+/* after the last card the pack spreads out into the grid: every card starts under the last one, where the pile was (from:
+its place on the screen), and slides to its own spot, the first cards first */
+const FAN={ms:480,step:34,all:300};
+function fanOut(from){
+const g=$('.grid',stage),L=$$('.grid .slot',stage);if(reduced||!from.width||!L.length)return;
+const step=Math.min(FAN.step,FAN.all/L.length),X=from.left+from.width/2,Y=from.top+from.height/2;
+g.classList.add('fan');S.riffle(.34);
+/* measure them all first, then move them all */
+L.map(s=>[s.getBoundingClientRect(),$('.inner',s).getBoundingClientRect()]).forEach(([a,b],i)=>{
+const k=from.width/b.width,ox=a.left+a.width/2,oy=a.top+a.height/2;   /* the slot scales about its own middle, not the card's */
+const x=X-ox-(b.left+b.width/2-ox)*k,y=Y-oy-(b.top+b.height/2-oy)*k,r=i===L.length-1?0:((i*37%7)-3)*1.1;
+L[i].animate([{transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)}) rotate(${r.toFixed(1)}deg)`},{}],
+{duration:FAN.ms,delay:i*step,easing:'cubic-bezier(.3,.9,.25,1.03)',fill:'backwards'});
+});
+setTimeout(()=>g.classList.remove('fan'),FAN.ms+L.length*step);
+}
 /* a tap anywhere on the pile acts on its top card. True when the pile handled it (events.js then does nothing more) */
 function stackTap(s){
 const now=Date.now(),fast=now-STACK.last<400;STACK.last=now;   /* fast: clicking in a hurry */
@@ -6155,9 +6275,14 @@ const i=+c.dataset.i,E=st.pack;
 if(c.dataset.state==='down'){S.init();flipSlot(c,E[i],false);return true}
 if(c.dataset.state!=='up'){   /* turning: a click now cuts the pause, and sends the card on once it has landed */
 if(c._skip)c._skip();if(i<E.length-1)c._on=true;return true}
-if(i>=E.length-1){if(fast)STACK.quiet=now+600;renderReveal(true);const f=$('.slot',stage);if(f)f.focus({preventScroll:true});return true}
+if(i>=E.length-1){
+if(fast)STACK.quiet=now+600;
+const from=$('.inner',c).getBoundingClientRect();renderReveal(true);fanOut(from);
+const f=$('.slot',stage);if(f)f.focus({preventScroll:true});
+return true;
+}
 const had=document.activeElement===c;
-c.classList.add('gone');stackDraw(g);
+c.classList.add('gone');S.swish();stackDraw(g);
 const n=$('.slot.cur',g);if(!n)return true;
 if(had)n.focus({preventScroll:true});
 setTimeout(()=>{if(n.isConnected&&n.classList.contains('cur')&&n.dataset.state==='down')flipSlot(n,E[+n.dataset.i],false)},reduced?0:STACK.next);
@@ -6317,7 +6442,8 @@ a 4x CPU slowdown). The rest come a few at a time on the next frames; they float
 doesn't show. */
 stage.innerHTML=html`
 <div class="rip10" data-act="skiprip" title="Click to skip the tearing">
-<div class="bulkbar"><div><h2>Tearing ${n} packs…</h2><p>Click to skip to the cards · Space skips to the summary</p></div>
+<div class="bulkbar"><div><h2>Tearing ${n} packs…</h2>
+<p><span class="tm">Click to skip to the cards · Space skips to the summary</span><span class="tt">Tap to skip to the cards</span></p></div>
 <div class="bbctl"><button class="btn" data-act="skip10" title="Skip (Space)">Skip</button></div></div>
 <div class="r10grid${n>10?' many':''}" style="--fl:${fl}">
 ${Array.from({length:n},(_,i)=>html`<div class="r10" style="--i:${i}">${i<first?pk(i):''}</div>`)}</div>
@@ -6378,7 +6504,7 @@ const head=done?html`
 <div><h2>${K.done(P.length)}</h2>
 <p>${all.length} cards · <b>${nNew}</b> new · best pull:
 <b class="t${best.t}" style="color:var(--tc)">${best.c.name}</b> (${best.c.rarity})</p>
-<div class="chips">${gods?html`<span class="chip godchip">God pack${gods>1?' ×'+gods:''}</span>`:''}${tallyChips(counts)}</div>
+<div class="chips">${gods?html`<span class="chip godchip">God pack${gods>1?' ×'+gods:''}</span>`:''}${tallyChips(counts)}</div>${panels('bulk:head',P)}
 </div>
 </div>${panels('bulk:summary',P,K)}`:html`
 <div class="bulkbar"><div><h2>${K.busy(P.length)}</h2><p id="bprog">Pack 1 of ${P.length}</p><div class="chips" id="btally"></div></div>
@@ -6821,13 +6947,14 @@ expose({undoable,UNDO_MS});
 function seg(key,val,label){return html`<button class="${st[key]===val?'on':''}" data-act="seg" data-key="${key}" data-val="${val}">${label}</button>`}
 /* one binder pocket: an owned card (with its count), or a missing one (its number and rarity) */
 function pocket(c,col,ck){
-const n=col[c.k],chased=c.k===ck?' chased':'';
+const n=col[c.k],chased=c.k===ck?' chased':'',fresh=isFresh(c);
 if(!n)return html`
 <div class="bc miss${chased}" data-k="${c.k}" data-miss="1" role="button" tabindex="0" title="#${c.num} · ${c.rarity}"
 aria-label="Missing card #${c.num}, ${c.rarity}"><span class="mn">${c.num}</span><span class="mr">${c.rarity}</span></div>`;
 return html`
-<div class="bc t${c.tier}${chased}" data-k="${c.k}" role="button" tabindex="0" title="${c.name} · ${c.rarity}">
-<div class="bface">${face(c,'thumb')}${foilHTML(c,c.tier>=4)}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}
+<div class="bc t${c.tier}${chased}${fresh?' fresh':''}" data-k="${c.k}" role="button" tabindex="0" title="${c.name} · ${c.rarity}">
+<div class="bface">${face(c,'thumb')}${foilHTML(c,c.tier>=4)}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}${
+fresh?html`<span class="newb">NEW</span>`:''}
 </div>`;
 }
 /* Binder filters (st.bfl): search by name or number, rarity, duplicates only, and the game's own facets
@@ -6848,6 +6975,7 @@ function binderCards(set,col){
 const F=bfl(set),q=F.q.trim().toLowerCase(),r=rarities(set).includes(F.r)?F.r:'';
 let L=set.cards.slice();
 if(st.bf==='own')L=L.filter(c=>col[c.k]);else if(st.bf==='miss')L=L.filter(c=>!col[c.k]);
+else if(st.bf==='new')L=L.filter(isFresh);
 if(q)L=L.filter(c=>String(c.name||'').toLowerCase().includes(q)||String(c.num||'').toLowerCase().includes(q));
 if(r)L=L.filter(c=>c.rarity===r);
 if(F.d)L=L.filter(c=>col[c.k]>1);
@@ -6886,6 +7014,7 @@ if(cl)cl.hidden=!filtering(F);
 }
 function renderBinder(){
 const set=st.set,col=setCol(set),cards=set.cards,ch=chaseOf(set),ck=ch&&!ch.got?ch.k:null;
+if(st.bf==='new'&&!freshOf(set))st.bf='all';   /* collect.js: the filter is there while there are new cards */
 const own=cards.filter(c=>col[c.k]).length,pct=cards.length?Math.round(own/cards.length*1000)/10:0;
 stage.innerHTML=html`
 <section>
@@ -6893,7 +7022,7 @@ stage.innerHTML=html`
 <div class="bt"><h2>${set.name}</h2><p><b>${own}</b> of ${cards.length} collected · ${pct}%</p>
 <div class="bar"><i style="width:${pct}%"></i></div>${panels('binder:head',set,col)}</div>
 <div class="segs">
-<div class="seg">${seg('bf','all','All')}${seg('bf','own','Owned')}${seg('bf','miss','Missing')}</div>
+<div class="seg">${seg('bf','all','All')}${seg('bf','own','Owned')}${seg('bf','miss','Missing')}${freshOf(set)?seg('bf','new','New'):''}</div>
 <div class="seg">${seg('bs','num','By number')}${seg('bs','rar','By rarity')}</div>
 </div>
 </div>
@@ -6902,6 +7031,7 @@ ${ck?'':html`<p class="small dim btip">Tap any card, owned or missing, to see it
 <div class="binder" id="bgrid"></div>
 </section>`;
 drawGrid();
+emit('view:binder',set);
 }
 act({
 seg(b){st[b.dataset.key]=b.dataset.val;renderBinder()},
@@ -6914,6 +7044,78 @@ expose({binderCards,rarities,facetsOf,renderBinder,setKey});
 shortcut('/','Search the Binder',()=>{
 if(!hasBinder())return false;
 if(st.tab!=='binder')setTab('binder');const q=$('#bq');if(!q)return false;q.focus();q.select()});
+/* ---------- what a pack added to the collection ----------
+Two things the pages show about cards just pulled, for this visit only (nothing is saved):
+- The pack summary (and the end of an Open 10 or a box) says how far the set is now, and its bar grows by what the
+pack added, the first time it is on screen.
+- New cards are marked in the Binder: a dot on the Binder tab, NEW on each card and a New filter, until the Binder is
+left again. They are counted once a pack's cards are all shown, so the dot gives nothing away. */
+const FRESH={sets:{},wait:[],popped:null,podium:2900};
+/* sets: set key -> Set of card keys; wait: packs whose cards aren't all shown yet; podium: ms an Open 10's bar waits, so it
+grows after the best three have turned */
+const freshOf=set=>(set&&FRESH.sets[setKey(set)])||null;
+const isFresh=c=>{const F=freshOf(st.set);return!!F&&F.has(c.k)};
+function freshFlush(){
+for(const[E,sk]of FRESH.wait.splice(0))for(const e of E)if(e.isNew){
+const k=e.c.sk||sk;(FRESH.sets[k]||(FRESH.sets[k]=new Set())).add(e.c.k)}
+}
+function freshDot(){
+const b=$('.tabs [data-tab=binder]');if(!b)return;
+const F=freshOf(st.set),n=F&&st.tab!=='binder'?F.size:0,d=$('.newdot',b);
+if(n&&!d)b.insertAdjacentHTML('beforeend','<i class="newdot"></i>');else if(!n&&d)d.remove();
+if(n)b.title=n+' new card'+(n===1?'':'s')+' since you last looked';else b.removeAttribute('title');
+}
+on('pack:recorded',(E,{sk})=>{
+if(st.mode!=='bulk')freshFlush();   /* a pack left half turned: its cards count from the next one on */
+FRESH.wait.push([E,sk]);
+});
+on('pack:done',(E,quiet)=>{if(!quiet){freshFlush();freshDot()}});
+on('bulk:done',()=>{freshFlush();freshDot()});
+on('set:selected',()=>{if(st.tab==='binder'&&FRESH.seen)delete FRESH.sets[FRESH.seen];FRESH.seen=null;freshDot()});
+on('tab:changed',(t,was)=>{
+if(was==='binder'&&t!=='binder'&&FRESH.seen){delete FRESH.sets[FRESH.seen];FRESH.seen=null}
+freshDot();
+});
+/* the bar grows from where it was: from and to are percentages. With scale, not width, so no frame lays the page out again. */
+function growBar(bar,from,to,delay=0){
+const i=bar&&$('i',bar);if(!i||reduced||to<=from)return;
+const transformOrigin='0 50%';
+i.animate([{scale:from/to+' 1',transformOrigin},{scale:'1 1',transformOrigin}],{duration:900,delay,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+}
+/* the Binder: its bar grows by the new cards, which pop in one after another, the first time they're shown */
+on('view:binder',set=>{
+const sk=setKey(set),F=freshOf(set);FRESH.seen=sk;
+if(!F||FRESH.popped===F)return;FRESH.popped=F;
+const col=setCol(set),own=set.cards.filter(c=>col[c.k]).length,pc=n=>n/set.cards.length*100;
+growBar($('.bhead .bar',stage),pc(Math.max(0,own-F.size)),pc(own),150);
+if(!reduced)$$('.bc.fresh',stage).slice(0,40).forEach((c,i)=>c.animate([{opacity:0,scale:.5},{opacity:1,scale:1.07,offset:.7},{scale:1}],
+{duration:380,delay:120+i*45,easing:'ease-out',fill:'backwards'}));
+});
+/* the summary's line. Not for Chaos: its cards go to several sets. */
+function progressHTML(n){
+const set=st.set;if(!set||!hasBinder()||!set.cards.length)return'';
+const col=setCol(set),own=set.cards.filter(c=>col[c.k]).length,pc=x=>Math.round(x/set.cards.length*1000)/10;
+return html`
+<div class="sumprog" data-from="${pc(own-n)}" data-to="${pc(own)}">
+<span><b>${own}</b> of ${set.cards.length} collected${n?html` <em>+${n}</em>`:''}</span>
+<div class="bar"><i style="width:${pc(own)}%"></i></div></div>`;
+}
+/* once per opening, when the line is first on screen */
+const PROG=new IntersectionObserver(L=>{
+for(const o of L)if(o.isIntersecting){
+PROG.unobserve(o.target);if(st.progSeen===st.packId)continue;
+const d=o.target.dataset;st.progSeen=st.packId;
+growBar($('.bar',o.target),+d.from,+d.to,st.mode==='bulk'?FRESH.podium:200);
+}
+},{threshold:.6});
+on('pack:done',E=>{
+const p=$('#summary .sum p');if(!p)return;
+p.insertAdjacentHTML('afterend',String(progressHTML(E.filter(e=>e.isNew).length)));
+const b=$('#summary .sumprog');if(b)PROG.observe(b);
+});
+panel('bulk:head',{order:10,html:P=>progressHTML(P.flat().filter(e=>e.isNew).length)});
+on('bulk:done',()=>{const b=$('.sumprog',stage);if(b)PROG.observe(b)});
+expose({FRESH,freshOf});
 /* Fun facts for the Stats tab. Counts that started with this update (new cards, foils) say so when older packs exist.
 Since 2026-12-03 Stats covers every set at once (owner: "makes no sense to swap between the sets on the stats page"):
 the totals are global, and "Your sets" lists each set opened; a row opens to that set's own detail (odds, forecast,
@@ -7765,7 +7967,8 @@ el._lean((.5-y)*18,(x-.5)*22,104);
 });
 el.addEventListener('pointerleave',()=>el._flat());
 }
-function zoom(c,foil){
+/* el: the card on the page it was opened from, if any (browse.js: it grows out of it, and the cards around it follow) */
+function zoom(c,foil,el){
 /* a card you don't own yet shows in grey; features add lines ('zoom:info') and buttons ('zoom:buttons') */
 const own=setCol(st.set)[c.k]||0,z=$('#zoom');
 z.innerHTML=html`
@@ -7784,6 +7987,7 @@ ${c.imgB?html`<button class="btn" data-act="zflip" aria-pressed="false">Flip car
 </div>`;
 st.zc=c;st.zfoil=foil;st.zback=false;z.hidden=false;hydrate(z);bindTilt($('.zcard',z));
 if(c.imgB)IMG.prefetch([c.imgBL||c.imgB]);
+emit('zoom:drawn',c,foil,el);
 }
 function zoomBest(){
 const B=STATS.best;
@@ -7847,6 +8051,85 @@ const z=$('#zoom'),c=st.zc,img=$('.zface img.ci',z),zc=$('.zcard',z);if(!c||!c.i
 st.zback=!st.zback;b.setAttribute('aria-pressed',st.zback);S.init();S.flip();zc.classList.add('zturn');
 setTimeout(()=>{IMG.set(img,st.zback?(c.imgBL||c.imgB):(c.imgL||c.img));zc.classList.remove('zturn')},reduced?0:200)},
 });
+/* ---------- from one zoomed card to the next ----------
+A zoomed card knows the cards it was picked from (the pack, a summary's row, the Binder as it is filtered now): the
+arrows at the sides, the arrow keys, or a sideways swipe on the card go to the one before or after it. Face-down
+cards are never in the list. Closing gives the focus back to the card last looked at.
+A card opened from the page also grows out of its place there. */
+const BR={L:[],i:-1};   /* L: [{c, foil, el()}], i: the one shown */
+const brEl=k=>$$('[data-k]',stage).find(e=>e.dataset.k===k);
+function browseList(el){
+if(el.matches('.slot'))return st.pack.map((e,i)=>({c:e.c,foil:e.foil,up:e.up,el:()=>$(`.slot[data-i="${i}"]`,stage)})).filter(o=>o.up);
+if(el.matches('.bc'))return binderCards(st.set,setCol(st.set)).map(c=>({c,foil:c.tier>=4,el:()=>brEl(c.k)}));
+const by=new Map(st.set.cards.map(c=>[c.k,c]));   /* a summary's thumbnails, the cards of an Open 10, the podium */
+return $$('[data-k]',stage).filter(e=>e.classList[0]===el.classList[0]&&by.has(e.dataset.k))
+.map(e=>({c:by.get(e.dataset.k),foil:e.dataset.foil?true:by.get(e.dataset.k).tier>=4,el:()=>e}));
+}
+const brFace=el=>$('.inner,.tf,.bface',el)||el;
+/* the zoomed card starts where (and as big as) the card on the page is, and grows into place */
+function growFrom(el){
+const c=$('#zoom .zcard'),a=brFace(el).getBoundingClientRect(),b=c.getBoundingClientRect();
+if(reduced||!a.width||!b.width||a.bottom<0||a.top>innerHeight)return;
+c.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`},{}],
+{duration:300,easing:'cubic-bezier(.2,.9,.25,1.04)'});
+const n=$('#zoom .zinfo');if(n)n.animate([{opacity:0,translate:'0 14px'},{}],{duration:240,delay:110,easing:'ease-out',fill:'backwards'});
+}
+on('zoom:drawn',(c,foil,el)=>{
+if(el){
+BR.L=browseList(el);BR.i=BR.L.findIndex(o=>o.c.k===c.k&&(el.matches('.bc')||o.el()===el));
+growFrom(el);
+}else if(!(BR.L[BR.i]&&BR.L[BR.i].c.k===c.k))BR.L=[];   /* drawn again (a chase card picked) keeps its place */
+if(BR.i<0||BR.L.length<2)return;
+const off=d=>BR.L[BR.i+d]?'':raw(' disabled'),chevron=path=>html`
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+$('#zoom').insertAdjacentHTML('beforeend',String(html`
+<button class="iconbtn znav zprev" data-act="zprev" aria-label="Previous card"${off(-1)}>${chevron('M15 5l-7 7 7 7')}</button>
+<button class="iconbtn znav znext" data-act="znext" aria-label="Next card"${off(1)}>${chevron('M9 5l7 7-7 7')}</button>`));
+});
+/* d: 1 the next card, -1 the one before. False when there is none (or the zoom shows a single card) */
+function browse(d){
+const z=$('#zoom'),o=BR.L[BR.i+d];if(z.hidden||!o||!$('.znav',z))return false;
+BR.i+=d;S.init();S.flick();zoom(o.c,o.foil);
+const f=$(d>0?'.znext':'.zprev',z),e=o.el();
+(f.disabled?$('.zbtns .btn:last-child',z):f).focus({preventScroll:true});
+if(e){z._back=e;e.scrollIntoView({block:'nearest'})}
+if(!reduced)$('.zcard',z).animate([{translate:d*90+'px 0',opacity:0},{}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)'});
+const n=BR.L[BR.i+d];if(n&&(n.c.imgL||n.c.img))IMG.prefetch([n.c.imgL||n.c.img]);   /* the one after it is ready by then */
+say(o.c.name+', '+(BR.i+1)+' of '+BR.L.length);
+return true;
+}
+act({znext(){browse(1)},zprev(){browse(-1)}});
+addEventListener('keydown',e=>{
+if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&topModal()===$('#zoom')&&browse(e.key==='ArrowRight'?1:-1))e.preventDefault();
+});
+/* touch: the card follows the finger; far enough and the next one comes in, else it springs back */
+const BRSW={far:48};
+{
+const z=$('#zoom');let x=null,d=0,c=null;
+const forget=()=>{x=null;d=0;c=null};
+const back=()=>{
+if(c&&c.isConnected&&d){c.style.translate='';c.animate([{translate:d+'px 0'},{}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
+forget();
+};
+z.addEventListener('pointerdown',e=>{
+if(e.pointerType==='mouse'||!e.isPrimary||!$('.znav',z))return;
+c=e.target.closest('.zcard');x=c?e.clientX:null;d=0;
+});
+z.addEventListener('pointermove',e=>{
+if(x==null)return;const m=e.clientX-x;
+d=m*(BR.L[BR.i+(m<0?1:-1)]?.85:.22);c.style.translate=d.toFixed(1)+'px 0';   /* at either end it holds back */
+});
+z.addEventListener('pointerup',()=>{
+if(x==null)return;
+const to=Math.abs(d)>BRSW.far?(d<0?1:-1):0;
+if(!to||!BR.L[BR.i+to]){back();return}
+/* after the touch has ended: replacing the card under a finger still lifting makes the browser lose the next tap */
+forget();setTimeout(()=>browse(to),0);
+});
+z.addEventListener('pointercancel',back);
+}
+expose({BR,browse});
 /* ---------- keyboard shortcuts ----------
 Features register their own keys with shortcut(key, label, run) (hooks.js); this file runs them and lists them (?).
 A shortcut never fires while typing in a field, with Ctrl/Alt/Cmd held, on a held-down repeat, or while a dialog is
@@ -8480,12 +8763,12 @@ if(sl.dataset.state==='down'){
 S.init();
 flipSlot(sl,en,false)
 }else if(sl._skip)sl._skip();   /* building up to its turn: a second click cuts the pause */
-else if(sl.dataset.state==='up')zoom(en.c,en.foil);
+else if(sl.dataset.state==='up')zoom(en.c,en.foil,sl);
 return
 }
 if(e.target.closest('[data-best]')){zoomBest();return}
 const k=e.target.closest('[data-k]');
-if(k&&st.set){const c=st.set.cards.find(x=>x.k===k.dataset.k);if(c)zoom(c,k.dataset.foil?true:c.tier>=4)}
+if(k&&st.set){const c=st.set.cards.find(x=>x.k===k.dataset.k);if(c)zoom(c,k.dataset.foil?true:c.tier>=4,k)}
 });
 document.addEventListener('keydown',e=>{
 if(e.key==='Escape'){closeAll();return}

@@ -1,13 +1,14 @@
 function seg(key,val,label){return html`<button class="${st[key]===val?'on':''}" data-act="seg" data-key="${key}" data-val="${val}">${label}</button>`}
 /* one binder pocket: an owned card (with its count), or a missing one (its number and rarity) */
 function pocket(c,col,ck){
-  const n=col[c.k],chased=c.k===ck?' chased':'';
+  const n=col[c.k],chased=c.k===ck?' chased':'',fresh=isFresh(c);
   if(!n)return html`
     <div class="bc miss${chased}" data-k="${c.k}" data-miss="1" role="button" tabindex="0" title="#${c.num} · ${c.rarity}"
         aria-label="Missing card #${c.num}, ${c.rarity}"><span class="mn">${c.num}</span><span class="mr">${c.rarity}</span></div>`;
   return html`
-    <div class="bc t${c.tier}${chased}" data-k="${c.k}" role="button" tabindex="0" title="${c.name} · ${c.rarity}">
-      <div class="bface">${face(c,'thumb')}${foilHTML(c,c.tier>=4)}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}
+    <div class="bc t${c.tier}${chased}${fresh?' fresh':''}" data-k="${c.k}" role="button" tabindex="0" title="${c.name} · ${c.rarity}">
+      <div class="bface">${face(c,'thumb')}${foilHTML(c,c.tier>=4)}</div>${n>1?html`<span class="cnt">×${n}</span>`:''}${
+        fresh?html`<span class="newb">NEW</span>`:''}
     </div>`;
 }
 /* Binder filters (st.bfl): search by name or number, rarity, duplicates only, and the game's own facets
@@ -28,6 +29,7 @@ function binderCards(set,col){
   const F=bfl(set),q=F.q.trim().toLowerCase(),r=rarities(set).includes(F.r)?F.r:'';
   let L=set.cards.slice();
   if(st.bf==='own')L=L.filter(c=>col[c.k]);else if(st.bf==='miss')L=L.filter(c=>!col[c.k]);
+  else if(st.bf==='new')L=L.filter(isFresh);
   if(q)L=L.filter(c=>String(c.name||'').toLowerCase().includes(q)||String(c.num||'').toLowerCase().includes(q));
   if(r)L=L.filter(c=>c.rarity===r);
   if(F.d)L=L.filter(c=>col[c.k]>1);
@@ -66,6 +68,7 @@ function drawGrid(){
 }
 function renderBinder(){
   const set=st.set,col=setCol(set),cards=set.cards,ch=chaseOf(set),ck=ch&&!ch.got?ch.k:null;
+  if(st.bf==='new'&&!freshOf(set))st.bf='all';   /* collect.js: the filter is there while there are new cards */
   const own=cards.filter(c=>col[c.k]).length,pct=cards.length?Math.round(own/cards.length*1000)/10:0;
   stage.innerHTML=html`
     <section>
@@ -73,7 +76,7 @@ function renderBinder(){
         <div class="bt"><h2>${set.name}</h2><p><b>${own}</b> of ${cards.length} collected · ${pct}%</p>
           <div class="bar"><i style="width:${pct}%"></i></div>${panels('binder:head',set,col)}</div>
         <div class="segs">
-          <div class="seg">${seg('bf','all','All')}${seg('bf','own','Owned')}${seg('bf','miss','Missing')}</div>
+          <div class="seg">${seg('bf','all','All')}${seg('bf','own','Owned')}${seg('bf','miss','Missing')}${freshOf(set)?seg('bf','new','New'):''}</div>
           <div class="seg">${seg('bs','num','By number')}${seg('bs','rar','By rarity')}</div>
         </div>
       </div>
@@ -82,6 +85,7 @@ function renderBinder(){
       <div class="binder" id="bgrid"></div>
     </section>`;
   drawGrid();
+  emit('view:binder',set);
 }
 act({
   seg(b){st[b.dataset.key]=b.dataset.val;renderBinder()},

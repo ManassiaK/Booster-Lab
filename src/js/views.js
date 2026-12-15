@@ -1,7 +1,15 @@
 /* ---------- views ---------- */
 /* a game with binder:false (Chaos: its cards live in their own sets' binders) has no Binder tab */
 const hasBinder=()=>GAMES[st.game].binder!==false;
-function setTab(t){if(t==='binder'&&!hasBinder())t='open';st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage()}
+/* each tab keeps its place: it comes back where it was left (the Binder per set). The tab you're on scrolls to the top. */
+const SCROLL={},scrollKey=t=>t==='binder'&&st.set?t+setKey(st.set):t;
+function setTab(t){
+  if(t==='binder'&&!hasBinder())t='open';
+  const was=st.tab;SCROLL[scrollKey(was)]=scrollY;
+  st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage();
+  if(t===was)scrollTo({top:0,behavior:reduced?'auto':'smooth'});else scrollTo(0,SCROLL[scrollKey(t)]||0);
+  emit('tab:changed',t,was);
+}
 function renderStage(){
   document.body.dataset.game=st.game;
   const bt=$('.tabs [data-tab=binder]');if(bt)bt.hidden=!hasBinder();

@@ -210,7 +210,7 @@ body[data-look=shop]{
   & .newb{top:-9px;right:-9px;padding:6px 6px 5px;border-radius:50%;rotate:9deg;color:#3a1500;background:#ff8a2a;
     font:700 11px/1 var(--shop-mono);letter-spacing:.02em;box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,40,0,.35)}
   & .grid.stack .newb{font-size:13px;padding:8px 8px 7px}
-  & .mini .newb,& .th .newb{font-size:11px;padding:4px 4px 3px;top:-6px;right:-6px}
+  & .mini .newb,& .th .newb,& .bc .newb{font-size:11px;padding:4px 4px 3px;top:-6px;right:-6px}
   & .cnt{bottom:-7px;right:-7px;padding:3px 7px 4px;border-radius:50%;rotate:-6deg;color:#26262b;background:#fbf9f1;
     font:700 12px/1 var(--shop-hand);box-shadow:0 2px 3px rgba(0,0,0,.55)}
   & .swipetip{position:relative;z-index:1;margin-top:16px;rotate:none}
@@ -417,7 +417,7 @@ body[data-look=shop]{
   & .bkdue{color:#8a5a00}
   & .bkdue b{color:var(--shop-red)}
   & .stats .shardline b,& .stats .shardnote{color:#6a3fc0}
-  & .stats .msfoil{color:#9a6800!important}
+  & .stats .msfoil,& .zinfo .msfoil{color:#9a6800!important}
   & .btnrow{gap:14px;margin:12px 0 10px}
   & .danger{gap:14px;margin-top:26px;padding:18px 0 8px;border-top:2px dashed var(--line)}
   & .danger.soft{margin-top:12px;padding-top:0;border-top:0}

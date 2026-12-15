@@ -226,9 +226,9 @@ body[data-look=zine]{
   & .slot.t6 .tag{box-shadow:none;font-size:15px}
   & .newb{display:grid;place-items:center;top:-15px;right:-15px;width:38px;height:38px;padding:0;border-radius:0;background:var(--zp);color:#000;
     box-shadow:none;font:400 11.5px/1 var(--zf-cond);letter-spacing:.04em;clip-path:var(--zine-star)}
-  & .slot.up .newb,& .mini.up .newb,& .static .mini .newb,& .th .newb{transform:rotate(14deg)}
+  & .slot.up .newb,& .mini.up .newb,& .static .mini .newb,& .th .newb,& .bc .newb{transform:rotate(14deg)}
   & .grid.stack .newb{top:-22px;right:-22px;width:58px;height:58px;padding:0;font-size:17px}
-  & .mini .newb,& .th .newb{top:-10px;right:-10px;width:30px;height:30px;padding:0;font-size:11px}
+  & .mini .newb,& .th .newb,& .bc .newb{top:-10px;right:-10px;width:30px;height:30px;padding:0;font-size:11px}
   & .stkdots i{width:11px;height:11px;border:2px solid var(--zk);border-radius:0;background:none}
   & .stkdots i.on{background:var(--tc,var(--zk));box-shadow:none}
   & .stkdots i.cur{outline:2px solid var(--zp);outline-offset:2px}

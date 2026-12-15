@@ -117,7 +117,7 @@ function renderPack(){
   const set=st.set;
   stage.innerHTML=html`
     <div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}
-      <p class="hint">Click the pack to tear it open</p>${panels('pack:above',set)}
+      <p class="hint"><span class="tm">Click</span><span class="tt">Tap</span> the pack to tear it open</p>${panels('pack:above',set)}
       <div class="actions">
         <button class="btn primary" data-act="open"${allowed('pack:canAfford',1)?'':raw(' disabled')}>Open pack</button>
         <button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>${panels('pack:actions',set)}
@@ -125,6 +125,12 @@ function renderPack(){
       ${panels('pack:below',set)}
     </div>`;
   hydratePack(stage);bindPackTilt($('#pack'));
+}
+/* the next pack drops onto the table (Open another, a newly picked set); opening it at once cuts that short */
+function dropPack(){
+  const p=$('#pack');if(!p||reduced)return;
+  p._drop=p.animate([{translate:'0 -90px',rotate:'-3deg',opacity:0},{translate:'0 7px',rotate:'.6deg',opacity:1,offset:.62},
+    {translate:'0 -2px',offset:.82},{translate:'0 0'}],{duration:430,easing:'ease-out'});
 }
 /* Pack hover: lift plus a tilt toward the cursor (max 11°, 4° with reduced motion). Each frame eases toward the target
    (current += (target - current) * k), so entering and leaving rapidly can never snap; on leave it settles in ~300 ms.
