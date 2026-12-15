@@ -33,7 +33,7 @@ function applyLook(){
 /* anything that is not a look's id means Classic */
 function setLook(id){
   prefs.look=LOOKS.some(l=>l.id===id)?id:CLASSIC;
-  savePrefs();applyLook();refresh();drawSettings();
+  savePrefs();applyLook();refresh();fitGrid();drawSettings();
 }
 panel('settings',{order:5,html:()=>setRow('Look',
   selectHTML('data-setting="look"','Look',LOOKS.map(l=>[l.id,l.name]).concat([[CLASSIC,'Classic']]),lookId()),

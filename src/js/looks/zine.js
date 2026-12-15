@@ -34,6 +34,7 @@ function zineUncut(){
 }
 function zinePass(){zineRaf=0;if(lookIs('zine'))$$(ZINE_HEADS).forEach(zineCut)}
 const zineAsk=()=>{if(!zineRaf)zineRaf=requestAnimationFrame(zinePass)};
+on('tab:changed',()=>{if(lookIs('zine'))$$(ZINE_HEADS).forEach(zineCut)});   /* at once: the tab then scrolls to its place */
 look({id:'zine',name:'Cut & Paste',bar:'#e8e3d6',
   on(){
     zineMo=new MutationObserver(zineAsk);

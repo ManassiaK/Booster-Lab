@@ -101,7 +101,7 @@ async def s_tab_places(b):
         await x.go(); p = x.p; y = lambda: p.evaluate('Math.round(scrollY)')
         await p.click('[data-tab=binder]'); await p.evaluate('scrollTo(0, 900)'); await p.evaluate('document.querySelector("[data-tab=stats]").click()')
         check(await y() == 0, 'Stats starts at the top')
-        await p.evaluate('document.querySelector("[data-tab=binder]").click()'); check(abs(await y() - 900) <= 20, ('the Binder is where it was', await y()))   # pockets coming into view can shift it a little
+        await p.evaluate('document.querySelector("[data-tab=binder]").click()'); check(await y() == 900, ('the Binder is where it was', await y()))
         await p.evaluate('document.querySelector("[data-tab=binder]").click()'); check(await y() == 0, 'its own tab: back to the top')
         return x.errors
 

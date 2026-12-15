@@ -155,9 +155,13 @@ async def s_looks_labels(b):
             t.textContent = 'Uncommon \\u00b7 Foil'; t.id = 'longtag' }''')
         ids = await p.evaluate('window.__bps.LOOKS.map(l => l.id)')
         bad = []
-        for i in ['classic'] + ids:
+        # each look in its own fonts, then in a wide one: a phone or a Linux computer doesn't have this computer's fonts
+        for wide, i in [(w, i) for w in (False, True) for i in ['classic'] + ids]:
+            if wide: await p.evaluate('''() => { if (document.querySelector('#widefont')) return;
+                const s = document.createElement('style'); s.id = 'widefont';
+                s.textContent = '.tag{font-family:Verdana,"DejaVu Sans",sans-serif!important}'; document.head.appendChild(s) }''')
             await p.evaluate('id => window.__bps.setLook(id)', i); await p.wait_for_timeout(150)
             over = await p.evaluate('(() => { const t = document.querySelector("#longtag"); return t.scrollWidth - t.clientWidth })()')
-            if over > 0: bad.append(f'{i}: {over}px too wide')
-        check(not bad, '\n  '.join(['the label under a card is cut off:'] + bad))
+            if over > 0: bad.append(f'{i}{" in a wide font" if wide else ""}: {over}px too wide')
+        check(not bad, 'the label under a card is cut off: ' + ', '.join(bad))
         return x.errors

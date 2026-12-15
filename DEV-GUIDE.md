@@ -537,10 +537,13 @@ Invented, approximate odds (official rates mostly aren't published). Each game h
 
 ## 10. Gotchas
 
-**Data sources**
+**Phones, dialogs and fonts**
 - **Phones zoom the whole page out** when anything reaches past the right edge, even for one frame of an animation and even under `overflow-x:clip` on `body`. `.app` clips on phones for that reason (`feel.css`), and `s_phone_width` checks every look.
 - **Don't replace an element in its own `pointerup`:** the browser is still finishing the touch and can lose the next tap. `browse.js` waits with `setTimeout(…, 0)`.
 - **A dialog is `hidden` at once but fades for 0.16 s:** in tests read the `hidden` property, or wait for the selector with `state='hidden'`.
+- **Label widths depend on the device's fonts.** A long label under a dealt card is measured and lettered smaller (`fitTags` in `reveal.js`), and `s_looks_labels` repeats its check in a wide font. GitHub's test machine (Linux) has none of the Windows fonts, so a layout check with a tight number can pass here and fail there.
+
+**Data sources**
 - **`api.pokemontcg.io` rejects `Origin: null`.** Every request from a `file://` page gets an error page without a CORS header, which the browser reports as "Failed to fetch". That's why Pokémon data comes from GitHub.
 - **Universes Beyond sets look like normal expansions** in Scryfall's `/sets`. Only the cards tell (`promo_types: ["universesbeyond"]`). `security_stamp` doesn't help: it's `oval` on regular sets too.
 - **Scryfall `booster` can be `false` on every card** of a new set, hence the one-print-per-name fallback. Some sets flag basic lands `booster: true`, so those are filtered by `type_line`.

@@ -44,7 +44,7 @@ async def s_stack_reveal(b):
         # the other games: 10 cards
         for g in ('pkmn', 'mtg', 'ygo'):
             await game(p, g); await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur')
-            s = await p.evaluate(ST); check(s['stack'] == 1 and s['n'] >= 9 and s['fits'] and s['w'] >= 300, (g, s))
+            s = await p.evaluate(ST); check(s['stack'] == 1 and s['n'] >= 9 and s['fits'] and s['w'] >= 280, (g, s))   # ~340 on Windows, ~295 with Linux fonts
         # Settings: off = the grid, at once and for the next packs
         await p.click('#setsbtn'); await p.uncheck('[data-stack]')
         check((await p.evaluate(LS('prefs'))).get('stack') is False, 'saved off')
@@ -77,7 +77,8 @@ async def s_stack_phone(b):
             B.gyroOff(); for (let i = 0; i < 100 && c.classList.contains('hov'); i++) await new Promise(r => setTimeout(r, 100));   /* the spring settles */
             return {ok, t, hov, after: c.querySelector('.tilt').style.transform, hov2: c.classList.contains('hov')} }''')
         check(g['ok'] and 'rotateY(' in g['t'] and 'rotateY(0.0deg)' not in g['t'] and g['hov'] and not g['after'] and not g['hov2'], g)
-        await p.evaluate('document.body.classList.add("reduce")'); await p.wait_for_timeout(500); await x.shot('59_stack_phone')
+        # Playwright's tap() may scroll the page when the card it aims at is moving (a real tap doesn't): back to the top
+        await p.evaluate('document.body.classList.add("reduce"); scrollTo(0, 0)'); await p.wait_for_timeout(500); await x.shot('59_stack_phone')
         check(not x.errors, x.errors)
 
 

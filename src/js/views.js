@@ -7,8 +7,8 @@ function setTab(t){
   if(t==='binder'&&!hasBinder())t='open';
   const was=st.tab;SCROLL[scrollKey(was)]=scrollY;
   st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage();
+  emit('tab:changed',t,was);   /* before the scroll: a look may still change the page's height (zine.js) */
   if(t===was)scrollTo({top:0,behavior:reduced?'auto':'smooth'});else scrollTo(0,SCROLL[scrollKey(t)]||0);
-  emit('tab:changed',t,was);
 }
 function renderStage(){
   document.body.dataset.game=st.game;

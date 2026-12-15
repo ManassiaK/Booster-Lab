@@ -22,14 +22,16 @@ async def s_box(b):
     async with Ctx(b) as x:
         await x.go(); p = x.p
         btn = await text(p, '[data-act=openbox]'); check('24 packs' in btn and '$81.36' in btn, btn)
+        # the most packs tearing at once, counted on every frame: a slow machine can look too late
+        await p.evaluate('''() => { window.ripping = 0; (function f() {
+            window.ripping = Math.max(window.ripping, document.querySelectorAll('.r10grid .pack.rip').length); requestAnimationFrame(f) })() }''')
         await p.click('[data-act=openbox]')
         # all 24 packs tear at the start (owner, 2026-12-03), every one on screen
         await p.wait_for_function('document.querySelectorAll(".r10grid .pack").length === 24', timeout=2000)
         check(await text(p, '.rip10 h2') == 'Tearing 24 packs…', 'the tear scene names 24 packs')
         await p.wait_for_timeout(420); await x.shot('54_box_tear', el='.r10grid')   # floated in, about to tear
-        await p.wait_for_function('document.querySelectorAll(".r10grid .pack.rip").length === 24', timeout=3000)
-        await p.wait_for_timeout(250)
-        off = await p.evaluate('''[...document.querySelectorAll(".r10grid .pack")].filter(e => { const r = e.getBoundingClientRect();
+        await p.wait_for_function('window.ripping === 24', timeout=8000)
+        off =await p.evaluate('''[...document.querySelectorAll(".r10grid .pack")].filter(e => { const r = e.getBoundingClientRect();
           return r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 }).length''')
         check(off == 0, f'every pack fits on screen: {off} off')
         await p.wait_for_selector('.brows.live', timeout=5000)

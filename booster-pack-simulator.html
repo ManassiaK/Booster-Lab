@@ -5741,8 +5741,8 @@ function setTab(t){
 if(t==='binder'&&!hasBinder())t='open';
 const was=st.tab;SCROLL[scrollKey(was)]=scrollY;
 st.tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderStage();
+emit('tab:changed',t,was);   /* before the scroll: a look may still change the page's height (zine.js) */
 if(t===was)scrollTo({top:0,behavior:reduced?'auto':'smooth'});else scrollTo(0,SCROLL[scrollKey(t)]||0);
-emit('tab:changed',t,was);
 }
 function renderStage(){
 document.body.dataset.game=st.game;
@@ -6042,9 +6042,22 @@ ${e.t>=5?html`<i class="aura"></i>`:''}<div class="tilt"><div class="inner"><div
 /* Phones: size the dealt cards so the whole pack and its buttons fit on the screen with no scrolling (owner,
 2026-12-04). Tries each column count and keeps the widest card whose rows fit the height left under the header.
 Below FIT.min wide the cards would be too small to read, so a long pack on a short screen scrolls instead. */
-const FIT={max:600,min:62,gx:8,gy:8,gyMax:26,below:110};
+const FIT={max:600,min:62,gx:8,gy:8,gyMax:26,below:110,tag:7.5};
 function fitGrid(){
 const g=$('.grid',stage);if(!g||g.classList.contains('stack'))return;
+fitCards(g);fitTags(g);
+}
+/* a label under a card too long for it ("Uncommon · Foil", "Special Illustration Rare") is lettered smaller, down to
+FIT.tag px. Measured, not worked out in CSS: the fonts, and so the widths, differ from device to device. */
+function fitTags(g){
+const L=$$('.tag',g);L.forEach(t=>t.style.fontSize='');
+L.map(t=>{
+if(t.scrollWidth<=t.clientWidth)return 0;
+const s=getComputedStyle(t),pad=parseFloat(s.paddingLeft)+parseFloat(s.paddingRight);
+return Math.max(FIT.tag,Math.floor(parseFloat(s.fontSize)*(t.clientWidth-pad)/(t.scrollWidth-pad+1)*10)/10);
+}).forEach((px,i)=>{if(px)L[i].style.fontSize=px+'px'});
+}
+function fitCards(g){
 if(innerWidth>FIT.max){
 if(g.dataset.cols){g.style.setProperty('--cols',g.dataset.cols);g.style.removeProperty('--cw');g.style.rowGap='';g.classList.remove('fit')}
 return;
@@ -8237,6 +8250,7 @@ if(el.matches('.brand'))el.removeAttribute('role');
 }
 function zinePass(){zineRaf=0;if(lookIs('zine'))$$(ZINE_HEADS).forEach(zineCut)}
 const zineAsk=()=>{if(!zineRaf)zineRaf=requestAnimationFrame(zinePass)};
+on('tab:changed',()=>{if(lookIs('zine'))$$(ZINE_HEADS).forEach(zineCut)});   /* at once: the tab then scrolls to its place */
 look({id:'zine',name:'Cut & Paste',bar:'#e8e3d6',
 on(){
 zineMo=new MutationObserver(zineAsk);
@@ -8540,7 +8554,7 @@ if(L&&L.on)L.on();
 /* anything that is not a look's id means Classic */
 function setLook(id){
 prefs.look=LOOKS.some(l=>l.id===id)?id:CLASSIC;
-savePrefs();applyLook();refresh();drawSettings();
+savePrefs();applyLook();refresh();fitGrid();drawSettings();
 }
 panel('settings',{order:5,html:()=>setRow('Look',
 selectHTML('data-setting="look"','Look',LOOKS.map(l=>[l.id,l.name]).concat([[CLASSIC,'Classic']]),lookId()),

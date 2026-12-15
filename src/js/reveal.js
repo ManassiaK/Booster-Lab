@@ -62,9 +62,22 @@ function slotHTML(e,i,restore){
 /* Phones: size the dealt cards so the whole pack and its buttons fit on the screen with no scrolling (owner,
    2026-12-04). Tries each column count and keeps the widest card whose rows fit the height left under the header.
    Below FIT.min wide the cards would be too small to read, so a long pack on a short screen scrolls instead. */
-const FIT={max:600,min:62,gx:8,gy:8,gyMax:26,below:110};
+const FIT={max:600,min:62,gx:8,gy:8,gyMax:26,below:110,tag:7.5};
 function fitGrid(){
   const g=$('.grid',stage);if(!g||g.classList.contains('stack'))return;
+  fitCards(g);fitTags(g);
+}
+/* a label under a card too long for it ("Uncommon · Foil", "Special Illustration Rare") is lettered smaller, down to
+   FIT.tag px. Measured, not worked out in CSS: the fonts, and so the widths, differ from device to device. */
+function fitTags(g){
+  const L=$$('.tag',g);L.forEach(t=>t.style.fontSize='');
+  L.map(t=>{
+    if(t.scrollWidth<=t.clientWidth)return 0;
+    const s=getComputedStyle(t),pad=parseFloat(s.paddingLeft)+parseFloat(s.paddingRight);
+    return Math.max(FIT.tag,Math.floor(parseFloat(s.fontSize)*(t.clientWidth-pad)/(t.scrollWidth-pad+1)*10)/10);
+  }).forEach((px,i)=>{if(px)L[i].style.fontSize=px+'px'});
+}
+function fitCards(g){
   if(innerWidth>FIT.max){
     if(g.dataset.cols){g.style.setProperty('--cols',g.dataset.cols);g.style.removeProperty('--cw');g.style.rowGap='';g.classList.remove('fit')}
     return;
