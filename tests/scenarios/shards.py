@@ -34,7 +34,7 @@ async def s_shards(b):
         await p.click('[data-act=makecard]'); await p.wait_for_timeout(300)
         s = await p.evaluate(LS('stats')); col = (await p.evaluate(LS('col')))['orig:gloam']
         check(col.get(k) == 1 and s['shards'] == before - 40 and s['made'] == 1 and 'made' in s.get('ach', {}), (col.get(k), s['shards'], s.get('made')))
-        check('Made:' in await text(p, '#ctoast') and await p.is_hidden('#zoom'), 'a toast, and zoom closes')
+        check('Made:' in await text(p, '#ctoast') and await p.evaluate('document.querySelector("#zoom").hidden'), 'a toast, and zoom closes')
         # an Ultra costs more than is left: the button is greyed out
         k2 = await p.evaluate('''(() => { const col = JSON.parse(localStorage.getItem("bps.col"))["orig:gloam"];
           return window.__bps.OSET.cards.find(c => c.tier === 6 && !col[c.k]).k })()''')

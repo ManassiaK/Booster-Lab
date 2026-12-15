@@ -4,7 +4,7 @@ from helpers import Ctx, LS, PHONE, check, game
 ST = '''() => { const q = s => document.querySelectorAll(s).length, c = document.querySelector('.slot.cur'), b = c && c.getBoundingClientRect(),
     a = document.querySelector('.actions').getBoundingClientRect();
   return {stack: q('.grid.stack'), n: q('.slot'), up: q('.slot.up'), gone: q('.slot.gone'), dots: q('.stkdots i.on'), cur: c ? +c.dataset.i : -1,
-    w: b ? Math.round(b.width) : 0, fits: !!b && b.top >= 0 && a.bottom <= innerHeight + 1, hint: (document.querySelector('#stkhint') || {}).textContent || '',
+    w: c ? c.offsetWidth : 0, /* its size in the layout: the card may still be flying in, drawn smaller */ fits: !!b && b.top >= 0 && a.bottom <= innerHeight + 1, hint: (document.querySelector('#stkhint') || {}).textContent || '',
     sum: q('#summary .sum')} }'''
 
 
@@ -44,7 +44,7 @@ async def s_stack_reveal(b):
         # the other games: 10 cards
         for g in ('pkmn', 'mtg', 'ygo'):
             await game(p, g); await p.click('[data-act=open]'); await p.wait_for_selector('.grid.stack .slot.cur')
-            s = await p.evaluate(ST); check(s['stack'] == 1 and s['n'] >= 9 and s['fits'] and s['w'] >= 280, (g, s))   # ~340 on Windows, ~295 with Linux fonts
+            s = await p.evaluate(ST); check(s['stack'] == 1 and s['n'] >= 9 and s['fits'] and s['w'] >= 300, (g, s))
         # Settings: off = the grid, at once and for the next packs
         await p.click('#setsbtn'); await p.uncheck('[data-stack]')
         check((await p.evaluate(LS('prefs'))).get('stack') is False, 'saved off')
@@ -112,10 +112,11 @@ async def s_stack_fast(b):
         await x.go(); p = x.p
         await p.evaluate('window.__bps.force({god: 1})')   # a god pack: every card has a pause before it turns
         id0 = await p.evaluate('window.__bps.st.packId')
-        t0 = await p.evaluate('performance.now()')
-        await p.click('[data-act=open]'); await p.wait_for_timeout(150); await p.click('[data-act=open]')   # the second click skips the tear
-        await p.wait_for_selector('.grid.stack .slot.cur'); t1 = await p.evaluate('performance.now()')
-        check(t1 - t0 < 900, ('the tear was skipped', t1 - t0))
+        # the second click skips the tear. Timed inside the page: on a slow machine the test's own steps take too long
+        ms = await p.evaluate('''() => new Promise(done => { const b = document.querySelector('[data-act=open]'), t0 = performance.now();
+            b.click(); setTimeout(() => b.click(), 150);
+            (function f() { if (document.querySelector('.grid.stack .slot.cur')) done(performance.now() - t0); else requestAnimationFrame(f) })() })''')
+        check(ms < 900, ('the tear was skipped', ms))
         check(await p.evaluate('window.__bps.st.packId') == id0 + 1, 'only one pack was opened')
         # eight cards by clicking as fast as the page answers: far quicker than the pauses allow (350 ms and more per card)
         t0 = await p.evaluate('performance.now()')
