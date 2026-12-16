@@ -13,13 +13,13 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'booster-pack-simulator.html'
 
-CSS = ['fonts', 'base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/gwent', 'games/chaos', 'tear', 'cards', 'foil', 'stack', 'depth', 'glow', 'tell', 'open10', 'box', 'chase',
+CSS = ['fonts', 'base', 'pack', 'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/gwent', 'games/chaos', 'tear', 'swipetear', 'cards', 'foil', 'stack', 'depth', 'glow', 'tell', 'open10', 'box', 'chase',
        'extras', 'binder', 'stats', 'modals', 'settings', 'feel', 'devpanel', 'responsive']
 LOOKS = ['zine', 'tv', 'lab', 'tele', 'shop', 'news']   # the interface's other styles (looks.js): css/looks/<id>.css and js/looks/<id>.js
 CSS += ['looks/' + l for l in LOOKS]
 JS = ['utils', 'hooks', 'spring', 'dev', 'config', 'storage', 'imagecache', 'lazylist', 'sound', 'haptics', 'music', 'particles', 'odds', 'sources',
       'games/noctara', 'games/pkmn', 'games/mtg', 'games/ygo', 'games/gwent', 'games/chaos', 'games/packimg', 'state',
-      'views', 'foil', 'pack', 'reveal', 'camera', 'stack', 'gyro', 'open10', 'box', 'chase', 'extras', 'undo', 'binder', 'collect', 'stats', 'luck', 'forecast', 'saved', 'setpicks', 'preload', 'tell', 'milestones', 'shards', 'achievements', 'modals', 'browse', 'shortcuts', 'settings', *['looks/' + l for l in LOOKS], 'looks', 'share', 'devpanel', 'a11y', 'events', 'start']
+      'views', 'foil', 'pack', 'reveal', 'swipetear', 'camera', 'stack', 'gyro', 'open10', 'box', 'chase', 'extras', 'undo', 'binder', 'collect', 'stats', 'luck', 'forecast', 'saved', 'setpicks', 'preload', 'tell', 'milestones', 'shards', 'achievements', 'modals', 'browse', 'shortcuts', 'settings', *['looks/' + l for l in LOOKS], 'looks', 'share', 'devpanel', 'a11y', 'events', 'start']
 MARKERS = {'<!-- build:css -->': ('css', CSS), '<!-- build:js -->': ('js', JS)}
 
 

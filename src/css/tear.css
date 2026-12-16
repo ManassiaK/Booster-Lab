@@ -6,7 +6,7 @@
 .pcard:nth-child(2){left:9%;rotate:-4deg}.pcard:nth-child(3){left:15%}.pcard:nth-child(4){left:21%;rotate:4deg}
 .prip{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:visible}
 .prip polyline{fill:none;stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #fff)}
-.pack.torn{animation-play-state:paused;pointer-events:none}   /* tear from whatever pose it's in, no snap */
+.pack.torn{animation-play-state:paused}   /* tear from whatever pose it's in, no snap (a click on it skips ahead: openPack) */
 .pack.torn .pglare{display:none}
 .pack.pinch .ptop{transform:rotate(1.4deg) translateY(-.6%)}
 .pack.rip .ptop{animation:rip .78s cubic-bezier(.5,.05,.35,1) forwards}

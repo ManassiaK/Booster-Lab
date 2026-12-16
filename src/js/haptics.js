@@ -4,7 +4,8 @@
    (it does nothing on an iPhone too old for it). On by default where the phone can; Settings turns it off
    (prefs.haptic = false). The dev switch `haptic` counts the ticks instead (__bps.HAPTIC.log). */
 const HAPTIC={
-  tear:[10,40,8,30,12,25,30],1:8,2:8,3:14,4:[14,50,18],5:[18,50,18,50,34],6:[24,50,24,50,24,50,70],   /* ms on, off, on… by rarity tier */
+  trace:8,burst:[24,30,10,25,34],tear:[10,40,8,30,12,25,30],   /* trace: each bit of a swipe (swipetear.js), burst: its end */
+1:8,2:8,3:14,4:[14,50,18],5:[18,50,18,50,34],6:[24,50,24,50,24,50,70],   /* ms on, off, on… by rarity tier */
   gap:90,log:[]};   /* gap: ms between an iPhone's ticks, which have no length of their own */
 savedPref('haptic',v=>v===false?false:undefined);
 const hapticIOS=()=>'switch' in HTMLInputElement.prototype;
@@ -28,6 +29,6 @@ function buzz(kind){
 on('card:revealed',(el,e,how)=>{if(how!=='bulk'||e.t>=5)buzz(e.t)});
 panel('settings',{order:26,html:()=>hapticCan()?setRow('Vibration',
   html`<input type="checkbox" data-haptic aria-label="Vibration" ${prefs.haptic===false?'':'checked'}>`,
-  'a small tick as a pack tears and a card turns, stronger for the better ones'):''});
+  'small ticks as you tear a pack and a card turns, stronger for the better ones'):''});
 onInput('[data-haptic]',i=>{if(i.checked)delete prefs.haptic;else prefs.haptic=false;savePrefs();buzz(4)});
 expose({HAPTIC,buzz});

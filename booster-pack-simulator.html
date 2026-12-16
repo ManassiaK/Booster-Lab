@@ -433,7 +433,7 @@ background:radial-gradient(ellipse at 50% 70%,#05060a 30%,#2a2e36 70%,#b9c0ca)}
 .pcard:nth-child(2){left:9%;rotate:-4deg}.pcard:nth-child(3){left:15%}.pcard:nth-child(4){left:21%;rotate:4deg}
 .prip{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:visible}
 .prip polyline{fill:none;stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #fff)}
-.pack.torn{animation-play-state:paused;pointer-events:none}   /* tear from whatever pose it's in, no snap */
+.pack.torn{animation-play-state:paused}   /* tear from whatever pose it's in, no snap (a click on it skips ahead: openPack) */
 .pack.torn .pglare{display:none}
 .pack.pinch .ptop{transform:rotate(1.4deg) translateY(-.6%)}
 .pack.rip .ptop{animation:rip .78s cubic-bezier(.5,.05,.35,1) forwards}
@@ -479,6 +479,80 @@ repeating-linear-gradient(45deg,transparent 0 5cqw,rgba(255,236,170,.14) 5cqw 5.
 /* Long set names: smaller type, at most 3 lines, broken anywhere if a word is too long */
 .pf.nm-l .pname,.pf.nm-xl .pname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .pf.nm-l .pname{font-size:6cqw}.pf.nm-xl .pname{font-size:4.9cqw}
+/* ---------- swipe to tear (swipetear.js; owner, 2026-12-15: as Pokemon TCG Pocket does it) ---------- */
+/* the area across the top where a finger swipes: it doesn't scroll the page from there. Same margins as #pack::before. */
+.pgrab{position:absolute;left:-56px;right:-56px;top:-34px;height:calc(34px + 27%);touch-action:none;cursor:grab}
+.pack.tearing,.pack.tearing .pgrab{cursor:grabbing}
+#pack{touch-action:pan-y pinch-zoom}
+/* the line to follow: pale, every color at its edges, with a glint that runs along it */
+.pguide{position:absolute;left:1.3%;right:1.3%;top:10.4%;height:2px;margin-top:-1px;border-radius:2px;pointer-events:none;
+background:linear-gradient(90deg,#d9fff0,#fff 18%,#d7ecff 38%,#fff 55%,#ffd9f6 76%,#fff);opacity:.82;
+box-shadow:0 0 5px rgba(120,220,255,.75),0 0 11px rgba(214,120,255,.55);transition:opacity .2s}
+.pguide>i{position:absolute;inset:-9px 0;transform:translateX(-12%);opacity:0;animation:guide 3.4s cubic-bezier(.4,0,.4,1) infinite}
+.pguide>i::before{content:"";position:absolute;left:-26px;top:0;width:52px;height:20px;
+background:radial-gradient(closest-side,#fff,rgba(255,255,255,.75) 22%,rgba(236,190,255,.35) 48%,transparent)}
+@keyframes guide{0%{transform:translateX(0);opacity:0}6%{opacity:1}40%{opacity:1}48%,100%{transform:translateX(100%);opacity:0}}
+.pack.torn .pguide{opacity:0;transition-duration:.08s}
+.pack.tearing .pguide{opacity:1}
+.pack.tearing .pguide>i{display:none}
+.pack.nudge .pguide{animation:nudge .8s ease-out}   /* swiped too low: here */
+@keyframes nudge{20%,60%{opacity:1;transform:scaleY(2.6);box-shadow:0 0 14px #fff,0 0 26px rgba(214,120,255,.9)}40%{transform:scaleY(1.4)}}
+body.reduce .pguide>i{display:none}
+body.reduce .pack.nudge .pguide{animation:none;opacity:1}
+/* while it is being cut: the strip is in two, .ptop the part that still holds and .plift the part that came loose */
+.pack.tearing{animation-play-state:paused}
+.pack.tearing .pshine{animation-play-state:paused}
+.plift{position:absolute;inset:0}
+/* --d: 1 for a swipe to the right, -1 to the left; the shading starts at the side the swipe did */
+.pbend{position:absolute;left:calc(50% - var(--d)*50%);top:0;height:20%;transform:translateX(calc(var(--d)*50% - 50%));
+background:linear-gradient(calc(var(--d)*90deg),rgba(6,6,16,.72),rgba(6,6,16,.18) 45%,rgba(255,255,255,.34) 78%,rgba(255,255,255,.05) 94%,transparent)}
+/* over the page: the dark, the trail of light, then the flash */
+#trace{position:fixed;inset:0;z-index:52;pointer-events:none;overflow:hidden;--tg:#d65cff;--tm:#f3a6ff}
+#trace .veil{position:absolute;inset:0;background:rgba(16,15,24,.64);animation:tveil .34s ease-out both}
+@keyframes tveil{from{opacity:0}}
+#trace svg{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#trace polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--tg);stroke-width:24;stroke-opacity:.6;filter:blur(8px)}
+#trace polyline:nth-child(2){stroke:var(--tm);stroke-width:15;stroke-opacity:1;filter:blur(2.5px)}
+#trace polyline:nth-child(3){stroke:#fff;stroke-width:8;stroke-opacity:1;filter:blur(1px)}
+@keyframes tlight{to{opacity:0}}
+#trace.off .veil{animation:tlight .22s ease-out both}
+#trace.off svg{animation:tlight .2s ease-out both}
+#trace.gold{--tg:#ffb52e;--tm:#ffe08a}
+#trace.gold .veil{animation:tlight 1s ease-in both}   /* the god pack's own dark takes over */
+#trace.gold svg{animation:tgold .28s ease-in-out infinite alternate}
+@keyframes tgold{to{opacity:.6}}
+#trace .burst{display:none}
+#trace.go .veil{animation:none;opacity:0}
+#trace.go svg{animation:tlight .1s both}
+/* the flash: a wide bloom on the cut, and a thin line of light right across the screen */
+#trace.go .burst{display:block;position:absolute;aspect-ratio:2;translate:-50% -50%}
+#trace .burst::before{content:"";position:absolute;inset:0;animation:tburst .34s cubic-bezier(.1,.7,.3,1) both;
+background:radial-gradient(closest-side,#fff 22%,rgba(255,255,255,.88) 42%,rgba(255,232,255,.5) 62%,rgba(200,225,255,.18) 82%,transparent)}
+#trace .burst::after{content:"";position:absolute;left:50%;top:50%;width:200vw;height:3px;margin:-1.5px 0 0 -100vw;
+background:linear-gradient(90deg,rgba(255,255,255,0),#fff 30% 70%,rgba(255,255,255,0));box-shadow:0 0 12px #fff;
+animation:tline .3s ease-out both}
+@keyframes tburst{0%{opacity:1;transform:scale(.72,.6)}28%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.18,.5)}}
+@keyframes tline{0%,40%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.3)}}
+/* the strip spins off the way it was cut, twisting like foil; the cut edge glows; the cards rise out */
+.pack.burst .ptop{transform-origin:50% 5%;animation:stripoff .66s linear forwards}
+@keyframes stripoff{
+0%{transform:perspective(700px) translate(0,-.5%) rotate(calc(var(--d)*3deg))}
+9%{transform:perspective(700px) translate(calc(var(--d)*3%),-6%) rotate(calc(var(--d)*19deg)) rotateY(calc(var(--d)*-8deg))}
+22%{transform:perspective(700px) translate(calc(var(--d)*16%),-11.5%) rotate(calc(var(--d)*27deg)) rotateX(28deg)}
+45%{transform:perspective(700px) translate(calc(var(--d)*36%),-12.5%) rotate(calc(var(--d)*29deg)) rotateX(54deg) rotateY(calc(var(--d)*14deg))}
+70%{transform:perspective(700px) translate(calc(var(--d)*62%),-9%) rotate(calc(var(--d)*23deg)) rotateX(74deg);opacity:1}
+100%{transform:perspective(700px) translate(calc(var(--d)*112%),-1%) rotate(calc(var(--d)*9deg)) rotateX(82deg);opacity:0}}
+.pack.burst .prip{animation:rim .78s ease-out both}
+.pack.burst .prip polyline{stroke:#e9fbff;stroke-width:1.7;filter:drop-shadow(0 0 3px #7fe0ff) drop-shadow(0 0 8px #a98bff)}
+@keyframes rim{0%,62%{opacity:1}100%{opacity:0}}
+/* the pack's back wall, seen in its mouth: a little higher than the cut (its shape is set as the pack bursts) */
+.pack.burst .pinside{left:0;right:0;top:0;height:20%;border-radius:0;
+background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 14% 80%,rgba(255,255,255,.3) 93%,rgba(0,0,0,.4)),
+linear-gradient(180deg,#aab4c4 30%,#3a4050 44%,#0a0c12 58%)}
+.pack.burst:not(.drop) .pbase{animation:recoil .3s ease-out}
+@keyframes recoil{30%{transform:translateY(1.2%) scale(1.012)}}
+.pack.burst .pcard{transition:transform .3s cubic-bezier(.2,.75,.3,1)}
+.pack.burst.peek .pcard{transform:translateY(-30%)}
 /* cards */
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px;padding:20px 0 6px;margin:0 auto;max-width:calc(var(--cols,5)*(var(--cw) + 14px))}
 .slot{width:var(--cw);perspective:1000px;position:relative;cursor:pointer;animation:deal .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*65ms)}
@@ -4263,6 +4337,20 @@ const BACKUP_EVERY=100;
 /* The tear, in phases (each one tells the sound engine): pinch 120 ms, rip 450 ms (a bright jagged line runs left to
 right while the strip lifts and curls off), peek 150 ms (card tops slide up), drop, then the deal. */
 const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
+/* The same for a pack torn by hand (swipetear.js): the finger did the cutting, so it starts with the burst. Timed from a
+recording of Pokemon TCG Pocket: the strip is gone and the cards rise about 0.6 s after the flash. */
+const TEAR_SWIPE=[['burst',0],['peek',560],['drop',760]],TEAR_SWIPE_END=1060;
+/* Swipe to tear (swipetear.js). Distances along the swipe are in % of the pack's width, across it in % of its height.
+need: let go past here and it opens (the app opened at 88; less here, so a thumb doesn't have to reach the far edge);
+min: but the finger must have moved this share of the width; flick: a quick swipe counts as this many ms further on,
+by its speed over the last flickMs; start, tap, low: px before a swipe begins, under which it was a tap, and for one
+too low on the pack; follow, heal: how fast the cut catches up with the finger, and closes again (share per frame);
+slant: how much of the finger's way up or down the cut follows, at most up and down; curl, lift: how far the loose
+strip bends back, and turns (degrees); mouth: how far the back of the open pack stands above the cut; tick: a
+vibration every so many %. The quiet crackle: grain: % between two; grainMs: how long; fast: the speed (% per ms)
+at which it is loudest; vol. ripMs: the rip as it bursts (ms). */
+const TRACE={need:60,min:.3,flick:120,flickMs:90,start:8,tap:16,low:40,follow:.42,heal:.24,slant:.55,up:-3,down:5,
+curl:7.5,lift:2.4,mouth:1.9,tick:6,grain:[1.1,3.2],grainMs:[25,70],fast:.3,vol:1,ripMs:[190,260]};
 /* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
 const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
 /* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier), in the order the buttons
@@ -4576,9 +4664,9 @@ R[at+i]+=py*e*gR
 }}
 const s=c.createBufferSource();s.buffer=b;s.connect(out);s.start(t0)},
 /* the rip: noise shaped by irregular stick-slip pulses (faster as the tear speeds up), through a band-pass that
-brightens, plus a little high sizzle; ends in an abrupt snap. Returns when it ends. */
-rip(t0,out){
-const c=this.ctx,P=this.P,sr=c.sampleRate,dur=this.rnd(P.ripMs)/1000,len=Math.ceil(sr*(dur+.03)),b=c.createBuffer(1,len,sr),
+brightens, plus a little high sizzle; ends in an abrupt snap. Returns when it ends. ms: its length, if not RIP's. */
+rip(t0,out,ms=this.P.ripMs){
+const c=this.ctx,P=this.P,sr=c.sampleRate,dur=this.rnd(ms)/1000,len=Math.ceil(sr*(dur+.03)),b=c.createBuffer(1,len,sr),
 d=b.getChannelData(0),env=new Float32Array(len);
 const V=P.ripVary,r0=this.rnd([P.slip[0],P.slip[0]*1.6]),r1=this.rnd([P.slip[1]*.7,P.slip[1]]),mix=(a,b)=>a+(b-a)*V;
 /* pulses: with more ripVary their loudness is heavy-tailed (mostly small, a few big) and their spacing more irregular */
@@ -4618,6 +4706,9 @@ tearStage(n,vol=1){if(this.ok())this.tearAt(n,this.ctx.currentTime,vol)},
 tearAt(n,t,vol=1){const P=this.P;
 if(n==='pinch')this.crackle(t,P.pinchMs,Math.round(P.grains*P.pinchShare),this.bus(vol));
 else if(n==='rip'){const o=this.bus(vol),end=this.rip(t,o);this.crackle(t,(end-t)*1000,Math.round(P.grains*(1-P.pinchShare)),o,.7);this.thump(end+.005,o)}
+else if(n==='burst'){   /* torn by hand (swipetear.js): a short bright rip as it gives way */
+const o=this.bus(vol),end=this.rip(t,o,TRACE.ripMs);
+this.snap(t,P.snap,o);this.crackle(t,(end-t)*1000+120,Math.round(P.grains*.6),o,1.3);this.thump(end-.03,o)}
 else if(n==='peek')this.rub(t,.16,1600,700,P.peek*vol)},
 /* the whole tear in one go (reduced motion, Open 10 skipped) */
 tear(vol=1){if(!this.ok())return;const t=this.ctx.currentTime;this.tearAt('pinch',t,vol);this.tearAt('rip',t+.12,vol)},
@@ -4687,7 +4778,8 @@ Vibration API. iPhone: Safari has none, but a page's own switch control ticks wh
 (it does nothing on an iPhone too old for it). On by default where the phone can; Settings turns it off
 (prefs.haptic = false). The dev switch `haptic` counts the ticks instead (__bps.HAPTIC.log). */
 const HAPTIC={
-tear:[10,40,8,30,12,25,30],1:8,2:8,3:14,4:[14,50,18],5:[18,50,18,50,34],6:[24,50,24,50,24,50,70],   /* ms on, off, on… by rarity tier */
+trace:8,burst:[24,30,10,25,34],tear:[10,40,8,30,12,25,30],   /* trace: each bit of a swipe (swipetear.js), burst: its end */
+1:8,2:8,3:14,4:[14,50,18],5:[18,50,18,50,34],6:[24,50,24,50,24,50,70],   /* ms on, off, on… by rarity tier */
 gap:90,log:[]};   /* gap: ms between an iPhone's ticks, which have no length of their own */
 savedPref('haptic',v=>v===false?false:undefined);
 const hapticIOS=()=>'switch' in HTMLInputElement.prototype;
@@ -4711,7 +4803,7 @@ for(let k=0;k<n;k++)setTimeout(hapticTick,k*HAPTIC.gap);
 on('card:revealed',(el,e,how)=>{if(how!=='bulk'||e.t>=5)buzz(e.t)});
 panel('settings',{order:26,html:()=>hapticCan()?setRow('Vibration',
 html`<input type="checkbox" data-haptic aria-label="Vibration" ${prefs.haptic===false?'':'checked'}>`,
-'a small tick as a pack tears and a card turns, stronger for the better ones'):''});
+'small ticks as you tear a pack and a card turns, stronger for the better ones'):''});
 onInput('[data-haptic]',i=>{if(i.checked)delete prefs.haptic;else prefs.haptic=false;savePrefs();buzz(4)});
 expose({HAPTIC,buzz});
 /* ---------- background music (generated, no files) ----------
@@ -5829,21 +5921,26 @@ const v=out.map(c=>({c,u:src(c)}));PACKART.set(set,v);return v;
 }
 /* The two pieces of the wrapper: crimped teeth on the outer edges (a game with `flat` has
 straight-cut crimps instead), a tear notch on the left, and one jagged tear line
-(shared, so the pieces meet; the body's copy sits a hair higher, under the strip, so no seam shows). */
-function packCut(seed,flat){
-const r=rng(seed),P=a=>`polygon(${a.map(p=>p[0].toFixed(2)+'% '+p[1].toFixed(2)+'%').join(',')})`,Y=10.4;
+(shared, so the pieces meet; the body's copy sits a hair higher, under the strip, so no seam shows).
+off(x): how far the line strays from packCut.Y at x, when a finger cut it (swipetear.js). pts: the line's points. */
+function packCut(seed,flat,off=()=>0){
+const r=rng(seed),P=packCut.poly,Y=packCut.Y;
 const top=[],bot=[],tear=[[2.8,Y]];
 for(let i=0;i<=25;i++){top.push([i*4,i%2?0:1.4]);bot.push([100-i*4,i%2?100:98.6])}
 for(let x=2.8;x<96;){x+=1.4+r()*2.6;tear.push([Math.min(x,99),Y+(r()-.5)*1.3])}tear.push([100,Y+(r()-.5)*.6]);
+for(const p of tear)p[1]+=off(p[0]);
+const y0=Y+off(0);
 if(flat){   /* a modern pack: straight-cut crimps a little wider than the body, which pinches in under them */
-const C=6.6,S=8.6,I=1.3,T=tear.map(p=>[Math.min(p[0],100-I),p[1]]);
-return{top:P([[0,0],[100,0],[100,C],[100-I,S],...T.slice().reverse(),[I,Y-1],[I,S],[0,C]]),
-body:P([[I,Y+1],...T.map(p=>[p[0],p[1]-.35]),[100-I,100-S],[100,100-C],[100,100],[0,100],[0,100-C],[I,100-S]]),
+const C=6.6,S=8.6,I=1.3,T=tear.map(p=>[Math.min(p[0],100-I),p[1]]),lo=y=>Math.min(S,y-.4);
+return{pts:T,top:P([[0,0],[100,0],[100,C],[100-I,lo(Y+off(100))],...T.slice().reverse(),[I,y0-1],[I,lo(y0-1)],[0,C]]),
+body:P([[I,y0+1],...T.map(p=>[p[0],p[1]-.35]),[100-I,100-S],[100,100-C],[100,100],[0,100],[0,100-C],[I,100-S]]),
 line:T.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
 }
-return{top:P([...top,...tear.slice().reverse(),[0,Y-1]]),body:P([[0,Y+1],...tear.map(p=>[p[0],p[1]-.35]),...bot]),
+return{pts:tear,top:P([...top,...tear.slice().reverse(),[0,y0-1]]),body:P([[0,y0+1],...tear.map(p=>[p[0],p[1]-.35]),...bot]),
 line:tear.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
 }
+packCut.Y=10.4;   /* where the line runs, in % of the pack's height */
+packCut.poly=a=>`polygon(${a.map(p=>p[0].toFixed(2)+'% '+p[1].toFixed(2)+'%').join(',')})`;
 /* A game's own logo on its wrapper (owner, 2026-12-04: "Remove the no logos rule, add logos to the packs"): the
 descriptor's `brand` is an image address, loaded at runtime like the card backs and never embedded in this file.
 If it can't load the image is dropped (data-nofb) and the wrapper just has no logo. */
@@ -5891,7 +5988,7 @@ function packHTML(set,f,seed,main){
 const g=set.game,cut=packCut(seed,GAMES[g].flat),r=rng(seed+3),face=packFace(set,f);crinkle();
 const wt=wrinkles(r),wb=wrinkles(r),card=html`<div class="pcard"><div class="back"></div></div>`;
 return html`
-<div class="packbox" style="--wt:${wt};--wb:${wb}">
+<div class="packbox" data-seed="${seed}" data-flat="${GAMES[g].flat?1:''}" style="--wt:${wt};--wb:${wb}">
 <div class="pack g-${g}"${main?html` id="pack" tabindex="0" role="button" aria-label="Tear open a ${set.name} ${packType(set).name}"`:''}>
 <div class="ptilt">
 <div class="pbase"><div class="pinside"></div>${card}${card}${card}<div class="pbody" style="clip-path:${cut.body}">${face}</div></div>
@@ -5918,14 +6015,14 @@ function renderPack(){
 const set=st.set;
 stage.innerHTML=html`
 <div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}
-<p class="hint"><span class="tm">Click</span><span class="tt">Tap</span> the pack to tear it open</p>${panels('pack:above',set)}
+<p class="hint"><span><span class="tm">Drag</span><span class="tt">Swipe</span> across the top to tear it open</span></p>${panels('pack:above',set)}
 <div class="actions">
 <button class="btn primary" data-act="open"${allowed('pack:canAfford',1)?'':raw(' disabled')}>Open pack</button>
 <button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>${panels('pack:actions',set)}
 </div>
 ${panels('pack:below',set)}
 </div>`;
-hydratePack(stage);bindPackTilt($('#pack'));
+hydratePack(stage);bindPackTilt($('#pack'));emit('pack:drawn',$('#pack'));
 }
 /* the next pack drops onto the table (Open another, a newly picked set); opening it at once cuts that short */
 function dropPack(){
@@ -5955,7 +6052,8 @@ const kick=()=>{if(!raf)raf=requestAnimationFrame(step)};
 el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
 const r=el.getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v)),x=c((e.clientX-r.left)/r.width),y=c((e.clientY-r.top)/r.height);
 const px=c((e.clientX-r.left+PACKPAD.x)/(r.width+2*PACKPAD.x)),py=c((e.clientY-r.top+PACKPAD.y)/(r.height+2*PACKPAD.y));
-Object.assign(tg,{rx:(.5-py)*2*max,ry:(px-.5)*2*max,lift:1,lx:x*100,ly:y*100});kick()});
+const held=el.classList.contains('tearing')?0:1;   /* it lies flat while a finger cuts it */
+Object.assign(tg,{rx:(.5-py)*2*max*held,ry:(px-.5)*2*max*held,lift:1,lx:x*100,ly:y*100});kick()});
 el.addEventListener('pointerleave',()=>{Object.assign(tg,rest);kick()});
 }
 /* Pack type: a switch when the set offers more than one (Collector packs), with each type's price; a line naming the
@@ -6001,30 +6099,38 @@ if(type.pick){const pt=ss.pt||(ss.pt={});pt[type.id]=(pt[type.id]||0)+1}   /* pi
 emit('pack:recorded',entries,{set,sk,ss,type,cents:cents??priceC(set.game,sk,type)});
 if(!later)save();
 }
-/* The tear plays in phases (TEAR in config.js), each one telling the sound engine. */
-function tearPack(pack,delay,sound){
+/* The tear plays in phases (TEAR in config.js; TEAR_SWIPE after a swipe), each one telling the sound engine. */
+function tearPack(pack,delay,sound,phases=TEAR){
 pack.classList.add('torn');
-for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);
-if(sound)S.tearStage(name,sound===true?1:sound);if(sound===true&&name==='rip')buzz('tear')},delay+t);
+for(const[name,t]of phases)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);
+if(sound)S.tearStage(name,sound===true?1:sound);
+if(sound!==true)return;
+if(name==='rip')buzz('tear');if(name==='burst')buzz('burst');
+emit('pack:tear',name,pack);
+},delay+t);
 }
 /* Clicking again while something plays skips ahead (owner, 2026-12-05: "if i spam click the pack opens faster"): a
 second click during the tear shows the cards at once (st.skipTear), a click on a card that is building up to its
 turn cuts the pause (slot._skip), and on the pile a click during the turn itself sends the card on as soon as it
-has landed (stack.js). One click at a time, nothing changes. */
-function openPack(){
+has landed (stack.js). One click at a time, nothing changes.
+swiped: the pack was torn by hand (swipetear.js), so only the burst is left to play. */
+function openPack(swiped=false){
 if(st.busy&&st.skipTear){st.skipTear();return}
 if(st.busy||!st.set||!allowed('pack:canOpen',1))return;S.init();
 const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
 IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
 const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;if(pack&&pack._drop)pack._drop.finish();
 const pre=anim&&E.god?godPrelude(pack):0;   /* a god pack holds its breath first (extras.js) */
-if(anim){tearPack(pack,pre,true);setTimeout(()=>{if(id===st.packId&&st.busy===id)flash(E.god)},pre+760)}
+if(anim){
+tearPack(pack,pre,true,swiped?TEAR_SWIPE:TEAR);
+if(!swiped||E.god)setTimeout(()=>{if(id===st.packId&&st.busy===id)flash(E.god)},pre+760);   /* a swipe had its flash */
+}else if(swiped){S.tearStage('burst');buzz('burst')}
 else S.tear();
 let shown=false;
 const show=()=>{if(shown)return;shown=true;clearTimeout(tm);st.skipTear=null;
 if(st.busy===id)st.busy=0;if(id!==st.packId||st.pack!==E)return;   /* something else started meanwhile */
 st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:shown',E)}};
-const tm=setTimeout(show,anim?pre+TEAR_END:60);
+const tm=setTimeout(show,anim?pre+(swiped?TEAR_SWIPE_END:TEAR_END):60);
 if(anim)st.skipTear=show;
 }
 function slotHTML(e,i,restore){
@@ -6185,10 +6291,179 @@ hydrate(box);
 emit('pack:done',E,quiet);
 }
 act({
-open:openPack,
+open(){openPack()},
 another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage();dropPack()},
 });
 panel('pack:above',{order:10,html:rarityNotice});
+/* ---------- swipe to tear ----------
+Tear the pack yourself, the way Pokemon TCG Pocket does it (owner, 2026-12-15; measured from a recording of the app):
+a thin line across the top with a glint running along it (.pguide); press there and swipe across, and the lights drop,
+a thick trail of light follows the finger, the strip curls up behind it, and it crackles and ticks quietly as it goes.
+Let go past TRACE.need (or pass the far edge, or flick) and it bursts: a flash, the loud rip, and the strip spins off.
+Let go sooner and it closes again. The cut keeps the path the finger took. Either direction works.
+A tap, the Open pack button and the keys still open the pack by themselves (tearPack in reveal.js).
+TR is the swipe in progress: mode '' (none), 'press' (down, not moving yet), 'drag', 'heal' (closing) or 'held'
+(let go: the burst is next, after a god pack's entrance). h: how far the strip is cut, 0-100, from the side it
+started at; goal: where the finger is; ys: how far the cut strays from the straight line, per percent of the width. */
+const TR={mode:'',pack:null};
+const traceX=u=>TR.dir>0?u:100-u;   /* along the swipe <-> across the pack (its own inverse) */
+const traceOff=x=>TR.ys[Math.round(Math.max(0,Math.min(100,traceX(x))))]*(TR.fade??1);
+/* what the pack gets once it is drawn: the line, and an area across its top where a finger swipes instead of scrolling */
+on('pack:drawn',pack=>{
+if(!pack)return;
+$('.ptilt',pack).insertAdjacentHTML('beforeend','<i class="pguide" aria-hidden="true"><i></i></i>');
+pack.insertAdjacentHTML('beforeend','<i class="pgrab" aria-hidden="true"></i>');
+pack.addEventListener('pointerdown',tracePress);
+pack.addEventListener('dragstart',e=>e.preventDefault());
+});
+function tracePress(e){
+if(!e.isPrimary||e.button>0||st.busy||!st.set||TR.mode==='held')return;
+traceClear();S.init();
+const pack=e.currentTarget;
+Object.assign(TR,{mode:'press',pack,id:e.pointerId,used:false,touch:e.pointerType==='touch',top:!!e.target.closest('.pgrab'),
+x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,at:[]});
+}
+/* the click that ends a swipe is swallowed (reveal.js SW): it would open the pack, or skip the tear it just started */
+const traceEat=()=>{SW.suppress=true;setTimeout(()=>{SW.suppress=false},TR.touch?250:0)};
+document.addEventListener('pointermove',e=>{
+if(e.pointerId!==TR.id||TR.mode!=='press'&&TR.mode!=='drag')return;
+if(!e.buttons)return traceLift(false);
+TR.x=e.clientX;TR.y=e.clientY;
+TR.at.push([e.timeStamp,TR.x]);while(TR.at.length>2&&e.timeStamp-TR.at[0][0]>TRACE.flickMs)TR.at.shift();
+if(TR.mode==='press')traceBegin();
+});
+function traceBegin(){
+const dx=TR.x-TR.x0,dy=TR.y-TR.y0,pack=TR.pack;
+if(!TR.top){   /* a sideways swipe lower down: show where to do it */
+if(Math.abs(dx)>TRACE.low&&Math.abs(dx)>2*Math.abs(dy)){
+TR.mode='';TR.used=true;pack.classList.remove('nudge');void pack.offsetWidth;pack.classList.add('nudge')}
+return;
+}
+if(Math.abs(dx)<TRACE.start||Math.abs(dx)<Math.abs(dy)*.6)return;
+TR.used=true;
+if(!allowed('pack:canAfford',1)){TR.mode='';allowed('pack:canOpen',1);return}   /* says why */
+if(pack._drop)pack._drop.finish();
+const box=pack.parentNode,d=box.dataset;
+Object.assign(TR,{mode:'drag',dir:dx>0?1:-1,h:0,goal:0,off:0,fade:1,ys:new Float32Array(101),last:0,drawn:-1,
+seed:+d.seed,flat:!!d.flat,grain:1,tick:TRACE.tick,ptop:$('.ptop',pack),pbody:$('.pbody',pack)});
+/* the cut part of the strip is a second copy of it, so it can lift while the rest still holds */
+const up=TR.up=TR.ptop.cloneNode(true);up.className='plift';TR.ptop.after(up);
+up.insertAdjacentHTML('beforeend','<i class="pbend"></i>');   /* its shading, as wide as the cut */
+Object.assign(TR,{bend:up.lastChild,face:TR.ptop.firstElementChild,guide:$('.pguide',pack)});
+pack.style.setProperty('--d',TR.dir);pack.classList.remove('nudge');pack.classList.add('tearing');
+const t=TR.el=document.createElement('div');t.id='trace';t.setAttribute('aria-hidden','true');
+t.innerHTML='<i class="veil"></i><svg><g><polyline/><polyline/><polyline/></g></svg><i class="burst"></i>';
+document.body.appendChild(t);TR.lines=$$('polyline',t);TR.glow=$('svg',t);
+requestAnimationFrame(traceStep);
+}
+function traceStep(now){
+if(TR.mode!=='drag'&&TR.mode!=='heal')return;
+if(!TR.pack.isConnected||st.busy)return traceClear();   /* the page moved on */
+const r=$('.ptilt',TR.pack).getBoundingClientRect(),dt=Math.min(64,now-(TR.last||now-16.7));TR.last=now;
+const ease=k=>1-Math.pow(1-k,dt/16.7);
+if(TR.mode==='heal'){
+TR.h-=Math.max(TR.h*ease(TRACE.heal),dt*.02);TR.fade=Math.max(0,TR.h/TR.h1);
+if(TR.h<=.5)return traceClear();
+}else{
+const u=traceX((TR.x-r.left)/r.width*100),from=TR.h;
+TR.goal=Math.max(TR.goal,Math.min(100,u));   /* a cut doesn't close when the finger goes back */
+TR.h+=(TR.goal-TR.h)*ease(TRACE.follow);
+const was=TR.off,to=Math.max(TRACE.up,Math.min(TRACE.down,(TR.y-TR.y0)/r.height*100*TRACE.slant));
+TR.off+=(to-TR.off)*ease(TRACE.follow*.6);
+const a=Math.round(from),b=Math.round(TR.h);
+for(let i=a;i<=100;i++)TR.ys[i]=i<b?was+(TR.off-was)*(i-a)/(b-a):TR.off;
+traceFeel(TR.h-from,dt);
+if(TR.goal>=100&&TR.h>97)return traceDone();
+}
+traceDraw(r);requestAnimationFrame(traceStep);
+}
+/* one crackle and one tick per bit of strip that gives, so a slow swipe picks at it and a fast one zips */
+function traceFeel(dh,dt){
+if((TR.grain-=dh)<0){TR.grain=S.rnd(TRACE.grain);S.trace(Math.min(1,dh/dt/TRACE.fast))}
+if((TR.tick-=dh)<0){TR.tick=TRACE.tick;buzz('trace')}
+}
+function traceDraw(r){
+const h=TR.h,x=traceX(h),y=packCut.Y+traceOff(x);
+const cut=packCut(TR.seed,TR.flat,traceOff);
+TR.ptop.style.clipPath=cut.top;TR.pbody.style.clipPath=cut.body;
+/* set on the pieces themselves: a CSS variable on the pack would restyle everything in it, each frame */
+const R=TR.dir>0,L=(R?h:0).toFixed(2)+'%',E=(R?0:h).toFixed(2)+'%';
+TR.face.style.clipPath=`inset(0 ${E} 0 ${L})`;TR.guide.style.clipPath=`inset(-12px ${E} -12px ${L})`;
+TR.bend.style.width=h.toFixed(2)+'%';
+/* the lifted part: its outer corner bends back further the more is cut, and it turns a little about the cut's end */
+const bend=u=>TRACE.curl*Math.pow((h-u)/100,1.5),T=[],B=[];
+for(let u=0;;u+=4){const v=Math.min(u,h);T.push([traceX(v),(TR.flat||v%8?0:1.4)+bend(v)]);if(v===h)break}
+for(const p of cut.pts)if(traceX(p[0])<=h)B.push(p);
+if(TR.dir>0)B.reverse();
+TR.up.style.clipPath=packCut.poly([...T,[x,y],...B,[traceX(0),packCut.Y-1+traceOff(traceX(0))]]);
+TR.up.style.transformOrigin=`${x}% ${y}%`;
+TR.up.style.transform=`rotate(${(TR.dir*TRACE.lift*h/100).toFixed(2)}deg)`;
+/* the trail, in screen pixels: above the dark, as it is the one thing that stays bright */
+const P=[];
+for(let u=0;;u+=3){
+const v=Math.min(u,h),px=traceX(v);
+P.push((r.left+px/100*r.width).toFixed(1)+','+(r.top+(packCut.Y+traceOff(px))/100*r.height).toFixed(1));
+if(v===h)break;
+}
+TR.lines.forEach(l=>l.setAttribute('points',P.join(' ')));
+TR.glow.style.opacity=Math.min(1,h/6).toFixed(2);
+}
+/* let go (done: false when the browser took the touch away; now: when, to tell a flick from a finger that had stopped) */
+function traceLift(done,now=0){
+if(TR.mode==='press'){TR.mode='';return}   /* a tap: its click opens the pack */
+if(TR.mode!=='drag')return;
+const w=TR.pack.offsetWidth,go=(TR.x-TR.x0)*TR.dir,a=TR.at[0],b=TR.at[TR.at.length-1];
+const v=b&&b[0]>a[0]&&now-b[0]<TRACE.flickMs/2?(b[1]-a[1])*TR.dir/(b[0]-a[0]):0;   /* px per ms, over the last moments */
+if(done&&Math.abs(TR.x-TR.x0)<TRACE.tap&&Math.abs(TR.y-TR.y0)<TRACE.tap){TR.used=false;traceClear();return}   /* a shaky tap */
+const u=traceX((TR.x-$('.ptilt',TR.pack).getBoundingClientRect().left)/w*100),at=Math.max(TR.goal,Math.min(100,u));
+if(done&&go>w*TRACE.min&&at+Math.max(0,v)*TRACE.flick/w*100>=TRACE.need)return traceDone();
+TR.mode='heal';TR.h1=Math.max(TR.h,1);TR.el.classList.add('off');
+}
+function traceUp(e){
+if(e.pointerId!==TR.id)return;
+if(e.type==='pointerup'){TR.x=e.clientX;TR.y=e.clientY}
+traceLift(e.type==='pointerup',e.timeStamp);TR.id=null;
+if(TR.used)traceEat();   /* also when it opened before the finger was lifted */
+}
+document.addEventListener('pointerup',traceUp);document.addEventListener('pointercancel',traceUp);
+/* cut through: the pack opens for real (it is drawn and counted now). A god pack holds here, glowing gold, first. */
+function traceDone(){
+TR.mode='held';const t=TR.el;setTimeout(()=>t.remove(),GODFX.pre+3000);   /* whatever happens, the light goes */
+for(let i=Math.round(TR.h);i<=100;i++)TR.ys[i]=TR.off;
+openPack(true);
+if(!st.busy||!TR.pack.isConnected)return traceClear();
+if(reduced)return traceClear(true);
+if(st.pack.god){TR.h=100;traceDraw($('.ptilt',TR.pack).getBoundingClientRect());TR.el.classList.add('gold')}
+}
+on('pack:tear',(phase,pack)=>{
+if(phase!=='burst'||TR.pack!==pack||TR.mode!=='held')return;
+const t=TR.el,r=$('.ptilt',pack).getBoundingClientRect(),cut=packCut(TR.seed,TR.flat,traceOff),b=$('.burst',t).style;
+TR.ptop.style.clipPath=cut.top;TR.pbody.style.clipPath=cut.body;$('.prip polyline',pack).setAttribute('points',cut.line);
+/* the mouth: from the cut up to the back wall, which bows away in the middle (.pinside is a fifth of the pack high) */
+const M=cut.pts.map(p=>[p[0],p[1]*5]),wall=x=>(packCut.Y+traceOff(x)-TRACE.mouth*(1+.35*Math.cos(x/50*Math.PI)))*5;
+$('.pinside',pack).style.clipPath=packCut.poly([...M,...[99,80,65,50,35,20,1.5].map(x=>[x,wall(x)])]);
+TR.up.remove();TR.face.style.clipPath='';pack.classList.remove('tearing');
+b.left=r.left+r.width/2+'px';b.top=r.top+r.height*(packCut.Y+traceOff(50))/100+'px';b.width=r.width*1.9+'px';
+t.classList.add('go');TR.mode='';TR.el=null;setTimeout(()=>t.remove(),900);
+});
+/* back to a whole pack (keep: leave the cut as it is) */
+function traceClear(keep){
+const p=TR.pack;TR.mode='';
+if(TR.el){TR.el.remove();TR.el=null}
+if(TR.up){TR.up.remove();TR.up=null}
+if(!p||!p.classList.contains('tearing'))return;
+p.classList.remove('tearing');TR.face.style.clipPath=TR.guide.style.clipPath='';if(keep)return;
+const cut=packCut(TR.seed,TR.flat);TR.ptop.style.clipPath=cut.top;TR.pbody.style.clipPath=cut.body;
+}
+/* opened some other way mid-swipe (a key), shown early, or the view changed: no trail stays behind */
+on('pack:recorded',()=>{if(TR.mode!=='held')traceClear()});
+for(const n of ['pack:shown','tab:changed','set:selected'])on(n,()=>{traceClear(true);const t=$('#trace');if(t)t.remove()});
+/* the quiet crackle of the strip giving way, louder the faster it goes (v: 0-1) */
+S.trace=function(v){
+if(!this.ok())return;
+this.crackle(this.ctx.currentTime,this.rnd(TRACE.grainMs),Math.round(2+v*5),this.bus(TRACE.vol*(.35+.65*v)));
+};
+expose({TR,packCut});
 /* Camera moves (the graphics list, owner 2026-12-04): the view leans in on a big pull. While an Epic or better card
 charges (the pause before it turns), the table slowly comes closer and the edges of the screen darken; as the card
 turns the view jumps a little closer, then settles back. Single packs only, and not with reduced motion. Only the
@@ -8119,7 +8394,7 @@ if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&topModal()===$('#zoom')&&browse(
 /* touch: the card follows the finger; far enough and the next one comes in, else it springs back */
 const BRSW={far:48};
 {
-const z=$('#zoom');let x=null,d=0,c=null;
+const z=$('#zoom');let x=null,y=0,d=0,c=null;
 const forget=()=>{x=null;d=0;c=null};
 const back=()=>{
 if(c&&c.isConnected&&d){c.style.translate='';c.animate([{translate:d+'px 0'},{}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
@@ -8127,8 +8402,14 @@ forget();
 };
 z.addEventListener('pointerdown',e=>{
 if(e.pointerType==='mouse'||!e.isPrimary||!$('.znav',z))return;
-c=e.target.closest('.zcard');x=c?e.clientX:null;d=0;
+c=e.target.closest('.zcard');x=c?e.clientX:null;y=e.clientY;d=0;
 });
+/* a finger lifted while it still moves is a fling to the browser, and the next tap then only stops the fling: so a
+sideways swipe is not its business (up and down still scrolls, two fingers still zoom) */
+z.addEventListener('touchmove',e=>{
+const t=e.touches[0];
+if(x!=null&&e.cancelable&&e.touches.length===1&&Math.abs(t.clientX-x)>Math.abs(t.clientY-y))e.preventDefault();
+},{passive:false});
 z.addEventListener('pointermove',e=>{
 if(x==null)return;const m=e.clientX-x;
 d=m*(BR.L[BR.i+(m<0?1:-1)]?.85:.22);c.style.translate=d.toFixed(1)+'px 0';   /* at either end it holds back */

@@ -28,21 +28,26 @@ function packArt(set){
 }
 /* The two pieces of the wrapper: crimped teeth on the outer edges (a game with `flat` has
    straight-cut crimps instead), a tear notch on the left, and one jagged tear line
-   (shared, so the pieces meet; the body's copy sits a hair higher, under the strip, so no seam shows). */
-function packCut(seed,flat){
-  const r=rng(seed),P=a=>`polygon(${a.map(p=>p[0].toFixed(2)+'% '+p[1].toFixed(2)+'%').join(',')})`,Y=10.4;
+   (shared, so the pieces meet; the body's copy sits a hair higher, under the strip, so no seam shows).
+   off(x): how far the line strays from packCut.Y at x, when a finger cut it (swipetear.js). pts: the line's points. */
+function packCut(seed,flat,off=()=>0){
+  const r=rng(seed),P=packCut.poly,Y=packCut.Y;
   const top=[],bot=[],tear=[[2.8,Y]];
   for(let i=0;i<=25;i++){top.push([i*4,i%2?0:1.4]);bot.push([100-i*4,i%2?100:98.6])}
   for(let x=2.8;x<96;){x+=1.4+r()*2.6;tear.push([Math.min(x,99),Y+(r()-.5)*1.3])}tear.push([100,Y+(r()-.5)*.6]);
+  for(const p of tear)p[1]+=off(p[0]);
+  const y0=Y+off(0);
   if(flat){   /* a modern pack: straight-cut crimps a little wider than the body, which pinches in under them */
-    const C=6.6,S=8.6,I=1.3,T=tear.map(p=>[Math.min(p[0],100-I),p[1]]);
-    return{top:P([[0,0],[100,0],[100,C],[100-I,S],...T.slice().reverse(),[I,Y-1],[I,S],[0,C]]),
-      body:P([[I,Y+1],...T.map(p=>[p[0],p[1]-.35]),[100-I,100-S],[100,100-C],[100,100],[0,100],[0,100-C],[I,100-S]]),
+    const C=6.6,S=8.6,I=1.3,T=tear.map(p=>[Math.min(p[0],100-I),p[1]]),lo=y=>Math.min(S,y-.4);
+    return{pts:T,top:P([[0,0],[100,0],[100,C],[100-I,lo(Y+off(100))],...T.slice().reverse(),[I,y0-1],[I,lo(y0-1)],[0,C]]),
+      body:P([[I,y0+1],...T.map(p=>[p[0],p[1]-.35]),[100-I,100-S],[100,100-C],[100,100],[0,100],[0,100-C],[I,100-S]]),
       line:T.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
   }
-  return{top:P([...top,...tear.slice().reverse(),[0,Y-1]]),body:P([[0,Y+1],...tear.map(p=>[p[0],p[1]-.35]),...bot]),
+  return{pts:tear,top:P([...top,...tear.slice().reverse(),[0,y0-1]]),body:P([[0,y0+1],...tear.map(p=>[p[0],p[1]-.35]),...bot]),
     line:tear.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')};
 }
+packCut.Y=10.4;   /* where the line runs, in % of the pack's height */
+packCut.poly=a=>`polygon(${a.map(p=>p[0].toFixed(2)+'% '+p[1].toFixed(2)+'%').join(',')})`;
 /* A game's own logo on its wrapper (owner, 2026-12-04: "Remove the no logos rule, add logos to the packs"): the
    descriptor's `brand` is an image address, loaded at runtime like the card backs and never embedded in this file.
    If it can't load the image is dropped (data-nofb) and the wrapper just has no logo. */
@@ -90,7 +95,7 @@ function packHTML(set,f,seed,main){
   const g=set.game,cut=packCut(seed,GAMES[g].flat),r=rng(seed+3),face=packFace(set,f);crinkle();
   const wt=wrinkles(r),wb=wrinkles(r),card=html`<div class="pcard"><div class="back"></div></div>`;
   return html`
-    <div class="packbox" style="--wt:${wt};--wb:${wb}">
+    <div class="packbox" data-seed="${seed}" data-flat="${GAMES[g].flat?1:''}" style="--wt:${wt};--wb:${wb}">
       <div class="pack g-${g}"${main?html` id="pack" tabindex="0" role="button" aria-label="Tear open a ${set.name} ${packType(set).name}"`:''}>
         <div class="ptilt">
           <div class="pbase"><div class="pinside"></div>${card}${card}${card}<div class="pbody" style="clip-path:${cut.body}">${face}</div></div>
@@ -117,14 +122,14 @@ function renderPack(){
   const set=st.set;
   stage.innerHTML=html`
     <div class="packwrap">${packHTML(set,featured(set,st.artN),hash(setKey(set))+st.packId,true)}
-      <p class="hint"><span class="tm">Click</span><span class="tt">Tap</span> the pack to tear it open</p>${panels('pack:above',set)}
+      <p class="hint"><span><span class="tm">Drag</span><span class="tt">Swipe</span> across the top to tear it open</span></p>${panels('pack:above',set)}
       <div class="actions">
         <button class="btn primary" data-act="open"${allowed('pack:canAfford',1)?'':raw(' disabled')}>Open pack</button>
         <button class="btn" data-act="open10"${allowed('pack:canAfford',10)?'':raw(' disabled')}>Open 10</button>${panels('pack:actions',set)}
       </div>
       ${panels('pack:below',set)}
     </div>`;
-  hydratePack(stage);bindPackTilt($('#pack'));
+  hydratePack(stage);bindPackTilt($('#pack'));emit('pack:drawn',$('#pack'));
 }
 /* the next pack drops onto the table (Open another, a newly picked set); opening it at once cuts that short */
 function dropPack(){
@@ -154,7 +159,8 @@ function bindPackTilt(el){
   el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
     const r=el.getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v)),x=c((e.clientX-r.left)/r.width),y=c((e.clientY-r.top)/r.height);
     const px=c((e.clientX-r.left+PACKPAD.x)/(r.width+2*PACKPAD.x)),py=c((e.clientY-r.top+PACKPAD.y)/(r.height+2*PACKPAD.y));
-    Object.assign(tg,{rx:(.5-py)*2*max,ry:(px-.5)*2*max,lift:1,lx:x*100,ly:y*100});kick()});
+    const held=el.classList.contains('tearing')?0:1;   /* it lies flat while a finger cuts it */
+    Object.assign(tg,{rx:(.5-py)*2*max*held,ry:(px-.5)*2*max*held,lift:1,lx:x*100,ly:y*100});kick()});
   el.addEventListener('pointerleave',()=>{Object.assign(tg,rest);kick()});
 }
 /* Pack type: a switch when the set offers more than one (Collector packs), with each type's price; a line naming the

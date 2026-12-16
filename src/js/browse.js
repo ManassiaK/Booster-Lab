@@ -53,7 +53,7 @@ addEventListener('keydown',e=>{
 /* touch: the card follows the finger; far enough and the next one comes in, else it springs back */
 const BRSW={far:48};
 {
-  const z=$('#zoom');let x=null,d=0,c=null;
+  const z=$('#zoom');let x=null,y=0,d=0,c=null;
   const forget=()=>{x=null;d=0;c=null};
   const back=()=>{
     if(c&&c.isConnected&&d){c.style.translate='';c.animate([{translate:d+'px 0'},{}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
@@ -61,8 +61,14 @@ const BRSW={far:48};
   };
   z.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'||!e.isPrimary||!$('.znav',z))return;
-    c=e.target.closest('.zcard');x=c?e.clientX:null;d=0;
+    c=e.target.closest('.zcard');x=c?e.clientX:null;y=e.clientY;d=0;
   });
+  /* a finger lifted while it still moves is a fling to the browser, and the next tap then only stops the fling: so a
+     sideways swipe is not its business (up and down still scrolls, two fingers still zoom) */
+  z.addEventListener('touchmove',e=>{
+    const t=e.touches[0];
+    if(x!=null&&e.cancelable&&e.touches.length===1&&Math.abs(t.clientX-x)>Math.abs(t.clientY-y))e.preventDefault();
+  },{passive:false});
   z.addEventListener('pointermove',e=>{
     if(x==null)return;const m=e.clientX-x;
     d=m*(BR.L[BR.i+(m<0?1:-1)]?.85:.22);c.style.translate=d.toFixed(1)+'px 0';   /* at either end it holds back */

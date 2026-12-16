@@ -321,7 +321,7 @@ Measured on the current source (181 KB in 33 files).
 
 - A pull history log
 - A Reveal all button
-- Drag across the top to tear
+- ~~Drag across the top to tear~~ (asked for and built on 2026-12-15: swipe to tear)
 - A price sticker on the pack, and a session spend counter
 - A recorded rip sound
 - Swipe in Open 10

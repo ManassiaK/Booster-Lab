@@ -14,6 +14,20 @@ const BACKUP_EVERY=100;
 /* The tear, in phases (each one tells the sound engine): pinch 120 ms, rip 450 ms (a bright jagged line runs left to
    right while the strip lifts and curls off), peek 150 ms (card tops slide up), drop, then the deal. */
 const TEAR=[['pinch',0],['rip',120],['peek',570],['drop',720]],TEAR_END=1020;
+/* The same for a pack torn by hand (swipetear.js): the finger did the cutting, so it starts with the burst. Timed from a
+   recording of Pokemon TCG Pocket: the strip is gone and the cards rise about 0.6 s after the flash. */
+const TEAR_SWIPE=[['burst',0],['peek',560],['drop',760]],TEAR_SWIPE_END=1060;
+/* Swipe to tear (swipetear.js). Distances along the swipe are in % of the pack's width, across it in % of its height.
+   need: let go past here and it opens (the app opened at 88; less here, so a thumb doesn't have to reach the far edge);
+   min: but the finger must have moved this share of the width; flick: a quick swipe counts as this many ms further on,
+   by its speed over the last flickMs; start, tap, low: px before a swipe begins, under which it was a tap, and for one
+   too low on the pack; follow, heal: how fast the cut catches up with the finger, and closes again (share per frame);
+   slant: how much of the finger's way up or down the cut follows, at most up and down; curl, lift: how far the loose
+   strip bends back, and turns (degrees); mouth: how far the back of the open pack stands above the cut; tick: a
+   vibration every so many %. The quiet crackle: grain: % between two; grainMs: how long; fast: the speed (% per ms)
+   at which it is loudest; vol. ripMs: the rip as it bursts (ms). */
+const TRACE={need:60,min:.3,flick:120,flickMs:90,start:8,tap:16,low:40,follow:.42,heal:.24,slant:.55,up:-3,down:5,
+  curl:7.5,lift:2.4,mouth:1.9,tick:6,grain:[1.1,3.2],grainMs:[25,70],fast:.3,vol:1,ripMs:[190,260]};
 /* The pause (ms) before a card flips, by tier (index 1-6): a click, a drag-to-flip swipe, and revealAll (tests). */
 const SUSPENSE={click:[0,0,0,0,350,800,1300],swipe:[0,0,0,0,0,450,700],all:[0,0,0,0,0,450,450]};
 /* Open 10 reveal speeds (ms per card, between packs, and the pause before a big card by tier), in the order the buttons

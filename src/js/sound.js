@@ -116,9 +116,9 @@ const S={ctx:null,P:RIP,
       }}
     const s=c.createBufferSource();s.buffer=b;s.connect(out);s.start(t0)},
   /* the rip: noise shaped by irregular stick-slip pulses (faster as the tear speeds up), through a band-pass that
-     brightens, plus a little high sizzle; ends in an abrupt snap. Returns when it ends. */
-  rip(t0,out){
-    const c=this.ctx,P=this.P,sr=c.sampleRate,dur=this.rnd(P.ripMs)/1000,len=Math.ceil(sr*(dur+.03)),b=c.createBuffer(1,len,sr),
+     brightens, plus a little high sizzle; ends in an abrupt snap. Returns when it ends. ms: its length, if not RIP's. */
+  rip(t0,out,ms=this.P.ripMs){
+    const c=this.ctx,P=this.P,sr=c.sampleRate,dur=this.rnd(ms)/1000,len=Math.ceil(sr*(dur+.03)),b=c.createBuffer(1,len,sr),
         d=b.getChannelData(0),env=new Float32Array(len);
     const V=P.ripVary,r0=this.rnd([P.slip[0],P.slip[0]*1.6]),r1=this.rnd([P.slip[1]*.7,P.slip[1]]),mix=(a,b)=>a+(b-a)*V;
     /* pulses: with more ripVary their loudness is heavy-tailed (mostly small, a few big) and their spacing more irregular */
@@ -158,6 +158,9 @@ const S={ctx:null,P:RIP,
   tearAt(n,t,vol=1){const P=this.P;
     if(n==='pinch')this.crackle(t,P.pinchMs,Math.round(P.grains*P.pinchShare),this.bus(vol));
     else if(n==='rip'){const o=this.bus(vol),end=this.rip(t,o);this.crackle(t,(end-t)*1000,Math.round(P.grains*(1-P.pinchShare)),o,.7);this.thump(end+.005,o)}
+    else if(n==='burst'){   /* torn by hand (swipetear.js): a short bright rip as it gives way */
+      const o=this.bus(vol),end=this.rip(t,o,TRACE.ripMs);
+      this.snap(t,P.snap,o);this.crackle(t,(end-t)*1000+120,Math.round(P.grains*.6),o,1.3);this.thump(end-.03,o)}
     else if(n==='peek')this.rub(t,.16,1600,700,P.peek*vol)},
   /* the whole tear in one go (reduced motion, Open 10 skipped) */
   tear(vol=1){if(!this.ok())return;const t=this.ctx.currentTime;this.tearAt('pinch',t,vol);this.tearAt('rip',t+.12,vol)},

@@ -21,30 +21,38 @@ function record(entries,later,type=packType(st.set),cents){
   emit('pack:recorded',entries,{set,sk,ss,type,cents:cents??priceC(set.game,sk,type)});
   if(!later)save();
 }
-/* The tear plays in phases (TEAR in config.js), each one telling the sound engine. */
-function tearPack(pack,delay,sound){
+/* The tear plays in phases (TEAR in config.js; TEAR_SWIPE after a swipe), each one telling the sound engine. */
+function tearPack(pack,delay,sound,phases=TEAR){
   pack.classList.add('torn');
-  for(const[name,t]of TEAR)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);
-    if(sound)S.tearStage(name,sound===true?1:sound);if(sound===true&&name==='rip')buzz('tear')},delay+t);
+  for(const[name,t]of phases)setTimeout(()=>{if(!pack.isConnected)return;pack.classList.add(name);
+    if(sound)S.tearStage(name,sound===true?1:sound);
+    if(sound!==true)return;
+    if(name==='rip')buzz('tear');if(name==='burst')buzz('burst');
+    emit('pack:tear',name,pack);
+  },delay+t);
 }
 /* Clicking again while something plays skips ahead (owner, 2026-12-05: "if i spam click the pack opens faster"): a
    second click during the tear shows the cards at once (st.skipTear), a click on a card that is building up to its
    turn cuts the pause (slot._skip), and on the pile a click during the turn itself sends the card on as soon as it
-   has landed (stack.js). One click at a time, nothing changes. */
-function openPack(){
+   has landed (stack.js). One click at a time, nothing changes.
+   swiped: the pack was torn by hand (swipetear.js), so only the burst is left to play. */
+function openPack(swiped=false){
   if(st.busy&&st.skipTear){st.skipTear();return}
   if(st.busy||!st.set||!allowed('pack:canOpen',1))return;S.init();
   const T=packType(st.set),E=buildPack(st.set,T);if(!E.length)return;record(E,false,T);st.pack=E;st.packId++;st.artN++;
   IMG.prefetch(E.map(e=>e.c.img).filter(Boolean));
   const pack=$('#pack'),anim=pack&&!reduced,id=st.packId;st.busy=id;if(pack&&pack._drop)pack._drop.finish();
   const pre=anim&&E.god?godPrelude(pack):0;   /* a god pack holds its breath first (extras.js) */
-  if(anim){tearPack(pack,pre,true);setTimeout(()=>{if(id===st.packId&&st.busy===id)flash(E.god)},pre+760)}
+  if(anim){
+    tearPack(pack,pre,true,swiped?TEAR_SWIPE:TEAR);
+    if(!swiped||E.god)setTimeout(()=>{if(id===st.packId&&st.busy===id)flash(E.god)},pre+760);   /* a swipe had its flash */
+  }else if(swiped){S.tearStage('burst');buzz('burst')}
   else S.tear();
   let shown=false;
   const show=()=>{if(shown)return;shown=true;clearTimeout(tm);st.skipTear=null;
     if(st.busy===id)st.busy=0;if(id!==st.packId||st.pack!==E)return;   /* something else started meanwhile */
     st.mode='reveal';if(st.tab==='open'){renderReveal(false);S.slide();emit('pack:shown',E)}};
-  const tm=setTimeout(show,anim?pre+TEAR_END:60);
+  const tm=setTimeout(show,anim?pre+(swiped?TEAR_SWIPE_END:TEAR_END):60);
   if(anim)st.skipTear=show;
 }
 function slotHTML(e,i,restore){
@@ -205,7 +213,7 @@ function renderSummary(quiet){
   emit('pack:done',E,quiet);
 }
 act({
-  open:openPack,
+  open(){openPack()},
   another(){st.mode='pack';st.pack=null;st.bulk=null;st.packId++;st.busy=0;renderStage();dropPack()},
 });
 panel('pack:above',{order:10,html:rarityNotice});

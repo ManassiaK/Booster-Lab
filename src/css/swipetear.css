@@ -1,0 +1,74 @@
+/* ---------- swipe to tear (swipetear.js; owner, 2026-12-15: as Pokemon TCG Pocket does it) ---------- */
+/* the area across the top where a finger swipes: it doesn't scroll the page from there. Same margins as #pack::before. */
+.pgrab{position:absolute;left:-56px;right:-56px;top:-34px;height:calc(34px + 27%);touch-action:none;cursor:grab}
+.pack.tearing,.pack.tearing .pgrab{cursor:grabbing}
+#pack{touch-action:pan-y pinch-zoom}
+/* the line to follow: pale, every color at its edges, with a glint that runs along it */
+.pguide{position:absolute;left:1.3%;right:1.3%;top:10.4%;height:2px;margin-top:-1px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,#d9fff0,#fff 18%,#d7ecff 38%,#fff 55%,#ffd9f6 76%,#fff);opacity:.82;
+  box-shadow:0 0 5px rgba(120,220,255,.75),0 0 11px rgba(214,120,255,.55);transition:opacity .2s}
+.pguide>i{position:absolute;inset:-9px 0;transform:translateX(-12%);opacity:0;animation:guide 3.4s cubic-bezier(.4,0,.4,1) infinite}
+.pguide>i::before{content:"";position:absolute;left:-26px;top:0;width:52px;height:20px;
+  background:radial-gradient(closest-side,#fff,rgba(255,255,255,.75) 22%,rgba(236,190,255,.35) 48%,transparent)}
+@keyframes guide{0%{transform:translateX(0);opacity:0}6%{opacity:1}40%{opacity:1}48%,100%{transform:translateX(100%);opacity:0}}
+.pack.torn .pguide{opacity:0;transition-duration:.08s}
+.pack.tearing .pguide{opacity:1}
+.pack.tearing .pguide>i{display:none}
+.pack.nudge .pguide{animation:nudge .8s ease-out}   /* swiped too low: here */
+@keyframes nudge{20%,60%{opacity:1;transform:scaleY(2.6);box-shadow:0 0 14px #fff,0 0 26px rgba(214,120,255,.9)}40%{transform:scaleY(1.4)}}
+body.reduce .pguide>i{display:none}
+body.reduce .pack.nudge .pguide{animation:none;opacity:1}
+/* while it is being cut: the strip is in two, .ptop the part that still holds and .plift the part that came loose */
+.pack.tearing{animation-play-state:paused}
+.pack.tearing .pshine{animation-play-state:paused}
+.plift{position:absolute;inset:0}
+/* --d: 1 for a swipe to the right, -1 to the left; the shading starts at the side the swipe did */
+.pbend{position:absolute;left:calc(50% - var(--d)*50%);top:0;height:20%;transform:translateX(calc(var(--d)*50% - 50%));
+  background:linear-gradient(calc(var(--d)*90deg),rgba(6,6,16,.72),rgba(6,6,16,.18) 45%,rgba(255,255,255,.34) 78%,rgba(255,255,255,.05) 94%,transparent)}
+/* over the page: the dark, the trail of light, then the flash */
+#trace{position:fixed;inset:0;z-index:52;pointer-events:none;overflow:hidden;--tg:#d65cff;--tm:#f3a6ff}
+#trace .veil{position:absolute;inset:0;background:rgba(16,15,24,.64);animation:tveil .34s ease-out both}
+@keyframes tveil{from{opacity:0}}
+#trace svg{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#trace polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--tg);stroke-width:24;stroke-opacity:.6;filter:blur(8px)}
+#trace polyline:nth-child(2){stroke:var(--tm);stroke-width:15;stroke-opacity:1;filter:blur(2.5px)}
+#trace polyline:nth-child(3){stroke:#fff;stroke-width:8;stroke-opacity:1;filter:blur(1px)}
+@keyframes tlight{to{opacity:0}}
+#trace.off .veil{animation:tlight .22s ease-out both}
+#trace.off svg{animation:tlight .2s ease-out both}
+#trace.gold{--tg:#ffb52e;--tm:#ffe08a}
+#trace.gold .veil{animation:tlight 1s ease-in both}   /* the god pack's own dark takes over */
+#trace.gold svg{animation:tgold .28s ease-in-out infinite alternate}
+@keyframes tgold{to{opacity:.6}}
+#trace .burst{display:none}
+#trace.go .veil{animation:none;opacity:0}
+#trace.go svg{animation:tlight .1s both}
+/* the flash: a wide bloom on the cut, and a thin line of light right across the screen */
+#trace.go .burst{display:block;position:absolute;aspect-ratio:2;translate:-50% -50%}
+#trace .burst::before{content:"";position:absolute;inset:0;animation:tburst .34s cubic-bezier(.1,.7,.3,1) both;
+  background:radial-gradient(closest-side,#fff 22%,rgba(255,255,255,.88) 42%,rgba(255,232,255,.5) 62%,rgba(200,225,255,.18) 82%,transparent)}
+#trace .burst::after{content:"";position:absolute;left:50%;top:50%;width:200vw;height:3px;margin:-1.5px 0 0 -100vw;
+  background:linear-gradient(90deg,rgba(255,255,255,0),#fff 30% 70%,rgba(255,255,255,0));box-shadow:0 0 12px #fff;
+  animation:tline .3s ease-out both}
+@keyframes tburst{0%{opacity:1;transform:scale(.72,.6)}28%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.18,.5)}}
+@keyframes tline{0%,40%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.3)}}
+/* the strip spins off the way it was cut, twisting like foil; the cut edge glows; the cards rise out */
+.pack.burst .ptop{transform-origin:50% 5%;animation:stripoff .66s linear forwards}
+@keyframes stripoff{
+  0%{transform:perspective(700px) translate(0,-.5%) rotate(calc(var(--d)*3deg))}
+  9%{transform:perspective(700px) translate(calc(var(--d)*3%),-6%) rotate(calc(var(--d)*19deg)) rotateY(calc(var(--d)*-8deg))}
+  22%{transform:perspective(700px) translate(calc(var(--d)*16%),-11.5%) rotate(calc(var(--d)*27deg)) rotateX(28deg)}
+  45%{transform:perspective(700px) translate(calc(var(--d)*36%),-12.5%) rotate(calc(var(--d)*29deg)) rotateX(54deg) rotateY(calc(var(--d)*14deg))}
+  70%{transform:perspective(700px) translate(calc(var(--d)*62%),-9%) rotate(calc(var(--d)*23deg)) rotateX(74deg);opacity:1}
+  100%{transform:perspective(700px) translate(calc(var(--d)*112%),-1%) rotate(calc(var(--d)*9deg)) rotateX(82deg);opacity:0}}
+.pack.burst .prip{animation:rim .78s ease-out both}
+.pack.burst .prip polyline{stroke:#e9fbff;stroke-width:1.7;filter:drop-shadow(0 0 3px #7fe0ff) drop-shadow(0 0 8px #a98bff)}
+@keyframes rim{0%,62%{opacity:1}100%{opacity:0}}
+/* the pack's back wall, seen in its mouth: a little higher than the cut (its shape is set as the pack bursts) */
+.pack.burst .pinside{left:0;right:0;top:0;height:20%;border-radius:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 14% 80%,rgba(255,255,255,.3) 93%,rgba(0,0,0,.4)),
+      linear-gradient(180deg,#aab4c4 30%,#3a4050 44%,#0a0c12 58%)}
+.pack.burst:not(.drop) .pbase{animation:recoil .3s ease-out}
+@keyframes recoil{30%{transform:translateY(1.2%) scale(1.012)}}
+.pack.burst .pcard{transition:transform .3s cubic-bezier(.2,.75,.3,1)}
+.pack.burst.peek .pcard{transform:translateY(-30%)}

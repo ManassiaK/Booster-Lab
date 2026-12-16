@@ -65,8 +65,8 @@ async def s_zoom_swipe(b):
         check(await p.evaluate('getComputedStyle(document.documentElement).overflowY') == 'hidden', 'the page behind stays put')
         await p.tap('[data-act=closezoom]'); await p.wait_for_timeout(300)
         check(await p.evaluate('getComputedStyle(document.documentElement).overflowY') != 'hidden', 'and scrolls again after')
-        check('Tap' in await p.evaluate('''() => { const B = window.__bps; document.querySelector('[data-act=another]').click();
-            return document.querySelector('.hint').innerText.replace(/\\s+/g, ' ').replace(/^tap/i, 'Tap') }'''), 'phones tap, they do not click')
+        check('Swipe' in await p.evaluate('''() => { const B = window.__bps; document.querySelector('[data-act=another]').click();
+            return document.querySelector('.hint').innerText.replace(/\\s+/g, ' ').replace(/^swipe/i, 'Swipe') }'''), 'phones swipe, they do not drag')
         return x.errors
 
 
